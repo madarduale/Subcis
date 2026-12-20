@@ -10,6 +10,8 @@ checks it, then a reciter recites the next ayah.
   TajweedFormer SDK and the app's own judge (`source/tf.js`, written from Quran Lab's feedback-engine description).
   Each learner pastes their own web key in the app's settings; it is kept only in that browser, never in this repository.
   The key must list this site's origin at sdk.quranlab.ai.
+- **Second round:** when a round ends, "Second round: swap the ayahs" starts the same range again with the turns swapped,
+  so the learner recites the ayahs the reciter read, as in a full subcis.
 - **Languages:** English, Somali and Arabic (`source/i18n.js`); Arabic reads right to left.
 - **Correction:** after the same word is missed three times, the app plays al-Husary's teaching recitation of it
   with the words to fix marked, then asks for one more try.

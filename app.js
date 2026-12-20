@@ -42369,6 +42369,10 @@ var T = {
     corrected: (n) => ` The teacher corrected ${n} time${n === 1 ? "" : "s"}, after a word was missed three times.`,
     doneLine: (a, b, n) => `Ayah ${a}: ${[b ? `${b} word${b === 1 ? "" : "s"} to look at` : "", n ? `${n} tajweed note${n === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ")}`,
     again: "Practise again",
+    swap: "Second round: swap the ayahs",
+    swapHint: "Now you recite the ayahs the reciter read, and the reciter recites the ones you read.",
+    round1Done: "Round 1 complete, MashaAllah",
+    round2: (n) => ` \xB7 round ${n}`,
     legendOk: "Correct",
     legendNote: "Tajweed or harakat note",
     legendBad: "Missed or different word",
@@ -42480,6 +42484,10 @@ var T = {
     corrected: (n) => ` Macallinku wuxuu ku saxay ${n} jeer, kadib markii eray saddex jeer la qaldo.`,
     doneLine: (a, b, n) => `Aayadda ${a}: ${[b ? `${b} eray oo la eegayo` : "", n ? `${n} qoraal tajwiid` : ""].filter(Boolean).join(", ")}`,
     again: "Mar kale tababar",
+    swap: "Wareegga labaad: kala beddel aayadaha",
+    swapHint: "Hadda adigu akhri aayadihii qaarigu akhriyay, qaariguna wuxuu akhrinayaa kuwii aad akhriday.",
+    round1Done: "Wareegga 1aad wuu dhammaaday, MaashaAllah",
+    round2: (n) => ` \xB7 wareegga ${n}`,
     legendOk: "Sax",
     legendNote: "Qoraal tajwiid ama xarako",
     legendBad: "Eray maqan ama ka duwan",
@@ -42591,6 +42599,10 @@ var T = {
     corrected: (n) => ` \u0635\u062D\u0651\u062D \u0627\u0644\u0645\u0639\u0644\u0651\u0645 ${n} \u0645\u0631\u0629\u060C \u0628\u0639\u062F \u062A\u0643\u0631\u0627\u0631 \u0627\u0644\u062E\u0637\u0623 \u0641\u064A \u0643\u0644\u0645\u0629 \u062B\u0644\u0627\u062B \u0645\u0631\u0627\u062A.`,
     doneLine: (a, b, n) => `\u0627\u0644\u0622\u064A\u0629 ${a}: ${[b ? `${b} \u0643\u0644\u0645\u0629 \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629` : "", n ? `${n} \u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F` : ""].filter(Boolean).join("\u060C ")}`,
     again: "\u062A\u062F\u0631\u0651\u0628 \u0645\u062C\u062F\u062F\u064B\u0627",
+    swap: "\u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u062A\u0628\u0627\u062F\u0644 \u0627\u0644\u0622\u064A\u0627\u062A",
+    swapHint: "\u0627\u0644\u0622\u0646 \u062A\u0642\u0631\u0623 \u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u062A\u064A \u0642\u0631\u0623\u0647\u0627 \u0627\u0644\u0642\u0627\u0631\u0626\u060C \u0648\u064A\u0642\u0631\u0623 \u0627\u0644\u0642\u0627\u0631\u0626 \u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u062A\u064A \u0642\u0631\u0623\u062A\u0647\u0627.",
+    round1Done: "\u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649\u060C \u0645\u0627 \u0634\u0627\u0621 \u0627\u0644\u0644\u0647",
+    round2: (n) => ` \xB7 \u0627\u0644\u062C\u0648\u0644\u0629 ${n}`,
     legendOk: "\u0635\u062D\u064A\u062D",
     legendNote: "\u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F \u0623\u0648 \u062D\u0631\u0643\u0627\u062A",
     legendBad: "\u0643\u0644\u0645\u0629 \u0646\u0627\u0642\u0635\u0629 \u0623\u0648 \u0645\u062E\u062A\u0644\u0641\u0629",
@@ -43103,7 +43115,11 @@ async function startPractice() {
   }
   await ensureTilawa();
   if (set.tfOn && set.mode !== "words" && !tilawaFailed) await ensureTf(store.get("tfkey", ""));
-  S = { ...set, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: {}, corrections: 0 };
+  begin(set, 1);
+}
+var lastRound = null;
+async function begin(set, round, carry = {}) {
+  S = { ...set, round, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: carry.wordFails || {}, corrections: 0, firstMine: void 0 };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
   $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : "";
@@ -43118,7 +43134,7 @@ function nextTurn() {
   if (!S) return;
   if (S.i > S.to) return finish2();
   store.set("last", { surah: S.surah, ayah: S.i });
-  $("progress").textContent = t("progress", surahName(S.surah), S.i, S.to);
+  $("progress").textContent = t("progress", surahName(S.surah), S.i, S.to) + (S.round > 1 ? t("round2", S.round) : "");
   if (whoseTurn(S.i) === "me") myTurn(S.i, S.handsFree || S.firstMine !== false);
   else appTurn(S.i);
 }
@@ -43512,7 +43528,12 @@ async function finish2(early) {
   if (!s) return show("setup");
   const next = s.i > s.to ? Math.min(s.to + 1, SURAHS[s.surah - 1].c) : s.i;
   store.set("last", { surah: s.surah, ayah: next });
-  $("doneTitle").textContent = t(early ? "saved" : "done");
+  const canSwap = !early && s.round === 1 && s.to > s.from;
+  lastRound = canSwap ? s : null;
+  $("swapBtn").classList.toggle("hidden", !canSwap);
+  $("swapHint").classList.toggle("hidden", !canSwap);
+  $("againBtn").classList.toggle("primary", !canSwap);
+  $("doneTitle").textContent = t(early ? "saved" : canSwap ? "round1Done" : "done");
   $("doneText").textContent = (s.mine ? t("doneText", s.mine, s.perfect) : t("noneRecited")) + (s.corrections ? t("corrected", s.corrections) : "");
   $("doneList").replaceChildren(...s.results.filter((r) => r.bad || r.notes).map((r) => {
     const li = document.createElement("li");
@@ -43537,6 +43558,13 @@ async function finish2(early) {
   $("againBtn").addEventListener("click", () => {
     fillSetup();
     show("setup");
+  });
+  $("swapBtn").addEventListener("click", () => {
+    const s = lastRound;
+    if (!s) return;
+    const set = { surah: s.surah, from: s.from, to: s.to, starter: s.starter === "me" ? "app" : "me", mode: s.mode, reciter: s.reciter, hideText: s.hideText, handsFree: s.handsFree, tfOn: s.tfOn };
+    lastRound = null;
+    begin(set, 2, { wordFails: s.wordFails });
   });
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible" && S && !wakeLock) {

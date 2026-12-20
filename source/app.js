@@ -167,7 +167,13 @@ async function startPractice() {
   try { prepared = prepareMicrophone(); } catch { prepared = null; } // ask for the microphone while the tap is fresh
   await ensureTilawa();
   if (set.tfOn && set.mode !== "words" && !tilawaFailed) await ensureTf(store.get("tfkey", ""));
-  S = { ...set, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: {}, corrections: 0 };
+  begin(set, 1);
+}
+
+// Start a round. Round 2 swaps the turns: the ayahs the reciter read in round 1 are the learner's now.
+let lastRound = null;
+async function begin(set, round, carry = {}) {
+  S = { ...set, round, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: carry.wordFails || {}, corrections: 0, firstMine: undefined };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
   $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : "";
@@ -181,7 +187,7 @@ function nextTurn() {
   if (!S) return;
   if (S.i > S.to) return finish();
   store.set("last", { surah: S.surah, ayah: S.i });
-  $("progress").textContent = t("progress", surahName(S.surah), S.i, S.to);
+  $("progress").textContent = t("progress", surahName(S.surah), S.i, S.to) + (S.round > 1 ? t("round2", S.round) : "");
   if (whoseTurn(S.i) === "me") myTurn(S.i, S.handsFree || S.firstMine !== false);
   else appTurn(S.i);
 }
@@ -441,7 +447,11 @@ async function finish(early) {
   if (!s) return show("setup");
   const next = s.i > s.to ? Math.min(s.to + 1, SURAHS[s.surah - 1].c) : s.i;
   store.set("last", { surah: s.surah, ayah: next });
-  $("doneTitle").textContent = t(early ? "saved" : "done");
+  const canSwap = !early && s.round === 1 && s.to > s.from;
+  lastRound = canSwap ? s : null;
+  $("swapBtn").classList.toggle("hidden", !canSwap); $("swapHint").classList.toggle("hidden", !canSwap);
+  $("againBtn").classList.toggle("primary", !canSwap);
+  $("doneTitle").textContent = t(early ? "saved" : canSwap ? "round1Done" : "done");
   $("doneText").textContent = (s.mine ? t("doneText", s.mine, s.perfect) : t("noneRecited")) + (s.corrections ? t("corrected", s.corrections) : "");
   $("doneList").replaceChildren(...s.results.filter((r) => r.bad || r.notes).map((r) => { const li = document.createElement("li"); li.textContent = t("doneLine", r.a, r.bad, r.notes); return li; }));
   show("done");
@@ -457,6 +467,12 @@ async function finish(early) {
   $("startBtn").addEventListener("click", startPractice);
   $("stopBtn").addEventListener("click", () => finish(true));
   $("againBtn").addEventListener("click", () => { fillSetup(); show("setup"); });
+  $("swapBtn").addEventListener("click", () => {
+    const s = lastRound; if (!s) return;
+    const set = { surah: s.surah, from: s.from, to: s.to, starter: s.starter === "me" ? "app" : "me", mode: s.mode, reciter: s.reciter, hideText: s.hideText, handsFree: s.handsFree, tfOn: s.tfOn };
+    lastRound = null;
+    begin(set, 2, { wordFails: s.wordFails });
+  });
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible" && S && !wakeLock) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {} }
   });
