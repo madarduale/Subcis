@@ -11,7 +11,7 @@ checks it, then a reciter recites the next ayah.
   Each learner pastes their own web key in the app's settings; it is kept only in that browser, never in this repository.
   The key must list this site's origin at sdk.quranlab.ai.
 - **Languages:** English, Somali and Arabic (`source/i18n.js`); Arabic reads right to left.
-- **Correction:** after three wrong tries on an ayah, the app plays al-Husary's teaching recitation of it
+- **Correction:** after the same word is missed three times, the app plays al-Husary's teaching recitation of it
   with the words to fix marked, then asks for one more try.
 - **Quran text:** Tanzil Uthmani text from Tilawa's reference (`quran.json`), ayah counts checked against `quran-meta`.
 - **Recitation audio:** [EveryAyah](https://everyayah.com).

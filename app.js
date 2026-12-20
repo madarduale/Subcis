@@ -42299,7 +42299,7 @@ var T = {
     modeWords: "Words only",
     modeTajweed: "Words and tajweed",
     modeStrict: "Strict",
-    strictHint: `Strict catches more mistakes and also shows "maybe" notes, but it may sometimes flag a correct word. After three wrong tries on an ayah, the app plays the teacher's recitation to correct you.`,
+    strictHint: `Strict catches more mistakes and also shows "maybe" notes, but it may sometimes flag a correct word. If you miss the same word three times, the app plays the teacher's recitation to correct it.`,
     reciter: "Reciter",
     hideText: "Hide the ayah on my turn (from memory)",
     handsFree: "Start listening by itself after the reciter",
@@ -42345,8 +42345,9 @@ var T = {
     softMaybe: (n) => ` ${n} word${n === 1 ? "" : "s"} might need a closer listen.`,
     allWordsNotes: (n) => `All words right, with ${n} tajweed note${n === 1 ? "" : "s"} to look at.`,
     goodEffort: (b, n) => `Good effort. ${b} word${b === 1 ? "" : "s"} to look at${n ? `, and ${n} tajweed note${n === 1 ? "" : "s"}` : ""}.`,
-    tryOf: (k2) => ` Try ${k2} of 3.`,
-    threeTries: " That's three tries, so let's correct it together. Listen to the teacher's recitation, then recite once more.",
+    tryOf: () => " Try again.",
+    wordTries: (n) => ` (${n} of 3)`,
+    threeTries: (n) => ` You've missed ${n === 1 ? "a word" : n + " words"} three times, so let's correct ${n === 1 ? "it" : "them"} together. Listen to the teacher's recitation, then recite once more.`,
     reciteOnce: "Now recite the ayah once more, paying attention to the marked words.",
     reciteAgain: "Recite again",
     listenAgain: "Listen again",
@@ -42365,7 +42366,7 @@ var T = {
     saved: "Practice saved",
     doneText: (n, p) => `You recited ${n} time${n === 1 ? "" : "s"}, and ${p} ${p === 1 ? "was" : "were"} fully correct.`,
     noneRecited: "No ayahs recited this time.",
-    corrected: (n) => ` The teacher corrected ${n} ayah${n === 1 ? "" : "s"} after three tries.`,
+    corrected: (n) => ` The teacher corrected ${n} time${n === 1 ? "" : "s"}, after a word was missed three times.`,
     doneLine: (a, b, n) => `Ayah ${a}: ${[b ? `${b} word${b === 1 ? "" : "s"} to look at` : "", n ? `${n} tajweed note${n === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ")}`,
     again: "Practise again",
     legendOk: "Correct",
@@ -42409,7 +42410,7 @@ var T = {
     modeWords: "Erayada oo keliya",
     modeTajweed: "Erayada iyo tajwiidka",
     modeStrict: "Adag",
-    strictHint: 'Habka "Adag" wuxuu qabtaa khaladaad badan, wuxuuna sidoo kale muujiyaa qoraallo "laga yaabee" ah, laakiin mararka qaar wuxuu calaamadin karaa eray sax ah. Haddii aad aayad saddex jeer ku qaldo, barnaamijku wuxuu kuu shidaa akhriska macallinka si uu kuu saxo.',
+    strictHint: 'Habka "Adag" wuxuu qabtaa khaladaad badan, wuxuuna sidoo kale muujiyaa qoraallo "laga yaabee" ah, laakiin mararka qaar wuxuu calaamadin karaa eray sax ah. Haddii aad isla eray saddex jeer ku qaldo, barnaamijku wuxuu kuu shidaa akhriska macallinka si uu kuu saxo.',
     reciter: "Qaari",
     hideText: "Qari aayadda markay tahay doorkayga (xifdi ahaan)",
     handsFree: "Si toos ah u bilow dhageysiga qaariga kadib",
@@ -42455,8 +42456,9 @@ var T = {
     softMaybe: (n) => ` ${n} eray waxaa laga yaabaa inay u baahan yihiin dhageysi dheeraad ah.`,
     allWordsNotes: (n) => `Erayada oo dhan way saxan yihiin, waxaana jira ${n} qoraal tajwiid ah oo la eegayo.`,
     goodEffort: (b, n) => `Dadaal wanaagsan. ${b} eray ayaa la eegayaa${n ? `, iyo ${n} qoraal tajwiid ah` : ""}.`,
-    tryOf: (k2) => ` Isku day ${k2} ee 3.`,
-    threeTries: " Waa saddex isku day, ee aan wada saxno. Dhageyso akhriska macallinka, kadibna mar kale akhri.",
+    tryOf: () => " Mar kale isku day.",
+    wordTries: (n) => ` (${n} ee 3)`,
+    threeTries: (n) => ` ${n === 1 ? "Eray" : n + " eray"} ayaad saddex jeer ku qaldantay, ee aan wada saxno. Dhageyso akhriska macallinka, kadibna mar kale akhri.`,
     reciteOnce: "Hadda mar kale akhri aayadda, adigoo fiiro gaar ah u leh erayada la calaamadeeyay.",
     reciteAgain: "Mar kale akhri",
     listenAgain: "Mar kale dhageyso",
@@ -42475,7 +42477,7 @@ var T = {
     saved: "Tababarka waa la kaydiyay",
     doneText: (n, p) => `Waxaad akhriday ${n} jeer, ${p} ka mid ah si buuxda ayay u saxnaayeen.`,
     noneRecited: "Markan aayad lama akhrin.",
-    corrected: (n) => ` Macallinku wuxuu saxay ${n} aayadood saddex isku day kadib.`,
+    corrected: (n) => ` Macallinku wuxuu ku saxay ${n} jeer, kadib markii eray saddex jeer la qaldo.`,
     doneLine: (a, b, n) => `Aayadda ${a}: ${[b ? `${b} eray oo la eegayo` : "", n ? `${n} qoraal tajwiid` : ""].filter(Boolean).join(", ")}`,
     again: "Mar kale tababar",
     legendOk: "Sax",
@@ -42519,7 +42521,7 @@ var T = {
     modeWords: "\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0641\u0642\u0637",
     modeTajweed: "\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0648\u064A\u062F",
     modeStrict: "\u062F\u0642\u064A\u0642",
-    strictHint: "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062F\u0642\u064A\u0642 \u064A\u0644\u062A\u0642\u0637 \u0623\u062E\u0637\u0627\u0621 \u0623\u0643\u062B\u0631 \u0648\u064A\u0639\u0631\u0636 \u0645\u0644\u0627\u062D\u0638\u0627\u062A \xAB\u0631\u0628\u0645\u0627\xBB\u060C \u0644\u0643\u0646\u0647 \u0642\u062F \u064A\u0646\u0628\u0651\u0647 \u0623\u062D\u064A\u0627\u0646\u064B\u0627 \u0639\u0644\u0649 \u0643\u0644\u0645\u0629 \u0635\u062D\u064A\u062D\u0629. \u0648\u0628\u0639\u062F \u062B\u0644\u0627\u062B \u0645\u062D\u0627\u0648\u0644\u0627\u062A \u062E\u0627\u0637\u0626\u0629 \u0641\u064A \u0622\u064A\u0629\u060C \u064A\u064F\u0633\u0645\u0639\u0643 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u062A\u0644\u0627\u0648\u0629 \u0627\u0644\u0645\u0639\u0644\u0651\u0645 \u0644\u062A\u0635\u062D\u064A\u062D\u0647\u0627.",
+    strictHint: "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062F\u0642\u064A\u0642 \u064A\u0644\u062A\u0642\u0637 \u0623\u062E\u0637\u0627\u0621 \u0623\u0643\u062B\u0631 \u0648\u064A\u0639\u0631\u0636 \u0645\u0644\u0627\u062D\u0638\u0627\u062A \xAB\u0631\u0628\u0645\u0627\xBB\u060C \u0644\u0643\u0646\u0647 \u0642\u062F \u064A\u0646\u0628\u0651\u0647 \u0623\u062D\u064A\u0627\u0646\u064B\u0627 \u0639\u0644\u0649 \u0643\u0644\u0645\u0629 \u0635\u062D\u064A\u062D\u0629. \u0648\u0625\u0630\u0627 \u0623\u062E\u0637\u0623\u062A \u0641\u064A \u0627\u0644\u0643\u0644\u0645\u0629 \u0646\u0641\u0633\u0647\u0627 \u062B\u0644\u0627\u062B \u0645\u0631\u0627\u062A\u060C \u064A\u064F\u0633\u0645\u0639\u0643 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u062A\u0644\u0627\u0648\u0629 \u0627\u0644\u0645\u0639\u0644\u0651\u0645 \u0644\u062A\u0635\u062D\u064A\u062D\u0647\u0627.",
     reciter: "\u0627\u0644\u0642\u0627\u0631\u0626",
     hideText: "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0622\u064A\u0629 \u0641\u064A \u062F\u0648\u0631\u064A (\u0645\u0646 \u0627\u0644\u062D\u0641\u0638)",
     handsFree: "\u0628\u062F\u0621 \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0628\u0639\u062F \u0627\u0644\u0642\u0627\u0631\u0626",
@@ -42565,8 +42567,9 @@ var T = {
     softMaybe: (n) => ` \u0642\u062F \u062A\u062D\u062A\u0627\u062C ${n} \u0643\u0644\u0645\u0629 \u0625\u0644\u0649 \u0625\u0635\u063A\u0627\u0621 \u0623\u062F\u0642.`,
     allWordsNotes: (n) => `\u0643\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0635\u062D\u064A\u062D\u0629\u060C \u0645\u0639 ${n} \u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629.`,
     goodEffort: (b, n) => `\u062C\u0647\u062F \u0637\u064A\u0628. ${b} \u0643\u0644\u0645\u0629 \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629${n ? `\u060C \u0648${n} \u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F` : ""}.`,
-    tryOf: (k2) => ` \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 ${k2} \u0645\u0646 3.`,
-    threeTries: " \u0647\u0630\u0647 \u062B\u0644\u0627\u062B \u0645\u062D\u0627\u0648\u0644\u0627\u062A\u060C \u0641\u0644\u0646\u0635\u062D\u0651\u062D\u0647\u0627 \u0645\u0639\u064B\u0627. \u0627\u0633\u062A\u0645\u0639 \u0625\u0644\u0649 \u062A\u0644\u0627\u0648\u0629 \u0627\u0644\u0645\u0639\u0644\u0651\u0645 \u062B\u0645 \u0627\u0642\u0631\u0623 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.",
+    tryOf: () => " \u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.",
+    wordTries: (n) => ` (${n} \u0645\u0646 3)`,
+    threeTries: (n) => ` \u0623\u062E\u0637\u0623\u062A \u0641\u064A ${n === 1 ? "\u0643\u0644\u0645\u0629" : n + " \u0643\u0644\u0645\u0627\u062A"} \u062B\u0644\u0627\u062B \u0645\u0631\u0627\u062A\u060C \u0641\u0644\u0646\u0635\u062D\u0651\u062D\u0647\u0627 \u0645\u0639\u064B\u0627. \u0627\u0633\u062A\u0645\u0639 \u0625\u0644\u0649 \u062A\u0644\u0627\u0648\u0629 \u0627\u0644\u0645\u0639\u0644\u0651\u0645 \u062B\u0645 \u0627\u0642\u0631\u0623 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.`,
     reciteOnce: "\u0627\u0642\u0631\u0623 \u0627\u0644\u0622\u064A\u0629 \u0627\u0644\u0622\u0646 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649 \u0645\u0639 \u0627\u0644\u0627\u0646\u062A\u0628\u0627\u0647 \u0644\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0645\u0639\u0644\u064E\u0651\u0645\u0629.",
     reciteAgain: "\u0627\u0642\u0631\u0623 \u0645\u062C\u062F\u062F\u064B\u0627",
     listenAgain: "\u0627\u0633\u062A\u0645\u0639 \u0645\u062C\u062F\u062F\u064B\u0627",
@@ -42585,7 +42588,7 @@ var T = {
     saved: "\u062D\u064F\u0641\u0638 \u0627\u0644\u062A\u062F\u0631\u064A\u0628",
     doneText: (n, p) => `\u0642\u0631\u0623\u062A ${n} \u0645\u0631\u0629\u060C \u0645\u0646\u0647\u0627 ${p} \u0635\u062D\u064A\u062D\u0629 \u062A\u0645\u0627\u0645\u064B\u0627.`,
     noneRecited: "\u0644\u0645 \u062A\u064F\u0642\u0631\u0623 \u0622\u064A\u0627\u062A \u0647\u0630\u0647 \u0627\u0644\u0645\u0631\u0629.",
-    corrected: (n) => ` \u0635\u062D\u0651\u062D \u0627\u0644\u0645\u0639\u0644\u0651\u0645 ${n} \u0622\u064A\u0629 \u0628\u0639\u062F \u062B\u0644\u0627\u062B \u0645\u062D\u0627\u0648\u0644\u0627\u062A.`,
+    corrected: (n) => ` \u0635\u062D\u0651\u062D \u0627\u0644\u0645\u0639\u0644\u0651\u0645 ${n} \u0645\u0631\u0629\u060C \u0628\u0639\u062F \u062A\u0643\u0631\u0627\u0631 \u0627\u0644\u062E\u0637\u0623 \u0641\u064A \u0643\u0644\u0645\u0629 \u062B\u0644\u0627\u062B \u0645\u0631\u0627\u062A.`,
     doneLine: (a, b, n) => `\u0627\u0644\u0622\u064A\u0629 ${a}: ${[b ? `${b} \u0643\u0644\u0645\u0629 \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629` : "", n ? `${n} \u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F` : ""].filter(Boolean).join("\u060C ")}`,
     again: "\u062A\u062F\u0631\u0651\u0628 \u0645\u062C\u062F\u062F\u064B\u0627",
     legendOk: "\u0635\u062D\u064A\u062D",
@@ -43100,7 +43103,7 @@ async function startPractice() {
   }
   await ensureTilawa();
   if (set.tfOn && set.mode !== "words" && !tilawaFailed) await ensureTf(store.get("tfkey", ""));
-  S = { ...set, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], fails: {}, corrections: 0 };
+  S = { ...set, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: {}, corrections: 0 };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
   $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : "";
@@ -43332,6 +43335,15 @@ function showResult(tr, list, maybes = [], tf2 = []) {
     }
   }
   $("memoNote").classList.add("hidden");
+  const key = (k2) => `${S.surah}:${tr.a}:${k2}`;
+  const counts = /* @__PURE__ */ new Map();
+  for (let k2 = 1; k2 <= tr.n; k2++) {
+    if (per.has(k2)) {
+      const c = (S.wordFails[key(k2)] || 0) + 1;
+      S.wordFails[key(k2)] = c;
+      counts.set(k2, c);
+    } else delete S.wordFails[key(k2)];
+  }
   const ul2 = $("notes");
   ul2.replaceChildren();
   const all = new Map(per);
@@ -43345,7 +43357,7 @@ function showResult(tr, list, maybes = [], tf2 = []) {
     ar2.dir = "rtl";
     ar2.textContent = ws[k2 - 1];
     const b = document.createElement("strong");
-    b.textContent = ` ${x.label}: `;
+    b.textContent = ` ${x.label}${x.kind !== "maybe" && counts.get(k2) ? t("wordTries", Math.min(counts.get(k2), 3)) : ""}: `;
     li.append(ar2, b, document.createTextNode(x.tip));
     ul2.append(li);
   }
@@ -43362,7 +43374,6 @@ function showResult(tr, list, maybes = [], tf2 = []) {
   const again = () => myTurn(tr.a, true);
   const softCount = [...maybe.keys()].filter((k2) => !per.has(k2)).length;
   if (perfect) {
-    delete S.fails[tr.a];
     const praise = t("praise");
     setStatus(praise[S.mine % praise.length] + (softCount ? t("softMaybe", softCount) : ""));
     setActions([[t("continue"), go2, true], [t("tryAgain"), again]]);
@@ -43372,20 +43383,19 @@ function showResult(tr, list, maybes = [], tf2 = []) {
     }
     return;
   }
-  const tries = S.fails[tr.a] = (S.fails[tr.a] || 0) + 1;
   const what = bad === 0 ? t("allWordsNotes", notes) : t("goodEffort", bad, notes);
-  if (tries >= 3) {
-    S.fails[tr.a] = 0;
+  const focus = [...counts].filter(([, c]) => c >= 3).map(([k2]) => k2).sort((x, y) => x - y);
+  if (focus.length) {
+    for (const k2 of focus) delete S.wordFails[key(k2)];
     S.corrections++;
-    const focus = [...per.keys()].sort((x, y) => x - y);
-    setStatus(what + t("threeTries"));
+    setStatus(what + t("threeTries", focus.length));
     playCorrection(tr.a, focus, () => {
       setStatus(t("reciteOnce"));
       setActions([[t("reciteAgain"), again, true], [t("listenAgain"), () => playCorrection(tr.a, focus)], [t("continue"), go2]]);
     });
     return;
   }
-  setStatus(what + t("tryOf", tries + 1));
+  setStatus(what + t("tryOf"));
   setActions([[t("tryAgain"), again, true], [t("continue"), go2]]);
 }
 function playCorrection(a, focus, after) {

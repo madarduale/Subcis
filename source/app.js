@@ -167,7 +167,7 @@ async function startPractice() {
   try { prepared = prepareMicrophone(); } catch { prepared = null; } // ask for the microphone while the tap is fresh
   await ensureTilawa();
   if (set.tfOn && set.mode !== "words" && !tilawaFailed) await ensureTf(store.get("tfkey", ""));
-  S = { ...set, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], fails: {}, corrections: 0 };
+  S = { ...set, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: {}, corrections: 0 };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
   $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : "";
@@ -331,13 +331,20 @@ function showResult(tr, list, maybes = [], tf = []) {
     else { el.classList.add("note"); notes++; }
   }
   $("memoNote").classList.add("hidden");
+  // Count mistakes for each word on its own. A word said right starts its count again.
+  const key = (k) => `${S.surah}:${tr.a}:${k}`;
+  const counts = new Map();
+  for (let k = 1; k <= tr.n; k++) {
+    if (per.has(k)) { const c = (S.wordFails[key(k)] || 0) + 1; S.wordFails[key(k)] = c; counts.set(k, c); }
+    else delete S.wordFails[key(k)];
+  }
   const ul = $("notes"); ul.replaceChildren();
   const all = new Map(per);
   for (const [k, arr] of maybe) all.set(k, [...(all.get(k) || []), ...arr]);
   for (const [k, arr] of [...all.entries()].sort((a, b) => a[0] - b[0])) for (const x of arr) {
     const li = document.createElement("li"); li.className = x.kind === "bad" ? "bad" : x.kind === "maybe" ? "maybe" : "";
     const ar = document.createElement("span"); ar.className = "ar"; ar.lang = "ar"; ar.dir = "rtl"; ar.textContent = ws[k - 1];
-    const b = document.createElement("strong"); b.textContent = ` ${x.label}: `;
+    const b = document.createElement("strong"); b.textContent = ` ${x.label}${x.kind !== "maybe" && counts.get(k) ? t("wordTries", Math.min(counts.get(k), 3)) : ""}: `;
     li.append(ar, b, document.createTextNode(x.tip)); ul.append(li);
   }
   S.mine++; S.notes += notes; bumpStreak();
@@ -348,26 +355,25 @@ function showResult(tr, list, maybes = [], tf = []) {
   const again = () => myTurn(tr.a, true);
   const softCount = [...maybe.keys()].filter((k) => !per.has(k)).length;
   if (perfect) {
-    delete S.fails[tr.a];
     const praise = t("praise");
     setStatus(praise[S.mine % praise.length] + (softCount ? t("softMaybe", softCount) : ""));
     setActions([[t("continue"), go, true], [t("tryAgain"), again]]);
     if (S.handsFree && !softCount) { const id = setTimeout(go, 1800); $("actions").addEventListener("click", () => clearTimeout(id), { once: true, capture: true }); }
     return;
   }
-  const tries = (S.fails[tr.a] = (S.fails[tr.a] || 0) + 1);
   const what = bad === 0 ? t("allWordsNotes", notes) : t("goodEffort", bad, notes);
-  if (tries >= 3) {
-    S.fails[tr.a] = 0; S.corrections++;
-    const focus = [...per.keys()].sort((x, y) => x - y);
-    setStatus(what + t("threeTries"));
+  const focus = [...counts].filter(([, c]) => c >= 3).map(([k]) => k).sort((x, y) => x - y);
+  if (focus.length) {
+    for (const k of focus) delete S.wordFails[key(k)];
+    S.corrections++;
+    setStatus(what + t("threeTries", focus.length));
     playCorrection(tr.a, focus, () => {
       setStatus(t("reciteOnce"));
       setActions([[t("reciteAgain"), again, true], [t("listenAgain"), () => playCorrection(tr.a, focus)], [t("continue"), go]]);
     });
     return;
   }
-  setStatus(what + t("tryOf", tries + 1));
+  setStatus(what + t("tryOf"));
   setActions([[t("tryAgain"), again, true], [t("continue"), go]]);
 }
 
