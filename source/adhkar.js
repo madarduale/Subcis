@@ -2,6 +2,7 @@
 // or that listens and counts as you say the dhikr aloud (Chrome's Arabic speech recognition).
 // Texts and counts come from the open "azkar" dataset (Hisn al-Muslim), shown as they are.
 import PICKS from "./picks.json";
+import QREFS from "./quran-refs.json"; // Quran passages among the adhkar: { item id: [[surah, from, to]] }
 
 const MORNING = "أذكار الصباح", EVENING = "أذكار المساء";
 
@@ -79,7 +80,7 @@ export function chaptersFor(name, chapters) {
   return out;
 }
 // Best recording for each of our items, or nothing when no item there is close enough.
-export function matchAudio(items, hisnItems) {
+export function matchAudio(items, hisnItems, strict = false) {
   const theirs = hisnItems.map((h) => ({ w: wordsOf(h.ARABIC_TEXT || ""), a: https(h.AUDIO) })).filter((h) => h.a);
   const out = {}, claimed = new Set(), loose = [];
   // First the close matches. A recording that closely fits one of our items is not lent to another item
@@ -87,12 +88,12 @@ export function matchAudio(items, hisnItems) {
   for (const it of items) {
     const w = wordsOf(it.t); let best = 0, url = null;
     for (const h of theirs) { const s = matchScore(w, h.w); if (s > best) { best = s; url = h.a; } }
-    if (best > 1) { out[it.id] = url; claimed.add(url); } else if (best > 0) loose.push([it, w]);
+    if (best > 1) { out[it.id] = url; claimed.add(url); } else if (best > 0 && !(strict && (w.length < 6 || best < 0.85 * 0.9))) loose.push([it, w]);
   }
   for (const [it, w] of loose) {
     let best = 0, url = null;
     for (const h of theirs) { if (claimed.has(h.a)) continue; const s = matchScore(w, h.w); if (s > best) { best = s; url = h.a; } }
-    if (best > 0) out[it.id] = url;
+    if (best > (strict ? 0.85 * 0.9 : 0)) out[it.id] = url;
   }
   return out;
 }
@@ -139,19 +140,41 @@ export function initAdhkar({ $, t, store, show }) {
     } catch (e) { console.warn("hisnmuslim chapters", e); chaptersFailed = true; }
     return chapters;
   }
+  // One chapter's items, kept on the phone (only the text and the recording link).
+  async function chapterItems(x) {
+    let j = store.get("hisn:" + x.ID, null);
+    if (!j) {
+      const r = await fetch(HISN + x.ID + ".json"); j = Object.values((await r.json()) || {})[0];
+      if (!Array.isArray(j)) throw new Error("unexpected chapter");
+      j = j.map((h) => ({ ARABIC_TEXT: h.ARABIC_TEXT, AUDIO: h.AUDIO })); store.set("hisn:" + x.ID, j);
+    }
+    return j;
+  }
   async function loadAudio(c) {
+    // Quran passages play from EveryAyah, ayah by ayah, in the reciter chosen for Quran practice.
+    const rc = store.get("settings", {}).reciter || "Alafasy_128kbps";
+    for (const it of c.items) {
+      const r = QREFS[it.id]; if (!r || audioFor[it.id]) continue;
+      const list = []; for (const [s, a, e] of r) for (let k = a; k <= e; k++) list.push(`https://everyayah.com/data/${rc}/${String(s).padStart(3, "0")}${String(k).padStart(3, "0")}.mp3`);
+      audioFor[it.id] = { list };
+    }
     const ch = await loadChapters();
     if (!ch) return false;
-    const list = chaptersFor(c.name, ch); if (!list.length) return true;
+    const list = chaptersFor(c.name, ch);
     let items = [];
-    for (const x of list) {
-      try {
-        let j = store.get("hisn:" + x.ID, null);
-        if (!j) { const r = await fetch(HISN + x.ID + ".json"); j = Object.values((await r.json()) || {})[0]; if (!Array.isArray(j)) throw new Error("unexpected chapter"); store.set("hisn:" + x.ID, j); }
-        items = items.concat(j);
-      } catch (e) { console.warn("hisnmuslim chapter", x.ID, e); }
+    for (const x of list) { try { items = items.concat(await chapterItems(x)); } catch (e) { console.warn("hisnmuslim chapter", x.ID, e); } }
+    const found = matchAudio(c.items, items);
+    Object.assign(audioFor, found);
+    // Nothing found in its own chapter: look through every chapter of Hisn al-Muslim (once; kept on the phone).
+    const missing = c.items.filter((it) => !audioFor[it.id]);
+    if (!Object.keys(found).length && missing.length) {
+      if (cat === c) $("azAudioNote").textContent = t("azAudioSearchAll");
+      const all = [], queue = [...ch];
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (queue.length) { const x = queue.shift(); try { const got = await chapterItems(x); all.push(...got); } catch (e) { console.warn("hisnmuslim chapter", x.ID, e); } }
+      }));
+      Object.assign(audioFor, matchAudio(missing, all, true));
     }
-    Object.assign(audioFor, matchAudio(c.items, items));
     return true;
   }
   function openCat(i) {
@@ -161,11 +184,16 @@ export function initAdhkar({ $, t, store, show }) {
     loadAudio(c).then((ok) => {
       if (cat !== c) return;
       const found = c.items.filter((it) => audioFor[it.id]).length;
-      $("azAudioNote").textContent = !ok ? t("azAudioFail") : found < c.items.length ? t("azAudioSome", found, c.items.length) : "";
+      $("azAudioNote").textContent = !ok && !found ? t("azAudioFail") : found < c.items.length ? t("azAudioSome", found, c.items.length) : "";
       renderItem();
     });
   }
-  function openFree(text) { cat = { name: t("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] }; idx = 0; $("azAudioNote").textContent = ""; renderItem(); }
+  function openFree(text) {
+    cat = { name: t("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] }; idx = 0;
+    // No recording exists for a lone tasbih, so the phone's own Arabic voice says it.
+    if (TTS) audioFor["free:" + text] = { tts: text };
+    $("azAudioNote").textContent = TTS ? t("azTtsNote") : ""; renderItem();
+  }
   function firstUndone() { const d = day(); const i = cat.items.findIndex((it) => (d.counts[it.id] || 0) < target(it)); return i < 0 ? 0 : i; }
 
   function renderItem() {
@@ -183,7 +211,7 @@ export function initAdhkar({ $, t, store, show }) {
     $("azHeard").textContent = "";
     const snd = withSound() && !!audioFor[it.id] && !editing;
     $("azPlay").classList.toggle("hidden", !snd);
-    $("azCutBtn").classList.toggle("hidden", !snd);
+    $("azCutBtn").classList.toggle("hidden", !snd || typeof audioFor[it.id] !== "string"); // only a single recording can be cut
     $("azCutBtn").textContent = t(trimOf(it.id) ? "azCutEdit" : "azCut");
     $("azSndOn").checked = withSound(); $("azSndOff").checked = !withSound();
     $("azAutoBox").classList.toggle("hidden", withSound() && !!audioFor[it.id]);
@@ -229,14 +257,32 @@ export function initAdhkar({ $, t, store, show }) {
     if (e == null) return;
     endTimer = setInterval(() => { if (player.currentTime >= e) { clearInterval(endTimer); try { player.pause(); } catch {} done(); } }, 60);
   }
+  // A dhikr's sound is one recording (a link), several ayah files played in turn ({ list }), or the phone's voice ({ tts }).
+  let piece = null;
   function playOnce() {
-    const it = cat.items[idx], url = audioFor[it.id];
-    if (!url) { stopPlaying(); return; }
+    const it = cat.items[idx], src = audioFor[it.id];
+    if (!src) { stopPlaying(); return; }
+    if (src.tts) { piece = null; return speak(src.tts); }
+    const one = typeof src === "string";
+    piece = { list: one ? [src] : src.list, k: 0 };
+    playFile(piece.list[0], one ? trimOf(it.id) : null);
+  }
+  function playFile(url, tr) {
     if (player.src !== url) player.src = url;
-    const tr = trimOf(it.id);
     seekTo(tr ? tr.s : 0);
     player.play().catch(() => { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); });
     watchEnd(tr ? tr.e : null, onPieceEnd);
+  }
+  const TTS = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  function speak(text) {
+    try {
+      TTS.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "ar-SA"; u.rate = 0.85;
+      const v = (TTS.getVoices?.() || []).find((x) => /^ar/i.test(x.lang)); if (v) u.voice = v;
+      u.onend = () => { if (playing) setTimeout(onPieceEnd, 300); };
+      u.onerror = (e) => { if (playing && e.error !== "interrupted" && e.error !== "canceled") { stopPlaying(); $("azAudioNote").textContent = t("azTtsFail"); } };
+      TTS.speak(u);
+    } catch { stopPlaying(); $("azAudioNote").textContent = t("azTtsFail"); }
   }
   function onPieceEnd() {
     if (!playing || !cat) return;
@@ -254,7 +300,11 @@ export function initAdhkar({ $, t, store, show }) {
       renderItem(); playOnce();
     }, 800);
   }
-  player.addEventListener?.("ended", () => { if (editing) return; clearInterval(endTimer); onPieceEnd(); });
+  player.addEventListener?.("ended", () => {
+    if (editing) return; clearInterval(endTimer);
+    if (playing && piece && piece.k < piece.list.length - 1) { piece.k++; playFile(piece.list[piece.k], null); return; } // next ayah
+    onPieceEnd();
+  });
   player.addEventListener?.("error", () => { if (playing || editing) { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); } });
 
   // ---- automatic counting: one count every few seconds, at the learner's own pace ----
@@ -322,7 +372,7 @@ export function initAdhkar({ $, t, store, show }) {
     }
     playing = true; renderItem(); playOnce();
   }
-  function stopPlaying() { playing = false; clearInterval(endTimer); try { player.pause(); } catch {} if (cat) renderItem(); }
+  function stopPlaying() { playing = false; piece = null; clearInterval(endTimer); try { player.pause(); } catch {} try { TTS?.cancel(); } catch {} if (cat) renderItem(); }
 
   // ---- listening ----
   function startListening() {

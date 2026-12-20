@@ -19,6 +19,9 @@ checks it, then a reciter recites the next ayah.
   Recordings: when the adhkar open, the browser loads hisnmuslim.com's chapter lists and matches each dhikr to its
   recording by its words; "Play the recording and count" plays it and counts each play. Learners can cut a recording
   (start and end points, kept on their phone) so only the dhikr itself plays, and choose counting with or without sound.
+  Quran passages among the adhkar (like the ruqyah from the Quran) play from EveryAyah, ayah by ayah; the ayahs were
+  found from the text by `source/tools/quran-refs.mjs`. When a list's own chapter has no recordings, the app looks
+  through every chapter of Hisn al-Muslim. The tasbih counter speaks with the phone's Arabic text-to-speech voice.
   Without sound, "Count automatically" counts by itself at a pace the learner sets for each dhikr, then moves on.
 - **Similar verses (mutashabihat):** groups of ayahs in different surahs that share 4 or more words in a row, found
   from the Quran text by `source/tools/similar.mjs` (`similar.json`). Study each group with the shared words marked,

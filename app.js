@@ -42286,6 +42286,9 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    azAudioSearchAll: "Looking through all of Hisn al-Muslim for these recordings\u2026",
+    azTtsNote: "With sound, your phone's Arabic voice says it, since there's no recording of a single tasbih.",
+    azTtsFail: "Your phone's voice couldn't speak Arabic. In Android settings, add Arabic to the text-to-speech voices.",
     azAudioSome: (f, n) => f ? `Recordings were found for ${f} of the ${n} here. The others can be counted by tapping, by voice or automatically.` : "No recordings were found for this list. You can count by tapping, by voice or automatically.",
     tabSimilar: "Similar verses",
     simTitle: "Similar verses (mutashabihat)",
@@ -42497,6 +42500,9 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    azAudioSearchAll: "Duubisyadan ayaa laga raadinayaa Xisnul Muslim oo dhan\u2026",
+    azTtsNote: "Codka, taleefankaaga codkiisa Carabiga ayaa yidhaahda, maadaama tasbiix keligiis duubis loo hayn.",
+    azTtsFail: "Codka taleefankaagu Carabi kuma hadli karo. Dejinta Android, ku dar Carabi codadka qoraal-ilaa-hadal.",
     azAudioSome: (f, n) => f ? `Duubisyo ayaa loo helay ${f} ka mid ah ${n}-da halkan. Kuwa kale taabasho, cod ama si toos ah ayaa lagu tirin karaa.` : "Liiskan duubis looma helin. Taabasho, cod ama si toos ah ayaad ku tirin kartaa.",
     tabSimilar: "Aayadaha isku eg",
     simTitle: "Aayadaha isku eg (mutashaabihaat)",
@@ -42708,6 +42714,9 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    azAudioSearchAll: "\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0647\u0630\u0647 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0641\u064A \u062D\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645 \u0643\u0644\u0647\u2026",
+    azTtsNote: "\u0645\u0639 \u0627\u0644\u0635\u0648\u062A \u064A\u0642\u0631\u0624\u0647 \u0635\u0648\u062A \u0647\u0627\u062A\u0641\u0643 \u0627\u0644\u0639\u0631\u0628\u064A\u060C \u0625\u0630 \u0644\u0627 \u064A\u0648\u062C\u062F \u062A\u0633\u062C\u064A\u0644 \u0644\u062A\u0633\u0628\u064A\u062D\u0629 \u0645\u0641\u0631\u062F\u0629.",
+    azTtsFail: "\u062A\u0639\u0630\u0651\u0631 \u0639\u0644\u0649 \u0635\u0648\u062A \u0647\u0627\u062A\u0641\u0643 \u0646\u0637\u0642 \u0627\u0644\u0639\u0631\u0628\u064A\u0629. \u0623\u0636\u0641 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0625\u0644\u0649 \u0623\u0635\u0648\u0627\u062A \u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0646\u0635 \u0625\u0644\u0649 \u0643\u0644\u0627\u0645 \u0641\u064A \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0623\u0646\u062F\u0631\u0648\u064A\u062F.",
     azAudioSome: (f, n) => f ? `\u0648\u064F\u062C\u062F\u062A \u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0644\u0640 ${f} \u0645\u0646 ${n} \u0647\u0646\u0627. \u0648\u064A\u0645\u0643\u0646 \u0639\u062F\u0651 \u0627\u0644\u0628\u0627\u0642\u064A \u0628\u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0628\u0627\u0644\u0635\u0648\u062A \u0623\u0648 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627.` : "\u0644\u0645 \u062A\u0648\u062C\u062F \u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0644\u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629. \u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0639\u062F\u0651 \u0628\u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0628\u0627\u0644\u0635\u0648\u062A \u0623\u0648 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627.",
     tabSimilar: "\u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0627\u062A",
     simTitle: "\u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0627\u062A",
@@ -43214,6 +43223,9 @@ function viterbi(head, states) {
 // src/picks.json
 var picks_default = ["\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0627\u0644\u0644\u0651\u064E\u0647\u0650", "\u0627\u0644\u0652\u062D\u064E\u0645\u0652\u062F\u064F \u0644\u0650\u0644\u0651\u064E\u0647\u0650", "\u0627\u0644\u0644\u0651\u064E\u0647\u064F \u0623\u064E\u0643\u0652\u0628\u064E\u0631\u064F", "\u0644\u0627\u064E \u0625\u0650\u0644\u064E\u0647\u064E \u0625\u0650\u0644\u0627\u0651\u064E \u0627\u0644\u0644\u0651\u064E\u0647\u064F", "\u0623\u0633\u0652\u062A\u064E\u063A\u0652\u0641\u0650\u0631\u064F \u0627\u0644\u0644\u0647\u064E \u0648\u064E\u0623\u062A\u064F\u0648\u0628\u064F \u0625\u0644\u064E\u064A\u0652\u0647\u0650", "\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0627\u0644\u0644\u064E\u0651\u0647\u0650 \u0648\u064E\u0628\u0650\u062D\u064E\u0645\u0652\u062F\u0650\u0647\u0650", "\u0644\u0627\u064E \u062D\u064E\u0648\u0652\u0644\u064E \u0648\u064E\u0644\u0627\u064E \u0642\u064F\u0648\u0651\u064E\u0629\u064E \u0625\u0650\u0644\u0627\u0651\u064E \u0628\u0650\u0627\u0644\u0644\u0651\u064E\u0647\u0650", "\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0627\u0644\u0644\u064E\u0651\u0647\u0650 \u0627\u0644\u0652\u0639\u064E\u0638\u0650\u064A\u0645\u0650"];
 
+// src/quran-refs.json
+var quran_refs_default = { "171": [[2, 285, 286]], "181": [[2, 284, 286]], "207": [[2, 255, 255]], "311": [[2, 255, 255]], "1001": [[113, 1, 5]], "1162": [[112, 1, 4]], "1172": [[2, 255, 255]], "1490": [[9, 129, 129]], "1522": [[112, 1, 4]], "1932": [[109, 1, 6]], "2068": [[2, 285, 286]], "2406": [[2, 255, 255]], "2445": [[1, 1, 7]], "2597": [[114, 1, 6]], "2637": [[112, 1, 4]], "2673": [[9, 129, 129]], "2680": [[113, 1, 5]], "2716": [[2, 1, 5]], "2887": [[114, 1, 6]], "3102": [[2, 255, 255]], "3567": [[113, 1, 5]], "3612": [[114, 1, 6]], "3787": [[3, 190, 200]] };
+
 // src/adhkar.js
 var MORNING = "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062D";
 var EVENING = "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621";
@@ -43308,7 +43320,7 @@ function chaptersFor(name2, chapters) {
   }
   return out;
 }
-function matchAudio(items, hisnItems) {
+function matchAudio(items, hisnItems, strict = false) {
   const theirs = hisnItems.map((h) => ({ w: wordsOf(h.ARABIC_TEXT || ""), a: https(h.AUDIO) })).filter((h) => h.a);
   const out = {}, claimed = /* @__PURE__ */ new Set(), loose = [];
   for (const it2 of items) {
@@ -43324,7 +43336,7 @@ function matchAudio(items, hisnItems) {
     if (best > 1) {
       out[it2.id] = url;
       claimed.add(url);
-    } else if (best > 0) loose.push([it2, w]);
+    } else if (best > 0 && !(strict && (w.length < 6 || best < 0.85 * 0.9))) loose.push([it2, w]);
   }
   for (const [it2, w] of loose) {
     let best = 0, url = null;
@@ -43336,7 +43348,7 @@ function matchAudio(items, hisnItems) {
         url = h.a;
       }
     }
-    if (best > 0) out[it2.id] = url;
+    if (best > (strict ? 0.85 * 0.9 : 0)) out[it2.id] = url;
   }
   return out;
 }
@@ -43408,27 +43420,56 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     }
     return chapters;
   }
+  async function chapterItems(x) {
+    let j = store2.get("hisn:" + x.ID, null);
+    if (!j) {
+      const r = await fetch(HISN + x.ID + ".json");
+      j = Object.values(await r.json() || {})[0];
+      if (!Array.isArray(j)) throw new Error("unexpected chapter");
+      j = j.map((h) => ({ ARABIC_TEXT: h.ARABIC_TEXT, AUDIO: h.AUDIO }));
+      store2.set("hisn:" + x.ID, j);
+    }
+    return j;
+  }
   async function loadAudio(c) {
+    const rc2 = store2.get("settings", {}).reciter || "Alafasy_128kbps";
+    for (const it2 of c.items) {
+      const r = quran_refs_default[it2.id];
+      if (!r || audioFor[it2.id]) continue;
+      const list2 = [];
+      for (const [s, a, e] of r) for (let k2 = a; k2 <= e; k2++) list2.push(`https://everyayah.com/data/${rc2}/${String(s).padStart(3, "0")}${String(k2).padStart(3, "0")}.mp3`);
+      audioFor[it2.id] = { list: list2 };
+    }
     const ch2 = await loadChapters();
     if (!ch2) return false;
     const list = chaptersFor(c.name, ch2);
-    if (!list.length) return true;
     let items = [];
     for (const x of list) {
       try {
-        let j = store2.get("hisn:" + x.ID, null);
-        if (!j) {
-          const r = await fetch(HISN + x.ID + ".json");
-          j = Object.values(await r.json() || {})[0];
-          if (!Array.isArray(j)) throw new Error("unexpected chapter");
-          store2.set("hisn:" + x.ID, j);
-        }
-        items = items.concat(j);
+        items = items.concat(await chapterItems(x));
       } catch (e) {
         console.warn("hisnmuslim chapter", x.ID, e);
       }
     }
-    Object.assign(audioFor, matchAudio(c.items, items));
+    const found = matchAudio(c.items, items);
+    Object.assign(audioFor, found);
+    const missing = c.items.filter((it2) => !audioFor[it2.id]);
+    if (!Object.keys(found).length && missing.length) {
+      if (cat === c) $4("azAudioNote").textContent = t2("azAudioSearchAll");
+      const all = [], queue = [...ch2];
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (queue.length) {
+          const x = queue.shift();
+          try {
+            const got = await chapterItems(x);
+            all.push(...got);
+          } catch (e) {
+            console.warn("hisnmuslim chapter", x.ID, e);
+          }
+        }
+      }));
+      Object.assign(audioFor, matchAudio(missing, all, true));
+    }
     return true;
   }
   function openCat(i) {
@@ -43440,14 +43481,15 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     loadAudio(c).then((ok) => {
       if (cat !== c) return;
       const found = c.items.filter((it2) => audioFor[it2.id]).length;
-      $4("azAudioNote").textContent = !ok ? t2("azAudioFail") : found < c.items.length ? t2("azAudioSome", found, c.items.length) : "";
+      $4("azAudioNote").textContent = !ok && !found ? t2("azAudioFail") : found < c.items.length ? t2("azAudioSome", found, c.items.length) : "";
       renderItem();
     });
   }
   function openFree(text) {
     cat = { name: t2("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] };
     idx = 0;
-    $4("azAudioNote").textContent = "";
+    if (TTS) audioFor["free:" + text] = { tts: text };
+    $4("azAudioNote").textContent = TTS ? t2("azTtsNote") : "";
     renderItem();
   }
   function firstUndone() {
@@ -43472,7 +43514,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     $4("azHeard").textContent = "";
     const snd = withSound() && !!audioFor[it2.id] && !editing;
     $4("azPlay").classList.toggle("hidden", !snd);
-    $4("azCutBtn").classList.toggle("hidden", !snd);
+    $4("azCutBtn").classList.toggle("hidden", !snd || typeof audioFor[it2.id] !== "string");
     $4("azCutBtn").textContent = t2(trimOf(it2.id) ? "azCutEdit" : "azCut");
     $4("azSndOn").checked = withSound();
     $4("azSndOff").checked = !withSound();
@@ -43537,20 +43579,53 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       }
     }, 60);
   }
+  let piece = null;
   function playOnce() {
-    const it2 = cat.items[idx], url = audioFor[it2.id];
-    if (!url) {
+    const it2 = cat.items[idx], src = audioFor[it2.id];
+    if (!src) {
       stopPlaying();
       return;
     }
+    if (src.tts) {
+      piece = null;
+      return speak(src.tts);
+    }
+    const one = typeof src === "string";
+    piece = { list: one ? [src] : src.list, k: 0 };
+    playFile(piece.list[0], one ? trimOf(it2.id) : null);
+  }
+  function playFile(url, tr) {
     if (player.src !== url) player.src = url;
-    const tr = trimOf(it2.id);
     seekTo(tr ? tr.s : 0);
     player.play().catch(() => {
       stopPlaying();
       $4("azAudioNote").textContent = t2("azPlayFail");
     });
     watchEnd(tr ? tr.e : null, onPieceEnd);
+  }
+  const TTS = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  function speak(text) {
+    try {
+      TTS.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA";
+      u.rate = 0.85;
+      const v = (TTS.getVoices?.() || []).find((x) => /^ar/i.test(x.lang));
+      if (v) u.voice = v;
+      u.onend = () => {
+        if (playing) setTimeout(onPieceEnd, 300);
+      };
+      u.onerror = (e) => {
+        if (playing && e.error !== "interrupted" && e.error !== "canceled") {
+          stopPlaying();
+          $4("azAudioNote").textContent = t2("azTtsFail");
+        }
+      };
+      TTS.speak(u);
+    } catch {
+      stopPlaying();
+      $4("azAudioNote").textContent = t2("azTtsFail");
+    }
   }
   function onPieceEnd() {
     if (!playing || !cat) return;
@@ -43577,6 +43652,11 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   player.addEventListener?.("ended", () => {
     if (editing) return;
     clearInterval(endTimer);
+    if (playing && piece && piece.k < piece.list.length - 1) {
+      piece.k++;
+      playFile(piece.list[piece.k], null);
+      return;
+    }
     onPieceEnd();
   });
   player.addEventListener?.("error", () => {
@@ -43728,9 +43808,14 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   }
   function stopPlaying() {
     playing = false;
+    piece = null;
     clearInterval(endTimer);
     try {
       player.pause();
+    } catch {
+    }
+    try {
+      TTS?.cancel();
     } catch {
     }
     if (cat) renderItem();

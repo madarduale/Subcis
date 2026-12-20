@@ -3,6 +3,7 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    azAudioSearchAll: "Looking through all of Hisn al-Muslim for these recordings…", azTtsNote: "With sound, your phone's Arabic voice says it, since there's no recording of a single tasbih.", azTtsFail: "Your phone's voice couldn't speak Arabic. In Android settings, add Arabic to the text-to-speech voices.",
     azAudioSome: (f, n) => (f ? `Recordings were found for ${f} of the ${n} here. The others can be counted by tapping, by voice or automatically.` : "No recordings were found for this list. You can count by tapping, by voice or automatically."),
     tabSimilar: "Similar verses", simTitle: "Similar verses (mutashabihat)",
     simIntro: "Ayahs that share words but begin or end differently, where memorizers often mix them up.",
@@ -114,6 +115,7 @@ const T = {
   },
 
   so: {
+    azAudioSearchAll: "Duubisyadan ayaa laga raadinayaa Xisnul Muslim oo dhan…", azTtsNote: "Codka, taleefankaaga codkiisa Carabiga ayaa yidhaahda, maadaama tasbiix keligiis duubis loo hayn.", azTtsFail: "Codka taleefankaagu Carabi kuma hadli karo. Dejinta Android, ku dar Carabi codadka qoraal-ilaa-hadal.",
     azAudioSome: (f, n) => (f ? `Duubisyo ayaa loo helay ${f} ka mid ah ${n}-da halkan. Kuwa kale taabasho, cod ama si toos ah ayaa lagu tirin karaa.` : "Liiskan duubis looma helin. Taabasho, cod ama si toos ah ayaad ku tirin kartaa."),
     tabSimilar: "Aayadaha isku eg", simTitle: "Aayadaha isku eg (mutashaabihaat)",
     simIntro: "Aayado ereyo wadaaga laakiin si kale u bilaabma ama u dhammaada, oo xaafidiintu inta badan isku qasaan.",
@@ -225,6 +227,7 @@ const T = {
   },
 
   ar: {
+    azAudioSearchAll: "جارٍ البحث عن هذه التسجيلات في حصن المسلم كله…", azTtsNote: "مع الصوت يقرؤه صوت هاتفك العربي، إذ لا يوجد تسجيل لتسبيحة مفردة.", azTtsFail: "تعذّر على صوت هاتفك نطق العربية. أضف العربية إلى أصوات تحويل النص إلى كلام في إعدادات أندرويد.",
     azAudioSome: (f, n) => (f ? `وُجدت تسجيلات لـ ${f} من ${n} هنا. ويمكن عدّ الباقي بالضغط أو بالصوت أو تلقائيًا.` : "لم توجد تسجيلات لهذه القائمة. يمكنك العدّ بالضغط أو بالصوت أو تلقائيًا."),
     tabSimilar: "المتشابهات", simTitle: "الآيات المتشابهات",
     simIntro: "آيات تشترك في ألفاظ وتختلف في بدايتها أو نهايتها، وكثيرًا ما يخلط بينها الحفاظ.",
