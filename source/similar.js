@@ -76,8 +76,8 @@ export function initSimilar({ $, t, store, show, getQuran, getSurahs, surahName,
     const c = document.createElement("article"); c.className = "simCard";
     const h = document.createElement("div"); h.className = "simHead";
     const r = document.createElement("b"); r.textContent = ref(s, a);
-    const listen = document.createElement("button"); listen.textContent = t("simListen"); listen.addEventListener("click", () => playAyah(s, a));
-    const recite = document.createElement("button"); recite.textContent = t("simRecite");
+    const listen = document.createElement("button"); listen.className = "ic ic-headphones"; listen.textContent = t("simListen"); listen.addEventListener("click", () => playAyah(s, a));
+    const recite = document.createElement("button"); recite.className = "ic ic-mic"; recite.textContent = t("simRecite");
     recite.addEventListener("click", () => { close(); const c2 = getSurahs()[s - 1].c; practice(s, Math.max(1, a - 1), Math.min(c2, a + 1)); });
     h.append(r, listen, recite);
     c.append(h, ayahLine(s, a, i, n));

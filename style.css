@@ -211,7 +211,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;letter-spacing:.5p
 main{padding-top:18px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
 .panel>h2{display:flex;align-items:center;gap:10px}
-.panel>h2::before{content:"";width:20px;height:20px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%2523c8963a'%3E%3Crect x='18' y='18' width='64' height='64'/%3E%3Crect x='18' y='18' width='64' height='64' transform='rotate%2845 50 50%29'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.panel>h2::before{content:"";width:20px;height:20px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23c8963a'%3E%3Crect x='18' y='18' width='64' height='64'/%3E%3Crect x='18' y='18' width='64' height='64' transform='rotate%2845 50 50%29'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 h3{color:var(--green2)}
 label{color:var(--ink)}
 select,input[type=number],input[type=password],#azSearch,#azCats{border-radius:14px;background:var(--panel2);transition:border-color .2s,box-shadow .2s}
@@ -236,7 +236,7 @@ button:disabled{opacity:.5}
 .turn::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulseDot 1.4s ease-in-out infinite}
 .turn.app{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold2)}
 .card{position:relative;background:radial-gradient(120% 90% at 50% 0%,var(--panel) 40%,var(--panel2));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));box-shadow:var(--shadow),inset 0 0 0 6px var(--panel),inset 0 0 0 7px color-mix(in srgb,var(--gold) 35%,transparent);border-radius:24px;transition:border-color .3s,box-shadow .3s}
-.card::before,.card::after{content:"";position:absolute;width:22px;height:22px;top:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%2523c8963a'%3E%3Crect x='18' y='18' width='64' height='64'/%3E%3Crect x='18' y='18' width='64' height='64' transform='rotate%2845 50 50%29'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.55}
+.card::before,.card::after{content:"";position:absolute;width:22px;height:22px;top:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23c8963a'%3E%3Crect x='18' y='18' width='64' height='64'/%3E%3Crect x='18' y='18' width='64' height='64' transform='rotate%2845 50 50%29'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.55}
 .card::before{left:14px}.card::after{right:14px}
 .card.app{box-shadow:var(--shadow),inset 0 0 0 6px var(--panel),inset 0 0 0 7px var(--gold)}
 .ref{letter-spacing:.3px}

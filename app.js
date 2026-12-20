@@ -44257,9 +44257,11 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
     const r = document.createElement("b");
     r.textContent = ref(s, a);
     const listen3 = document.createElement("button");
+    listen3.className = "ic ic-headphones";
     listen3.textContent = t2("simListen");
     listen3.addEventListener("click", () => playAyah(s, a));
     const recite = document.createElement("button");
+    recite.className = "ic ic-mic";
     recite.textContent = t2("simRecite");
     recite.addEventListener("click", () => {
       close();
