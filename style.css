@@ -97,3 +97,5 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .foot{max-width:640px;margin:8px auto 24px;padding:0 16px;color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+.endBtns{display:grid;gap:10px;margin-top:8px}
+.endBtns .big{margin-top:0}

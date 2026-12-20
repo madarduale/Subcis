@@ -42370,6 +42370,9 @@ var T = {
     doneLine: (a, b, n) => `Ayah ${a}: ${[b ? `${b} word${b === 1 ? "" : "s"} to look at` : "", n ? `${n} tajweed note${n === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ")}`,
     again: "Practise again",
     swap: "Second round: swap the ayahs",
+    home: "Home",
+    pickSurah: "Select another surah",
+    nextSurah: (n) => `Next surah: ${n}`,
     swapHint: "Now you recite the ayahs the reciter read, and the reciter recites the ones you read.",
     round1Done: "Round 1 complete, MashaAllah",
     round2: (n) => ` \xB7 round ${n}`,
@@ -42485,6 +42488,9 @@ var T = {
     doneLine: (a, b, n) => `Aayadda ${a}: ${[b ? `${b} eray oo la eegayo` : "", n ? `${n} qoraal tajwiid` : ""].filter(Boolean).join(", ")}`,
     again: "Mar kale tababar",
     swap: "Wareegga labaad: kala beddel aayadaha",
+    home: "Bogga hore",
+    pickSurah: "Dooro suurad kale",
+    nextSurah: (n) => `Suuradda xigta: ${n}`,
     swapHint: "Hadda adigu akhri aayadihii qaarigu akhriyay, qaariguna wuxuu akhrinayaa kuwii aad akhriday.",
     round1Done: "Wareegga 1aad wuu dhammaaday, MaashaAllah",
     round2: (n) => ` \xB7 wareegga ${n}`,
@@ -42600,6 +42606,9 @@ var T = {
     doneLine: (a, b, n) => `\u0627\u0644\u0622\u064A\u0629 ${a}: ${[b ? `${b} \u0643\u0644\u0645\u0629 \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629` : "", n ? `${n} \u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F` : ""].filter(Boolean).join("\u060C ")}`,
     again: "\u062A\u062F\u0631\u0651\u0628 \u0645\u062C\u062F\u062F\u064B\u0627",
     swap: "\u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u062A\u0628\u0627\u062F\u0644 \u0627\u0644\u0622\u064A\u0627\u062A",
+    home: "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629",
+    pickSurah: "\u0627\u062E\u062A\u0631 \u0633\u0648\u0631\u0629 \u0623\u062E\u0631\u0649",
+    nextSurah: (n) => `\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629: ${n}`,
     swapHint: "\u0627\u0644\u0622\u0646 \u062A\u0642\u0631\u0623 \u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u062A\u064A \u0642\u0631\u0623\u0647\u0627 \u0627\u0644\u0642\u0627\u0631\u0626\u060C \u0648\u064A\u0642\u0631\u0623 \u0627\u0644\u0642\u0627\u0631\u0626 \u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u062A\u064A \u0642\u0631\u0623\u062A\u0647\u0627.",
     round1Done: "\u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649\u060C \u0645\u0627 \u0634\u0627\u0621 \u0627\u0644\u0644\u0647",
     round2: (n) => ` \xB7 \u0627\u0644\u062C\u0648\u0644\u0629 ${n}`,
@@ -43118,6 +43127,7 @@ async function startPractice() {
   begin(set, 1);
 }
 var lastRound = null;
+var lastSettings = null;
 async function begin(set, round, carry = {}) {
   S = { ...set, round, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: carry.wordFails || {}, corrections: 0, firstMine: void 0 };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
@@ -43532,7 +43542,10 @@ async function finish2(early) {
   lastRound = canSwap ? s : null;
   $("swapBtn").classList.toggle("hidden", !canSwap);
   $("swapHint").classList.toggle("hidden", !canSwap);
-  $("againBtn").classList.toggle("primary", !canSwap);
+  lastSettings = s;
+  const ns2 = s.surah % 114 + 1;
+  $("nextSurahBtn").textContent = t("nextSurah", surahName(ns2));
+  $("nextSurahBtn").classList.toggle("primary", !canSwap);
   $("doneTitle").textContent = t(early ? "saved" : canSwap ? "round1Done" : "done");
   $("doneText").textContent = (s.mine ? t("doneText", s.mine, s.perfect) : t("noneRecited")) + (s.corrections ? t("corrected", s.corrections) : "");
   $("doneList").replaceChildren(...s.results.filter((r) => r.bad || r.notes).map((r) => {
@@ -43555,9 +43568,35 @@ async function finish2(early) {
   $("surah").addEventListener("change", () => syncRange(1));
   $("startBtn").addEventListener("click", startPractice);
   $("stopBtn").addEventListener("click", () => finish2(true));
-  $("againBtn").addEventListener("click", () => {
+  $("homeBtn").addEventListener("click", () => {
     fillSetup();
     show("setup");
+  });
+  $("pickSurahBtn").addEventListener("click", () => {
+    fillSetup();
+    show("setup");
+    const sel = $("surah");
+    sel.scrollIntoView?.({ block: "center" });
+    sel.focus();
+    try {
+      sel.showPicker?.();
+    } catch {
+    }
+  });
+  $("nextSurahBtn").addEventListener("click", () => {
+    const s = lastSettings;
+    if (!s) return;
+    const ns2 = s.surah % 114 + 1;
+    const set = { surah: ns2, from: 1, to: SURAHS[ns2 - 1].c, starter: s.starter, mode: s.mode, reciter: s.reciter, hideText: s.hideText, handsFree: s.handsFree, tfOn: s.tfOn };
+    if (s.round === 2) set.starter = s.starter === "me" ? "app" : "me";
+    store.set("settings", set);
+    lastRound = null;
+    if (!tilawa && !tilawaFailed) {
+      fillSetup();
+      startPractice();
+      return;
+    }
+    begin(set, 1);
   });
   $("swapBtn").addEventListener("click", () => {
     const s = lastRound;

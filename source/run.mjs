@@ -38,7 +38,7 @@ console.log("after auto-continue, played:", played.length, "| visible section:",
 console.log("done:", $("doneTitle").textContent, "|", $("doneText").textContent, "|", $("doneList").textContent);
 console.log("streak:", $("streak").textContent, "| last:", w.localStorage.getItem("subcis.last"));
 // early-stop case: ayah not finished
-$("againBtn").click(); await sleep(20);
+$("homeBtn").click(); await sleep(20);
 console.log("resume note:", $("resumeNote").textContent, "| from:", $("fromAyah").value);
 globalThis.__stopEarly = true; $("surah").value = "112"; $("surah").dispatchEvent(new w.Event("change")); $("toAyah").value="1";
 $("startBtn").click(); await sleep(200);

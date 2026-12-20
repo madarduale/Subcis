@@ -171,7 +171,7 @@ async function startPractice() {
 }
 
 // Start a round. Round 2 swaps the turns: the ayahs the reciter read in round 1 are the learner's now.
-let lastRound = null;
+let lastRound = null, lastSettings = null;
 async function begin(set, round, carry = {}) {
   S = { ...set, round, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: carry.wordFails || {}, corrections: 0, firstMine: undefined };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
@@ -450,7 +450,10 @@ async function finish(early) {
   const canSwap = !early && s.round === 1 && s.to > s.from;
   lastRound = canSwap ? s : null;
   $("swapBtn").classList.toggle("hidden", !canSwap); $("swapHint").classList.toggle("hidden", !canSwap);
-  $("againBtn").classList.toggle("primary", !canSwap);
+  lastSettings = s;
+  const ns = s.surah % 114 + 1;
+  $("nextSurahBtn").textContent = t("nextSurah", surahName(ns));
+  $("nextSurahBtn").classList.toggle("primary", !canSwap);
   $("doneTitle").textContent = t(early ? "saved" : canSwap ? "round1Done" : "done");
   $("doneText").textContent = (s.mine ? t("doneText", s.mine, s.perfect) : t("noneRecited")) + (s.corrections ? t("corrected", s.corrections) : "");
   $("doneList").replaceChildren(...s.results.filter((r) => r.bad || r.notes).map((r) => { const li = document.createElement("li"); li.textContent = t("doneLine", r.a, r.bad, r.notes); return li; }));
@@ -466,7 +469,21 @@ async function finish(early) {
   $("surah").addEventListener("change", () => syncRange(1));
   $("startBtn").addEventListener("click", startPractice);
   $("stopBtn").addEventListener("click", () => finish(true));
-  $("againBtn").addEventListener("click", () => { fillSetup(); show("setup"); });
+  $("homeBtn").addEventListener("click", () => { fillSetup(); show("setup"); });
+  $("pickSurahBtn").addEventListener("click", () => {
+    fillSetup(); show("setup");
+    const sel = $("surah"); sel.scrollIntoView?.({ block: "center" }); sel.focus();
+    try { sel.showPicker?.(); } catch {}
+  });
+  $("nextSurahBtn").addEventListener("click", () => {
+    const s = lastSettings; if (!s) return;
+    const ns = s.surah % 114 + 1;
+    const set = { surah: ns, from: 1, to: SURAHS[ns - 1].c, starter: s.starter, mode: s.mode, reciter: s.reciter, hideText: s.hideText, handsFree: s.handsFree, tfOn: s.tfOn };
+    if (s.round === 2) set.starter = s.starter === "me" ? "app" : "me"; // round 2 had the turns swapped
+    store.set("settings", set); lastRound = null;
+    if (!tilawa && !tilawaFailed) { fillSetup(); startPractice(); return; }
+    begin(set, 1);
+  });
   $("swapBtn").addEventListener("click", () => {
     const s = lastRound; if (!s) return;
     const set = { surah: s.surah, from: s.from, to: s.to, starter: s.starter === "me" ? "app" : "me", mode: s.mode, reciter: s.reciter, hideText: s.hideText, handsFree: s.handsFree, tfOn: s.tfOn };
