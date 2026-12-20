@@ -45363,7 +45363,8 @@ function applyLang(l) {
   document.documentElement.dir = getLang() === "ar" ? "rtl" : "ltr";
   $("lang").value = getLang();
   document.querySelectorAll("[data-i18n]").forEach((el3) => {
-    el3.textContent = t(el3.dataset.i18n);
+    const v = t(el3.dataset.i18n);
+    if (v != null) el3.textContent = v;
   });
   document.querySelectorAll("[data-i18n-ph]").forEach((el3) => {
     el3.placeholder = t(el3.dataset.i18nPh);

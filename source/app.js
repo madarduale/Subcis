@@ -48,7 +48,7 @@ function applyLang(l) {
   document.documentElement.lang = getLang();
   document.documentElement.dir = getLang() === "ar" ? "rtl" : "ltr";
   $("lang").value = getLang();
-  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const v = t(el.dataset.i18n); if (v != null) el.textContent = v; });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   renderStreak();
   if (SURAHS) fillLists();
