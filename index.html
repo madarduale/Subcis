@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f5c4c">
+<meta name="theme-color" content="#0b4f41">
 <title>Subcis</title>
 <meta name="description" content="Daily Quran practice with a partner: you recite an ayah, the app checks your words, harakat and tajweed, then recites the next ayah back to you.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,23 +14,27 @@
 <body>
 <header class="top">
   <div class="brand">
-    <span class="mark" aria-hidden="true">﴾ ﴿</span>
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="#d9ad55"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/></g>
+      <g fill="#c8963a"><rect x="27.5" y="27.5" width="45" height="45"/><rect x="27.5" y="27.5" width="45" height="45" transform="rotate(45 50 50)"/></g>
+      <circle cx="50" cy="50" r="17" fill="#f6dc96"/><circle cx="57" cy="46" r="14.5" fill="#c8963a"/>
+    </svg>
     <div>
       <h1>Subcis</h1>
       <p class="sub" data-i18n="tagline">Your daily Quran partner</p>
     </div>
   </div>
   <div class="topr">
-    <button id="installBtn" class="install hidden" data-i18n="install">Install app</button>
+    <button id="installBtn" class="install hidden ic ic-down" data-i18n="install">Install app</button>
     <div class="streak" id="streak"></div>
     <select id="lang" aria-label="Language"><option value="en">English</option><option value="so">Soomaali</option><option value="ar">العربية</option></select>
   </div>
 </header>
 
 <nav class="tabs">
-  <button id="tabQuran" class="tab on" data-i18n="tabQuran">Quran practice</button>
-  <button id="tabAdhkar" class="tab" data-i18n="tabAdhkar">Adhkar and dua</button>
-  <button id="tabSimilar" class="tab" data-i18n="tabSimilar">Similar verses</button>
+  <button id="tabQuran" class="tab on ic ic-book" data-i18n="tabQuran">Quran practice</button>
+  <button id="tabAdhkar" class="tab ic ic-beads" data-i18n="tabAdhkar">Adhkar and dua</button>
+  <button id="tabSimilar" class="tab ic ic-layers" data-i18n="tabSimilar">Similar verses</button>
 </nav>
 
 <main>
@@ -89,7 +93,7 @@
     <div>
     </div>
 
-    <button id="startBtn" class="primary big" data-i18n="start">Start practice</button>
+    <button id="startBtn" class="primary big ic ic-play" data-i18n="start">Start practice</button>
     <p class="hint small" id="firstTimeNote" data-i18n="firstTime"></p>
   </section>
 
@@ -131,7 +135,7 @@
       <span><i class="k maybe"></i><span data-i18n="legendMaybe"></span></span>
     </div>
 
-    <button id="stopBtn" class="link" data-i18n="endPractice">End practice</button>
+    <button id="stopBtn" class="link ic ic-stop" data-i18n="endPractice">End practice</button>
   </section>
 
   <!-- Adhkar -->
@@ -139,15 +143,15 @@
     <div id="azHome" class="panel">
       <h2 data-i18n="azTitle">Adhkar and dua</h2>
       <div class="azBig">
-        <button id="azMorning" class="primary big"><span data-i18n="azMorning">Morning adhkar</span> <span id="azMorningDone"></span></button>
-        <button id="azEvening" class="primary big night"><span data-i18n="azEvening">Evening adhkar</span> <span id="azEveningDone"></span></button>
+        <button id="azMorning" class="primary big ic ic-sun"><span data-i18n="azMorning">Morning adhkar</span> <span id="azMorningDone"></span></button>
+        <button id="azEvening" class="primary big night ic ic-moon"><span data-i18n="azEvening">Evening adhkar</span> <span id="azEveningDone"></span></button>
       </div>
       <h3 data-i18n="azFreeTitle">Tasbih counter</h3>
       <div class="picks" id="azPicks"></div>
       <h3 data-i18n="azAllTitle">All adhkar and duas</h3>
       <input id="azSearch" type="search" data-i18n-ph="azSearch" lang="ar">
       <select id="azCats" lang="ar" dir="rtl" size="6"></select>
-      <button id="azOpenCat" class="big" data-i18n="azOpen">Open</button>
+      <button id="azOpenCat" class="big ic ic-open" data-i18n="azOpen">Open</button>
       <p class="hint small" data-i18n="azSource"></p>
     </div>
     <div id="azView" class="hidden">
@@ -170,8 +174,9 @@
         <input type="radio" name="azSnd" id="azSndOn" checked><label for="azSndOn" data-i18n="azSndOn">With the recording</label>
         <input type="radio" name="azSnd" id="azSndOff"><label for="azSndOff" data-i18n="azSndOff">Count myself</label>
       </div>
-      <button id="azPlay" class="big primary hidden" data-i18n="azPlay">Play and count</button>
-      <button id="azCutBtn" class="link hidden" data-i18n="azCut">Cut this recording</button>
+      <button id="azPlay" class="big primary hidden ic ic-play" data-i18n="azPlay">Play and count</button>
+      <button id="azCutBtn" class="link hidden ic ic-scissors" data-i18n="azCut">Cut this recording</button>
+      <button id="azRecBtn" class="big hidden ic ic-rec" data-i18n="azRecMine">Record it in my voice</button>
       <div id="azTrim" class="panel azTrim hidden">
         <p class="hint small" data-i18n="azCutHint"></p>
         <input type="range" id="azSeek" min="0" max="1" step="0.1" value="0" aria-label="Position">
@@ -183,10 +188,10 @@
       </div>
       <p class="hint small" id="azAudioNote"></p>
       <div id="azAutoBox" class="hidden">
-        <button id="azAuto" class="big primary" data-i18n="azAuto">Count automatically</button>
+        <button id="azAuto" class="big primary ic ic-auto" data-i18n="azAuto">Count automatically</button>
         <div class="azRow"><span data-i18n="azPace">Pace</span><button id="azPaceM" aria-label="Faster">−</button><b id="azPace"></b><button id="azPaceP" aria-label="Slower">+</button></div>
       </div>
-      <button id="azListen" class="big" data-i18n="azListen">Listen and count as I say it</button>
+      <button id="azListen" class="big ic ic-mic" data-i18n="azListen">Listen and count as I say it</button>
       <p class="hint small hidden" id="azNoMic" data-i18n="azNoMic"></p>
       <p class="status" id="azHeard" lang="ar" dir="rtl"></p>
       <div class="azRow"><button id="azPrev" data-i18n="azPrev">Previous</button><button id="azNext" data-i18n="azNext">Next</button></div>
@@ -203,15 +208,15 @@
       <select id="simScope"></select>
       <p class="hint" id="simCount"></p>
       <p class="hint" id="simToday"></p>
-      <button id="simPractice" class="big primary" data-i18n="simPractice">Practice quiz</button>
-      <button id="simStudy" class="big" data-i18n="simStudy">Study</button>
+      <button id="simPractice" class="big primary ic ic-bolt" data-i18n="simPractice">Practice quiz</button>
+      <button id="simStudy" class="big ic ic-open" data-i18n="simStudy">Study</button>
       <div class="seg simN">
         <input type="radio" name="simN" id="simN10" checked><label for="simN10" id="simN10L">10</label>
         <input type="radio" name="simN" id="simN20"><label for="simN20" id="simN20L">20</label>
       </div>
-      <button id="simExam" class="big" data-i18n="simExam">Exam</button>
+      <button id="simExam" class="big ic ic-trophy" data-i18n="simExam">Exam</button>
       <p class="hint small" id="simBest"></p>
-      <button id="simMistakes" class="big hidden"></button>
+      <button id="simMistakes" class="big hidden ic ic-redo"></button>
       <p class="hint small" data-i18n="simSource"></p>
     </div>
     <div id="simStudyView" class="hidden">
@@ -225,10 +230,10 @@
       <p class="simQ" id="simQ"></p>
       <article class="simCard"><p class="azText simAyah" id="simQText" lang="ar" dir="rtl"></p></article>
       <div id="simOpts" class="opts"></div>
-      <button id="simSay" class="big" data-i18n="simSay">Say the answer</button>
+      <button id="simSay" class="big ic ic-mic" data-i18n="simSay">Say the answer</button>
       <p class="status" id="simFeedback" aria-live="polite"></p>
       <div id="simAfter" class="hidden">
-        <button id="simNextQ" class="big primary" data-i18n="simNextQ">Next question</button>
+        <button id="simNextQ" class="big primary ic ic-next" data-i18n="simNextQ">Next question</button>
         <p class="hint small" data-i18n="simHint"></p>
         <div id="simGroupMini"></div>
       </div>
@@ -237,8 +242,8 @@
       <h2 id="simDoneTitle"></h2>
       <p id="simDoneText"></p>
       <ul class="summary" id="simMissed"></ul>
-      <button id="simStudyMissed" class="big primary" data-i18n="simMissedTitle">Study the ones you missed</button>
-      <button id="simDoneBack" class="big" data-i18n="azBack">Back</button>
+      <button id="simStudyMissed" class="big primary ic ic-open" data-i18n="simMissedTitle">Study the ones you missed</button>
+      <button id="simDoneBack" class="big ic ic-home" data-i18n="azBack">Back</button>
     </div>
   </section>
 
@@ -247,12 +252,12 @@
     <h2 id="doneTitle">MashaAllah, session complete</h2>
     <p id="doneText"></p>
     <ul class="summary" id="doneList"></ul>
-    <button id="swapBtn" class="primary big hidden" data-i18n="swap">Second round: swap the ayahs</button>
+    <button id="swapBtn" class="primary big hidden ic ic-swap" data-i18n="swap">Second round: swap the ayahs</button>
     <p class="hint small hidden" id="swapHint" data-i18n="swapHint"></p>
     <div class="endBtns">
-      <button id="nextSurahBtn" class="big"></button>
-      <button id="pickSurahBtn" class="big" data-i18n="pickSurah">Select another surah</button>
-      <button id="homeBtn" class="big" data-i18n="home">Home</button>
+      <button id="nextSurahBtn" class="big ic ic-next"></button>
+      <button id="pickSurahBtn" class="big ic ic-list" data-i18n="pickSurah">Select another surah</button>
+      <button id="homeBtn" class="big ic ic-home" data-i18n="home">Home</button>
     </div>
   </section>
 </main>

@@ -6,6 +6,7 @@ import { t, label, setLang, getLang, guessLang } from "./i18n.js";
 import { startTf, tfReady, startRecording, judgeTake } from "./tf.js";
 import { initAdhkar } from "./adhkar.js";
 import { initSimilar } from "./similar.js";
+import { celebrate } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -475,6 +476,7 @@ async function finish(early) {
   $("doneText").textContent = (s.mine ? t("doneText", s.mine, s.perfect) : t("noneRecited")) + (s.corrections ? t("corrected", s.corrections) : "");
   $("doneList").replaceChildren(...s.results.filter((r) => r.bad || r.notes).map((r) => { const li = document.createElement("li"); li.textContent = t("doneLine", r.a, r.bad, r.notes); return li; }));
   show("done");
+  if (!early && s.mine) celebrate();
 }
 
 // ---------- boot ----------

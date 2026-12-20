@@ -2,6 +2,7 @@
 // Groups come from similar.json, built from the Quran text by tools/similar.mjs.
 export const norm = (w) => w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
   .replace(/ٱ|أ|إ|آ/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+import { celebrate } from "./ui.js";
 const GOAL = 10;
 const AUDIO_BASE = "https://everyayah.com/data/";
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -221,6 +222,7 @@ export function initSimilar({ $, t, store, show, getQuran, getSurahs, surahName,
     $("simMissed").replaceChildren(...miss.map((g) => { const li = document.createElement("li"); li.textContent = G[g].map(([s, a]) => ref(s, a)).join(" · "); return li; }));
     $("simStudyMissed").classList.toggle("hidden", !miss.length);
     $("simStudyMissed").onclick = () => openStudy(miss);
+    if (z.right / z.done >= 0.7) celebrate();
   }
 
   // ---------- say the answer ----------

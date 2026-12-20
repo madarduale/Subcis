@@ -42286,6 +42286,15 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    azNoFreeRec: "There's no recording of this tasbih alone. You can record it once in your own voice, and the app will play it and count.",
+    azMyVoiceNote: "This plays your own recording.",
+    azRecMine: "Record it in my voice",
+    azRecAgain: "Record my voice again",
+    azRecStop: "Stop recording",
+    azRecording: "Recording\u2026 say it once, then tap Stop.",
+    azRecSaved: "Saved. Tap Play and count to hear it.",
+    azRecNo: "This browser can't record sound.",
+    azRecFull: "There's no room on the phone to save this recording.",
     azAudioSearchAll: "Looking through all of Hisn al-Muslim for these recordings\u2026",
     azTtsNote: "With sound, your phone's Arabic voice says it, since there's no recording of a single tasbih.",
     azTtsFail: "Your phone's voice couldn't speak Arabic. In Android settings, add Arabic to the text-to-speech voices.",
@@ -42500,6 +42509,15 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    azNoFreeRec: "Tasbiixan keligiis duubis looma hayo. Mar ku duub codkaaga, barnaamijkuna wuu shidi doonaa oo tirin doonaa.",
+    azMyVoiceNote: "Tani waa duubistaada.",
+    azRecMine: "Ku duub codkayga",
+    azRecAgain: "Mar kale ku duub codkayga",
+    azRecStop: "Jooji duubista",
+    azRecording: "Waa la duubayaa\u2026 mar dheh, kadib taabo Jooji.",
+    azRecSaved: "Waa la keydiyay. Taabo Shid oo tiri si aad u maqasho.",
+    azRecNo: "Biraawsarkan cod ma duubi karo.",
+    azRecFull: "Taleefanka meel looguma hayo duubistan.",
     azAudioSearchAll: "Duubisyadan ayaa laga raadinayaa Xisnul Muslim oo dhan\u2026",
     azTtsNote: "Codka, taleefankaaga codkiisa Carabiga ayaa yidhaahda, maadaama tasbiix keligiis duubis loo hayn.",
     azTtsFail: "Codka taleefankaagu Carabi kuma hadli karo. Dejinta Android, ku dar Carabi codadka qoraal-ilaa-hadal.",
@@ -42714,6 +42732,15 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    azNoFreeRec: "\u0644\u0627 \u064A\u0648\u062C\u062F \u062A\u0633\u062C\u064A\u0644 \u0644\u0647\u0630\u0647 \u0627\u0644\u062A\u0633\u0628\u064A\u062D\u0629 \u0648\u062D\u062F\u0647\u0627. \u064A\u0645\u0643\u0646\u0643 \u062A\u0633\u062C\u064A\u0644\u0647\u0627 \u0645\u0631\u0629 \u0628\u0635\u0648\u062A\u0643\u060C \u0641\u064A\u0634\u063A\u0651\u0644\u0647\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0648\u064A\u0639\u062F\u0651.",
+    azMyVoiceNote: "\u0647\u0630\u0627 \u062A\u0633\u062C\u064A\u0644\u0643 \u0628\u0635\u0648\u062A\u0643.",
+    azRecMine: "\u0633\u062C\u0651\u0644\u0647\u0627 \u0628\u0635\u0648\u062A\u064A",
+    azRecAgain: "\u0633\u062C\u0651\u0644 \u0635\u0648\u062A\u064A \u0645\u0631\u0629 \u0623\u062E\u0631\u0649",
+    azRecStop: "\u0623\u0648\u0642\u0641 \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
+    azRecording: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u2026 \u0642\u0644\u0647\u0627 \u0645\u0631\u0629 \u062B\u0645 \u0627\u0636\u063A\u0637 \u0625\u064A\u0642\u0627\u0641.",
+    azRecSaved: "\u062D\u064F\u0641\u0638. \u0627\u0636\u063A\u0637 \u0634\u063A\u0651\u0644 \u0648\u0639\u064F\u062F\u0651 \u0644\u062A\u0633\u0645\u0639\u0647.",
+    azRecNo: "\u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0644\u0627 \u064A\u0633\u062A\u0637\u064A\u0639 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0635\u0648\u062A.",
+    azRecFull: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0633\u0627\u062D\u0629 \u0641\u064A \u0627\u0644\u0647\u0627\u062A\u0641 \u0644\u062D\u0641\u0638 \u0647\u0630\u0627 \u0627\u0644\u062A\u0633\u062C\u064A\u0644.",
     azAudioSearchAll: "\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0647\u0630\u0647 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0641\u064A \u062D\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645 \u0643\u0644\u0647\u2026",
     azTtsNote: "\u0645\u0639 \u0627\u0644\u0635\u0648\u062A \u064A\u0642\u0631\u0624\u0647 \u0635\u0648\u062A \u0647\u0627\u062A\u0641\u0643 \u0627\u0644\u0639\u0631\u0628\u064A\u060C \u0625\u0630 \u0644\u0627 \u064A\u0648\u062C\u062F \u062A\u0633\u062C\u064A\u0644 \u0644\u062A\u0633\u0628\u064A\u062D\u0629 \u0645\u0641\u0631\u062F\u0629.",
     azTtsFail: "\u062A\u0639\u0630\u0651\u0631 \u0639\u0644\u0649 \u0635\u0648\u062A \u0647\u0627\u062A\u0641\u0643 \u0646\u0637\u0642 \u0627\u0644\u0639\u0631\u0628\u064A\u0629. \u0623\u0636\u0641 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0625\u0644\u0649 \u0623\u0635\u0648\u0627\u062A \u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0646\u0635 \u0625\u0644\u0649 \u0643\u0644\u0627\u0645 \u0641\u064A \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0623\u0646\u062F\u0631\u0648\u064A\u062F.",
@@ -43226,6 +43253,35 @@ var picks_default = ["\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0
 // src/quran-refs.json
 var quran_refs_default = { "171": [[2, 285, 286]], "181": [[2, 284, 286]], "207": [[2, 255, 255]], "311": [[2, 255, 255]], "1001": [[113, 1, 5]], "1162": [[112, 1, 4]], "1172": [[2, 255, 255]], "1490": [[9, 129, 129]], "1522": [[112, 1, 4]], "1932": [[109, 1, 6]], "2068": [[2, 285, 286]], "2406": [[2, 255, 255]], "2445": [[1, 1, 7]], "2597": [[114, 1, 6]], "2637": [[112, 1, 4]], "2673": [[9, 129, 129]], "2680": [[113, 1, 5]], "2716": [[2, 1, 5]], "2887": [[114, 1, 6]], "3102": [[2, 255, 255]], "3567": [[113, 1, 5]], "3612": [[114, 1, 6]], "3787": [[3, 190, 200]] };
 
+// src/ui.js
+var calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+function pop(el2, cls = "pop") {
+  if (!el2) return;
+  el2.classList.remove(cls);
+  void el2.offsetWidth;
+  el2.classList.add(cls);
+}
+function celebrate(count = 26) {
+  if (calm() || !document.body) return;
+  const box = document.createElement("div");
+  box.className = "confetti";
+  box.setAttribute("aria-hidden", "true");
+  const shapes = ["\u2726", "\u2727", "\u2605", "\u06DE", "\u2736"];
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement("span");
+    s.textContent = shapes[i % shapes.length];
+    s.style.setProperty("--x", `${Math.round(Math.random() * 100)}vw`);
+    s.style.setProperty("--d", `${(1.6 + Math.random() * 1.4).toFixed(2)}s`);
+    s.style.setProperty("--delay", `${(Math.random() * 0.5).toFixed(2)}s`);
+    s.style.setProperty("--r", `${Math.round(Math.random() * 540 - 270)}deg`);
+    s.style.setProperty("--s", `${(0.8 + Math.random() * 1.1).toFixed(2)}`);
+    s.className = i % 3 === 0 ? "g" : i % 3 === 1 ? "e" : "c";
+    box.append(s);
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3600);
+}
+
 // src/adhkar.js
 var MORNING = "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062D";
 var EVENING = "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621";
@@ -43370,6 +43426,8 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   const custom = () => store2.get("adhkarCounts", {});
   const target = (it2) => custom()[it2.id] ?? (it2.n || 1);
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const TTS = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  let recorder = null;
   async function load2() {
     if (DATA) return DATA;
     DATA = await fetch("adhkar.json").then((r) => r.json());
@@ -43431,6 +43489,25 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     }
     return j;
   }
+  let allCache = null;
+  async function allItems() {
+    if (allCache) return allCache;
+    const ch2 = await loadChapters();
+    if (!ch2) return [];
+    const all = [], queue = [...ch2];
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (queue.length) {
+        const x = queue.shift();
+        try {
+          const got = await chapterItems(x);
+          all.push(...got);
+        } catch (e) {
+          console.warn("hisnmuslim chapter", x.ID, e);
+        }
+      }
+    }));
+    return allCache = all;
+  }
   async function loadAudio(c) {
     const rc2 = store2.get("settings", {}).reciter || "Alafasy_128kbps";
     for (const it2 of c.items) {
@@ -43456,19 +43533,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     const missing = c.items.filter((it2) => !audioFor[it2.id]);
     if (!Object.keys(found).length && missing.length) {
       if (cat === c) $4("azAudioNote").textContent = t2("azAudioSearchAll");
-      const all = [], queue = [...ch2];
-      await Promise.all(Array.from({ length: 6 }, async () => {
-        while (queue.length) {
-          const x = queue.shift();
-          try {
-            const got = await chapterItems(x);
-            all.push(...got);
-          } catch (e) {
-            console.warn("hisnmuslim chapter", x.ID, e);
-          }
-        }
-      }));
-      Object.assign(audioFor, matchAudio(missing, all, true));
+      Object.assign(audioFor, matchAudio(missing, await allItems(), true));
     }
     return true;
   }
@@ -43485,12 +43550,117 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       renderItem();
     });
   }
+  const myVoices = () => store2.get("adhkarMyVoice", {});
+  const arVoice = () => (TTS?.getVoices?.() || []).find((x) => /^ar/i.test(x.lang));
+  function freeNote() {
+    if (!cat?.free) return;
+    const id = cat.items[0].id, src = audioFor[id];
+    $4("azAudioNote").textContent = myVoices()[id] ? t2("azMyVoiceNote") : typeof src === "string" ? "" : src?.tts ? t2("azTtsNote") : t2("azNoFreeRec");
+  }
   function openFree(text) {
-    cat = { name: t2("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] };
+    const id = "free:" + text;
+    cat = { name: t2("azFree"), key: id, free: true, items: [{ id, t: text, n: 33 }] };
     idx = 0;
-    if (TTS) audioFor["free:" + text] = { tts: text };
-    $4("azAudioNote").textContent = TTS ? t2("azTtsNote") : "";
+    const mine = myVoices()[id];
+    if (mine) audioFor[id] = mine;
+    else if (typeof audioFor[id] !== "string") {
+      if (arVoice()) audioFor[id] = { tts: text };
+      else delete audioFor[id];
+    }
     renderItem();
+    freeNote();
+    if (!mine && typeof audioFor[id] !== "string") findFreeRecording(cat);
+  }
+  async function findFreeRecording(c) {
+    const id = c.items[0].id, known = store2.get("freeRec", {});
+    let url = known[id];
+    if (url === void 0) {
+      $4("azAudioNote").textContent = t2("azAudioLoading");
+      const want = wordsOf(c.items[0].t).join(" ");
+      const all = await allItems();
+      const hit = all.find((h) => h.AUDIO && wordsOf(h.ARABIC_TEXT || "").join(" ") === want);
+      url = hit ? https(hit.AUDIO) : "";
+      if (all.length) {
+        known[id] = url;
+        store2.set("freeRec", known);
+      }
+    }
+    if (url && !myVoices()[id]) audioFor[id] = url;
+    if (cat === c) {
+      renderItem();
+      freeNote();
+    }
+  }
+  TTS?.addEventListener?.("voiceschanged", () => {
+    if (cat?.free && !audioFor[cat.items[0].id] && arVoice()) {
+      audioFor[cat.items[0].id] = { tts: cat.items[0].t };
+      renderItem();
+      freeNote();
+    }
+  });
+  async function toggleRecord() {
+    if (recorder) {
+      try {
+        recorder.stop();
+      } catch {
+      }
+      return;
+    }
+    if (!cat?.free || !window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) {
+      $4("azAudioNote").textContent = t2("azRecNo");
+      return;
+    }
+    if (playing) stopPlaying();
+    const c = cat, id = c.items[0].id;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      $4("azAudioNote").textContent = t2("azMicBlocked");
+      return;
+    }
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => {
+      if (e.data?.size) chunks.push(e.data);
+    };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((x) => x.stop());
+      clearTimeout(recorder?._limit);
+      recorder = null;
+      const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
+      const fr = new FileReader();
+      fr.onload = () => {
+        const all = myVoices();
+        all[id] = fr.result;
+        try {
+          localStorage.setItem("subcis.adhkarMyVoice", JSON.stringify(all));
+        } catch {
+          $4("azAudioNote").textContent = t2("azRecFull");
+          renderItem();
+          return;
+        }
+        const tr = store2.get("adhkarTrims", {});
+        delete tr[id];
+        store2.set("adhkarTrims", tr);
+        audioFor[id] = fr.result;
+        if (cat === c) {
+          renderItem();
+          freeNote();
+          $4("azAudioNote").textContent = t2("azRecSaved");
+        }
+      };
+      fr.readAsDataURL(blob);
+    };
+    recorder.start();
+    recorder._limit = setTimeout(() => {
+      try {
+        recorder?.stop();
+      } catch {
+      }
+    }, 12e3);
+    renderItem();
+    $4("azAudioNote").textContent = t2("azRecording");
   }
   function firstUndone() {
     const d = day();
@@ -43523,6 +43693,9 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     $4("azAuto").classList.toggle("primary", !autoRun);
     $4("azPace").textContent = t2("azPaceV", paceOf(it2).toFixed(1));
     $4("azPlay").textContent = t2(playing ? "azStopPlay" : "azPlay");
+    $4("azRecBtn").classList.toggle("hidden", !(cat.free && withSound()));
+    $4("azRecBtn").textContent = t2(recorder ? "azRecStop" : myVoices()[it2.id] ? "azRecAgain" : "azRecMine");
+    $4("azRecBtn").classList.toggle("on", !!recorder);
   }
   function bump(by2 = 1) {
     if (!cat) return;
@@ -43535,11 +43708,14 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     } catch {
     }
     renderItem();
+    pop($4("azTap"));
+    if (before < tg2 && d.counts[it2.id] >= tg2) pop($4("azCard"), "glow");
     if (before < tg2 && d.counts[it2.id] >= tg2) {
       if (!cat.free && cat.items.every((x) => (d.counts[x.id] || 0) >= target(x))) {
         d.done[cat.key] = true;
         saveDay(d);
         $4("azHeard").textContent = t2("azCatDone");
+        celebrate();
       } else if (!cat.free && !playing && !autoRun && idx < cat.items.length - 1) setTimeout(() => {
         if (cat && cat.items[idx] === it2) {
           idx++;
@@ -43603,7 +43779,6 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     });
     watchEnd(tr ? tr.e : null, onPieceEnd);
   }
-  const TTS = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
   function speak(text) {
     try {
       TTS.cancel();
@@ -43935,6 +44110,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   });
   $4("azPlay").addEventListener("click", () => playing ? stopPlaying() : startPlaying());
   $4("azCutBtn").addEventListener("click", openEdit);
+  $4("azRecBtn").addEventListener("click", toggleRecord);
   $4("azAuto").addEventListener("click", () => autoRun ? stopAuto() : startAuto());
   $4("azPaceM").addEventListener("click", () => setPace(-0.5));
   $4("azPaceP").addEventListener("click", () => setPace(0.5));
@@ -44285,6 +44461,7 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
     }));
     $4("simStudyMissed").classList.toggle("hidden", !miss.length);
     $4("simStudyMissed").onclick = () => openStudy(miss);
+    if (z2.right / z2.done >= 0.7) celebrate();
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function stopListening() {
@@ -45037,6 +45214,7 @@ async function finish2(early) {
     return li;
   }));
   show("done");
+  if (!early && s.mine) celebrate();
 }
 (async () => {
   applyLang(store.get("lang", null) || guessLang());

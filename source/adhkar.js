@@ -2,7 +2,8 @@
 // or that listens and counts as you say the dhikr aloud (Chrome's Arabic speech recognition).
 // Texts and counts come from the open "azkar" dataset (Hisn al-Muslim), shown as they are.
 import PICKS from "./picks.json";
-import QREFS from "./quran-refs.json"; // Quran passages among the adhkar: { item id: [[surah, from, to]] }
+import QREFS from "./quran-refs.json";
+import { pop, celebrate } from "./ui.js"; // Quran passages among the adhkar: { item id: [[surah, from, to]] }
 
 const MORNING = "أذكار الصباح", EVENING = "أذكار المساء";
 
@@ -108,6 +109,8 @@ export function initAdhkar({ $, t, store, show }) {
   const custom = () => store.get("adhkarCounts", {});
   const target = (it) => custom()[it.id] ?? (it.n || 1);
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const TTS = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  let recorder = null;
 
   async function load() {
     if (DATA) return DATA;
@@ -150,6 +153,17 @@ export function initAdhkar({ $, t, store, show }) {
     }
     return j;
   }
+  // Every item of every chapter (fetched 6 at a time the first time, then kept on the phone).
+  let allCache = null;
+  async function allItems() {
+    if (allCache) return allCache;
+    const ch = await loadChapters(); if (!ch) return [];
+    const all = [], queue = [...ch];
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (queue.length) { const x = queue.shift(); try { const got = await chapterItems(x); all.push(...got); } catch (e) { console.warn("hisnmuslim chapter", x.ID, e); } }
+    }));
+    return (allCache = all);
+  }
   async function loadAudio(c) {
     // Quran passages play from EveryAyah, ayah by ayah, in the reciter chosen for Quran practice.
     const rc = store.get("settings", {}).reciter || "Alafasy_128kbps";
@@ -169,11 +183,7 @@ export function initAdhkar({ $, t, store, show }) {
     const missing = c.items.filter((it) => !audioFor[it.id]);
     if (!Object.keys(found).length && missing.length) {
       if (cat === c) $("azAudioNote").textContent = t("azAudioSearchAll");
-      const all = [], queue = [...ch];
-      await Promise.all(Array.from({ length: 6 }, async () => {
-        while (queue.length) { const x = queue.shift(); try { const got = await chapterItems(x); all.push(...got); } catch (e) { console.warn("hisnmuslim chapter", x.ID, e); } }
-      }));
-      Object.assign(audioFor, matchAudio(missing, all, true));
+      Object.assign(audioFor, matchAudio(missing, await allItems(), true));
     }
     return true;
   }
@@ -188,11 +198,65 @@ export function initAdhkar({ $, t, store, show }) {
       renderItem();
     });
   }
+  // Tasbih: a Hisn al-Muslim recording of exactly these words if there is one, else the learner's own
+  // recorded voice, else the phone's Arabic voice when it has one.
+  const myVoices = () => store.get("adhkarMyVoice", {});
+  const arVoice = () => (TTS?.getVoices?.() || []).find((x) => /^ar/i.test(x.lang));
+  function freeNote() {
+    if (!cat?.free) return;
+    const id = cat.items[0].id, src = audioFor[id];
+    $("azAudioNote").textContent = myVoices()[id] ? t("azMyVoiceNote") : typeof src === "string" ? "" : src?.tts ? t("azTtsNote") : t("azNoFreeRec");
+  }
   function openFree(text) {
-    cat = { name: t("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] }; idx = 0;
-    // No recording exists for a lone tasbih, so the phone's own Arabic voice says it.
-    if (TTS) audioFor["free:" + text] = { tts: text };
-    $("azAudioNote").textContent = TTS ? t("azTtsNote") : ""; renderItem();
+    const id = "free:" + text;
+    cat = { name: t("azFree"), key: id, free: true, items: [{ id, t: text, n: 33 }] }; idx = 0;
+    const mine = myVoices()[id];
+    if (mine) audioFor[id] = mine;
+    else if (typeof audioFor[id] !== "string") { if (arVoice()) audioFor[id] = { tts: text }; else delete audioFor[id]; }
+    renderItem(); freeNote();
+    if (!mine && typeof audioFor[id] !== "string") findFreeRecording(cat);
+  }
+  async function findFreeRecording(c) {
+    const id = c.items[0].id, known = store.get("freeRec", {});
+    let url = known[id];
+    if (url === undefined) {
+      $("azAudioNote").textContent = t("azAudioLoading");
+      const want = wordsOf(c.items[0].t).join(" ");
+      const all = await allItems();
+      const hit = all.find((h) => h.AUDIO && wordsOf(h.ARABIC_TEXT || "").join(" ") === want);
+      url = hit ? https(hit.AUDIO) : "";
+      if (all.length) { known[id] = url; store.set("freeRec", known); }
+    }
+    if (url && !myVoices()[id]) audioFor[id] = url;
+    if (cat === c) { renderItem(); freeNote(); }
+  }
+  TTS?.addEventListener?.("voiceschanged", () => { if (cat?.free && !audioFor[cat.items[0].id] && arVoice()) { audioFor[cat.items[0].id] = { tts: cat.items[0].t }; renderItem(); freeNote(); } });
+
+  // Record a tasbih in your own voice (up to 12 seconds), kept on this phone.
+  async function toggleRecord() {
+    if (recorder) { try { recorder.stop(); } catch {} return; }
+    if (!cat?.free || !window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) { $("azAudioNote").textContent = t("azRecNo"); return; }
+    if (playing) stopPlaying();
+    const c = cat, id = c.items[0].id;
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { $("azAudioNote").textContent = t("azMicBlocked"); return; }
+    const chunks = []; recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((x) => x.stop()); clearTimeout(recorder?._limit); recorder = null;
+      const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
+      const fr = new FileReader();
+      fr.onload = () => {
+        const all = myVoices(); all[id] = fr.result;
+        try { localStorage.setItem("subcis.adhkarMyVoice", JSON.stringify(all)); } catch { $("azAudioNote").textContent = t("azRecFull"); renderItem(); return; }
+        const tr = store.get("adhkarTrims", {}); delete tr[id]; store.set("adhkarTrims", tr);
+        audioFor[id] = fr.result;
+        if (cat === c) { renderItem(); freeNote(); $("azAudioNote").textContent = t("azRecSaved"); }
+      };
+      fr.readAsDataURL(blob);
+    };
+    recorder.start(); recorder._limit = setTimeout(() => { try { recorder?.stop(); } catch {} }, 12000);
+    renderItem(); $("azAudioNote").textContent = t("azRecording");
   }
   function firstUndone() { const d = day(); const i = cat.items.findIndex((it) => (d.counts[it.id] || 0) < target(it)); return i < 0 ? 0 : i; }
 
@@ -219,6 +283,9 @@ export function initAdhkar({ $, t, store, show }) {
     $("azAuto").classList.toggle("primary", !autoRun);
     $("azPace").textContent = t("azPaceV", paceOf(it).toFixed(1));
     $("azPlay").textContent = t(playing ? "azStopPlay" : "azPlay");
+    $("azRecBtn").classList.toggle("hidden", !(cat.free && withSound()));
+    $("azRecBtn").textContent = t(recorder ? "azRecStop" : myVoices()[it.id] ? "azRecAgain" : "azRecMine");
+    $("azRecBtn").classList.toggle("on", !!recorder);
   }
 
   function bump(by = 1) {
@@ -228,10 +295,11 @@ export function initAdhkar({ $, t, store, show }) {
     d.counts[it.id] = before + by; saveDay(d);
     try { navigator.vibrate?.(d.counts[it.id] >= tg && before < tg ? [60, 60, 120] : 25); } catch {}
     renderItem();
+    pop($("azTap")); if (before < tg && d.counts[it.id] >= tg) pop($("azCard"), "glow");
     if (before < tg && d.counts[it.id] >= tg) {
       if (!cat.free && cat.items.every((x) => (d.counts[x.id] || 0) >= target(x))) {
         d.done[cat.key] = true; saveDay(d);
-        $("azHeard").textContent = t("azCatDone");
+        $("azHeard").textContent = t("azCatDone"); celebrate();
       } else if (!cat.free && !playing && !autoRun && idx < cat.items.length - 1) setTimeout(() => { if (cat && cat.items[idx] === it) { idx++; renderItem(); } }, 700);
     }
   }
@@ -273,7 +341,6 @@ export function initAdhkar({ $, t, store, show }) {
     player.play().catch(() => { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); });
     watchEnd(tr ? tr.e : null, onPieceEnd);
   }
-  const TTS = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
   function speak(text) {
     try {
       TTS.cancel();
@@ -423,6 +490,7 @@ export function initAdhkar({ $, t, store, show }) {
   $("azBack").addEventListener("click", () => { if (editing) closeEdit(); stopAuto(); stopListening(); stopPlaying(); cat = null; $("azAudioNote").textContent = ""; renderHome(); });
   $("azPlay").addEventListener("click", () => (playing ? stopPlaying() : startPlaying()));
   $("azCutBtn").addEventListener("click", openEdit);
+  $("azRecBtn").addEventListener("click", toggleRecord);
   $("azAuto").addEventListener("click", () => (autoRun ? stopAuto() : startAuto()));
   $("azPaceM").addEventListener("click", () => setPace(-0.5));
   $("azPaceP").addEventListener("click", () => setPace(0.5));

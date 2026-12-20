@@ -3,6 +3,7 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    azNoFreeRec: "There's no recording of this tasbih alone. You can record it once in your own voice, and the app will play it and count.", azMyVoiceNote: "This plays your own recording.", azRecMine: "Record it in my voice", azRecAgain: "Record my voice again", azRecStop: "Stop recording", azRecording: "Recording… say it once, then tap Stop.", azRecSaved: "Saved. Tap Play and count to hear it.", azRecNo: "This browser can't record sound.", azRecFull: "There's no room on the phone to save this recording.",
     azAudioSearchAll: "Looking through all of Hisn al-Muslim for these recordings…", azTtsNote: "With sound, your phone's Arabic voice says it, since there's no recording of a single tasbih.", azTtsFail: "Your phone's voice couldn't speak Arabic. In Android settings, add Arabic to the text-to-speech voices.",
     azAudioSome: (f, n) => (f ? `Recordings were found for ${f} of the ${n} here. The others can be counted by tapping, by voice or automatically.` : "No recordings were found for this list. You can count by tapping, by voice or automatically."),
     tabSimilar: "Similar verses", simTitle: "Similar verses (mutashabihat)",
@@ -115,6 +116,7 @@ const T = {
   },
 
   so: {
+    azNoFreeRec: "Tasbiixan keligiis duubis looma hayo. Mar ku duub codkaaga, barnaamijkuna wuu shidi doonaa oo tirin doonaa.", azMyVoiceNote: "Tani waa duubistaada.", azRecMine: "Ku duub codkayga", azRecAgain: "Mar kale ku duub codkayga", azRecStop: "Jooji duubista", azRecording: "Waa la duubayaa… mar dheh, kadib taabo Jooji.", azRecSaved: "Waa la keydiyay. Taabo Shid oo tiri si aad u maqasho.", azRecNo: "Biraawsarkan cod ma duubi karo.", azRecFull: "Taleefanka meel looguma hayo duubistan.",
     azAudioSearchAll: "Duubisyadan ayaa laga raadinayaa Xisnul Muslim oo dhan…", azTtsNote: "Codka, taleefankaaga codkiisa Carabiga ayaa yidhaahda, maadaama tasbiix keligiis duubis loo hayn.", azTtsFail: "Codka taleefankaagu Carabi kuma hadli karo. Dejinta Android, ku dar Carabi codadka qoraal-ilaa-hadal.",
     azAudioSome: (f, n) => (f ? `Duubisyo ayaa loo helay ${f} ka mid ah ${n}-da halkan. Kuwa kale taabasho, cod ama si toos ah ayaa lagu tirin karaa.` : "Liiskan duubis looma helin. Taabasho, cod ama si toos ah ayaad ku tirin kartaa."),
     tabSimilar: "Aayadaha isku eg", simTitle: "Aayadaha isku eg (mutashaabihaat)",
@@ -227,6 +229,7 @@ const T = {
   },
 
   ar: {
+    azNoFreeRec: "لا يوجد تسجيل لهذه التسبيحة وحدها. يمكنك تسجيلها مرة بصوتك، فيشغّلها التطبيق ويعدّ.", azMyVoiceNote: "هذا تسجيلك بصوتك.", azRecMine: "سجّلها بصوتي", azRecAgain: "سجّل صوتي مرة أخرى", azRecStop: "أوقف التسجيل", azRecording: "جارٍ التسجيل… قلها مرة ثم اضغط إيقاف.", azRecSaved: "حُفظ. اضغط شغّل وعُدّ لتسمعه.", azRecNo: "هذا المتصفح لا يستطيع تسجيل الصوت.", azRecFull: "لا توجد مساحة في الهاتف لحفظ هذا التسجيل.",
     azAudioSearchAll: "جارٍ البحث عن هذه التسجيلات في حصن المسلم كله…", azTtsNote: "مع الصوت يقرؤه صوت هاتفك العربي، إذ لا يوجد تسجيل لتسبيحة مفردة.", azTtsFail: "تعذّر على صوت هاتفك نطق العربية. أضف العربية إلى أصوات تحويل النص إلى كلام في إعدادات أندرويد.",
     azAudioSome: (f, n) => (f ? `وُجدت تسجيلات لـ ${f} من ${n} هنا. ويمكن عدّ الباقي بالضغط أو بالصوت أو تلقائيًا.` : "لم توجد تسجيلات لهذه القائمة. يمكنك العدّ بالضغط أو بالصوت أو تلقائيًا."),
     tabSimilar: "المتشابهات", simTitle: "الآيات المتشابهات",
