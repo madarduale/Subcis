@@ -17,6 +17,7 @@ export async function createTilawa(o) {
         if (k > reachTo) return;
         session._emit({ type: "position", state: "locked", expected: { surah: session.p.surah, ayah: session.p.fromAyah, word: k }, observed: [] });
         if (k === 2 && session.policy.pronunciation) session._emit({ type: "checker", id: "a", state: "confirmed", errorClass: "missing_shadda", location: { surah: session.p.surah, ayah: session.p.fromAyah, word: 2 } });
+        if (k === 1 && session.policy.minConfidence) { session._emit({ type: "checker", id: "u", state: "suspected", errorClass: "qalqalah", location: { surah: session.p.surah, ayah: session.p.fromAyah, word: 1 } }); session._emit({ type: "checker", id: "u", state: "uncertain", errorClass: "qalqalah", location: { surah: session.p.surah, ayah: session.p.fromAyah, word: 1 } }); }
         if (k === 3 && globalThis.__mistake) session._emit({ type: "checker", id: "b", state: "confirmed", errorClass: "wrong_word", location: { surah: session.p.surah, ayah: session.p.fromAyah, word: 3 } });
         setTimeout(tick, 5);
       };

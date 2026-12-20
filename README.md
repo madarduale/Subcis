@@ -5,6 +5,9 @@ checks it, then a reciter recites the next ayah.
 
 - **Checking:** [Tilawa](https://github.com/yazinsai/tilawa) runs on the phone and marks missed or different words,
   and, in "Words and tajweed" mode, harakat, shadda, madd, ghunna, qalqalah and tafkheem notes.
+  "Strict" mode lowers Tilawa's thresholds, counts self-corrections and shows uncertain findings as "maybe" notes.
+- **Correction:** after three wrong tries on an ayah, the app plays al-Husary's teaching recitation of it
+  with the words to fix marked, then asks for one more try.
 - **Quran text:** Tanzil Uthmani text from Tilawa's reference (`quran.json`), ayah counts checked against `quran-meta`.
 - **Recitation audio:** [EveryAyah](https://everyayah.com).
 
@@ -16,7 +19,7 @@ Open the site in Chrome on Android and choose **Add to Home screen**. The first 
 - `index.html`, `style.css`, `app.js` (bundled), `quran.json`, `surahs.json`, `sw.js`, `manifest.webmanifest`
 - `source/app.js` is the readable source. Rebuild with:
   `npm i @tilawa/core@2.5.1 onnxruntime-web@1.30.0 esbuild && npx esbuild source/app.js --bundle --format=esm --target=es2020 --outfile=app.js`
-- `source/run.mjs`, `source/run2.mjs` test the turn flow in jsdom with `source/fake-tilawa.js`.
+- `source/run.mjs`, `source/run2.mjs`, `source/run3.mjs` test the turn flow in jsdom with `source/fake-tilawa.js`.
 
 Tilawa is MIT licensed (`TILAWA-LICENSE.txt`, `TILAWA-NOTICE.md`). Amiri Quran font: SIL Open Font License (`fonts/AMIRI-LICENSE.txt`).
 The check is a helper between lessons with a teacher, not a replacement for one.

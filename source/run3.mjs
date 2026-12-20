@@ -1,0 +1,22 @@
+import { JSDOM } from "jsdom"; import fs from "fs";
+const html = fs.readFileSync("site/index.html", "utf8").replace('<script type="module" src="app.js"></script>', "");
+const dom = new JSDOM(html, { url: "https://example.test/subcis/", pretendToBeVisual: true }); const w = dom.window;
+const Q = JSON.parse(fs.readFileSync("site/quran.json")); const SU = fs.readFileSync("site/surahs.json", "utf8");
+globalThis.__words = (s, a) => Q[s - 1][a - 1].split(" ").length;
+w.fetch = async (u) => ({ json: async () => (String(u).includes("quran") ? Q : JSON.parse(SU)) });
+const played = []; w.Audio = class { set src(v){this._s=v} get src(){return this._s} play(){played.push(this._s);setTimeout(()=>this.onended?.(),5);return Promise.resolve()} pause(){} };
+w.scrollTo=()=>{}; for (const k of ["window","document","localStorage","HTMLElement","Node"]) globalThis[k]= k==="window"?w:w[k]; Object.defineProperty(globalThis,"navigator",{value:w.navigator,configurable:true});
+globalThis.Audio=w.Audio; globalThis.fetch=w.fetch;
+new Function(fs.readFileSync("test/app.test.js","utf8").replace(/^export .*$/m,""))();
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms)); await sleep(50); const $=(id)=>w.document.getElementById(id);
+const btn=(t)=>[...w.document.querySelectorAll("#actions button")].find(b=>b.textContent===t);
+$("surah").value="1"; $("surah").dispatchEvent(new w.Event("change")); $("fromAyah").value="2"; $("toAyah").value="2";
+$("modeStrict").checked=true; globalThis.__mistake=true; $("startBtn").click();
+for (let i=1;i<=3;i++){ await sleep(2200); console.log(`try ${i}:`, $("status").textContent);
+  console.log("   marks:", [...w.document.querySelectorAll("#ayahText .w")].map(e=>e.className.replace("w ","")).join(","), "| notes:", [...w.document.querySelectorAll("#notes li")].map(l=>l.className+":"+l.querySelector("strong").textContent.trim()).join(" "));
+  if (i<3) btn("Try again").click(); }
+await sleep(100);
+console.log("focus:", $("focus").classList.contains("hidden")?"hidden":$("focus").textContent, "| played:", played.at(-1), "| buttons:", [...w.document.querySelectorAll("#actions button")].map(b=>b.textContent).join(","), "|", $("status").textContent);
+globalThis.__mistake=false; btn("Recite again").click(); await sleep(2200);
+console.log("after correction:", $("status").textContent, "| focus:", $("focus").classList.contains("hidden")?"hidden":"shown");
+btn("Continue").click(); await sleep(100); console.log("done:", $("doneText").textContent);

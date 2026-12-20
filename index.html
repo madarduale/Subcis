@@ -56,7 +56,9 @@
       <div class="seg">
         <input type="radio" name="mode" id="modeWords" value="words"><label for="modeWords">Words only</label>
         <input type="radio" name="mode" id="modeTajweed" value="tajweed" checked><label for="modeTajweed">Words and tajweed</label>
+        <input type="radio" name="mode" id="modeStrict" value="strict"><label for="modeStrict">Strict</label>
       </div>
+      <p class="hint small">Strict catches more mistakes and also shows "maybe" notes, but it may sometimes flag a correct word. After three wrong tries on an ayah, the app plays the teacher's recitation to correct you.</p>
     </fieldset>
 
     <label for="reciter">Reciter</label>
@@ -96,6 +98,7 @@
     <div class="status" id="status" aria-live="polite"></div>
     <div class="level" id="levelWrap"><div id="level"></div></div>
 
+    <div class="focus hidden" id="focus" aria-label="Words to correct"></div>
     <ul class="notes" id="notes"></ul>
 
     <div class="actions" id="actions"></div>
@@ -104,6 +107,7 @@
       <span><i class="k ok"></i>Correct</span>
       <span><i class="k note"></i>Tajweed or harakat note</span>
       <span><i class="k bad"></i>Missed or different word</span>
+      <span><i class="k maybe"></i>Maybe (strict)</span>
     </div>
 
     <button id="stopBtn" class="link">End practice</button>
