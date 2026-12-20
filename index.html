@@ -21,6 +21,7 @@
     </div>
   </div>
   <div class="topr">
+    <button id="installBtn" class="install hidden" data-i18n="install">Install app</button>
     <div class="streak" id="streak"></div>
     <select id="lang" aria-label="Language"><option value="en">English</option><option value="so">Soomaali</option><option value="ar">العربية</option></select>
   </div>
@@ -180,6 +181,10 @@
         <div class="azRow"><button id="azTrClear" data-i18n="azWhole">Use the whole recording</button><button id="azTrClose" data-i18n="azClose">Close</button></div>
       </div>
       <p class="hint small" id="azAudioNote"></p>
+      <div id="azAutoBox" class="hidden">
+        <button id="azAuto" class="big primary" data-i18n="azAuto">Count automatically</button>
+        <div class="azRow"><span data-i18n="azPace">Pace</span><button id="azPaceM" aria-label="Faster">−</button><b id="azPace"></b><button id="azPaceP" aria-label="Slower">+</button></div>
+      </div>
       <button id="azListen" class="big" data-i18n="azListen">Listen and count as I say it</button>
       <p class="hint small hidden" id="azNoMic" data-i18n="azNoMic"></p>
       <p class="status" id="azHeard" lang="ar" dir="rtl"></p>

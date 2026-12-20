@@ -124,3 +124,5 @@ h3{margin:20px 0 8px;font-size:17px}
 .azTrim{margin:10px 0}
 #azSeek{width:100%;accent-color:var(--green);min-height:36px}
 #azTrStartV,#azTrEndV{min-width:64px;text-align:center}
+.install{min-height:40px;padding:6px 14px;border-radius:999px;background:var(--gold);border-color:var(--gold);color:#13231f;font-weight:700;font-size:14px}
+#azPace{min-width:70px;text-align:center}

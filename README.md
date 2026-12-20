@@ -19,13 +19,14 @@ checks it, then a reciter recites the next ayah.
   Recordings: when the adhkar open, the browser loads hisnmuslim.com's chapter lists and matches each dhikr to its
   recording by its words; "Play the recording and count" plays it and counts each play. Learners can cut a recording
   (start and end points, kept on their phone) so only the dhikr itself plays, and choose counting with or without sound.
+  Without sound, "Count automatically" counts by itself at a pace the learner sets for each dhikr, then moves on.
 - **Languages:** English, Somali and Arabic (`source/i18n.js`); Arabic reads right to left.
 - **Correction:** after the same word is missed three times, the app plays al-Husary's teaching recitation of it
   with the words to fix marked, then asks for one more try.
 - **Quran text:** Tanzil Uthmani text from Tilawa's reference (`quran.json`), ayah counts checked against `quran-meta`.
 - **Recitation audio:** [EveryAyah](https://everyayah.com).
 
-Open the site in Chrome on Android and choose **Add to Home screen**. The first visit downloads the listening files
+Open the site in Chrome on Android and press **Install app** at the top (or choose **Add to Home screen**). The first visit downloads the listening files
 (about 60 MB); after that they stay on the phone.
 
 ## Files

@@ -42286,6 +42286,11 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    azAuto: "Count automatically",
+    azAutoStop: "Stop counting",
+    azPace: "Pace",
+    azPaceV: (x) => `one every ${x} s`,
+    install: "Install app",
     azSndOn: "With the recording",
     azSndOff: "Count myself",
     azCut: "Cut this recording",
@@ -42449,6 +42454,11 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    azAuto: "Si toos ah u tiri",
+    azAutoStop: "Jooji tirinta",
+    azPace: "Xawaaraha",
+    azPaceV: (x) => `mid kasta ${x} ilbiriqsi`,
+    install: "Ku rakib barnaamijka",
     azSndOn: "Duubista la socota",
     azSndOff: "Anigu tiri",
     azCut: "Jar duubistan",
@@ -42612,6 +42622,11 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    azAuto: "\u0639\u064F\u062F\u0651 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627",
+    azAutoStop: "\u0623\u0648\u0642\u0641 \u0627\u0644\u0639\u062F\u0651",
+    azPace: "\u0627\u0644\u0633\u0631\u0639\u0629",
+    azPaceV: (x) => `\u0645\u0631\u0629 \u0643\u0644 ${x} \u062B`,
+    install: "\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642",
     azSndOn: "\u0645\u0639 \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
     azSndOff: "\u0623\u0639\u062F\u0651 \u0628\u0646\u0641\u0633\u064A",
     azCut: "\u0642\u0635\u0651 \u0647\u0630\u0627 \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
@@ -43288,6 +43303,10 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     $4("azCutBtn").textContent = t2(trimOf(it2.id) ? "azCutEdit" : "azCut");
     $4("azSndOn").checked = withSound();
     $4("azSndOff").checked = !withSound();
+    $4("azAutoBox").classList.toggle("hidden", withSound() && !!audioFor[it2.id]);
+    $4("azAuto").textContent = t2(autoRun ? "azAutoStop" : "azAuto");
+    $4("azAuto").classList.toggle("primary", !autoRun);
+    $4("azPace").textContent = t2("azPaceV", paceOf(it2).toFixed(1));
     $4("azPlay").textContent = t2(playing ? "azStopPlay" : "azPlay");
   }
   function bump(by2 = 1) {
@@ -43306,7 +43325,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
         d.done[cat.key] = true;
         saveDay(d);
         $4("azHeard").textContent = t2("azCatDone");
-      } else if (!cat.free && !playing && idx < cat.items.length - 1) setTimeout(() => {
+      } else if (!cat.free && !playing && !autoRun && idx < cat.items.length - 1) setTimeout(() => {
         if (cat && cat.items[idx] === it2) {
           idx++;
           renderItem();
@@ -43393,6 +43412,37 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       $4("azAudioNote").textContent = t2("azPlayFail");
     }
   });
+  let autoRun = false, autoTimer = null;
+  const paces = () => store2.get("adhkarPace", {});
+  const paceOf = (it2) => paces()[it2.id] ?? Math.max(1, Math.round((wordsOf(it2.t).length * 0.45 + 0.6) * 2) / 2);
+  function autoTick() {
+    if (!autoRun || !cat) return;
+    const it2 = cat.items[idx], d = day();
+    if ((d.counts[it2.id] || 0) >= target(it2)) {
+      if (cat.free || idx >= cat.items.length - 1) return stopAuto();
+      idx++;
+      renderItem();
+    } else bump(1);
+    autoTimer = setTimeout(autoTick, paceOf(cat.items[idx]) * 1e3);
+  }
+  function startAuto() {
+    if (listening) stopListening();
+    if (playing) stopPlaying();
+    autoRun = true;
+    renderItem();
+    autoTimer = setTimeout(autoTick, paceOf(cat.items[idx]) * 1e3);
+  }
+  function stopAuto() {
+    autoRun = false;
+    clearTimeout(autoTimer);
+    if (cat) renderItem();
+  }
+  function setPace(delta) {
+    const it2 = cat.items[idx], p = paces();
+    p[it2.id] = Math.max(0.5, Math.min(60, paceOf(it2) + delta));
+    store2.set("adhkarPace", p);
+    renderItem();
+  }
   const fmt = (x) => x == null || !isFinite(x) ? "\u2013" : x.toFixed(1) + " s";
   function showEdit() {
     $4("azTrStartV").textContent = fmt(edit.s);
@@ -43492,6 +43542,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   $4("azTrClose").addEventListener("click", closeEdit);
   function startPlaying() {
     if (listening) stopListening();
+    if (autoRun) stopAuto();
     if (!cat.free) {
       const d = day();
       let j = idx;
@@ -43514,6 +43565,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   function startListening() {
     if (!SR || listening) return;
     if (playing) stopPlaying();
+    if (autoRun) stopAuto();
     rec = new SR();
     rec.lang = "ar-SA";
     rec.continuous = true;
@@ -43594,6 +43646,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   $4("azMinus").addEventListener("click", () => setTarget(-1));
   $4("azPlus").addEventListener("click", () => setTarget(1));
   $4("azPrev").addEventListener("click", () => {
+    if (autoRun) stopAuto();
     if (idx > 0) {
       idx--;
       if (playing) {
@@ -43603,6 +43656,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     }
   });
   $4("azNext").addEventListener("click", () => {
+    if (autoRun) stopAuto();
     if (idx < cat.items.length - 1) {
       idx++;
       if (playing) {
@@ -43614,6 +43668,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   });
   $4("azBack").addEventListener("click", () => {
     if (editing) closeEdit();
+    stopAuto();
     stopListening();
     stopPlaying();
     cat = null;
@@ -43622,8 +43677,12 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   });
   $4("azPlay").addEventListener("click", () => playing ? stopPlaying() : startPlaying());
   $4("azCutBtn").addEventListener("click", openEdit);
+  $4("azAuto").addEventListener("click", () => autoRun ? stopAuto() : startAuto());
+  $4("azPaceM").addEventListener("click", () => setPace(-0.5));
+  $4("azPaceP").addEventListener("click", () => setPace(0.5));
   $4("azSndOn").addEventListener("change", () => {
     store2.set("adhkarSound", true);
+    stopAuto();
     renderItem();
   });
   $4("azSndOff").addEventListener("change", () => {
@@ -43645,6 +43704,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     },
     close() {
       if (editing) closeEdit();
+      stopAuto();
       stopListening();
       stopPlaying();
     }
@@ -44363,6 +44423,26 @@ async function finish2(early) {
     }
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {
+  });
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installEvt = e;
+    $("installBtn").classList.remove("hidden");
+  });
+  window.addEventListener("appinstalled", () => {
+    installEvt = null;
+    $("installBtn").classList.add("hidden");
+  });
+  $("installBtn").addEventListener("click", async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try {
+      const r = await installEvt.userChoice;
+      if (r?.outcome === "accepted") $("installBtn").classList.add("hidden");
+    } catch {
+    }
+    installEvt = null;
   });
   try {
     navigator.storage?.persist?.();

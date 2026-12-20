@@ -3,6 +3,7 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    azAuto: "Count automatically", azAutoStop: "Stop counting", azPace: "Pace", azPaceV: (x) => `one every ${x} s`, install: "Install app",
     azSndOn: "With the recording", azSndOff: "Count myself", azCut: "Cut this recording", azCutEdit: "Change the cut",
     azCutHint: "Play the recording. Tap Start here where this dhikr begins and End here where it ends, then Save. From then on only that part plays, and each play counts once. The cut is kept on this phone.",
     azStartHere: "Start here", azEndHere: "End here", azPreview: "Play the cut part", azSave: "Save", azWhole: "Use the whole recording", azClose: "Close",
@@ -94,6 +95,7 @@ const T = {
   },
 
   so: {
+    azAuto: "Si toos ah u tiri", azAutoStop: "Jooji tirinta", azPace: "Xawaaraha", azPaceV: (x) => `mid kasta ${x} ilbiriqsi`, install: "Ku rakib barnaamijka",
     azSndOn: "Duubista la socota", azSndOff: "Anigu tiri", azCut: "Jar duubistan", azCutEdit: "Beddel jarista",
     azCutHint: "Shid duubista. Taabo Halkan ka bilow meesha dikrigani ka bilaabanayo iyo Halkan ku dhammee meesha uu ku dhammaanayo, kadibna Kaydi. Intaas kadib qaybtaas oo keliya ayaa la shidayaa, shid kastana hal mar ayaa la tirinayaa. Jaristu taleefankan ayay ku jirtaa.",
     azStartHere: "Halkan ka bilow", azEndHere: "Halkan ku dhammee", azPreview: "Shid qaybta la jaray", azSave: "Kaydi", azWhole: "Isticmaal duubista oo dhan", azClose: "Xir",
@@ -185,6 +187,7 @@ const T = {
   },
 
   ar: {
+    azAuto: "عُدّ تلقائيًا", azAutoStop: "أوقف العدّ", azPace: "السرعة", azPaceV: (x) => `مرة كل ${x} ث`, install: "تثبيت التطبيق",
     azSndOn: "مع التسجيل", azSndOff: "أعدّ بنفسي", azCut: "قصّ هذا التسجيل", azCutEdit: "تعديل القصّ",
     azCutHint: "شغّل التسجيل، واضغط «ابدأ من هنا» حيث يبدأ هذا الذكر و«انتهِ هنا» حيث ينتهي، ثم احفظ. بعدها يُشغَّل ذلك الجزء فقط، وتُعدّ كل مرة تشغيل مرة واحدة. يُحفظ القصّ على هذا الهاتف.",
     azStartHere: "ابدأ من هنا", azEndHere: "انتهِ هنا", azPreview: "شغّل الجزء المقصوص", azSave: "حفظ", azWhole: "استخدم التسجيل كاملًا", azClose: "إغلاق",

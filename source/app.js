@@ -510,6 +510,16 @@ async function finish(early) {
     if (document.visibilityState === "visible" && S && !wakeLock) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {} }
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // Install button: Chrome offers to install the app (with its own icon, opening full screen).
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("installBtn").classList.remove("hidden"); });
+  window.addEventListener("appinstalled", () => { installEvt = null; $("installBtn").classList.add("hidden"); });
+  $("installBtn").addEventListener("click", async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { const r = await installEvt.userChoice; if (r?.outcome === "accepted") $("installBtn").classList.add("hidden"); } catch {}
+    installEvt = null;
+  });
   // Ask the browser to keep the app's saved files (listening models) instead of clearing them when space runs low.
   try { navigator.storage?.persist?.(); } catch {}
 })();

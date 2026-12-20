@@ -148,6 +148,10 @@ export function initAdhkar({ $, t, store, show }) {
     $("azCutBtn").classList.toggle("hidden", !snd);
     $("azCutBtn").textContent = t(trimOf(it.id) ? "azCutEdit" : "azCut");
     $("azSndOn").checked = withSound(); $("azSndOff").checked = !withSound();
+    $("azAutoBox").classList.toggle("hidden", withSound() && !!audioFor[it.id]);
+    $("azAuto").textContent = t(autoRun ? "azAutoStop" : "azAuto");
+    $("azAuto").classList.toggle("primary", !autoRun);
+    $("azPace").textContent = t("azPaceV", paceOf(it).toFixed(1));
     $("azPlay").textContent = t(playing ? "azStopPlay" : "azPlay");
   }
 
@@ -162,7 +166,7 @@ export function initAdhkar({ $, t, store, show }) {
       if (!cat.free && cat.items.every((x) => (d.counts[x.id] || 0) >= target(x))) {
         d.done[cat.key] = true; saveDay(d);
         $("azHeard").textContent = t("azCatDone");
-      } else if (!cat.free && !playing && idx < cat.items.length - 1) setTimeout(() => { if (cat && cat.items[idx] === it) { idx++; renderItem(); } }, 700);
+      } else if (!cat.free && !playing && !autoRun && idx < cat.items.length - 1) setTimeout(() => { if (cat && cat.items[idx] === it) { idx++; renderItem(); } }, 700);
     }
   }
 
@@ -215,6 +219,23 @@ export function initAdhkar({ $, t, store, show }) {
   player.addEventListener?.("ended", () => { if (editing) return; clearInterval(endTimer); onPieceEnd(); });
   player.addEventListener?.("error", () => { if (playing || editing) { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); } });
 
+  // ---- automatic counting: one count every few seconds, at the learner's own pace ----
+  let autoRun = false, autoTimer = null;
+  const paces = () => store.get("adhkarPace", {});
+  const paceOf = (it) => paces()[it.id] ?? Math.max(1, Math.round((wordsOf(it.t).length * 0.45 + 0.6) * 2) / 2);
+  function autoTick() {
+    if (!autoRun || !cat) return;
+    const it = cat.items[idx], d = day();
+    if ((d.counts[it.id] || 0) >= target(it)) {
+      if (cat.free || idx >= cat.items.length - 1) return stopAuto();
+      idx++; renderItem();
+    } else bump(1);
+    autoTimer = setTimeout(autoTick, paceOf(cat.items[idx]) * 1000);
+  }
+  function startAuto() { if (listening) stopListening(); if (playing) stopPlaying(); autoRun = true; renderItem(); autoTimer = setTimeout(autoTick, paceOf(cat.items[idx]) * 1000); }
+  function stopAuto() { autoRun = false; clearTimeout(autoTimer); if (cat) renderItem(); }
+  function setPace(delta) { const it = cat.items[idx], p = paces(); p[it.id] = Math.max(0.5, Math.min(60, paceOf(it) + delta)); store.set("adhkarPace", p); renderItem(); }
+
   // ---- cutting a recording: mark where the dhikr starts and ends ----
   const fmt = (x) => (x == null || !isFinite(x) ? "–" : x.toFixed(1) + " s");
   function showEdit() {
@@ -254,6 +275,7 @@ export function initAdhkar({ $, t, store, show }) {
 
   function startPlaying() {
     if (listening) stopListening();
+    if (autoRun) stopAuto();
     // Start from this dhikr, or the next one with a recording that still needs counting.
     if (!cat.free) {
       const d = day(); let j = idx;
@@ -268,6 +290,7 @@ export function initAdhkar({ $, t, store, show }) {
   function startListening() {
     if (!SR || listening) return;
     if (playing) stopPlaying();
+    if (autoRun) stopAuto();
     rec = new SR(); rec.lang = "ar-SA"; rec.continuous = true; rec.interimResults = true;
     rec.onresult = (e) => {
       let interim = "";
@@ -307,17 +330,20 @@ export function initAdhkar({ $, t, store, show }) {
   $("azReset").addEventListener("click", () => { const it = cat.items[idx], d = day(); d.counts[it.id] = 0; saveDay(d); renderItem(); });
   $("azMinus").addEventListener("click", () => setTarget(-1));
   $("azPlus").addEventListener("click", () => setTarget(1));
-  $("azPrev").addEventListener("click", () => { if (idx > 0) { idx--; if (playing) { renderItem(); playOnce(); } else renderItem(); } });
-  $("azNext").addEventListener("click", () => { if (idx < cat.items.length - 1) { idx++; if (playing) { renderItem(); if (audioFor[cat.items[idx].id]) playOnce(); else stopPlaying(); } else renderItem(); } });
-  $("azBack").addEventListener("click", () => { if (editing) closeEdit(); stopListening(); stopPlaying(); cat = null; $("azAudioNote").textContent = ""; renderHome(); });
+  $("azPrev").addEventListener("click", () => { if (autoRun) stopAuto(); if (idx > 0) { idx--; if (playing) { renderItem(); playOnce(); } else renderItem(); } });
+  $("azNext").addEventListener("click", () => { if (autoRun) stopAuto(); if (idx < cat.items.length - 1) { idx++; if (playing) { renderItem(); if (audioFor[cat.items[idx].id]) playOnce(); else stopPlaying(); } else renderItem(); } });
+  $("azBack").addEventListener("click", () => { if (editing) closeEdit(); stopAuto(); stopListening(); stopPlaying(); cat = null; $("azAudioNote").textContent = ""; renderHome(); });
   $("azPlay").addEventListener("click", () => (playing ? stopPlaying() : startPlaying()));
   $("azCutBtn").addEventListener("click", openEdit);
-  $("azSndOn").addEventListener("change", () => { store.set("adhkarSound", true); renderItem(); });
+  $("azAuto").addEventListener("click", () => (autoRun ? stopAuto() : startAuto()));
+  $("azPaceM").addEventListener("click", () => setPace(-0.5));
+  $("azPaceP").addEventListener("click", () => setPace(0.5));
+  $("azSndOn").addEventListener("change", () => { store.set("adhkarSound", true); stopAuto(); renderItem(); });
   $("azSndOff").addEventListener("change", () => { store.set("adhkarSound", false); stopPlaying(); renderItem(); });
   $("azListen").addEventListener("click", () => (listening ? stopListening() : startListening()));
 
   return {
     async open() { try { await load(); renderHome(); } catch { show("adhkar"); $("azHome").classList.remove("hidden"); $("azText").textContent = t("azLoadFail"); } },
-    close() { if (editing) closeEdit(); stopListening(); stopPlaying(); },
+    close() { if (editing) closeEdit(); stopAuto(); stopListening(); stopPlaying(); },
   };
 }
