@@ -12,6 +12,10 @@ checks it, then a reciter recites the next ayah.
   The key must list this site's origin at sdk.quranlab.ai.
 - **Second round:** when a round ends, "Second round: swap the ayahs" starts the same range again with the turns swapped,
   so the learner recites the ayahs the reciter read, as in a full subcis.
+- **Adhkar and dua:** morning and evening adhkar and every category of Hisn al-Muslim, with a counter you tap or that
+  listens (Chrome's Arabic speech recognition) and counts as you say the dhikr aloud. The repeat count of each dhikr can be
+  changed. Texts and counts come unchanged from the open `azkar` npm dataset 1.0.2 by shuruhatik
+  (CC BY-NC-ND 4.0, `ADHKAR-LICENSE.txt`), in `adhkar.json`.
 - **Languages:** English, Somali and Arabic (`source/i18n.js`); Arabic reads right to left.
 - **Correction:** after the same word is missed three times, the app plays al-Husary's teaching recitation of it
   with the words to fix marked, then asks for one more try.

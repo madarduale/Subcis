@@ -34042,9 +34042,9 @@ function createWordVerifier(spec, backend) {
       const raw = fbankSlice(s10, e10);
       if (!raw || raw.length !== t10 * MEL_BINS)
         return [];
-      const norm2 = normalizeCropFbank(raw, t10);
+      const norm3 = normalizeCropFbank(raw, t10);
       const out = await backend.run({
-        fbank: { type: "float32", data: norm2, dims: [1, t10, MEL_BINS] },
+        fbank: { type: "float32", data: norm3, dims: [1, t10, MEL_BINS] },
         lengths: { type: "int64", data: BigInt64Array.from([BigInt(t10)]), dims: [1] }
       });
       const logProbs = out.log_probs?.data;
@@ -34288,16 +34288,16 @@ var _Resampler = class _Resampler {
     for (; this.pos + taps < buf.length; this.pos += this.ratio) {
       const c = Math.floor(this.pos);
       let s = 0;
-      let norm2 = 0;
+      let norm3 = 0;
       for (let k2 = c - taps + 1; k2 <= c + taps; k2++) {
         const x = (k2 - this.pos) * this.cutoff;
         const w = 0.5 + 0.5 * Math.cos(Math.PI * (k2 - this.pos) / (taps + 1));
         const h = (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)) * w;
-        norm2 += h;
+        norm3 += h;
         if (k2 >= 0)
           s += buf[k2] * h;
       }
-      out.push(s / norm2);
+      out.push(s / norm3);
     }
     const keep = Math.max(0, Math.floor(this.pos) - taps);
     this.history = buf.slice(keep);
@@ -36635,10 +36635,10 @@ async function addInsertionEvidence(model2, audio2, chunks, index, phrases) {
     if (!spelling)
       continue;
     const candidateForms = /* @__PURE__ */ new Set([spelling]);
-    const norm2 = (s) => collapseHeld([...s].filter((p) => !"\u0687\u06DC\u0619".includes(p))).join("");
+    const norm3 = (s) => collapseHeld([...s].filter((p) => !"\u0687\u06DC\u0619".includes(p))).join("");
     for (const list of index.wordForms ?? [])
       for (const f of list)
-        if (norm2(f) === spelling)
+        if (norm3(f) === spelling)
           candidateForms.add(collapse(f));
     const candidate = [...candidateForms].map((f) => [...f].map((p) => ids.get(p)));
     const marginal = seamInsertionMarginal(crop.frames, map(before), candidate, map([c.word, next]), from, Math.min(end, crop.frames.endFrame), PHRASE_SWITCH);
@@ -42286,6 +42286,31 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    tabQuran: "Quran practice",
+    tabAdhkar: "Adhkar and dua",
+    azTitle: "Adhkar and dua",
+    azMorning: "Morning adhkar",
+    azEvening: "Evening adhkar",
+    azFreeTitle: "Tasbih counter",
+    azAllTitle: "All adhkar and duas",
+    azSearch: "Search, for example \u0627\u0644\u0646\u0648\u0645",
+    azOpen: "Open",
+    azSource: 'Texts and counts are from Hisn al-Muslim, through the open "azkar" dataset (CC BY-NC-ND 4.0). You can change how many times to repeat any dhikr.',
+    azBack: "Back",
+    azPos: (i, n) => `${i} of ${n}`,
+    azRepeat: "Repeat",
+    azUndo: "Undo",
+    azReset: "Reset",
+    azListen: "Listen and count as I say it",
+    azStopListening: "Stop listening",
+    azNoMic: "Counting by voice needs Chrome. You can tap the big button to count.",
+    azPrev: "Previous",
+    azNext: "Next",
+    azFree: "Tasbih",
+    azListenHint: "Tap the big button to count, or turn on listening and say the dhikr aloud. Listening uses Chrome's speech recognition, which sends your voice to Google to turn it into text, so it may miss some counts.",
+    azCatDone: "MashaAllah, all done for today.",
+    azMicBlocked: "The microphone is blocked for this app in Chrome. You can still tap to count.",
+    azLoadFail: "The adhkar couldn't load. Check your internet and try again.",
     tagline: "Your daily Quran partner",
     streak: (n) => `${n} day${n === 1 ? "" : "s"} in a row`,
     todays: "Today's practice",
@@ -42407,6 +42432,31 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    tabQuran: "Tababarka Quraanka",
+    tabAdhkar: "Adkaar iyo ducooyin",
+    azTitle: "Adkaar iyo ducooyin",
+    azMorning: "Adkaarta subaxa",
+    azEvening: "Adkaarta fiidka",
+    azFreeTitle: "Tirinta tasbiixda",
+    azAllTitle: "Dhammaan adkaarta iyo ducooyinka",
+    azSearch: "Raadi, tusaale ahaan \u0627\u0644\u0646\u0648\u0645",
+    azOpen: "Fur",
+    azSource: 'Qoraallada iyo tirooyinku waxay ka yimaadeen Xisnul Muslim, iyadoo loo marayo xogta furan ee "azkar" (CC BY-NC-ND 4.0). Waad beddeli kartaa inta jeer ee dikri kasta lagu celinayo.',
+    azBack: "Dib u noqo",
+    azPos: (i, n) => `${i} ee ${n}`,
+    azRepeat: "Ku celi",
+    azUndo: "Ka noqo",
+    azReset: "Eber ka bilow",
+    azListen: "I dhageyso oo tiri markaan sheego",
+    azStopListening: "Jooji dhageysiga",
+    azNoMic: "Codka ku tirintu waxay u baahan tahay Chrome. Waxaad taaban kartaa badhanka weyn si aad u tiriso.",
+    azPrev: "Kii hore",
+    azNext: "Kan xiga",
+    azFree: "Tasbiix",
+    azListenHint: "Taabo badhanka weyn si aad u tiriso, ama shid dhageysiga oo dikriga kor u sheeg. Dhageysigu wuxuu isticmaalaa aqoonsiga codka ee Chrome, kaas oo codkaaga u diraya Google si uu qoraal ugu beddelo, sidaas darteed tirinta qaar way ka dhici kartaa.",
+    azCatDone: "MaashaAllah, maanta dhammaan waa la dhammeeyay.",
+    azMicBlocked: "Makarafoonka waa loo xiray barnaamijkan Chrome gudihiisa. Weli taabasho ayaad ku tirin kartaa.",
+    azLoadFail: "Adkaarta lama soo dejin karin. Hubi internetka oo isku day mar kale.",
     tagline: "Saaxiibkaaga Quraanka ee maalin kasta",
     streak: (n) => `${n} maalmood oo xiriir ah`,
     todays: "Tababarka maanta",
@@ -42528,6 +42578,31 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    tabQuran: "\u062A\u062F\u0631\u064A\u0628 \u0627\u0644\u0642\u0631\u0622\u0646",
+    tabAdhkar: "\u0627\u0644\u0623\u0630\u0643\u0627\u0631 \u0648\u0627\u0644\u0623\u062F\u0639\u064A\u0629",
+    azTitle: "\u0627\u0644\u0623\u0630\u0643\u0627\u0631 \u0648\u0627\u0644\u0623\u062F\u0639\u064A\u0629",
+    azMorning: "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062D",
+    azEvening: "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621",
+    azFreeTitle: "\u0639\u062F\u0651\u0627\u062F \u0627\u0644\u062A\u0633\u0628\u064A\u062D",
+    azAllTitle: "\u0643\u0644 \u0627\u0644\u0623\u0630\u0643\u0627\u0631 \u0648\u0627\u0644\u0623\u062F\u0639\u064A\u0629",
+    azSearch: "\u0627\u0628\u062D\u062B\u060C \u0645\u062B\u0644: \u0627\u0644\u0646\u0648\u0645",
+    azOpen: "\u0627\u0641\u062A\u062D",
+    azSource: '\u0627\u0644\u0646\u0635\u0648\u0635 \u0648\u0627\u0644\u0623\u0639\u062F\u0627\u062F \u0645\u0646 \u062D\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645\u060C \u0639\u0628\u0631 \u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0641\u062A\u0648\u062D\u0629 "azkar" (CC BY-NC-ND 4.0). \u064A\u0645\u0643\u0646\u0643 \u062A\u063A\u064A\u064A\u0631 \u0639\u062F\u062F \u062A\u0643\u0631\u0627\u0631 \u0623\u064A \u0630\u0643\u0631.',
+    azBack: "\u0631\u062C\u0648\u0639",
+    azPos: (i, n) => `${i} \u0645\u0646 ${n}`,
+    azRepeat: "\u0627\u0644\u062A\u0643\u0631\u0627\u0631",
+    azUndo: "\u062A\u0631\u0627\u062C\u0639",
+    azReset: "\u062A\u0635\u0641\u064A\u0631",
+    azListen: "\u0627\u0633\u062A\u0645\u0639 \u0648\u0639\u064F\u062F\u0651 \u0648\u0623\u0646\u0627 \u0623\u0630\u0643\u0631",
+    azStopListening: "\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639",
+    azNoMic: "\u0627\u0644\u0639\u062F\u0651 \u0628\u0627\u0644\u0635\u0648\u062A \u064A\u062D\u062A\u0627\u062C Chrome. \u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0632\u0631 \u0627\u0644\u0643\u0628\u064A\u0631 \u0644\u0644\u0639\u062F\u0651.",
+    azPrev: "\u0627\u0644\u0633\u0627\u0628\u0642",
+    azNext: "\u0627\u0644\u062A\u0627\u0644\u064A",
+    azFree: "\u062A\u0633\u0628\u064A\u062D",
+    azListenHint: "\u0627\u0636\u063A\u0637 \u0627\u0644\u0632\u0631 \u0627\u0644\u0643\u0628\u064A\u0631 \u0644\u0644\u0639\u062F\u0651\u060C \u0623\u0648 \u0634\u063A\u0651\u0644 \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u0648\u0642\u0644 \u0627\u0644\u0630\u0643\u0631 \u0628\u0635\u0648\u062A \u0645\u0633\u0645\u0648\u0639. \u064A\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u0627\u0644\u062A\u0639\u0631\u0651\u0641 \u0639\u0644\u0649 \u0627\u0644\u0643\u0644\u0627\u0645 \u0641\u064A Chrome\u060C \u0627\u0644\u0630\u064A \u064A\u0631\u0633\u0644 \u0635\u0648\u062A\u0643 \u0625\u0644\u0649 Google \u0644\u062A\u062D\u0648\u064A\u0644\u0647 \u0625\u0644\u0649 \u0646\u0635\u060C \u0644\u0630\u0627 \u0642\u062F \u064A\u0641\u0648\u062A\u0647 \u0628\u0639\u0636 \u0627\u0644\u0639\u062F\u0651.",
+    azCatDone: "\u0645\u0627 \u0634\u0627\u0621 \u0627\u0644\u0644\u0647\u060C \u0627\u0643\u062A\u0645\u0644 \u0643\u0644 \u0634\u064A\u0621 \u0627\u0644\u064A\u0648\u0645.",
+    azMicBlocked: "\u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646 \u0645\u062D\u0638\u0648\u0631 \u0644\u0647\u0630\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0641\u064A Chrome. \u0645\u0627 \u0632\u0627\u0644 \u0628\u0625\u0645\u0643\u0627\u0646\u0643 \u0627\u0644\u0639\u062F\u0651 \u0628\u0627\u0644\u0636\u063A\u0637.",
+    azLoadFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0623\u0630\u0643\u0627\u0631. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u062D\u0627\u0648\u0644 \u0645\u062C\u062F\u062F\u064B\u0627.",
     tagline: "\u0631\u0641\u064A\u0642\u0643 \u0627\u0644\u064A\u0648\u0645\u064A \u0641\u064A \u062A\u0644\u0627\u0648\u0629 \u0627\u0644\u0642\u0631\u0622\u0646",
     streak: (n) => `${n} \u064A\u0648\u0645 \u0645\u062A\u062A\u0627\u0644\u064D`,
     todays: "\u062A\u062F\u0631\u064A\u0628 \u0627\u0644\u064A\u0648\u0645",
@@ -42941,6 +43016,272 @@ function viterbi(head, states) {
   return spans;
 }
 
+// src/picks.json
+var picks_default = ["\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0627\u0644\u0644\u0651\u064E\u0647\u0650", "\u0627\u0644\u0652\u062D\u064E\u0645\u0652\u062F\u064F \u0644\u0650\u0644\u0651\u064E\u0647\u0650", "\u0627\u0644\u0644\u0651\u064E\u0647\u064F \u0623\u064E\u0643\u0652\u0628\u064E\u0631\u064F", "\u0644\u0627\u064E \u0625\u0650\u0644\u064E\u0647\u064E \u0625\u0650\u0644\u0627\u0651\u064E \u0627\u0644\u0644\u0651\u064E\u0647\u064F", "\u0623\u0633\u0652\u062A\u064E\u063A\u0652\u0641\u0650\u0631\u064F \u0627\u0644\u0644\u0647\u064E \u0648\u064E\u0623\u062A\u064F\u0648\u0628\u064F \u0625\u0644\u064E\u064A\u0652\u0647\u0650", "\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0627\u0644\u0644\u064E\u0651\u0647\u0650 \u0648\u064E\u0628\u0650\u062D\u064E\u0645\u0652\u062F\u0650\u0647\u0650", "\u0644\u0627\u064E \u062D\u064E\u0648\u0652\u0644\u064E \u0648\u064E\u0644\u0627\u064E \u0642\u064F\u0648\u0651\u064E\u0629\u064E \u0625\u0650\u0644\u0627\u0651\u064E \u0628\u0650\u0627\u0644\u0644\u0651\u064E\u0647\u0650", "\u0633\u064F\u0628\u0652\u062D\u064E\u0627\u0646\u064E \u0627\u0644\u0644\u064E\u0651\u0647\u0650 \u0627\u0644\u0652\u0639\u064E\u0638\u0650\u064A\u0645\u0650"];
+
+// src/adhkar.js
+var MORNING = "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062D";
+var EVENING = "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621";
+var norm2 = (s) => s.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "").replace(/[إأآٱ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").replace(/ؤ/g, "\u0648").replace(/ئ/g, "\u064A").replace(/[^\u0621-\u064A\s]/g, " ").replace(/\s+/g, " ").trim();
+var COUNT_WORDS = /(ثلاث|مرة|مرات|مرار|عشر|مائة|مئة|سبع|أربع)/;
+var stripInstr = (s) => s.replace(/[\(\[]([^\)\]]{1,30})[\)\]]/g, (m, inner) => COUNT_WORDS.test(inner) && inner.split(/\s+/).length <= 4 ? " " : m);
+var wordsOf = (s) => norm2(stripInstr(s)).split(" ").filter(Boolean);
+function countIn(W, S4) {
+  if (!W.length || !S4.length) return 0;
+  if (W.length <= 5) {
+    let n = 0, i = 0;
+    while (i < S4.length) {
+      let j = 0, k2 = i, miss = 0;
+      while (j < W.length && k2 < S4.length) {
+        if (S4[k2] === W[j]) {
+          j++;
+          k2++;
+        } else if (miss < 1 && W.length > 2) {
+          miss++;
+          j++;
+        } else break;
+      }
+      if (j === W.length && k2 > i) {
+        n++;
+        i = k2;
+      } else i++;
+    }
+    return n;
+  }
+  const dp = new Array(S4.length + 1).fill(0);
+  for (let a = 1; a <= W.length; a++) {
+    let prev = 0;
+    for (let b = 1; b <= S4.length; b++) {
+      const tmp = dp[b];
+      dp[b] = W[a - 1] === S4[b - 1] ? prev + 1 : Math.max(dp[b], dp[b - 1]);
+      prev = tmp;
+    }
+  }
+  return dp[S4.length] / W.length >= 0.6 ? 1 : 0;
+}
+function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
+  let DATA = null, cat = null, idx = 0, rec = null, listening = false, pendingText = "";
+  const today2 = () => {
+    const d = /* @__PURE__ */ new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  };
+  const day = () => {
+    const d = store2.get("adhkarDay", null);
+    return d && d.date === today2() ? d : { date: today2(), counts: {}, done: {} };
+  };
+  const saveDay = (d) => store2.set("adhkarDay", d);
+  const custom = () => store2.get("adhkarCounts", {});
+  const target = (it2) => custom()[it2.id] ?? (it2.n || 1);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  async function load2() {
+    if (DATA) return DATA;
+    DATA = await fetch("adhkar.json").then((r) => r.json());
+    return DATA;
+  }
+  function renderHome() {
+    const d = day();
+    $4("azMorningDone").textContent = d.done[MORNING] ? "\u2713" : "";
+    $4("azEveningDone").textContent = d.done[EVENING] ? "\u2713" : "";
+    const sel = $4("azCats");
+    const keep = sel.value;
+    sel.replaceChildren(...DATA.cats.map((c, i) => {
+      const o = document.createElement("option");
+      o.value = i;
+      o.textContent = `${c.name} (${c.items.length})`;
+      return o;
+    }));
+    if (keep) sel.value = keep;
+    $4("azPicks").replaceChildren(...picks_default.map((p) => {
+      const b = document.createElement("button");
+      b.lang = "ar";
+      b.dir = "rtl";
+      b.className = "pick";
+      b.textContent = p;
+      b.addEventListener("click", () => openFree(p));
+      return b;
+    }));
+    show2("adhkar");
+    $4("azHome").classList.remove("hidden");
+    $4("azView").classList.add("hidden");
+  }
+  function openCat(i) {
+    cat = { ...DATA.cats[i], key: DATA.cats[i].name };
+    idx = firstUndone();
+    renderItem();
+  }
+  function openFree(text) {
+    cat = { name: t2("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] };
+    idx = 0;
+    renderItem();
+  }
+  function firstUndone() {
+    const d = day();
+    const i = cat.items.findIndex((it2) => (d.counts[it2.id] || 0) < target(it2));
+    return i < 0 ? 0 : i;
+  }
+  function renderItem() {
+    const it2 = cat.items[idx], d = day(), n = d.counts[it2.id] || 0, tg2 = target(it2);
+    $4("azHome").classList.add("hidden");
+    $4("azView").classList.remove("hidden");
+    $4("azCatName").textContent = cat.name;
+    $4("azPos").textContent = cat.free ? "" : t2("azPos", idx + 1, cat.items.length);
+    $4("azText").textContent = it2.t;
+    $4("azRef").textContent = it2.r ? it2.r : "";
+    $4("azTarget").textContent = tg2;
+    $4("azCount").textContent = n;
+    $4("azBar").style.width = Math.min(100, n / tg2 * 100) + "%";
+    $4("azCard").classList.toggle("full", n >= tg2);
+    $4("azPrev").disabled = idx === 0;
+    $4("azNext").disabled = idx >= cat.items.length - 1;
+    $4("azHeard").textContent = "";
+  }
+  function bump(by2 = 1) {
+    if (!cat) return;
+    const it2 = cat.items[idx], d = day(), tg2 = target(it2);
+    const before = d.counts[it2.id] || 0;
+    d.counts[it2.id] = before + by2;
+    saveDay(d);
+    try {
+      navigator.vibrate?.(d.counts[it2.id] >= tg2 && before < tg2 ? [60, 60, 120] : 25);
+    } catch {
+    }
+    renderItem();
+    if (before < tg2 && d.counts[it2.id] >= tg2) {
+      if (!cat.free && cat.items.every((x) => (d.counts[x.id] || 0) >= target(x))) {
+        d.done[cat.key] = true;
+        saveDay(d);
+        $4("azHeard").textContent = t2("azCatDone");
+      } else if (!cat.free && idx < cat.items.length - 1) setTimeout(() => {
+        if (cat && cat.items[idx] === it2) {
+          idx++;
+          renderItem();
+        }
+      }, 700);
+    }
+  }
+  function setTarget(delta) {
+    const it2 = cat.items[idx], c = custom();
+    const v = Math.max(1, Math.min(1e4, target(it2) + delta));
+    c[it2.id] = v;
+    store2.set("adhkarCounts", c);
+    renderItem();
+  }
+  function startListening() {
+    if (!SR || listening) return;
+    rec = new SR();
+    rec.lang = "ar-SA";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) {
+          const n = countIn(wordsOf(cat.items[idx].t), wordsOf(r[0].transcript));
+          if (n) bump(n);
+        } else interim += r[0].transcript;
+      }
+      $4("azHeard").textContent = interim;
+    };
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        stopListening();
+        $4("azHeard").textContent = t2("azMicBlocked");
+      }
+    };
+    rec.onend = () => {
+      if (listening) {
+        try {
+          rec.start();
+        } catch {
+        }
+      }
+    };
+    listening = true;
+    try {
+      rec.start();
+    } catch {
+    }
+    $4("azListen").classList.add("on");
+    $4("azListen").textContent = t2("azStopListening");
+  }
+  function stopListening() {
+    listening = false;
+    try {
+      rec?.stop();
+    } catch {
+    }
+    rec = null;
+    $4("azListen").classList.remove("on");
+    $4("azListen").textContent = t2("azListen");
+  }
+  $4("azListen").classList.toggle("hidden", !SR);
+  $4("azNoMic").classList.toggle("hidden", !!SR);
+  $4("azMorning").addEventListener("click", () => {
+    cat = null;
+    openCat(DATA.cats.findIndex((c) => c.name === MORNING));
+  });
+  $4("azEvening").addEventListener("click", () => {
+    cat = null;
+    openCat(DATA.cats.findIndex((c) => c.name === EVENING));
+  });
+  $4("azOpenCat").addEventListener("click", () => openCat(+$4("azCats").value));
+  $4("azSearch").addEventListener("input", (e) => {
+    const q = norm2(e.target.value);
+    for (const o of $4("azCats").options) o.hidden = !!q && !norm2(o.textContent).includes(q);
+    const first = [...$4("azCats").options].find((o) => !o.hidden);
+    if (first) $4("azCats").value = first.value;
+  });
+  $4("azTap").addEventListener("click", () => bump(1));
+  $4("azUndo").addEventListener("click", () => {
+    const it2 = cat.items[idx], d = day();
+    d.counts[it2.id] = Math.max(0, (d.counts[it2.id] || 0) - 1);
+    saveDay(d);
+    renderItem();
+  });
+  $4("azReset").addEventListener("click", () => {
+    const it2 = cat.items[idx], d = day();
+    d.counts[it2.id] = 0;
+    saveDay(d);
+    renderItem();
+  });
+  $4("azMinus").addEventListener("click", () => setTarget(-1));
+  $4("azPlus").addEventListener("click", () => setTarget(1));
+  $4("azPrev").addEventListener("click", () => {
+    if (idx > 0) {
+      idx--;
+      renderItem();
+    }
+  });
+  $4("azNext").addEventListener("click", () => {
+    if (idx < cat.items.length - 1) {
+      idx++;
+      renderItem();
+    }
+  });
+  $4("azBack").addEventListener("click", () => {
+    stopListening();
+    cat = null;
+    renderHome();
+  });
+  $4("azListen").addEventListener("click", () => listening ? stopListening() : startListening());
+  return {
+    async open() {
+      try {
+        await load2();
+        renderHome();
+      } catch {
+        show2("adhkar");
+        $4("azHome").classList.remove("hidden");
+        $4("azText").textContent = t2("azLoadFail");
+      }
+    },
+    close() {
+      stopListening();
+    }
+  };
+}
+
 // src/app.js
 var $ = (id) => document.getElementById(id);
 var RECITERS = [
@@ -42993,11 +43334,16 @@ function applyLang(l) {
   document.querySelectorAll("[data-i18n]").forEach((el2) => {
     el2.textContent = t(el2.dataset.i18n);
   });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el2) => {
+    el2.placeholder = t(el2.dataset.i18nPh);
+  });
   renderStreak();
   if (SURAHS) fillLists();
 }
 var show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done"]) $(x).classList.toggle("hidden", x !== id);
+  for (const x of ["setup", "loading", "practice", "done", "adhkar"]) $(x).classList.toggle("hidden", x !== id);
+  $("tabQuran").classList.toggle("on", id !== "adhkar");
+  $("tabAdhkar").classList.toggle("on", id === "adhkar");
   window.scrollTo(0, 0);
 };
 var setStatus = (s) => {
@@ -43588,6 +43934,18 @@ async function finish2(early) {
   }
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));
+  const adhkar = initAdhkar({ $, t, store, show });
+  $("tabAdhkar").addEventListener("click", async () => {
+    if (S) await finish2(true);
+    adhkar.open();
+  });
+  $("tabQuran").addEventListener("click", () => {
+    adhkar.close();
+    if (!S) {
+      fillSetup();
+      show("setup");
+    }
+  });
   $("startBtn").addEventListener("click", startPractice);
   $("stopBtn").addEventListener("click", () => finish2(true));
   $("homeBtn").addEventListener("click", () => {

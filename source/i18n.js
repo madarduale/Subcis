@@ -3,6 +3,14 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    tabQuran: "Quran practice", tabAdhkar: "Adhkar and dua", azTitle: "Adhkar and dua", azMorning: "Morning adhkar", azEvening: "Evening adhkar",
+    azFreeTitle: "Tasbih counter", azAllTitle: "All adhkar and duas", azSearch: "Search, for example النوم", azOpen: "Open",
+    azSource: "Texts and counts are from Hisn al-Muslim, through the open \"azkar\" dataset (CC BY-NC-ND 4.0). You can change how many times to repeat any dhikr.",
+    azBack: "Back", azPos: (i, n) => `${i} of ${n}`, azRepeat: "Repeat", azUndo: "Undo", azReset: "Reset",
+    azListen: "Listen and count as I say it", azStopListening: "Stop listening", azNoMic: "Counting by voice needs Chrome. You can tap the big button to count.",
+    azPrev: "Previous", azNext: "Next", azFree: "Tasbih",
+    azListenHint: "Tap the big button to count, or turn on listening and say the dhikr aloud. Listening uses Chrome's speech recognition, which sends your voice to Google to turn it into text, so it may miss some counts.",
+    azCatDone: "MashaAllah, all done for today.", azMicBlocked: "The microphone is blocked for this app in Chrome. You can still tap to count.", azLoadFail: "The adhkar couldn't load. Check your internet and try again.",
     tagline: "Your daily Quran partner",
     streak: (n) => `${n} day${n === 1 ? "" : "s"} in a row`,
     todays: "Today's practice",
@@ -80,6 +88,14 @@ const T = {
   },
 
   so: {
+    tabQuran: "Tababarka Quraanka", tabAdhkar: "Adkaar iyo ducooyin", azTitle: "Adkaar iyo ducooyin", azMorning: "Adkaarta subaxa", azEvening: "Adkaarta fiidka",
+    azFreeTitle: "Tirinta tasbiixda", azAllTitle: "Dhammaan adkaarta iyo ducooyinka", azSearch: "Raadi, tusaale ahaan النوم", azOpen: "Fur",
+    azSource: "Qoraallada iyo tirooyinku waxay ka yimaadeen Xisnul Muslim, iyadoo loo marayo xogta furan ee \"azkar\" (CC BY-NC-ND 4.0). Waad beddeli kartaa inta jeer ee dikri kasta lagu celinayo.",
+    azBack: "Dib u noqo", azPos: (i, n) => `${i} ee ${n}`, azRepeat: "Ku celi", azUndo: "Ka noqo", azReset: "Eber ka bilow",
+    azListen: "I dhageyso oo tiri markaan sheego", azStopListening: "Jooji dhageysiga", azNoMic: "Codka ku tirintu waxay u baahan tahay Chrome. Waxaad taaban kartaa badhanka weyn si aad u tiriso.",
+    azPrev: "Kii hore", azNext: "Kan xiga", azFree: "Tasbiix",
+    azListenHint: "Taabo badhanka weyn si aad u tiriso, ama shid dhageysiga oo dikriga kor u sheeg. Dhageysigu wuxuu isticmaalaa aqoonsiga codka ee Chrome, kaas oo codkaaga u diraya Google si uu qoraal ugu beddelo, sidaas darteed tirinta qaar way ka dhici kartaa.",
+    azCatDone: "MaashaAllah, maanta dhammaan waa la dhammeeyay.", azMicBlocked: "Makarafoonka waa loo xiray barnaamijkan Chrome gudihiisa. Weli taabasho ayaad ku tirin kartaa.", azLoadFail: "Adkaarta lama soo dejin karin. Hubi internetka oo isku day mar kale.",
     tagline: "Saaxiibkaaga Quraanka ee maalin kasta",
     streak: (n) => `${n} maalmood oo xiriir ah`,
     todays: "Tababarka maanta",
@@ -157,6 +173,14 @@ const T = {
   },
 
   ar: {
+    tabQuran: "تدريب القرآن", tabAdhkar: "الأذكار والأدعية", azTitle: "الأذكار والأدعية", azMorning: "أذكار الصباح", azEvening: "أذكار المساء",
+    azFreeTitle: "عدّاد التسبيح", azAllTitle: "كل الأذكار والأدعية", azSearch: "ابحث، مثل: النوم", azOpen: "افتح",
+    azSource: "النصوص والأعداد من حصن المسلم، عبر مجموعة البيانات المفتوحة \"azkar\" (CC BY-NC-ND 4.0). يمكنك تغيير عدد تكرار أي ذكر.",
+    azBack: "رجوع", azPos: (i, n) => `${i} من ${n}`, azRepeat: "التكرار", azUndo: "تراجع", azReset: "تصفير",
+    azListen: "استمع وعُدّ وأنا أذكر", azStopListening: "إيقاف الاستماع", azNoMic: "العدّ بالصوت يحتاج Chrome. يمكنك الضغط على الزر الكبير للعدّ.",
+    azPrev: "السابق", azNext: "التالي", azFree: "تسبيح",
+    azListenHint: "اضغط الزر الكبير للعدّ، أو شغّل الاستماع وقل الذكر بصوت مسموع. يستخدم الاستماع التعرّف على الكلام في Chrome، الذي يرسل صوتك إلى Google لتحويله إلى نص، لذا قد يفوته بعض العدّ.",
+    azCatDone: "ما شاء الله، اكتمل كل شيء اليوم.", azMicBlocked: "الميكروفون محظور لهذا التطبيق في Chrome. ما زال بإمكانك العدّ بالضغط.", azLoadFail: "تعذّر تحميل الأذكار. تحقّق من الإنترنت وحاول مجددًا.",
     tagline: "رفيقك اليومي في تلاوة القرآن",
     streak: (n) => `${n} يوم متتالٍ`,
     todays: "تدريب اليوم",

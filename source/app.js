@@ -4,6 +4,7 @@
 import { createTilawa, prepareMicrophone } from "@tilawa/core/web";
 import { t, label, setLang, getLang, guessLang } from "./i18n.js";
 import { startTf, tfReady, startRecording, judgeTake } from "./tf.js";
+import { initAdhkar } from "./adhkar.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -43,12 +44,17 @@ function applyLang(l) {
   document.documentElement.dir = getLang() === "ar" ? "rtl" : "ltr";
   $("lang").value = getLang();
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   renderStreak();
   if (SURAHS) fillLists();
 }
 
 // ---------- UI helpers ----------
-const show = (id) => { for (const x of ["setup", "loading", "practice", "done"]) $(x).classList.toggle("hidden", x !== id); window.scrollTo(0, 0); };
+const show = (id) => {
+  for (const x of ["setup", "loading", "practice", "done", "adhkar"]) $(x).classList.toggle("hidden", x !== id);
+  $("tabQuran").classList.toggle("on", id !== "adhkar"); $("tabAdhkar").classList.toggle("on", id === "adhkar");
+  window.scrollTo(0, 0);
+};
 const setStatus = (s) => { $("status").textContent = s; };
 function setActions(list) {
   const box = $("actions"); box.replaceChildren();
@@ -474,6 +480,9 @@ async function finish(early) {
   try { await loadData(); } catch (e) { $("resumeNote").textContent = t("textFail"); return; }
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));
+  const adhkar = initAdhkar({ $, t, store, show });
+  $("tabAdhkar").addEventListener("click", async () => { if (S) await finish(true); adhkar.open(); });
+  $("tabQuran").addEventListener("click", () => { adhkar.close(); if (!S) { fillSetup(); show("setup"); } });
   $("startBtn").addEventListener("click", startPractice);
   $("stopBtn").addEventListener("click", () => finish(true));
   $("homeBtn").addEventListener("click", () => { fillSetup(); show("setup"); });

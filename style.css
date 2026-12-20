@@ -99,3 +99,24 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 .endBtns{display:grid;gap:10px;margin-top:8px}
 .endBtns .big{margin-top:0}
+.tabs{display:flex;max-width:640px;margin:0 auto;padding:10px 16px 0;gap:8px}
+.tab{flex:1;border-radius:999px;font-weight:600}
+.tab.on{background:var(--green);border-color:var(--green);color:#fff}
+.azBig{display:grid;gap:10px}
+.azBig .big{margin-top:0}
+.night{background:#1d3557;border-color:#1d3557}
+h3{margin:20px 0 8px;font-size:17px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.pick{font-family:"Amiri Quran",serif;font-size:20px;padding:8px 14px}
+#azSearch{width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;margin-bottom:8px}
+#azCats{width:100%;font-size:17px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px}
+.azCard{min-height:auto;padding:18px 16px}
+.azCard.full{border-color:var(--ok)}
+.azText{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(22px,5.8vw,30px);line-height:2;text-align:center;margin:0;white-space:pre-line}
+.azTap{display:block;width:100%;margin:14px 0;min-height:150px;border-radius:24px;background:var(--green);border-color:var(--green);color:#fff;font-size:64px;font-weight:700;line-height:1}
+.azTap small{font-size:24px;opacity:.85}
+.azCard.full + .bar + .azTap{background:var(--ok);border-color:var(--ok)}
+.azRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:8px 0}
+.azRow button{min-width:56px}
+#azListen.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.back{margin:0;padding:8px 0}

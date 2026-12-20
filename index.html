@@ -26,6 +26,11 @@
   </div>
 </header>
 
+<nav class="tabs">
+  <button id="tabQuran" class="tab on" data-i18n="tabQuran">Quran practice</button>
+  <button id="tabAdhkar" class="tab" data-i18n="tabAdhkar">Adhkar and dua</button>
+</nav>
+
 <main>
   <!-- Setup -->
   <section id="setup" class="panel">
@@ -125,6 +130,46 @@
     </div>
 
     <button id="stopBtn" class="link" data-i18n="endPractice">End practice</button>
+  </section>
+
+  <!-- Adhkar -->
+  <section id="adhkar" class="hidden">
+    <div id="azHome" class="panel">
+      <h2 data-i18n="azTitle">Adhkar and dua</h2>
+      <div class="azBig">
+        <button id="azMorning" class="primary big"><span data-i18n="azMorning">Morning adhkar</span> <span id="azMorningDone"></span></button>
+        <button id="azEvening" class="primary big night"><span data-i18n="azEvening">Evening adhkar</span> <span id="azEveningDone"></span></button>
+      </div>
+      <h3 data-i18n="azFreeTitle">Tasbih counter</h3>
+      <div class="picks" id="azPicks"></div>
+      <h3 data-i18n="azAllTitle">All adhkar and duas</h3>
+      <input id="azSearch" type="search" data-i18n-ph="azSearch" lang="ar">
+      <select id="azCats" lang="ar" dir="rtl" size="6"></select>
+      <button id="azOpenCat" class="big" data-i18n="azOpen">Open</button>
+      <p class="hint small" data-i18n="azSource"></p>
+    </div>
+    <div id="azView" class="hidden">
+      <div class="turnbar"><button id="azBack" class="link back" data-i18n="azBack">Back</button><span class="prog" id="azPos"></span></div>
+      <p class="ref" id="azCatName" lang="ar" dir="rtl"></p>
+      <article class="card azCard" id="azCard">
+        <p class="azText" id="azText" lang="ar" dir="rtl"></p>
+        <p class="ref" id="azRef" lang="ar" dir="rtl"></p>
+      </article>
+      <div class="bar"><div id="azBar"></div></div>
+      <button id="azTap" class="azTap" aria-label="Count"><span id="azCount">0</span><small> / <span id="azTarget">1</span></small></button>
+      <div class="azRow">
+        <span data-i18n="azRepeat">Repeat</span>
+        <button id="azMinus" aria-label="Fewer">−</button>
+        <button id="azPlus" aria-label="More">+</button>
+        <button id="azUndo" data-i18n="azUndo">Undo</button>
+        <button id="azReset" data-i18n="azReset">Reset</button>
+      </div>
+      <button id="azListen" class="big" data-i18n="azListen">Listen and count as I say it</button>
+      <p class="hint small hidden" id="azNoMic" data-i18n="azNoMic"></p>
+      <p class="status" id="azHeard" lang="ar" dir="rtl"></p>
+      <div class="azRow"><button id="azPrev" data-i18n="azPrev">Previous</button><button id="azNext" data-i18n="azNext">Next</button></div>
+      <p class="hint small" data-i18n="azListenHint"></p>
+    </div>
   </section>
 
   <!-- Done -->
