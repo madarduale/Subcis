@@ -16,6 +16,8 @@ checks it, then a reciter recites the next ayah.
   listens (Chrome's Arabic speech recognition) and counts as you say the dhikr aloud. The repeat count of each dhikr can be
   changed. Texts and counts come unchanged from the open `azkar` npm dataset 1.0.2 by shuruhatik
   (CC BY-NC-ND 4.0, `ADHKAR-LICENSE.txt`), in `adhkar.json`.
+  Recordings: when the adhkar open, the browser loads hisnmuslim.com's chapter lists and matches each dhikr to its
+  recording by its words; "Play the recording and count" plays it and counts each play. Without them, tap and voice counting still work.
 - **Languages:** English, Somali and Arabic (`source/i18n.js`); Arabic reads right to left.
 - **Correction:** after the same word is missed three times, the app plays al-Husary's teaching recitation of it
   with the words to fix marked, then asks for one more try.

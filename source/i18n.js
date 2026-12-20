@@ -3,9 +3,11 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    azPlay: "Play the recording and count", azStopPlay: "Stop the recording", azAudioLoading: "Looking for recordings…",
+    azAudioFail: "The recordings couldn't load from hisnmuslim.com, so you can count by tapping or by voice.", azPlayFail: "This recording couldn't play. Check your internet.",
     tabQuran: "Quran practice", tabAdhkar: "Adhkar and dua", azTitle: "Adhkar and dua", azMorning: "Morning adhkar", azEvening: "Evening adhkar",
     azFreeTitle: "Tasbih counter", azAllTitle: "All adhkar and duas", azSearch: "Search, for example النوم", azOpen: "Open",
-    azSource: "Texts and counts are from Hisn al-Muslim, through the open \"azkar\" dataset (CC BY-NC-ND 4.0). You can change how many times to repeat any dhikr.",
+    azSource: "Texts and counts are from Hisn al-Muslim, through the open \"azkar\" dataset (CC BY-NC-ND 4.0). Recordings, where found, play from hisnmuslim.com. You can change how many times to repeat any dhikr.",
     azBack: "Back", azPos: (i, n) => `${i} of ${n}`, azRepeat: "Repeat", azUndo: "Undo", azReset: "Reset",
     azListen: "Listen and count as I say it", azStopListening: "Stop listening", azNoMic: "Counting by voice needs Chrome. You can tap the big button to count.",
     azPrev: "Previous", azNext: "Next", azFree: "Tasbih",
@@ -88,6 +90,8 @@ const T = {
   },
 
   so: {
+    azPlay: "Shid duubista oo tiri", azStopPlay: "Jooji duubista", azAudioLoading: "Duubisyada ayaa la raadinayaa…",
+    azAudioFail: "Duubisyada lagama soo dejin karin hisnmuslim.com, sidaas darteed taabasho ama cod ku tiri.", azPlayFail: "Duubistan lama shidin karin. Hubi internetkaaga.",
     tabQuran: "Tababarka Quraanka", tabAdhkar: "Adkaar iyo ducooyin", azTitle: "Adkaar iyo ducooyin", azMorning: "Adkaarta subaxa", azEvening: "Adkaarta fiidka",
     azFreeTitle: "Tirinta tasbiixda", azAllTitle: "Dhammaan adkaarta iyo ducooyinka", azSearch: "Raadi, tusaale ahaan النوم", azOpen: "Fur",
     azSource: "Qoraallada iyo tirooyinku waxay ka yimaadeen Xisnul Muslim, iyadoo loo marayo xogta furan ee \"azkar\" (CC BY-NC-ND 4.0). Waad beddeli kartaa inta jeer ee dikri kasta lagu celinayo.",
@@ -173,6 +177,8 @@ const T = {
   },
 
   ar: {
+    azPlay: "شغّل التسجيل وعُدّ", azStopPlay: "أوقف التسجيل", azAudioLoading: "جارٍ البحث عن التسجيلات…",
+    azAudioFail: "تعذّر تحميل التسجيلات من hisnmuslim.com، فيمكنك العدّ بالضغط أو بالصوت.", azPlayFail: "تعذّر تشغيل هذا التسجيل. تحقّق من الإنترنت.",
     tabQuran: "تدريب القرآن", tabAdhkar: "الأذكار والأدعية", azTitle: "الأذكار والأدعية", azMorning: "أذكار الصباح", azEvening: "أذكار المساء",
     azFreeTitle: "عدّاد التسبيح", azAllTitle: "كل الأذكار والأدعية", azSearch: "ابحث، مثل: النوم", azOpen: "افتح",
     azSource: "النصوص والأعداد من حصن المسلم، عبر مجموعة البيانات المفتوحة \"azkar\" (CC BY-NC-ND 4.0). يمكنك تغيير عدد تكرار أي ذكر.",

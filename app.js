@@ -42286,6 +42286,11 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    azPlay: "Play the recording and count",
+    azStopPlay: "Stop the recording",
+    azAudioLoading: "Looking for recordings\u2026",
+    azAudioFail: "The recordings couldn't load from hisnmuslim.com, so you can count by tapping or by voice.",
+    azPlayFail: "This recording couldn't play. Check your internet.",
     tabQuran: "Quran practice",
     tabAdhkar: "Adhkar and dua",
     azTitle: "Adhkar and dua",
@@ -42295,7 +42300,7 @@ var T = {
     azAllTitle: "All adhkar and duas",
     azSearch: "Search, for example \u0627\u0644\u0646\u0648\u0645",
     azOpen: "Open",
-    azSource: 'Texts and counts are from Hisn al-Muslim, through the open "azkar" dataset (CC BY-NC-ND 4.0). You can change how many times to repeat any dhikr.',
+    azSource: 'Texts and counts are from Hisn al-Muslim, through the open "azkar" dataset (CC BY-NC-ND 4.0). Recordings, where found, play from hisnmuslim.com. You can change how many times to repeat any dhikr.',
     azBack: "Back",
     azPos: (i, n) => `${i} of ${n}`,
     azRepeat: "Repeat",
@@ -42432,6 +42437,11 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    azPlay: "Shid duubista oo tiri",
+    azStopPlay: "Jooji duubista",
+    azAudioLoading: "Duubisyada ayaa la raadinayaa\u2026",
+    azAudioFail: "Duubisyada lagama soo dejin karin hisnmuslim.com, sidaas darteed taabasho ama cod ku tiri.",
+    azPlayFail: "Duubistan lama shidin karin. Hubi internetkaaga.",
     tabQuran: "Tababarka Quraanka",
     tabAdhkar: "Adkaar iyo ducooyin",
     azTitle: "Adkaar iyo ducooyin",
@@ -42578,6 +42588,11 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    azPlay: "\u0634\u063A\u0651\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u0648\u0639\u064F\u062F\u0651",
+    azStopPlay: "\u0623\u0648\u0642\u0641 \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
+    azAudioLoading: "\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A\u2026",
+    azAudioFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0645\u0646 hisnmuslim.com\u060C \u0641\u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0639\u062F\u0651 \u0628\u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0628\u0627\u0644\u0635\u0648\u062A.",
+    azPlayFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u0634\u063A\u064A\u0644 \u0647\u0630\u0627 \u0627\u0644\u062A\u0633\u062C\u064A\u0644. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.",
     tabQuran: "\u062A\u062F\u0631\u064A\u0628 \u0627\u0644\u0642\u0631\u0622\u0646",
     tabAdhkar: "\u0627\u0644\u0623\u0630\u0643\u0627\u0631 \u0648\u0627\u0644\u0623\u062F\u0639\u064A\u0629",
     azTitle: "\u0627\u0644\u0623\u0630\u0643\u0627\u0631 \u0648\u0627\u0644\u0623\u062F\u0639\u064A\u0629",
@@ -43059,8 +43074,55 @@ function countIn(W, S4) {
   }
   return dp[S4.length] / W.length >= 0.6 ? 1 : 0;
 }
+var HISN = "https://www.hisnmuslim.com/api/ar/";
+var https = (u) => String(u || "").replace(/^http:\/\//, "https://");
+function similarity(a, b) {
+  if (!a.length || !b.length) return 0;
+  const dp = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = 0;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(dp[j], dp[j - 1]);
+      prev = tmp;
+    }
+  }
+  return dp[b.length] / Math.max(a.length, b.length);
+}
+var keyName = (s) => norm2(s).replace(/ال/g, "").replace(/\s+/g, "");
+function chaptersFor(name2, chapters) {
+  const k2 = keyName(name2);
+  if (/صباح|مساء/.test(name2) && /^اذكار/.test(norm2(name2))) return chapters.filter((c) => /صباح/.test(c.TITLE) && /مساء/.test(c.TITLE));
+  const exact = chapters.filter((c) => keyName(c.TITLE) === k2);
+  if (exact.length) return exact;
+  return chapters.filter((c) => {
+    const ck = keyName(c.TITLE);
+    return ck.length > 3 && (ck.includes(k2) || k2.includes(ck));
+  });
+}
+function matchAudio(items, hisnItems) {
+  const theirs = hisnItems.map((h) => ({ w: wordsOf(h.ARABIC_TEXT || ""), a: https(h.AUDIO) })).filter((h) => h.a);
+  const out = {};
+  for (const it2 of items) {
+    const w = wordsOf(it2.t);
+    let best = 0, url = null;
+    for (const h of theirs) {
+      const s = similarity(w, h.w);
+      if (s > best) {
+        best = s;
+        url = h.a;
+      }
+    }
+    if (best >= 0.5) out[it2.id] = url;
+  }
+  return out;
+}
 function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
-  let DATA = null, cat = null, idx = 0, rec = null, listening = false, pendingText = "";
+  let DATA = null, cat = null, idx = 0, rec = null, listening = false, playing = false;
+  let chapters = null, chaptersFailed = false;
+  const audioFor = {};
+  const player = new Audio();
+  player.preload = "auto";
   const today2 = () => {
     const d = /* @__PURE__ */ new Date();
     return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -43104,14 +43166,64 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     $4("azHome").classList.remove("hidden");
     $4("azView").classList.add("hidden");
   }
+  async function loadChapters() {
+    if (chapters || chaptersFailed) return chapters;
+    try {
+      const cached = store2.get("hisnChapters", null);
+      if (cached) chapters = cached;
+      else {
+        const r = await fetch(HISN + "husn_ar.json");
+        const j = await r.json();
+        const list = Object.values(j || {})[0];
+        if (!Array.isArray(list) || !list.length || list[0].ID == null) throw new Error("unexpected chapter list");
+        chapters = list;
+        store2.set("hisnChapters", chapters);
+      }
+    } catch (e) {
+      console.warn("hisnmuslim chapters", e);
+      chaptersFailed = true;
+    }
+    return chapters;
+  }
+  async function loadAudio(c) {
+    const ch2 = await loadChapters();
+    if (!ch2) return false;
+    const list = chaptersFor(c.name, ch2);
+    if (!list.length) return true;
+    let items = [];
+    for (const x of list) {
+      try {
+        let j = store2.get("hisn:" + x.ID, null);
+        if (!j) {
+          const r = await fetch(HISN + x.ID + ".json");
+          j = Object.values(await r.json() || {})[0];
+          if (!Array.isArray(j)) throw new Error("unexpected chapter");
+          store2.set("hisn:" + x.ID, j);
+        }
+        items = items.concat(j);
+      } catch (e) {
+        console.warn("hisnmuslim chapter", x.ID, e);
+      }
+    }
+    Object.assign(audioFor, matchAudio(c.items, items));
+    return true;
+  }
   function openCat(i) {
     cat = { ...DATA.cats[i], key: DATA.cats[i].name };
     idx = firstUndone();
     renderItem();
+    const c = cat;
+    $4("azAudioNote").textContent = t2("azAudioLoading");
+    loadAudio(c).then((ok) => {
+      if (cat !== c) return;
+      $4("azAudioNote").textContent = ok ? "" : t2("azAudioFail");
+      renderItem();
+    });
   }
   function openFree(text) {
     cat = { name: t2("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] };
     idx = 0;
+    $4("azAudioNote").textContent = "";
     renderItem();
   }
   function firstUndone() {
@@ -43134,6 +43246,8 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     $4("azPrev").disabled = idx === 0;
     $4("azNext").disabled = idx >= cat.items.length - 1;
     $4("azHeard").textContent = "";
+    $4("azPlay").classList.toggle("hidden", !audioFor[it2.id]);
+    $4("azPlay").textContent = t2(playing ? "azStopPlay" : "azPlay");
   }
   function bump(by2 = 1) {
     if (!cat) return;
@@ -43151,7 +43265,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
         d.done[cat.key] = true;
         saveDay(d);
         $4("azHeard").textContent = t2("azCatDone");
-      } else if (!cat.free && idx < cat.items.length - 1) setTimeout(() => {
+      } else if (!cat.free && !playing && idx < cat.items.length - 1) setTimeout(() => {
         if (cat && cat.items[idx] === it2) {
           idx++;
           renderItem();
@@ -43166,8 +43280,64 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     store2.set("adhkarCounts", c);
     renderItem();
   }
+  function playOnce() {
+    const it2 = cat.items[idx], url = audioFor[it2.id];
+    if (!url) {
+      stopPlaying();
+      return;
+    }
+    if (player.src !== url) player.src = url;
+    player.currentTime = 0;
+    player.play().catch(() => {
+      stopPlaying();
+      $4("azAudioNote").textContent = t2("azPlayFail");
+    });
+  }
+  player.addEventListener?.("ended", () => {
+    if (!playing || !cat) return;
+    const it2 = cat.items[idx], before = day().counts[it2.id] || 0, tg2 = target(it2);
+    bump(1);
+    if (before + 1 < tg2) return playOnce();
+    if (cat.free || idx >= cat.items.length - 1) return stopPlaying();
+    setTimeout(() => {
+      if (!playing || !cat) return;
+      if (cat.items[idx] === it2) idx++;
+      if (idx >= cat.items.length) {
+        idx = cat.items.length - 1;
+        stopPlaying();
+        return;
+      }
+      if (!audioFor[cat.items[idx].id]) {
+        stopPlaying();
+        return;
+      }
+      renderItem();
+      playOnce();
+    }, 800);
+  });
+  player.addEventListener?.("error", () => {
+    if (playing) {
+      stopPlaying();
+      $4("azAudioNote").textContent = t2("azPlayFail");
+    }
+  });
+  function startPlaying() {
+    if (listening) stopListening();
+    playing = true;
+    renderItem();
+    playOnce();
+  }
+  function stopPlaying() {
+    playing = false;
+    try {
+      player.pause();
+    } catch {
+    }
+    if (cat) renderItem();
+  }
   function startListening() {
     if (!SR || listening) return;
+    if (playing) stopPlaying();
     rec = new SR();
     rec.lang = "ar-SA";
     rec.continuous = true;
@@ -43250,20 +43420,30 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   $4("azPrev").addEventListener("click", () => {
     if (idx > 0) {
       idx--;
-      renderItem();
+      if (playing) {
+        renderItem();
+        playOnce();
+      } else renderItem();
     }
   });
   $4("azNext").addEventListener("click", () => {
     if (idx < cat.items.length - 1) {
       idx++;
-      renderItem();
+      if (playing) {
+        renderItem();
+        if (audioFor[cat.items[idx].id]) playOnce();
+        else stopPlaying();
+      } else renderItem();
     }
   });
   $4("azBack").addEventListener("click", () => {
     stopListening();
+    stopPlaying();
     cat = null;
+    $4("azAudioNote").textContent = "";
     renderHome();
   });
+  $4("azPlay").addEventListener("click", () => playing ? stopPlaying() : startPlaying());
   $4("azListen").addEventListener("click", () => listening ? stopListening() : startListening());
   return {
     async open() {
@@ -43278,6 +43458,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     },
     close() {
       stopListening();
+      stopPlaying();
     }
   };
 }

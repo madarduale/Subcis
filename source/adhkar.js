@@ -33,8 +33,41 @@ export function countIn(W, S) {
   return dp[S.length] / W.length >= 0.6 ? 1 : 0;
 }
 
+// ---- Recordings from hisnmuslim.com, loaded on the phone when the adhkar open ----
+// Each item there has an AUDIO link. We match our items to theirs by their words.
+const HISN = "https://www.hisnmuslim.com/api/ar/";
+const https = (u) => String(u || "").replace(/^http:\/\//, "https://");
+function similarity(a, b) { // share of a's words found in b, in order
+  if (!a.length || !b.length) return 0;
+  const dp = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) { let prev = 0; for (let j = 1; j <= b.length; j++) { const tmp = dp[j]; dp[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(dp[j], dp[j - 1]); prev = tmp; } }
+  return dp[b.length] / Math.max(a.length, b.length);
+}
+const keyName = (s) => norm(s).replace(/ال/g, "").replace(/\s+/g, "");
+// Our category -> the hisnmuslim chapters that hold it (morning and evening share one chapter there).
+export function chaptersFor(name, chapters) {
+  const k = keyName(name);
+  if (/صباح|مساء/.test(name) && /^اذكار/.test(norm(name))) return chapters.filter((c) => /صباح/.test(c.TITLE) && /مساء/.test(c.TITLE));
+  const exact = chapters.filter((c) => keyName(c.TITLE) === k);
+  if (exact.length) return exact;
+  return chapters.filter((c) => { const ck = keyName(c.TITLE); return ck.length > 3 && (ck.includes(k) || k.includes(ck)); });
+}
+// Best recording for each of our items, or nothing when no item there is close enough.
+export function matchAudio(items, hisnItems) {
+  const theirs = hisnItems.map((h) => ({ w: wordsOf(h.ARABIC_TEXT || ""), a: https(h.AUDIO) })).filter((h) => h.a);
+  const out = {};
+  for (const it of items) {
+    const w = wordsOf(it.t); let best = 0, url = null;
+    for (const h of theirs) { const s = similarity(w, h.w); if (s > best) { best = s; url = h.a; } }
+    if (best >= 0.5) out[it.id] = url;
+  }
+  return out;
+}
+
 export function initAdhkar({ $, t, store, show }) {
-  let DATA = null, cat = null, idx = 0, rec = null, listening = false, pendingText = "";
+  let DATA = null, cat = null, idx = 0, rec = null, listening = false, playing = false;
+  let chapters = null, chaptersFailed = false; const audioFor = {}; // item id -> recording URL
+  const player = new Audio(); player.preload = "auto";
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   const day = () => { const d = store.get("adhkarDay", null); return d && d.date === today() ? d : { date: today(), counts: {}, done: {} }; };
   const saveDay = (d) => store.set("adhkarDay", d);
@@ -60,8 +93,41 @@ export function initAdhkar({ $, t, store, show }) {
     show("adhkar"); $("azHome").classList.remove("hidden"); $("azView").classList.add("hidden");
   }
 
-  function openCat(i) { cat = { ...DATA.cats[i], key: DATA.cats[i].name }; idx = firstUndone(); renderItem(); }
-  function openFree(text) { cat = { name: t("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] }; idx = 0; renderItem(); }
+  async function loadChapters() {
+    if (chapters || chaptersFailed) return chapters;
+    try {
+      const cached = store.get("hisnChapters", null);
+      if (cached) chapters = cached;
+      else {
+        const r = await fetch(HISN + "husn_ar.json"); const j = await r.json(); const list = Object.values(j || {})[0];
+        if (!Array.isArray(list) || !list.length || list[0].ID == null) throw new Error("unexpected chapter list");
+        chapters = list; store.set("hisnChapters", chapters);
+      }
+    } catch (e) { console.warn("hisnmuslim chapters", e); chaptersFailed = true; }
+    return chapters;
+  }
+  async function loadAudio(c) {
+    const ch = await loadChapters();
+    if (!ch) return false;
+    const list = chaptersFor(c.name, ch); if (!list.length) return true;
+    let items = [];
+    for (const x of list) {
+      try {
+        let j = store.get("hisn:" + x.ID, null);
+        if (!j) { const r = await fetch(HISN + x.ID + ".json"); j = Object.values((await r.json()) || {})[0]; if (!Array.isArray(j)) throw new Error("unexpected chapter"); store.set("hisn:" + x.ID, j); }
+        items = items.concat(j);
+      } catch (e) { console.warn("hisnmuslim chapter", x.ID, e); }
+    }
+    Object.assign(audioFor, matchAudio(c.items, items));
+    return true;
+  }
+  function openCat(i) {
+    cat = { ...DATA.cats[i], key: DATA.cats[i].name }; idx = firstUndone(); renderItem();
+    const c = cat;
+    $("azAudioNote").textContent = t("azAudioLoading");
+    loadAudio(c).then((ok) => { if (cat !== c) return; $("azAudioNote").textContent = ok ? "" : t("azAudioFail"); renderItem(); });
+  }
+  function openFree(text) { cat = { name: t("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] }; idx = 0; $("azAudioNote").textContent = ""; renderItem(); }
   function firstUndone() { const d = day(); const i = cat.items.findIndex((it) => (d.counts[it.id] || 0) < target(it)); return i < 0 ? 0 : i; }
 
   function renderItem() {
@@ -77,6 +143,8 @@ export function initAdhkar({ $, t, store, show }) {
     $("azCard").classList.toggle("full", n >= tg);
     $("azPrev").disabled = idx === 0; $("azNext").disabled = idx >= cat.items.length - 1;
     $("azHeard").textContent = "";
+    $("azPlay").classList.toggle("hidden", !audioFor[it.id]);
+    $("azPlay").textContent = t(playing ? "azStopPlay" : "azPlay");
   }
 
   function bump(by = 1) {
@@ -90,7 +158,7 @@ export function initAdhkar({ $, t, store, show }) {
       if (!cat.free && cat.items.every((x) => (d.counts[x.id] || 0) >= target(x))) {
         d.done[cat.key] = true; saveDay(d);
         $("azHeard").textContent = t("azCatDone");
-      } else if (!cat.free && idx < cat.items.length - 1) setTimeout(() => { if (cat && cat.items[idx] === it) { idx++; renderItem(); } }, 700);
+      } else if (!cat.free && !playing && idx < cat.items.length - 1) setTimeout(() => { if (cat && cat.items[idx] === it) { idx++; renderItem(); } }, 700);
     }
   }
 
@@ -100,9 +168,38 @@ export function initAdhkar({ $, t, store, show }) {
     c[it.id] = v; store.set("adhkarCounts", c); renderItem();
   }
 
+  // ---- playing the recording and counting each time it ends ----
+  function playOnce() {
+    const it = cat.items[idx], url = audioFor[it.id];
+    if (!url) { stopPlaying(); return; }
+    if (player.src !== url) player.src = url;
+    player.currentTime = 0;
+    player.play().catch(() => { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); });
+  }
+  player.addEventListener?.("ended", () => {
+    if (!playing || !cat) return;
+    const it = cat.items[idx], before = day().counts[it.id] || 0, tg = target(it);
+    bump(1);
+    if (before + 1 < tg) return playOnce();
+    // This one is done: move on to the next item that has a recording and still needs counting.
+    if (cat.free || idx >= cat.items.length - 1) return stopPlaying();
+    setTimeout(() => {
+      if (!playing || !cat) return;
+      if (cat.items[idx] === it) idx++;
+      if (idx >= cat.items.length) { idx = cat.items.length - 1; stopPlaying(); return; }
+      // The next one has no recording: stop there, so it can be counted by tapping or by voice.
+      if (!audioFor[cat.items[idx].id]) { stopPlaying(); return; }
+      renderItem(); playOnce();
+    }, 800);
+  });
+  player.addEventListener?.("error", () => { if (playing) { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); } });
+  function startPlaying() { if (listening) stopListening(); playing = true; renderItem(); playOnce(); }
+  function stopPlaying() { playing = false; try { player.pause(); } catch {} if (cat) renderItem(); }
+
   // ---- listening ----
   function startListening() {
     if (!SR || listening) return;
+    if (playing) stopPlaying();
     rec = new SR(); rec.lang = "ar-SA"; rec.continuous = true; rec.interimResults = true;
     rec.onresult = (e) => {
       let interim = "";
@@ -142,13 +239,14 @@ export function initAdhkar({ $, t, store, show }) {
   $("azReset").addEventListener("click", () => { const it = cat.items[idx], d = day(); d.counts[it.id] = 0; saveDay(d); renderItem(); });
   $("azMinus").addEventListener("click", () => setTarget(-1));
   $("azPlus").addEventListener("click", () => setTarget(1));
-  $("azPrev").addEventListener("click", () => { if (idx > 0) { idx--; renderItem(); } });
-  $("azNext").addEventListener("click", () => { if (idx < cat.items.length - 1) { idx++; renderItem(); } });
-  $("azBack").addEventListener("click", () => { stopListening(); cat = null; renderHome(); });
+  $("azPrev").addEventListener("click", () => { if (idx > 0) { idx--; if (playing) { renderItem(); playOnce(); } else renderItem(); } });
+  $("azNext").addEventListener("click", () => { if (idx < cat.items.length - 1) { idx++; if (playing) { renderItem(); if (audioFor[cat.items[idx].id]) playOnce(); else stopPlaying(); } else renderItem(); } });
+  $("azBack").addEventListener("click", () => { stopListening(); stopPlaying(); cat = null; $("azAudioNote").textContent = ""; renderHome(); });
+  $("azPlay").addEventListener("click", () => (playing ? stopPlaying() : startPlaying()));
   $("azListen").addEventListener("click", () => (listening ? stopListening() : startListening()));
 
   return {
     async open() { try { await load(); renderHome(); } catch { show("adhkar"); $("azHome").classList.remove("hidden"); $("azText").textContent = t("azLoadFail"); } },
-    close() { stopListening(); },
+    close() { stopListening(); stopPlaying(); },
   };
 }
