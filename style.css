@@ -126,3 +126,20 @@ h3{margin:20px 0 8px;font-size:17px}
 #azTrStartV,#azTrEndV{min-width:64px;text-align:center}
 .install{min-height:40px;padding:6px 14px;border-radius:999px;background:var(--gold);border-color:var(--gold);color:#13231f;font-weight:700;font-size:14px}
 #azPace{min-width:70px;text-align:center}
+.tabs{flex-wrap:wrap}.tab{min-width:0;padding:10px 8px;font-size:14px}
+.simCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.simHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.simHead b{flex:1;min-width:120px}
+.simHead button{min-height:40px;padding:6px 12px;font-size:14px}
+.simAyah{font-size:clamp(20px,5.2vw,26px);line-height:2.1}
+.simAyah .same{color:var(--green2);text-decoration:underline;text-decoration-color:var(--green2);text-underline-offset:8px}
+.simQ{font-weight:600;font-size:18px;margin:6px 0}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opt{text-align:start;font-size:17px}
+.opt[lang=ar]{font-family:"Amiri Quran","Amiri",serif;font-size:22px;text-align:right}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{opacity:1;cursor:default}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+#simSay.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.simN{margin-top:18px}

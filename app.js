@@ -28057,12 +28057,12 @@ function createTracker(index, options = {}) {
       const word2 = index.words[w];
       return { id: st2, phonemes: word2 ? index.phonemes.slice(word2.start, word2.end) : "" };
     });
-    const pick = continuationDecision(twin.buf, candidates, twin.memberStart, (n) => commitMargin(n, minSeparation, separationScale), maxCost);
-    if (pick)
+    const pick2 = continuationDecision(twin.buf, candidates, twin.memberStart, (n) => commitMargin(n, minSeparation, separationScale), maxCost);
+    if (pick2)
       excursion = null;
-    if (!pick && wi2 < twin.memberStart + twin.span.length + 4)
+    if (!pick2 && wi2 < twin.memberStart + twin.span.length + 4)
       return null;
-    if (!pick) {
+    if (!pick2) {
       const fromWi2 = twin.memberStart;
       twinSettled.add(spanId(twin.span));
       twin = null;
@@ -28082,7 +28082,7 @@ function createTracker(index, options = {}) {
       }, (from) => quietTrace(from, "locked"));
     }
     const fromWi = twin.memberStart;
-    const toWi = pick.id;
+    const toWi = pick2.id;
     twinSettled.add(spanId(span));
     twin = null;
     if (outside)
@@ -34042,9 +34042,9 @@ function createWordVerifier(spec, backend) {
       const raw = fbankSlice(s10, e10);
       if (!raw || raw.length !== t10 * MEL_BINS)
         return [];
-      const norm3 = normalizeCropFbank(raw, t10);
+      const norm4 = normalizeCropFbank(raw, t10);
       const out = await backend.run({
-        fbank: { type: "float32", data: norm3, dims: [1, t10, MEL_BINS] },
+        fbank: { type: "float32", data: norm4, dims: [1, t10, MEL_BINS] },
         lengths: { type: "int64", data: BigInt64Array.from([BigInt(t10)]), dims: [1] }
       });
       const logProbs = out.log_probs?.data;
@@ -34288,16 +34288,16 @@ var _Resampler = class _Resampler {
     for (; this.pos + taps < buf.length; this.pos += this.ratio) {
       const c = Math.floor(this.pos);
       let s = 0;
-      let norm3 = 0;
+      let norm4 = 0;
       for (let k2 = c - taps + 1; k2 <= c + taps; k2++) {
         const x = (k2 - this.pos) * this.cutoff;
         const w = 0.5 + 0.5 * Math.cos(Math.PI * (k2 - this.pos) / (taps + 1));
         const h = (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)) * w;
-        norm3 += h;
+        norm4 += h;
         if (k2 >= 0)
           s += buf[k2] * h;
       }
-      out.push(s / norm3);
+      out.push(s / norm4);
     }
     const keep = Math.max(0, Math.floor(this.pos) - taps);
     this.history = buf.slice(keep);
@@ -36635,10 +36635,10 @@ async function addInsertionEvidence(model2, audio2, chunks, index, phrases) {
     if (!spelling)
       continue;
     const candidateForms = /* @__PURE__ */ new Set([spelling]);
-    const norm3 = (s) => collapseHeld([...s].filter((p) => !"\u0687\u06DC\u0619".includes(p))).join("");
+    const norm4 = (s) => collapseHeld([...s].filter((p) => !"\u0687\u06DC\u0619".includes(p))).join("");
     for (const list of index.wordForms ?? [])
       for (const f of list)
-        if (norm3(f) === spelling)
+        if (norm4(f) === spelling)
           candidateForms.add(collapse(f));
     const candidate = [...candidateForms].map((f) => [...f].map((p) => ids.get(p)));
     const marginal = seamInsertionMarginal(crop.frames, map(before), candidate, map([c.word, next]), from, Math.min(end, crop.frames.endFrame), PHRASE_SWITCH);
@@ -42286,6 +42286,48 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    tabSimilar: "Similar verses",
+    simTitle: "Similar verses (mutashabihat)",
+    simIntro: "Ayahs that share words but begin or end differently, where memorizers often mix them up.",
+    simScope: "Where",
+    simAll: "Whole Quran",
+    simJuzs: "Juz",
+    simSurahs: "Surahs",
+    simJuz: (n) => `Juz ${n}`,
+    simCount: (n, k2) => `${n} groups of similar ayahs here. You know ${k2} of them well.`,
+    simNone: "No similar ayahs were found in this part. Choose a wider part.",
+    simToday: (n, g) => `Today: ${n} of ${g} questions answered`,
+    simTodayDone: "Today's 10 questions are done, MashaAllah",
+    simStudy: "Study the groups",
+    simPractice: "Practice quiz",
+    simExam: "Take an exam",
+    simExamN: (n) => `${n} questions`,
+    simBest: (r, n) => `Your best exam here: ${r} of ${n}`,
+    simMistakes: (n) => `Review my mistakes (${n})`,
+    simSource: "The groups come from the Quran text itself: ayahs in different surahs that share 4 or more words in a row.",
+    simGroup: (k2, n) => `Group ${k2} of ${n}`,
+    simHint: "Green words are the same in each ayah. Watch the words around them.",
+    simListen: "Listen",
+    simRecite: "Recite it",
+    simQuit: "Stop",
+    simQWhich: "Which surah is this ayah in?",
+    simQNext: (r) => `What comes next in ${r}?`,
+    simQPrev: (r) => `What comes before this in ${r}?`,
+    simEnd: "(the ayah ends here)",
+    simStart: "(the ayah starts here)",
+    simRight: "Correct, MashaAllah",
+    simWrong: "Not quite. The right answer is in green.",
+    simNextQ: "Next question",
+    simFinish: "See my result",
+    simScore: (r, n) => `${r} right of ${n}`,
+    simSay: "Say the answer",
+    simListening: "Listening\u2026",
+    simHeardNone: "I couldn't match what I heard. Tap your answer instead.",
+    simExamTitle: "Exam finished",
+    simPracticeTitle: "Practice finished",
+    simExamDone: (r, n) => `You got ${r} of ${n} right.`,
+    simMissedTitle: "Study the ones I missed",
+    simLoadFail: "The similar verses couldn't load. Check the connection and open this tab again.",
     azAuto: "Count automatically",
     azAutoStop: "Stop counting",
     azPace: "Pace",
@@ -42454,6 +42496,48 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    tabSimilar: "Aayadaha isku eg",
+    simTitle: "Aayadaha isku eg (mutashaabihaat)",
+    simIntro: "Aayado ereyo wadaaga laakiin si kale u bilaabma ama u dhammaada, oo xaafidiintu inta badan isku qasaan.",
+    simScope: "Meesha",
+    simAll: "Quraanka oo dhan",
+    simJuzs: "Juz",
+    simSurahs: "Suuradaha",
+    simJuz: (n) => `Juz ${n}`,
+    simCount: (n, k2) => `${n} koox oo aayado isku eg ayaa halkan ku jira. ${k2} ka mid ah si fiican baad u taqaan.`,
+    simNone: "Qaybtan aayado isku eg lagama helin. Dooro qayb ka ballaaran.",
+    simToday: (n, g) => `Maanta: ${n} ka mid ah ${g} su'aalood ayaad ka jawaabtay`,
+    simTodayDone: "10-ka su'aalood ee maanta waa dhammaadeen, MaashaAllah",
+    simStudy: "Baro kooxaha",
+    simPractice: "Imtixaan tababar",
+    simExam: "Gal imtixaan",
+    simExamN: (n) => `${n} su'aalood`,
+    simBest: (r, n) => `Imtixaankaagii ugu fiicnaa halkan: ${r} ka mid ah ${n}`,
+    simMistakes: (n) => `Dib u eeg khaladaadkayga (${n})`,
+    simSource: "Kooxaha waxaa laga soo saaray qoraalka Quraanka: aayado suurado kala duwan ku jira oo wadaaga 4 eray ama ka badan oo isku xiga.",
+    simGroup: (k2, n) => `Kooxda ${k2} ee ${n}`,
+    simHint: "Ereyada cagaaran waa isku mid aayad kasta. Fiiri ereyada ku xeeran.",
+    simListen: "Dhageyso",
+    simRecite: "Akhri",
+    simQuit: "Jooji",
+    simQWhich: "Suuradee ayay aayaddani ku jirtaa?",
+    simQNext: (r) => `Maxaa xiga ${r}?`,
+    simQPrev: (r) => `Maxaa ka horreeya kan ${r}?`,
+    simEnd: "(aayaddu halkan bay ku dhammaanaysaa)",
+    simStart: "(aayaddu halkan bay ka bilaabmaysaa)",
+    simRight: "Waa sax, MaashaAllah",
+    simWrong: "Maaha. Jawaabta saxda ah waa tan cagaaran.",
+    simNextQ: "Su'aasha xigta",
+    simFinish: "Arag natiijadayda",
+    simScore: (r, n) => `${r} sax ah oo ka mid ah ${n}`,
+    simSay: "Ku dheh jawaabta",
+    simListening: "Waan dhageysanayaa\u2026",
+    simHeardNone: "Wixii aan maqlay ma aan heli karin. Taabo jawaabtaada.",
+    simExamTitle: "Imtixaanka waa dhammaaday",
+    simPracticeTitle: "Tababarka waa dhammaaday",
+    simExamDone: (r, n) => `${n} ka mid ah ${r} ayaad saxday.`,
+    simMissedTitle: "Baro kuwii aan khaldamay",
+    simLoadFail: "Aayadaha isku eg lama soo dejin karin. Hubi xiriirka oo mar kale fur qaybtan.",
     azAuto: "Si toos ah u tiri",
     azAutoStop: "Jooji tirinta",
     azPace: "Xawaaraha",
@@ -42622,6 +42706,48 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    tabSimilar: "\u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0627\u062A",
+    simTitle: "\u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0627\u062A",
+    simIntro: "\u0622\u064A\u0627\u062A \u062A\u0634\u062A\u0631\u0643 \u0641\u064A \u0623\u0644\u0641\u0627\u0638 \u0648\u062A\u062E\u062A\u0644\u0641 \u0641\u064A \u0628\u062F\u0627\u064A\u062A\u0647\u0627 \u0623\u0648 \u0646\u0647\u0627\u064A\u062A\u0647\u0627\u060C \u0648\u0643\u062B\u064A\u0631\u064B\u0627 \u0645\u0627 \u064A\u062E\u0644\u0637 \u0628\u064A\u0646\u0647\u0627 \u0627\u0644\u062D\u0641\u0627\u0638.",
+    simScope: "\u0627\u0644\u0646\u0637\u0627\u0642",
+    simAll: "\u0627\u0644\u0642\u0631\u0622\u0646 \u0643\u0627\u0645\u0644\u064B\u0627",
+    simJuzs: "\u0627\u0644\u0623\u062C\u0632\u0627\u0621",
+    simSurahs: "\u0627\u0644\u0633\u0648\u0631",
+    simJuz: (n) => `\u0627\u0644\u062C\u0632\u0621 ${n}`,
+    simCount: (n, k2) => `\u0647\u0646\u0627 ${n} \u0645\u062C\u0645\u0648\u0639\u0629 \u0645\u0646 \u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0629\u060C \u062A\u062A\u0642\u0646 \u0645\u0646\u0647\u0627 ${k2}.`,
+    simNone: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0622\u064A\u0627\u062A \u0645\u062A\u0634\u0627\u0628\u0647\u0629 \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u062C\u0632\u0621. \u0627\u062E\u062A\u0631 \u0646\u0637\u0627\u0642\u064B\u0627 \u0623\u0648\u0633\u0639.",
+    simToday: (n, g) => `\u0627\u0644\u064A\u0648\u0645: \u0623\u062C\u0628\u062A \u0639\u0646 ${n} \u0645\u0646 ${g} \u0623\u0633\u0626\u0644\u0629`,
+    simTodayDone: "\u0623\u062A\u0645\u0645\u062A \u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0639\u0634\u0631\u0629\u060C \u0645\u0627 \u0634\u0627\u0621 \u0627\u0644\u0644\u0647",
+    simStudy: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A",
+    simPractice: "\u062A\u062F\u0631\u064A\u0628",
+    simExam: "\u0627\u062E\u062A\u0628\u0627\u0631",
+    simExamN: (n) => n === 10 ? "10 \u0623\u0633\u0626\u0644\u0629" : `${n} \u0633\u0624\u0627\u0644\u064B\u0627`,
+    simBest: (r, n) => `\u0623\u0641\u0636\u0644 \u0646\u062A\u064A\u062C\u0629 \u0627\u062E\u062A\u0628\u0627\u0631 \u0647\u0646\u0627: ${r} \u0645\u0646 ${n}`,
+    simMistakes: (n) => `\u0631\u0627\u062C\u0639 \u0623\u062E\u0637\u0627\u0626\u064A (${n})`,
+    simSource: "\u0627\u0633\u062A\u064F\u062E\u0631\u062C\u062A \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0645\u0646 \u0646\u0635 \u0627\u0644\u0642\u0631\u0622\u0646 \u0646\u0641\u0633\u0647: \u0622\u064A\u0627\u062A \u0641\u064A \u0633\u0648\u0631 \u0645\u062E\u062A\u0644\u0641\u0629 \u062A\u0634\u062A\u0631\u0643 \u0641\u064A \u0623\u0631\u0628\u0639 \u0643\u0644\u0645\u0627\u062A \u0645\u062A\u062A\u0627\u0644\u064A\u0629 \u0623\u0648 \u0623\u0643\u062B\u0631.",
+    simGroup: (k2, n) => `\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 ${k2} \u0645\u0646 ${n}`,
+    simHint: "\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u062E\u0636\u0631\u0627\u0621 \u0645\u0634\u062A\u0631\u0643\u0629 \u0628\u064A\u0646 \u0627\u0644\u0622\u064A\u0627\u062A\u060C \u0641\u0627\u0646\u062A\u0628\u0647 \u0644\u0645\u0627 \u062D\u0648\u0644\u0647\u0627.",
+    simListen: "\u0627\u0633\u062A\u0645\u0639",
+    simRecite: "\u0633\u0645\u0651\u0639\u0647\u0627",
+    simQuit: "\u0625\u064A\u0642\u0627\u0641",
+    simQWhich: "\u0641\u064A \u0623\u064A \u0633\u0648\u0631\u0629 \u0647\u0630\u0647 \u0627\u0644\u0622\u064A\u0629\u061F",
+    simQNext: (r) => `\u0645\u0627 \u0627\u0644\u062A\u0643\u0645\u0644\u0629 \u0641\u064A ${r}\u061F`,
+    simQPrev: (r) => `\u0645\u0627 \u0627\u0644\u0630\u064A \u0642\u0628\u0644 \u0647\u0630\u0627 \u0641\u064A ${r}\u061F`,
+    simEnd: "(\u062A\u0646\u062A\u0647\u064A \u0627\u0644\u0622\u064A\u0629 \u0647\u0646\u0627)",
+    simStart: "(\u062A\u0628\u062F\u0623 \u0627\u0644\u0622\u064A\u0629 \u0647\u0646\u0627)",
+    simRight: "\u0635\u062D\u064A\u062D\u060C \u0645\u0627 \u0634\u0627\u0621 \u0627\u0644\u0644\u0647",
+    simWrong: "\u0644\u064A\u0633 \u0643\u0630\u0644\u0643. \u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0627\u0644\u0635\u062D\u064A\u062D\u0629 \u0628\u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0623\u062E\u0636\u0631.",
+    simNextQ: "\u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u062A\u0627\u0644\u064A",
+    simFinish: "\u0627\u0639\u0631\u0636 \u0646\u062A\u064A\u062C\u062A\u064A",
+    simScore: (r, n) => `${r} \u0635\u062D\u064A\u062D\u0629 \u0645\u0646 ${n}`,
+    simSay: "\u0642\u0644 \u0627\u0644\u0625\u062C\u0627\u0628\u0629",
+    simListening: "\u0623\u0633\u062A\u0645\u0639\u2026",
+    simHeardNone: "\u0644\u0645 \u0623\u0633\u062A\u0637\u0639 \u0645\u0637\u0627\u0628\u0642\u0629 \u0645\u0627 \u0633\u0645\u0639\u062A\u0647. \u0627\u062E\u062A\u0631 \u0625\u062C\u0627\u0628\u062A\u0643.",
+    simExamTitle: "\u0627\u0646\u062A\u0647\u0649 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631",
+    simPracticeTitle: "\u0627\u0646\u062A\u0647\u0649 \u0627\u0644\u062A\u062F\u0631\u064A\u0628",
+    simExamDone: (r, n) => `\u0623\u0635\u0628\u062A \u0641\u064A ${r} \u0645\u0646 ${n}.`,
+    simMissedTitle: "\u0631\u0627\u062C\u0639 \u0645\u0627 \u0623\u062E\u0637\u0623\u062A \u0641\u064A\u0647",
+    simLoadFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0627\u062A. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0648\u0627\u0641\u062A\u062D \u0647\u0630\u0627 \u0627\u0644\u0642\u0633\u0645 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.",
     azAuto: "\u0639\u064F\u062F\u0651 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627",
     azAutoStop: "\u0623\u0648\u0642\u0641 \u0627\u0644\u0639\u062F\u0651",
     azPace: "\u0627\u0644\u0633\u0631\u0639\u0629",
@@ -42988,10 +43114,10 @@ function judge({ heads, ref, words: words2, cal, context, tokens, strict }) {
     w.madd?.forEach((m) => madds.push({ ...m, at: w.offset + m.unit }));
   }
   const out = [];
-  const meanOver = (head, f02, f1, pick) => {
+  const meanOver = (head, f02, f1, pick2) => {
     let s = 0, n = 0;
     for (let f = f02; f < Math.min(f1, head.frames); f++) {
-      s += pick(head, f);
+      s += pick2(head, f);
       n++;
     }
     return n ? s / n : null;
@@ -43711,6 +43837,430 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   };
 }
 
+// src/similar.js
+var norm3 = (w) => w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/ٱ|أ|إ|آ/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").replace(/ؤ/g, "\u0648").replace(/ئ/g, "\u064A");
+var GOAL = 10;
+var AUDIO_BASE = "https://everyayah.com/data/";
+var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+var shuffle = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+var todayKey = () => {
+  const d = /* @__PURE__ */ new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
+function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurahs, surahName: surahName2, practice }) {
+  let G = null, JUZ = null;
+  let list = [];
+  let studyList = [], studyPos = 0;
+  let Qz = null;
+  let audio2 = null, rec = null;
+  const words2 = (s, a) => getQuran()[s - 1][a - 1].split(" ");
+  const ref = (s, a) => `${surahName2(s)} ${a}`;
+  const keyOf2 = (g) => G[g][0].join(":");
+  const stats = () => store2.get("simStats", {});
+  const juzOf = (s, a) => {
+    let j = 1;
+    for (let k2 = 0; k2 < 30; k2++) {
+      const [js2, ja2] = JUZ[k2];
+      if (s > js2 || s === js2 && a >= ja2) j = k2 + 1;
+    }
+    return j;
+  };
+  const scope = () => store2.get("simScope", "all");
+  const inScope = (g, sc2) => sc2 === "all" || G[g].some(([s, a]) => sc2[0] === "j" ? juzOf(s, a) === +sc2.slice(1) : s === +sc2.slice(1));
+  const known = (g) => {
+    const x = stats()[keyOf2(g)];
+    return !!x && x.r >= 2 && x.last === 1;
+  };
+  const missed = (g) => stats()[keyOf2(g)]?.last === 0;
+  async function load2() {
+    if (G) return;
+    const d = await fetch("similar.json").then((r) => {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+    G = d.g;
+    JUZ = d.juz;
+  }
+  function fillScope() {
+    const sel = $4("simScope"), cur = scope();
+    sel.replaceChildren();
+    const add2 = (parent, v, text) => {
+      const o = document.createElement("option");
+      o.value = v;
+      o.textContent = text;
+      parent.append(o);
+    };
+    add2(sel, "all", t2("simAll"));
+    const gj = document.createElement("optgroup");
+    gj.label = t2("simJuzs");
+    for (let j = 1; j <= 30; j++) add2(gj, "j" + j, t2("simJuz", j));
+    const gs = document.createElement("optgroup");
+    gs.label = t2("simSurahs");
+    getSurahs().forEach((_, i) => add2(gs, "s" + (i + 1), `${i + 1}. ${surahName2(i + 1)}`));
+    sel.append(gj, gs);
+    sel.value = cur;
+  }
+  function renderHome() {
+    for (const v of ["simStudyView", "simQuizView", "simDoneView"]) $4(v).classList.add("hidden");
+    $4("simHome").classList.remove("hidden");
+    show2("similar");
+    fillScope();
+    const sc2 = scope();
+    list = G.map((_, i) => i).filter((g) => inScope(g, sc2));
+    const none = list.length === 0;
+    $4("simCount").textContent = none ? t2("simNone") : t2("simCount", list.length, list.filter(known).length);
+    for (const b of ["simStudy", "simPractice", "simExam"]) $4(b).disabled = none;
+    const day = store2.get("simDay", {});
+    const n = day.d === todayKey() ? day.n : 0;
+    $4("simToday").textContent = n >= GOAL ? t2("simTodayDone") : t2("simToday", n, GOAL);
+    const nm2 = list.filter(missed).length;
+    $4("simMistakes").textContent = t2("simMistakes", nm2);
+    $4("simMistakes").classList.toggle("hidden", nm2 === 0);
+    const best = store2.get("simBest", {})[sc2];
+    $4("simBest").textContent = best ? t2("simBest", best.r, best.n) : "";
+    $4("simN10L").textContent = t2("simExamN", 10);
+    $4("simN20L").textContent = t2("simExamN", 20);
+  }
+  function ayahLine(s, a, i, n) {
+    const p = document.createElement("p");
+    p.className = "azText simAyah";
+    p.lang = "ar";
+    p.dir = "rtl";
+    words2(s, a).forEach((w, k2) => {
+      const sp = document.createElement("span");
+      sp.textContent = w;
+      if (k2 >= i && k2 < i + n) sp.className = "same";
+      p.append(sp, " ");
+    });
+    return p;
+  }
+  function memberCard([s, a, i, n]) {
+    const c = document.createElement("article");
+    c.className = "simCard";
+    const h = document.createElement("div");
+    h.className = "simHead";
+    const r = document.createElement("b");
+    r.textContent = ref(s, a);
+    const listen3 = document.createElement("button");
+    listen3.textContent = t2("simListen");
+    listen3.addEventListener("click", () => playAyah(s, a));
+    const recite = document.createElement("button");
+    recite.textContent = t2("simRecite");
+    recite.addEventListener("click", () => {
+      close();
+      const c2 = getSurahs()[s - 1].c;
+      practice(s, Math.max(1, a - 1), Math.min(c2, a + 1));
+    });
+    h.append(r, listen3, recite);
+    c.append(h, ayahLine(s, a, i, n));
+    return c;
+  }
+  function openStudy(ids) {
+    studyList = ids;
+    studyPos = 0;
+    for (const v of ["simHome", "simQuizView", "simDoneView"]) $4(v).classList.add("hidden");
+    $4("simStudyView").classList.remove("hidden");
+    show2("similar");
+    renderStudy();
+  }
+  function renderStudy() {
+    const g = studyList[studyPos];
+    $4("simPos").textContent = t2("simGroup", studyPos + 1, studyList.length);
+    $4("simCards").replaceChildren(...G[g].map(memberCard));
+    $4("simPrev").disabled = studyPos === 0;
+    $4("simNext").disabled = studyPos >= studyList.length - 1;
+    window.scrollTo(0, 0);
+  }
+  function playAyah(s, a) {
+    stopAudio();
+    const rc2 = store2.get("settings", {}).reciter || "Alafasy_128kbps";
+    audio2 = new Audio(`${AUDIO_BASE}${rc2}/${String(s).padStart(3, "0")}${String(a).padStart(3, "0")}.mp3`);
+    audio2.play?.().catch(() => {
+    });
+  }
+  function stopAudio() {
+    try {
+      audio2?.pause();
+    } catch {
+    }
+    audio2 = null;
+  }
+  function makeQuestion(g) {
+    const mem = G[g], Q = [];
+    for (const m of mem) {
+      const [s, a, i, n] = m, w = words2(s, a), full = w.map(norm3).join(" ");
+      const others = mem.filter((x) => x !== m);
+      if (others.every((x) => words2(x[0], x[1]).map(norm3).join(" ") !== full)) {
+        const surs = [...new Set(others.map((x) => x[0]).filter((x) => x !== s))];
+        if (surs.length) Q.push({ type: "which", m, answer: String(s), opts: [String(s), ...surs.map(String)] });
+      }
+      const next = (x) => words2(x[0], x[1]).slice(x[2] + x[3], x[2] + x[3] + 3);
+      const prev = (x) => words2(x[0], x[1]).slice(Math.max(0, x[2] - 3), x[2]);
+      for (const [type, part, edge] of [["next", next, "simEnd"], ["prev", prev, "simStart"]]) {
+        const mine = part(m);
+        if (!mine.length) continue;
+        const seen = /* @__PURE__ */ new Map();
+        for (const x of mem) {
+          const p = part(x);
+          const k2 = p.length ? p.map(norm3).join(" ") : "\u2205";
+          if (!seen.has(k2)) seen.set(k2, p.length ? p.join(" ") : t2(edge));
+        }
+        if (seen.size < 2) continue;
+        Q.push({ type, m, answer: seen.get(mine.map(norm3).join(" ")), opts: [...seen.values()] });
+      }
+    }
+    if (!Q.length) return null;
+    const q = pick(Q);
+    if (q.type === "which") {
+      const all = getSurahs().map((_, i) => String(i + 1)).filter((x) => !q.opts.includes(x));
+      while (q.opts.length < 3) q.opts.push(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
+    }
+    q.opts = shuffle(q.opts.slice(0, 5).includes(q.answer) ? q.opts.slice(0, 5) : [q.answer, ...q.opts.filter((o) => o !== q.answer).slice(0, 4)]);
+    q.g = g;
+    return q;
+  }
+  function startQuiz(kind, ids, n) {
+    Qz = { kind, ids, n, done: 0, right: 0, missedG: [], again: [], asked: /* @__PURE__ */ new Set() };
+    for (const v of ["simHome", "simStudyView", "simDoneView"]) $4(v).classList.add("hidden");
+    $4("simQuizView").classList.remove("hidden");
+    show2("similar");
+    nextQuestion();
+  }
+  function chooseGroup() {
+    const { ids, asked, again, kind } = Qz;
+    if (kind !== "exam" && again.length && again[0].after <= Qz.done) return again.shift().g;
+    let pool = ids.filter((g) => !asked.has(g));
+    if (!pool.length) {
+      asked.clear();
+      pool = ids;
+    }
+    if (kind === "practice") {
+      const weak = pool.filter((g) => !known(g));
+      if (weak.length && Math.random() < 0.75) pool = weak;
+    }
+    return pick(pool);
+  }
+  function nextQuestion() {
+    if (Qz.n && Qz.done >= Qz.n) return finishQuiz();
+    let q = null;
+    for (let tries = 0; tries < 30 && !q; tries++) {
+      const g = chooseGroup();
+      Qz.asked.add(g);
+      q = makeQuestion(g);
+    }
+    if (!q) return finishQuiz();
+    Qz.q = q;
+    Qz.answered = false;
+    const [s, a, i, n] = q.m, w = words2(s, a);
+    $4("simQ").textContent = q.type === "which" ? t2("simQWhich") : t2(q.type === "next" ? "simQNext" : "simQPrev", ref(s, a));
+    const box = $4("simQText");
+    box.replaceChildren();
+    const shown = q.type === "which" ? w.map((x, k2) => [x, k2]) : q.type === "next" ? w.slice(0, i + n).map((x, k2) => [x, k2]) : w.slice(i).map((x, k2) => [x, k2 + i]);
+    if (q.type === "prev") box.append("\u2026 ");
+    for (const [x, k2] of shown) {
+      const sp = document.createElement("span");
+      sp.textContent = x;
+      if (q.type !== "which" && k2 >= i && k2 < i + n) sp.className = "same";
+      box.append(sp, " ");
+    }
+    if (q.type === "next") box.append("\u2026");
+    const opts = $4("simOpts");
+    opts.replaceChildren();
+    for (const o of q.opts) {
+      const b = document.createElement("button");
+      b.className = "opt";
+      if (q.type === "which") b.textContent = `${o}. ${surahName2(+o)}`;
+      else {
+        b.textContent = o;
+        b.lang = "ar";
+        b.dir = "rtl";
+      }
+      b.dataset.v = o;
+      b.addEventListener("click", () => answer(o));
+      opts.append(b);
+    }
+    $4("simSay").classList.toggle("hidden", q.type === "which" || !SR);
+    $4("simFeedback").textContent = "";
+    $4("simAfter").classList.add("hidden");
+    $4("simScoreLine").textContent = Qz.n ? `${Qz.done + 1} / ${Qz.n}` : t2("simScore", Qz.right, Qz.done);
+    window.scrollTo(0, 0);
+  }
+  function record(g, ok) {
+    const all = stats(), k2 = keyOf2(g), x = all[k2] || { r: 0, w: 0 };
+    if (ok) x.r++;
+    else x.w++;
+    x.last = ok ? 1 : 0;
+    all[k2] = x;
+    store2.set("simStats", all);
+    const day = store2.get("simDay", {});
+    const n = (day.d === todayKey() ? day.n : 0) + 1;
+    store2.set("simDay", { d: todayKey(), n });
+  }
+  function answer(v) {
+    if (!Qz || Qz.answered) return;
+    stopListening();
+    Qz.answered = true;
+    const q = Qz.q, ok = v === q.answer;
+    Qz.done++;
+    if (ok) Qz.right++;
+    else {
+      Qz.missedG.push(q.g);
+      Qz.again.push({ g: q.g, after: Qz.done + 3 });
+    }
+    record(q.g, ok);
+    for (const b of $4("simOpts").children) {
+      b.disabled = true;
+      if (b.dataset.v === q.answer) b.classList.add("right");
+      else if (b.dataset.v === v) b.classList.add("wrong");
+    }
+    $4("simFeedback").textContent = ok ? t2("simRight") : t2("simWrong");
+    $4("simFeedback").className = "status " + (ok ? "ok" : "bad");
+    $4("simScoreLine").textContent = Qz.n ? `${Qz.done} / ${Qz.n}` : t2("simScore", Qz.right, Qz.done);
+    $4("simGroupMini").replaceChildren(...G[q.g].map(memberCard));
+    $4("simNextQ").textContent = Qz.n && Qz.done >= Qz.n ? t2("simFinish") : t2("simNextQ");
+    $4("simAfter").classList.remove("hidden");
+  }
+  function finishQuiz() {
+    stopListening();
+    const z2 = Qz;
+    if (!z2) return renderHome();
+    Qz = null;
+    if (z2.kind === "exam" && z2.done) {
+      const all = store2.get("simBest", {}), sc2 = scope(), b = all[sc2];
+      if (!b || z2.right / z2.n > b.r / b.n || z2.right / z2.n === b.r / b.n && z2.n > b.n) {
+        all[sc2] = { r: z2.right, n: z2.n };
+        store2.set("simBest", all);
+      }
+    }
+    if (!z2.done) return renderHome();
+    for (const v of ["simHome", "simStudyView", "simQuizView"]) $4(v).classList.add("hidden");
+    $4("simDoneView").classList.remove("hidden");
+    show2("similar");
+    $4("simDoneTitle").textContent = t2(z2.kind === "exam" ? "simExamTitle" : "simPracticeTitle");
+    $4("simDoneText").textContent = t2("simExamDone", z2.right, z2.done);
+    const miss = [...new Set(z2.missedG)];
+    $4("simMissed").replaceChildren(...miss.map((g) => {
+      const li = document.createElement("li");
+      li.textContent = G[g].map(([s, a]) => ref(s, a)).join(" \xB7 ");
+      return li;
+    }));
+    $4("simStudyMissed").classList.toggle("hidden", !miss.length);
+    $4("simStudyMissed").onclick = () => openStudy(miss);
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function stopListening() {
+    try {
+      rec?.abort();
+    } catch {
+    }
+    rec = null;
+    $4("simSay").classList.remove("on");
+  }
+  function listen2() {
+    if (!SR || !Qz || Qz.answered) return;
+    stopListening();
+    rec = new SR();
+    rec.lang = "ar-SA";
+    rec.interimResults = false;
+    rec.maxAlternatives = 5;
+    $4("simSay").classList.add("on");
+    $4("simFeedback").textContent = t2("simListening");
+    $4("simFeedback").className = "status";
+    rec.onresult = (e) => {
+      const heard = [...e.results[0]].map((x) => x.transcript.split(/\s+/).map(norm3));
+      let best = null, score = 0;
+      for (const o of Qz.q.opts) {
+        if (o === t2("simEnd") || o === t2("simStart")) continue;
+        const ow2 = o.split(" ").map(norm3);
+        for (const h of heard) {
+          const sc2 = ow2.filter((w) => h.includes(w)).length / ow2.length;
+          if (sc2 > score) {
+            score = sc2;
+            best = o;
+          }
+        }
+      }
+      if (best && score >= 0.5) answer(best);
+      else $4("simFeedback").textContent = t2("simHeardNone");
+    };
+    rec.onerror = (e) => {
+      $4("simFeedback").textContent = e.error === "not-allowed" || e.error === "service-not-allowed" ? t2("azMicBlocked") : t2("simHeardNone");
+    };
+    rec.onend = () => {
+      $4("simSay").classList.remove("on");
+      rec = null;
+    };
+    try {
+      rec.start();
+    } catch {
+      stopListening();
+    }
+  }
+  $4("simScope").addEventListener("change", () => {
+    store2.set("simScope", $4("simScope").value);
+    renderHome();
+  });
+  $4("simStudy").addEventListener("click", () => openStudy(list));
+  $4("simPractice").addEventListener("click", () => startQuiz("practice", list, 0));
+  $4("simExam").addEventListener("click", () => startQuiz("exam", list, $4("simN20").checked ? 20 : 10));
+  $4("simMistakes").addEventListener("click", () => startQuiz("review", list.filter(missed), 0));
+  $4("simPrev").addEventListener("click", () => {
+    if (studyPos > 0) {
+      studyPos--;
+      renderStudy();
+    }
+  });
+  $4("simNext").addEventListener("click", () => {
+    if (studyPos < studyList.length - 1) {
+      studyPos++;
+      renderStudy();
+    }
+  });
+  $4("simBack1").addEventListener("click", () => {
+    stopAudio();
+    renderHome();
+  });
+  $4("simBack2").addEventListener("click", () => {
+    stopAudio();
+    finishQuiz();
+  });
+  $4("simNextQ").addEventListener("click", () => {
+    stopAudio();
+    if (Qz?.kind === "review") Qz.ids = Qz.ids.filter(missed).length ? Qz.ids.filter(missed) : Qz.ids;
+    nextQuestion();
+  });
+  $4("simSay").addEventListener("click", () => rec ? stopListening() : listen2());
+  $4("simDoneBack").addEventListener("click", renderHome);
+  function close() {
+    stopAudio();
+    stopListening();
+  }
+  return {
+    async open() {
+      try {
+        await load2();
+        renderHome();
+      } catch {
+        show2("similar");
+        $4("simHome").classList.remove("hidden");
+        $4("simCount").textContent = t2("simLoadFail");
+      }
+    },
+    close,
+    refresh() {
+      if (G && !$4("simHome").classList.contains("hidden") && !$4("similar").classList.contains("hidden")) renderHome();
+    },
+    _test: { makeQuestion: (g) => makeQuestion(g), answer, groups: () => G, state: () => Qz }
+  };
+}
+
 // src/app.js
 var $ = (id) => document.getElementById(id);
 var RECITERS = [
@@ -43722,7 +44272,7 @@ var RECITERS = [
   ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahman as-Sudais", "\u0639\u0628\u062F \u0627\u0644\u0631\u062D\u0645\u0646 \u0627\u0644\u0633\u062F\u064A\u0633"],
   ["MaherAlMuaiqly128kbps", "Maher al-Muaiqly", "\u0645\u0627\u0647\u0631 \u0627\u0644\u0645\u0639\u064A\u0642\u0644\u064A"]
 ];
-var AUDIO_BASE = "https://everyayah.com/data/";
+var AUDIO_BASE2 = "https://everyayah.com/data/";
 var TEACHER = "Husary_Muallim_128kbps";
 var store = {
   get(k2, d) {
@@ -43768,11 +44318,15 @@ function applyLang(l) {
   });
   renderStreak();
   if (SURAHS) fillLists();
+  simRefresh();
 }
+var simRefresh = () => {
+};
 var show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done", "adhkar"]) $(x).classList.toggle("hidden", x !== id);
-  $("tabQuran").classList.toggle("on", id !== "adhkar");
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar"]) $(x).classList.toggle("hidden", x !== id);
+  $("tabQuran").classList.toggle("on", id !== "adhkar" && id !== "similar");
   $("tabAdhkar").classList.toggle("on", id === "adhkar");
+  $("tabSimilar").classList.toggle("on", id === "similar");
   window.scrollTo(0, 0);
 };
 var setStatus = (s) => {
@@ -44246,7 +44800,7 @@ function playCorrection(a, focus, after) {
     audio.pause();
     finish3();
   }]]);
-  audio.src = `${AUDIO_BASE}${TEACHER}/${pad(S.surah)}${pad(a)}.mp3`;
+  audio.src = `${AUDIO_BASE2}${TEACHER}/${pad(S.surah)}${pad(a)}.mp3`;
   audio.onended = finish3;
   audio.onerror = () => {
     setStatus(t("teacherFail"));
@@ -44259,7 +44813,7 @@ function playCorrection(a, focus, after) {
 var audio = new Audio();
 audio.preload = "auto";
 var pad = (n) => String(n).padStart(3, "0");
-var ayahUrl = (s, a) => `${AUDIO_BASE}${S.reciter}/${pad(s)}${pad(a)}.mp3`;
+var ayahUrl = (s, a) => `${AUDIO_BASE2}${S.reciter}/${pad(s)}${pad(a)}.mp3`;
 function appTurn(a) {
   renderAyah(a, false);
   setTurn("app");
@@ -44364,12 +44918,36 @@ async function finish2(early) {
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));
   const adhkar = initAdhkar({ $, t, store, show });
+  const similar = initSimilar({
+    $,
+    t,
+    store,
+    show,
+    getQuran: () => QURAN,
+    getSurahs: () => SURAHS,
+    surahName,
+    // "Recite it": practise the ayah with the one before and after it, taking turns as usual
+    practice(s, from, to2) {
+      fillSetup();
+      $("surah").value = s;
+      syncRange(from, to2);
+      startPractice();
+    }
+  });
+  simRefresh = () => similar.refresh();
   $("tabAdhkar").addEventListener("click", async () => {
     if (S) await finish2(true);
+    similar.close();
     adhkar.open();
+  });
+  $("tabSimilar").addEventListener("click", async () => {
+    if (S) await finish2(true);
+    adhkar.close();
+    similar.open();
   });
   $("tabQuran").addEventListener("click", () => {
     adhkar.close();
+    similar.close();
     if (!S) {
       fillSetup();
       show("setup");

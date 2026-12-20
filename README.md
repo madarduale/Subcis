@@ -20,6 +20,10 @@ checks it, then a reciter recites the next ayah.
   recording by its words; "Play the recording and count" plays it and counts each play. Learners can cut a recording
   (start and end points, kept on their phone) so only the dhikr itself plays, and choose counting with or without sound.
   Without sound, "Count automatically" counts by itself at a pace the learner sets for each dhikr, then moves on.
+- **Similar verses (mutashabihat):** groups of ayahs in different surahs that share 4 or more words in a row, found
+  from the Quran text by `source/tools/similar.mjs` (`similar.json`). Study each group with the shared words marked,
+  then practise with a quiz (which surah, what comes next, what comes before, answered by tapping or by saying it),
+  take a 10 or 20 question exam, and review your mistakes. Works for the whole Quran, a juz or a surah.
 - **Languages:** English, Somali and Arabic (`source/i18n.js`); Arabic reads right to left.
 - **Correction:** after the same word is missed three times, the app plays al-Husary's teaching recitation of it
   with the words to fix marked, then asks for one more try.

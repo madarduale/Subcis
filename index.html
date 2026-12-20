@@ -30,6 +30,7 @@
 <nav class="tabs">
   <button id="tabQuran" class="tab on" data-i18n="tabQuran">Quran practice</button>
   <button id="tabAdhkar" class="tab" data-i18n="tabAdhkar">Adhkar and dua</button>
+  <button id="tabSimilar" class="tab" data-i18n="tabSimilar">Similar verses</button>
 </nav>
 
 <main>
@@ -190,6 +191,54 @@
       <p class="status" id="azHeard" lang="ar" dir="rtl"></p>
       <div class="azRow"><button id="azPrev" data-i18n="azPrev">Previous</button><button id="azNext" data-i18n="azNext">Next</button></div>
       <p class="hint small" data-i18n="azListenHint"></p>
+    </div>
+  </section>
+
+  <!-- Similar verses -->
+  <section id="similar" class="hidden">
+    <div id="simHome" class="panel">
+      <h2 data-i18n="simTitle">Similar verses</h2>
+      <p class="hint" data-i18n="simIntro"></p>
+      <label for="simScope" data-i18n="simScope">Where</label>
+      <select id="simScope"></select>
+      <p class="hint" id="simCount"></p>
+      <p class="hint" id="simToday"></p>
+      <button id="simPractice" class="big primary" data-i18n="simPractice">Practice quiz</button>
+      <button id="simStudy" class="big" data-i18n="simStudy">Study</button>
+      <div class="seg simN">
+        <input type="radio" name="simN" id="simN10" checked><label for="simN10" id="simN10L">10</label>
+        <input type="radio" name="simN" id="simN20"><label for="simN20" id="simN20L">20</label>
+      </div>
+      <button id="simExam" class="big" data-i18n="simExam">Exam</button>
+      <p class="hint small" id="simBest"></p>
+      <button id="simMistakes" class="big hidden"></button>
+      <p class="hint small" data-i18n="simSource"></p>
+    </div>
+    <div id="simStudyView" class="hidden">
+      <div class="turnbar"><button id="simBack1" class="link back" data-i18n="azBack">Back</button><span class="prog" id="simPos"></span></div>
+      <p class="hint small" data-i18n="simHint"></p>
+      <div id="simCards"></div>
+      <div class="azRow"><button id="simPrev" data-i18n="azPrev">Previous</button><button id="simNext" data-i18n="azNext">Next</button></div>
+    </div>
+    <div id="simQuizView" class="hidden">
+      <div class="turnbar"><button id="simBack2" class="link back" data-i18n="simQuit">Stop</button><span class="prog" id="simScoreLine"></span></div>
+      <p class="simQ" id="simQ"></p>
+      <article class="simCard"><p class="azText simAyah" id="simQText" lang="ar" dir="rtl"></p></article>
+      <div id="simOpts" class="opts"></div>
+      <button id="simSay" class="big" data-i18n="simSay">Say the answer</button>
+      <p class="status" id="simFeedback" aria-live="polite"></p>
+      <div id="simAfter" class="hidden">
+        <button id="simNextQ" class="big primary" data-i18n="simNextQ">Next question</button>
+        <p class="hint small" data-i18n="simHint"></p>
+        <div id="simGroupMini"></div>
+      </div>
+    </div>
+    <div id="simDoneView" class="panel hidden">
+      <h2 id="simDoneTitle"></h2>
+      <p id="simDoneText"></p>
+      <ul class="summary" id="simMissed"></ul>
+      <button id="simStudyMissed" class="big primary" data-i18n="simMissedTitle">Study the ones you missed</button>
+      <button id="simDoneBack" class="big" data-i18n="azBack">Back</button>
     </div>
   </section>
 
