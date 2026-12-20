@@ -33,8 +33,8 @@
 
 <nav class="tabs">
   <button id="tabQuran" class="tab on ic ic-book" data-i18n="tabQuran">Quran practice</button>
-  <button id="tabAdhkar" class="tab ic ic-beads" data-i18n="tabAdhkar">Adhkar and dua</button>
   <button id="tabSimilar" class="tab ic ic-layers" data-i18n="tabSimilar">Similar verses</button>
+  <button id="tabAdhkar" class="tab ic ic-beads" data-i18n="tabAdhkar">Adhkar and dua</button>
 </nav>
 
 <main>
@@ -150,9 +150,19 @@
       <div class="picks" id="azPicks"></div>
       <h3 data-i18n="azAllTitle">All adhkar and duas</h3>
       <input id="azSearch" type="search" data-i18n-ph="azSearch" lang="ar">
-      <select id="azCats" lang="ar" dir="rtl" size="6"></select>
-      <button id="azOpenCat" class="big ic ic-open" data-i18n="azOpen">Open</button>
+      <div class="azGroups" id="azGroups"></div>
+      <div class="azCatList" id="azCatList"></div>
       <p class="hint small" data-i18n="azSource"></p>
+    </div>
+    <div id="azListView" class="hidden">
+      <div class="turnbar"><button id="azListBack" class="link back" data-i18n="azBack">Back</button><span class="prog" id="azListProg"></span></div>
+      <div class="panel azListHead">
+        <h2 id="azListName" lang="ar" dir="rtl"></h2>
+        <div class="bar"><div id="azListBar"></div></div>
+        <p class="hint small" id="azListNote"></p>
+        <button id="azStart" class="big primary ic ic-play" data-i18n="azStart">Start</button>
+      </div>
+      <ol class="azItems" id="azItems"></ol>
     </div>
     <div id="azView" class="hidden">
       <div class="turnbar"><button id="azBack" class="link back" data-i18n="azBack">Back</button><span class="prog" id="azPos"></span></div>
@@ -166,6 +176,7 @@
       <div class="azRow">
         <span data-i18n="azRepeat">Repeat</span>
         <button id="azMinus" aria-label="Fewer">−</button>
+        <input id="azRepIn" type="number" min="1" max="10000" inputmode="numeric" aria-label="Repeat">
         <button id="azPlus" aria-label="More">+</button>
         <button id="azUndo" data-i18n="azUndo">Undo</button>
         <button id="azReset" data-i18n="azReset">Reset</button>
@@ -177,6 +188,7 @@
       <button id="azPlay" class="big primary hidden ic ic-play" data-i18n="azPlay">Play and count</button>
       <button id="azCutBtn" class="link hidden ic ic-scissors" data-i18n="azCut">Cut this recording</button>
       <button id="azRecBtn" class="big hidden ic ic-rec" data-i18n="azRecMine">Record it in my voice</button>
+      <button id="azRecDel" class="link hidden ic ic-trash" data-i18n="azRecDel">Delete my recording</button>
       <div id="azTrim" class="panel azTrim hidden">
         <p class="hint small" data-i18n="azCutHint"></p>
         <input type="range" id="azSeek" min="0" max="1" step="0.1" value="0" aria-label="Position">

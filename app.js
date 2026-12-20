@@ -42286,6 +42286,26 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    azG_all: "All",
+    azG_daily: "Morning, evening and sleep",
+    azG_prayer: "Prayer and mosque",
+    azG_praise: "Praise and forgiveness",
+    azG_protect: "Protection and ruqyah",
+    azG_life: "Home, food and daily life",
+    azG_travel: "Travel",
+    azG_hard: "Worry, illness and loss",
+    azG_weather: "Rain and weather",
+    azG_hajj: "Hajj and Umrah",
+    azG_other: "Other",
+    azNoMatch: "Nothing matches that search.",
+    azListDone: (d, n) => `${d} of ${n} done today`,
+    azStart: "Start",
+    azContinue: "Continue",
+    azStartAgain: "Start again",
+    azHasSound: "Has a recording",
+    azRecDel: "Delete my recording",
+    azRecDelQ: "Delete your recording of this tasbih?",
+    azRecDeleted: "Your recording was deleted.",
     azNoFreeRec: "There's no recording of this tasbih alone. You can record it once in your own voice, and the app will play it and count.",
     azMyVoiceNote: "This plays your own recording.",
     azRecMine: "Record it in my voice",
@@ -42509,6 +42529,26 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    azG_all: "Dhammaan",
+    azG_daily: "Subax, galab iyo hurdo",
+    azG_prayer: "Salaadda iyo masjidka",
+    azG_praise: "Ammaan iyo dembi dhaaf",
+    azG_protect: "Ilaalin iyo ruqyo",
+    azG_life: "Guriga, cuntada iyo nolosha",
+    azG_travel: "Safarka",
+    azG_hard: "Walwal, xanuun iyo geeri",
+    azG_weather: "Roobka iyo cimilada",
+    azG_hajj: "Xajka iyo Cumrada",
+    azG_other: "Kale",
+    azNoMatch: "Waxba kuma habboona raadintaas.",
+    azListDone: (d, n) => `${d} ka mid ah ${n} ayaa maanta dhammaaday`,
+    azStart: "Bilow",
+    azContinue: "Sii wad",
+    azStartAgain: "Dib u bilow",
+    azHasSound: "Duubis ayuu leeyahay",
+    azRecDel: "Tirtir duubistayda",
+    azRecDelQ: "Ma tirtiraysaa duubistaada tasbiixan?",
+    azRecDeleted: "Duubistaadii waa la tirtiray.",
     azNoFreeRec: "Tasbiixan keligiis duubis looma hayo. Mar ku duub codkaaga, barnaamijkuna wuu shidi doonaa oo tirin doonaa.",
     azMyVoiceNote: "Tani waa duubistaada.",
     azRecMine: "Ku duub codkayga",
@@ -42561,7 +42601,7 @@ var T = {
     simHeardNone: "Wixii aan maqlay ma aan heli karin. Taabo jawaabtaada.",
     simExamTitle: "Imtixaanka waa dhammaaday",
     simPracticeTitle: "Tababarka waa dhammaaday",
-    simExamDone: (r, n) => `${n} ka mid ah ${r} ayaad saxday.`,
+    simExamDone: (r, n) => `${r} ka mid ah ${n} ayaad saxday.`,
     simMissedTitle: "Baro kuwii aan khaldamay",
     simLoadFail: "Aayadaha isku eg lama soo dejin karin. Hubi xiriirka oo mar kale fur qaybtan.",
     azAuto: "Si toos ah u tiri",
@@ -42732,6 +42772,26 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    azG_all: "\u0627\u0644\u0643\u0644",
+    azG_daily: "\u0627\u0644\u0635\u0628\u0627\u062D \u0648\u0627\u0644\u0645\u0633\u0627\u0621 \u0648\u0627\u0644\u0646\u0648\u0645",
+    azG_prayer: "\u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0645\u0633\u062C\u062F",
+    azG_praise: "\u0627\u0644\u0630\u0643\u0631 \u0648\u0627\u0644\u0627\u0633\u062A\u063A\u0641\u0627\u0631",
+    azG_protect: "\u0627\u0644\u062A\u062D\u0635\u064A\u0646 \u0648\u0627\u0644\u0631\u0642\u064A\u0629",
+    azG_life: "\u0627\u0644\u0628\u064A\u062A \u0648\u0627\u0644\u0637\u0639\u0627\u0645 \u0648\u0627\u0644\u062D\u064A\u0627\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629",
+    azG_travel: "\u0627\u0644\u0633\u0641\u0631",
+    azG_hard: "\u0627\u0644\u0647\u0645 \u0648\u0627\u0644\u0645\u0631\u0636 \u0648\u0627\u0644\u0645\u0635\u064A\u0628\u0629",
+    azG_weather: "\u0627\u0644\u0645\u0637\u0631 \u0648\u0627\u0644\u0637\u0642\u0633",
+    azG_hajj: "\u0627\u0644\u062D\u062C \u0648\u0627\u0644\u0639\u0645\u0631\u0629",
+    azG_other: "\u0623\u062E\u0631\u0649",
+    azNoMatch: "\u0644\u0627 \u0634\u064A\u0621 \u064A\u0637\u0627\u0628\u0642 \u0647\u0630\u0627 \u0627\u0644\u0628\u062D\u062B.",
+    azListDone: (d, n) => `\u0623\u062A\u0645\u0645\u062A \u0627\u0644\u064A\u0648\u0645 ${d} \u0645\u0646 ${n}`,
+    azStart: "\u0627\u0628\u062F\u0623",
+    azContinue: "\u062A\u0627\u0628\u0639",
+    azStartAgain: "\u0627\u0628\u062F\u0623 \u0645\u0646 \u062C\u062F\u064A\u062F",
+    azHasSound: "\u0644\u0647 \u062A\u0633\u062C\u064A\u0644",
+    azRecDel: "\u0627\u062D\u0630\u0641 \u062A\u0633\u062C\u064A\u0644\u064A",
+    azRecDelQ: "\u0647\u0644 \u062A\u062D\u0630\u0641 \u062A\u0633\u062C\u064A\u0644\u0643 \u0644\u0647\u0630\u0647 \u0627\u0644\u062A\u0633\u0628\u064A\u062D\u0629\u061F",
+    azRecDeleted: "\u062D\u064F\u0630\u0641 \u062A\u0633\u062C\u064A\u0644\u0643.",
     azNoFreeRec: "\u0644\u0627 \u064A\u0648\u062C\u062F \u062A\u0633\u062C\u064A\u0644 \u0644\u0647\u0630\u0647 \u0627\u0644\u062A\u0633\u0628\u064A\u062D\u0629 \u0648\u062D\u062F\u0647\u0627. \u064A\u0645\u0643\u0646\u0643 \u062A\u0633\u062C\u064A\u0644\u0647\u0627 \u0645\u0631\u0629 \u0628\u0635\u0648\u062A\u0643\u060C \u0641\u064A\u0634\u063A\u0651\u0644\u0647\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0648\u064A\u0639\u062F\u0651.",
     azMyVoiceNote: "\u0647\u0630\u0627 \u062A\u0633\u062C\u064A\u0644\u0643 \u0628\u0635\u0648\u062A\u0643.",
     azRecMine: "\u0633\u062C\u0651\u0644\u0647\u0627 \u0628\u0635\u0648\u062A\u064A",
@@ -43285,6 +43345,23 @@ function celebrate(count = 26) {
 // src/adhkar.js
 var MORNING = "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062D";
 var EVENING = "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621";
+var GROUPS = [
+  ["hajj", "kaaba", /الحج|العمره|المحرم|الركن|الصفا|عرفه|المشعر|الجمار/],
+  ["protect", "shield", /رقي|الشيطان|الشياطين|وسوس|بعينه|يعوذ|الدجال|الطيره|الشرك|خاف/],
+  ["daily", "moon", /صباح|مساء|النوم|الاستيقاظ|الليل|الرويا/],
+  ["praise", "sparkle", /الاستغفار|التسبيح|يسبح|فضل الصلاه|الخير/],
+  ["prayer", "mosque", /صلاه|المسجد|الاذان|الاستفتاح|الركوع|السجود|سجود|السجدتين|التشهد|قنوت|الوتر|الوضوء|الخلاء|استخاره/],
+  ["weather", "cloud", /الريح|الرعد|المطر|الاستسقاء|الاستصحاء|الهلال/],
+  ["travel", "plane", /السفر|الركوب|مسافر|القريه|مترلا|المركوب|السوق/],
+  ["hard", "heart", /الهم|الكرب|مريض|مصيبه|الميت|قبر|قبور|التعزيه|المحتضر|وجعا|الدين|العدو|السلطان|الغضب|مبتلي|استصعب|اذنب|يرضاه|الفزع/],
+  ["life", "home", /الثوب|المنزل|الطعام|الصايم|الصوم|افطر|العطاس|عطس|متزوج|الزوجه|مجلس|الضيف|الثمر|المولود|الديك|الكلب|السلام|سببته|مدح|زكي|معروفا|احبك|ماله|اقرض|بارك|غفر|يسره|التعجب|الذبح/]
+];
+var SHOW_ORDER = ["daily", "prayer", "praise", "protect", "hard", "life", "travel", "weather", "hajj", "other"];
+var groupOf = (name2) => {
+  const n = norm2(name2.normalize("NFKC"));
+  for (const g of GROUPS) if (g[2].test(n)) return g;
+  return ["other", "beads", null];
+};
 var norm2 = (s) => s.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "").replace(/[إأآٱ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").replace(/ؤ/g, "\u0648").replace(/ئ/g, "\u064A").replace(/[^\u0621-\u064A\s]/g, " ").replace(/\s+/g, " ").trim();
 var COUNT_WORDS = /(ثلاث|مرة|مرات|مرار|عشر|مائة|مئة|سبع|أربع)/;
 var stripInstr = (s) => s.replace(/[\(\[]([^\)\]]{1,30})[\)\]]/g, (m, inner) => COUNT_WORDS.test(inner) && inner.split(/\s+/).length <= 4 ? " " : m);
@@ -43428,6 +43505,36 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TTS = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
   let recorder = null;
+  let wake = null, wakeAsk = null;
+  function keepAwake() {
+    const want = autoRun || playing || listening;
+    if (want && !wake && !wakeAsk && navigator.wakeLock?.request) {
+      wakeAsk = navigator.wakeLock.request("screen").then((w) => {
+        wake = w;
+        wakeAsk = null;
+        w.addEventListener?.("release", () => {
+          wake = null;
+        });
+        if (!(autoRun || playing || listening)) {
+          w.release?.().catch?.(() => {
+          });
+          wake = null;
+        }
+      }).catch(() => {
+        wakeAsk = null;
+      });
+    } else if (!want && wake) {
+      try {
+        wake.release?.()?.catch?.(() => {
+        });
+      } catch {
+      }
+      wake = null;
+    }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") keepAwake();
+  });
   async function load2() {
     if (DATA) return DATA;
     DATA = await fetch("adhkar.json").then((r) => r.json());
@@ -43437,15 +43544,6 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     const d = day();
     $4("azMorningDone").textContent = d.done[MORNING] ? "\u2713" : "";
     $4("azEveningDone").textContent = d.done[EVENING] ? "\u2713" : "";
-    const sel = $4("azCats");
-    const keep = sel.value;
-    sel.replaceChildren(...DATA.cats.map((c, i) => {
-      const o = document.createElement("option");
-      o.value = i;
-      o.textContent = `${c.name} (${c.items.length})`;
-      return o;
-    }));
-    if (keep) sel.value = keep;
     $4("azPicks").replaceChildren(...picks_default.map((p) => {
       const b = document.createElement("button");
       b.lang = "ar";
@@ -43455,9 +43553,118 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       b.addEventListener("click", () => openFree(p));
       return b;
     }));
+    renderGroups();
+    renderCats();
     show2("adhkar");
     $4("azHome").classList.remove("hidden");
     $4("azView").classList.add("hidden");
+    $4("azListView").classList.add("hidden");
+  }
+  let group = "all";
+  function renderGroups() {
+    const ids = ["all", ...SHOW_ORDER].filter((g) => g === "all" || DATA.cats.some((c) => groupOf(c.name)[0] === g));
+    $4("azGroups").replaceChildren(...ids.map((g) => {
+      const b = document.createElement("button");
+      b.textContent = t2("azG_" + g);
+      b.className = g === group ? "on" : "";
+      b.addEventListener("click", () => {
+        group = g;
+        renderGroups();
+        renderCats();
+      });
+      return b;
+    }));
+  }
+  function renderCats() {
+    const d = day(), q = norm2($4("azSearch").value || ""), box = $4("azCatList"), out = [];
+    let lastG = null, n = 0;
+    const order = DATA.cats.map((c, i) => ({ c, i, g: groupOf(c.name) }));
+    const rank = (g) => SHOW_ORDER.indexOf(g[0]);
+    if (group === "all" && !q) order.sort((a, b) => rank(a.g) - rank(b.g) || a.i - b.i);
+    for (const { c, i, g } of order) {
+      if (group !== "all" && g[0] !== group) continue;
+      if (q && !norm2(c.name).includes(q) && !c.items.some((it2) => norm2(it2.t).includes(q))) continue;
+      if (group === "all" && !q && g[0] !== lastG) {
+        const h = document.createElement("div");
+        h.className = "azSec";
+        h.textContent = t2("azG_" + g[0]);
+        out.push(h);
+        lastG = g[0];
+      }
+      const done = c.items.filter((it2) => (d.counts[it2.id] || 0) >= target(it2)).length;
+      const b = document.createElement("button");
+      b.className = "azCat" + (done === c.items.length ? " done" : done ? " part" : "");
+      b.dataset.i = i;
+      b.style.animationDelay = Math.min(n++, 12) * 0.03 + "s";
+      const ico = document.createElement("span");
+      ico.className = "ico ic-" + g[1];
+      const nm2 = document.createElement("span");
+      nm2.className = "nm";
+      nm2.lang = "ar";
+      nm2.dir = "rtl";
+      nm2.textContent = c.name;
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = done === c.items.length ? "\u2713 " + c.items.length : done ? `${done}/${c.items.length}` : String(c.items.length);
+      b.append(ico, nm2, meta);
+      b.addEventListener("click", () => openCat(i));
+      out.push(b);
+    }
+    if (!out.length) {
+      const e = document.createElement("p");
+      e.className = "azEmpty";
+      e.textContent = t2("azNoMatch");
+      out.push(e);
+    }
+    box.replaceChildren(...out);
+  }
+  function renderList() {
+    if (!cat || cat.free) return;
+    const d = day();
+    $4("azHome").classList.add("hidden");
+    $4("azView").classList.add("hidden");
+    $4("azListView").classList.remove("hidden");
+    show2("adhkar");
+    $4("azListName").textContent = cat.name;
+    const done = cat.items.filter((it2) => (d.counts[it2.id] || 0) >= target(it2)).length;
+    $4("azListProg").textContent = t2("azListDone", done, cat.items.length);
+    $4("azListBar").style.width = done / cat.items.length * 100 + "%";
+    $4("azStart").textContent = t2(done === 0 ? "azStart" : done === cat.items.length ? "azStartAgain" : "azContinue");
+    $4("azItems").replaceChildren(...cat.items.map((it2, k2) => {
+      const n = d.counts[it2.id] || 0, tg2 = target(it2), li = document.createElement("li");
+      const b = document.createElement("button");
+      b.className = "azItem" + (n >= tg2 ? " done" : "");
+      b.style.animationDelay = Math.min(k2, 12) * 0.03 + "s";
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = n >= tg2 ? "\u2713" : String(k2 + 1);
+      const tx2 = document.createElement("span");
+      tx2.className = "txt";
+      tx2.lang = "ar";
+      tx2.dir = "rtl";
+      tx2.textContent = it2.t;
+      const side = document.createElement("span");
+      side.className = "side";
+      const cnt = document.createElement("span");
+      cnt.className = "cnt";
+      cnt.textContent = `${n}/${tg2}`;
+      side.append(cnt);
+      if (audioFor[it2.id] && withSound()) {
+        const sn = document.createElement("span");
+        sn.className = "snd";
+        sn.title = t2("azHasSound");
+        side.append(sn);
+      }
+      b.append(num, tx2, side);
+      b.addEventListener("click", () => {
+        idx = k2;
+        window.scrollTo(0, 0);
+        renderItem();
+      });
+      li.append(b);
+      return li;
+    }));
+    window.scrollTo?.(0, 0);
   }
   async function loadChapters() {
     if (chapters || chaptersFailed) return chapters;
@@ -43540,14 +43747,15 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   function openCat(i) {
     cat = { ...DATA.cats[i], key: DATA.cats[i].name };
     idx = firstUndone();
-    renderItem();
+    renderList();
     const c = cat;
-    $4("azAudioNote").textContent = t2("azAudioLoading");
+    $4("azAudioNote").textContent = $4("azListNote").textContent = t2("azAudioLoading");
     loadAudio(c).then((ok) => {
       if (cat !== c) return;
       const found = c.items.filter((it2) => audioFor[it2.id]).length;
-      $4("azAudioNote").textContent = !ok && !found ? t2("azAudioFail") : found < c.items.length ? t2("azAudioSome", found, c.items.length) : "";
-      renderItem();
+      $4("azAudioNote").textContent = $4("azListNote").textContent = !ok && !found ? t2("azAudioFail") : found < c.items.length ? t2("azAudioSome", found, c.items.length) : "";
+      if (!$4("azListView").classList.contains("hidden")) renderList();
+      else renderItem();
     });
   }
   const myVoices = () => store2.get("adhkarMyVoice", {});
@@ -43669,7 +43877,9 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   }
   function renderItem() {
     const it2 = cat.items[idx], d = day(), n = d.counts[it2.id] || 0, tg2 = target(it2);
+    keepAwake();
     $4("azHome").classList.add("hidden");
+    $4("azListView").classList.add("hidden");
     $4("azView").classList.remove("hidden");
     $4("azCatName").textContent = cat.name;
     $4("azPos").textContent = cat.free ? "" : t2("azPos", idx + 1, cat.items.length);
@@ -43696,6 +43906,8 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     $4("azRecBtn").classList.toggle("hidden", !(cat.free && withSound()));
     $4("azRecBtn").textContent = t2(recorder ? "azRecStop" : myVoices()[it2.id] ? "azRecAgain" : "azRecMine");
     $4("azRecBtn").classList.toggle("on", !!recorder);
+    $4("azRecDel").classList.toggle("hidden", !(cat.free && myVoices()[it2.id] && !recorder));
+    if (document.activeElement !== $4("azRepIn")) $4("azRepIn").value = tg2;
   }
   function bump(by2 = 1) {
     if (!cat) return;
@@ -43863,6 +44075,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   function stopAuto() {
     autoRun = false;
     clearTimeout(autoTimer);
+    keepAwake();
     if (cat) renderItem();
   }
   function setPace(delta) {
@@ -43983,6 +44196,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   }
   function stopPlaying() {
     playing = false;
+    setTimeout(keepAwake, 0);
     piece = null;
     clearInterval(endTimer);
     try {
@@ -44029,6 +44243,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       }
     };
     listening = true;
+    keepAwake();
     try {
       rec.start();
     } catch {
@@ -44045,6 +44260,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     rec = null;
     $4("azListen").classList.remove("on");
     $4("azListen").textContent = t2("azListen");
+    keepAwake();
   }
   $4("azListen").classList.toggle("hidden", !SR);
   $4("azNoMic").classList.toggle("hidden", !!SR);
@@ -44056,12 +44272,58 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     cat = null;
     openCat(DATA.cats.findIndex((c) => c.name === EVENING));
   });
-  $4("azOpenCat").addEventListener("click", () => openCat(+$4("azCats").value));
-  $4("azSearch").addEventListener("input", (e) => {
-    const q = norm2(e.target.value);
-    for (const o of $4("azCats").options) o.hidden = !!q && !norm2(o.textContent).includes(q);
-    const first = [...$4("azCats").options].find((o) => !o.hidden);
-    if (first) $4("azCats").value = first.value;
+  $4("azSearch").addEventListener("input", () => {
+    if (norm2($4("azSearch").value)) group = "all";
+    renderGroups();
+    renderCats();
+  });
+  $4("azStart").addEventListener("click", () => {
+    idx = firstUndone();
+    renderItem();
+  });
+  $4("azListBack").addEventListener("click", () => {
+    stopAuto();
+    stopListening();
+    stopPlaying();
+    cat = null;
+    renderHome();
+  });
+  const setRep = () => {
+    const v = parseInt($4("azRepIn").value, 10);
+    if (!cat) return;
+    if (!(v >= 1)) {
+      $4("azRepIn").value = target(cat.items[idx]);
+      return;
+    }
+    const c = custom();
+    c[cat.items[idx].id] = Math.min(1e4, v);
+    store2.set("adhkarCounts", c);
+    renderItem();
+  };
+  $4("azRepIn").addEventListener("change", setRep);
+  $4("azRepIn").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $4("azRepIn").blur();
+      setRep();
+    }
+  });
+  $4("azRepIn").addEventListener("focus", () => $4("azRepIn").select?.());
+  $4("azRecDel").addEventListener("click", () => {
+    if (!cat?.free) return;
+    const id = cat.items[0].id;
+    if (!window.confirm(t2("azRecDelQ"))) return;
+    if (playing) stopPlaying();
+    const all = myVoices();
+    delete all[id];
+    store2.set("adhkarMyVoice", all);
+    const tr = store2.get("adhkarTrims", {});
+    delete tr[id];
+    store2.set("adhkarTrims", tr);
+    delete audioFor[id];
+    const text = cat.items[0].t;
+    openFree(text);
+    $4("azAudioNote").textContent = t2("azRecDeleted");
   });
   $4("azTap").addEventListener("click", () => bump(1));
   $4("azUndo").addEventListener("click", () => {
@@ -44104,6 +44366,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     stopAuto();
     stopListening();
     stopPlaying();
+    if (cat && !cat.free) return renderList();
     cat = null;
     $4("azAudioNote").textContent = "";
     renderHome();
@@ -44117,12 +44380,12 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
   $4("azSndOn").addEventListener("change", () => {
     store2.set("adhkarSound", true);
     stopAuto();
-    renderItem();
+    if (cat) renderItem();
   });
   $4("azSndOff").addEventListener("change", () => {
     store2.set("adhkarSound", false);
     stopPlaying();
-    renderItem();
+    if (cat) renderItem();
   });
   $4("azListen").addEventListener("click", () => listening ? stopListening() : startListening());
   return {

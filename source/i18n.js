@@ -3,6 +3,10 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    azG_all: "All", azG_daily: "Morning, evening and sleep", azG_prayer: "Prayer and mosque", azG_praise: "Praise and forgiveness", azG_protect: "Protection and ruqyah",
+    azG_life: "Home, food and daily life", azG_travel: "Travel", azG_hard: "Worry, illness and loss", azG_weather: "Rain and weather", azG_hajj: "Hajj and Umrah", azG_other: "Other",
+    azNoMatch: "Nothing matches that search.", azListDone: (d, n) => `${d} of ${n} done today`, azStart: "Start", azContinue: "Continue", azStartAgain: "Start again",
+    azHasSound: "Has a recording", azRecDel: "Delete my recording", azRecDelQ: "Delete your recording of this tasbih?", azRecDeleted: "Your recording was deleted.",
     azNoFreeRec: "There's no recording of this tasbih alone. You can record it once in your own voice, and the app will play it and count.", azMyVoiceNote: "This plays your own recording.", azRecMine: "Record it in my voice", azRecAgain: "Record my voice again", azRecStop: "Stop recording", azRecording: "Recording… say it once, then tap Stop.", azRecSaved: "Saved. Tap Play and count to hear it.", azRecNo: "This browser can't record sound.", azRecFull: "There's no room on the phone to save this recording.",
     azAudioSearchAll: "Looking through all of Hisn al-Muslim for these recordings…", azTtsNote: "With sound, your phone's Arabic voice says it, since there's no recording of a single tasbih.", azTtsFail: "Your phone's voice couldn't speak Arabic. In Android settings, add Arabic to the text-to-speech voices.",
     azAudioSome: (f, n) => (f ? `Recordings were found for ${f} of the ${n} here. The others can be counted by tapping, by voice or automatically.` : "No recordings were found for this list. You can count by tapping, by voice or automatically."),
@@ -116,6 +120,10 @@ const T = {
   },
 
   so: {
+    azG_all: "Dhammaan", azG_daily: "Subax, galab iyo hurdo", azG_prayer: "Salaadda iyo masjidka", azG_praise: "Ammaan iyo dembi dhaaf", azG_protect: "Ilaalin iyo ruqyo",
+    azG_life: "Guriga, cuntada iyo nolosha", azG_travel: "Safarka", azG_hard: "Walwal, xanuun iyo geeri", azG_weather: "Roobka iyo cimilada", azG_hajj: "Xajka iyo Cumrada", azG_other: "Kale",
+    azNoMatch: "Waxba kuma habboona raadintaas.", azListDone: (d, n) => `${d} ka mid ah ${n} ayaa maanta dhammaaday`, azStart: "Bilow", azContinue: "Sii wad", azStartAgain: "Dib u bilow",
+    azHasSound: "Duubis ayuu leeyahay", azRecDel: "Tirtir duubistayda", azRecDelQ: "Ma tirtiraysaa duubistaada tasbiixan?", azRecDeleted: "Duubistaadii waa la tirtiray.",
     azNoFreeRec: "Tasbiixan keligiis duubis looma hayo. Mar ku duub codkaaga, barnaamijkuna wuu shidi doonaa oo tirin doonaa.", azMyVoiceNote: "Tani waa duubistaada.", azRecMine: "Ku duub codkayga", azRecAgain: "Mar kale ku duub codkayga", azRecStop: "Jooji duubista", azRecording: "Waa la duubayaa… mar dheh, kadib taabo Jooji.", azRecSaved: "Waa la keydiyay. Taabo Shid oo tiri si aad u maqasho.", azRecNo: "Biraawsarkan cod ma duubi karo.", azRecFull: "Taleefanka meel looguma hayo duubistan.",
     azAudioSearchAll: "Duubisyadan ayaa laga raadinayaa Xisnul Muslim oo dhan…", azTtsNote: "Codka, taleefankaaga codkiisa Carabiga ayaa yidhaahda, maadaama tasbiix keligiis duubis loo hayn.", azTtsFail: "Codka taleefankaagu Carabi kuma hadli karo. Dejinta Android, ku dar Carabi codadka qoraal-ilaa-hadal.",
     azAudioSome: (f, n) => (f ? `Duubisyo ayaa loo helay ${f} ka mid ah ${n}-da halkan. Kuwa kale taabasho, cod ama si toos ah ayaa lagu tirin karaa.` : "Liiskan duubis looma helin. Taabasho, cod ama si toos ah ayaad ku tirin kartaa."),
@@ -135,7 +143,7 @@ const T = {
     simRight: "Waa sax, MaashaAllah", simWrong: "Maaha. Jawaabta saxda ah waa tan cagaaran.",
     simNextQ: "Su'aasha xigta", simFinish: "Arag natiijadayda", simScore: (r, n) => `${r} sax ah oo ka mid ah ${n}`,
     simSay: "Ku dheh jawaabta", simListening: "Waan dhageysanayaa…", simHeardNone: "Wixii aan maqlay ma aan heli karin. Taabo jawaabtaada.",
-    simExamTitle: "Imtixaanka waa dhammaaday", simPracticeTitle: "Tababarka waa dhammaaday", simExamDone: (r, n) => `${n} ka mid ah ${r} ayaad saxday.`,
+    simExamTitle: "Imtixaanka waa dhammaaday", simPracticeTitle: "Tababarka waa dhammaaday", simExamDone: (r, n) => `${r} ka mid ah ${n} ayaad saxday.`,
     simMissedTitle: "Baro kuwii aan khaldamay", simLoadFail: "Aayadaha isku eg lama soo dejin karin. Hubi xiriirka oo mar kale fur qaybtan.",
     azAuto: "Si toos ah u tiri", azAutoStop: "Jooji tirinta", azPace: "Xawaaraha", azPaceV: (x) => `mid kasta ${x} ilbiriqsi`, install: "Ku rakib barnaamijka",
     azSndOn: "Duubista la socota", azSndOff: "Anigu tiri", azCut: "Jar duubistan", azCutEdit: "Beddel jarista",
@@ -229,6 +237,10 @@ const T = {
   },
 
   ar: {
+    azG_all: "الكل", azG_daily: "الصباح والمساء والنوم", azG_prayer: "الصلاة والمسجد", azG_praise: "الذكر والاستغفار", azG_protect: "التحصين والرقية",
+    azG_life: "البيت والطعام والحياة اليومية", azG_travel: "السفر", azG_hard: "الهم والمرض والمصيبة", azG_weather: "المطر والطقس", azG_hajj: "الحج والعمرة", azG_other: "أخرى",
+    azNoMatch: "لا شيء يطابق هذا البحث.", azListDone: (d, n) => `أتممت اليوم ${d} من ${n}`, azStart: "ابدأ", azContinue: "تابع", azStartAgain: "ابدأ من جديد",
+    azHasSound: "له تسجيل", azRecDel: "احذف تسجيلي", azRecDelQ: "هل تحذف تسجيلك لهذه التسبيحة؟", azRecDeleted: "حُذف تسجيلك.",
     azNoFreeRec: "لا يوجد تسجيل لهذه التسبيحة وحدها. يمكنك تسجيلها مرة بصوتك، فيشغّلها التطبيق ويعدّ.", azMyVoiceNote: "هذا تسجيلك بصوتك.", azRecMine: "سجّلها بصوتي", azRecAgain: "سجّل صوتي مرة أخرى", azRecStop: "أوقف التسجيل", azRecording: "جارٍ التسجيل… قلها مرة ثم اضغط إيقاف.", azRecSaved: "حُفظ. اضغط شغّل وعُدّ لتسمعه.", azRecNo: "هذا المتصفح لا يستطيع تسجيل الصوت.", azRecFull: "لا توجد مساحة في الهاتف لحفظ هذا التسجيل.",
     azAudioSearchAll: "جارٍ البحث عن هذه التسجيلات في حصن المسلم كله…", azTtsNote: "مع الصوت يقرؤه صوت هاتفك العربي، إذ لا يوجد تسجيل لتسبيحة مفردة.", azTtsFail: "تعذّر على صوت هاتفك نطق العربية. أضف العربية إلى أصوات تحويل النص إلى كلام في إعدادات أندرويد.",
     azAudioSome: (f, n) => (f ? `وُجدت تسجيلات لـ ${f} من ${n} هنا. ويمكن عدّ الباقي بالضغط أو بالصوت أو تلقائيًا.` : "لم توجد تسجيلات لهذه القائمة. يمكنك العدّ بالضغط أو بالصوت أو تلقائيًا."),

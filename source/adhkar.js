@@ -6,6 +6,20 @@ import QREFS from "./quran-refs.json";
 import { pop, celebrate } from "./ui.js"; // Quran passages among the adhkar: { item id: [[surah, from, to]] }
 
 const MORNING = "أذكار الصباح", EVENING = "أذكار المساء";
+// Hisn al-Muslim chapters grouped by subject, matched on their names (first match wins).
+const GROUPS = [
+  ["hajj", "kaaba", /الحج|العمره|المحرم|الركن|الصفا|عرفه|المشعر|الجمار/],
+  ["protect", "shield", /رقي|الشيطان|الشياطين|وسوس|بعينه|يعوذ|الدجال|الطيره|الشرك|خاف/],
+  ["daily", "moon", /صباح|مساء|النوم|الاستيقاظ|الليل|الرويا/],
+  ["praise", "sparkle", /الاستغفار|التسبيح|يسبح|فضل الصلاه|الخير/],
+  ["prayer", "mosque", /صلاه|المسجد|الاذان|الاستفتاح|الركوع|السجود|سجود|السجدتين|التشهد|قنوت|الوتر|الوضوء|الخلاء|استخاره/],
+  ["weather", "cloud", /الريح|الرعد|المطر|الاستسقاء|الاستصحاء|الهلال/],
+  ["travel", "plane", /السفر|الركوب|مسافر|القريه|مترلا|المركوب|السوق/],
+  ["hard", "heart", /الهم|الكرب|مريض|مصيبه|الميت|قبر|قبور|التعزيه|المحتضر|وجعا|الدين|العدو|السلطان|الغضب|مبتلي|استصعب|اذنب|يرضاه|الفزع/],
+  ["life", "home", /الثوب|المنزل|الطعام|الصايم|الصوم|افطر|العطاس|عطس|متزوج|الزوجه|مجلس|الضيف|الثمر|المولود|الديك|الكلب|السلام|سببته|مدح|زكي|معروفا|احبك|ماله|اقرض|بارك|غفر|يسره|التعجب|الذبح/],
+];
+const SHOW_ORDER = ["daily", "prayer", "praise", "protect", "hard", "life", "travel", "weather", "hajj", "other"]; // how they're listed
+const groupOf = (name) => { const n = norm(name.normalize("NFKC")); for (const g of GROUPS) if (g[2].test(n)) return g; return ["other", "beads", null]; };
 
 // ---- Arabic matching ----
 const norm = (s) => s
@@ -111,6 +125,18 @@ export function initAdhkar({ $, t, store, show }) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TTS = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
   let recorder = null;
+  // Keep the screen on while the app counts by itself, plays recordings or listens.
+  let wake = null, wakeAsk = null;
+  function keepAwake() {
+    const want = autoRun || playing || listening;
+    if (want && !wake && !wakeAsk && navigator.wakeLock?.request) {
+      wakeAsk = navigator.wakeLock.request("screen").then((w) => {
+        wake = w; wakeAsk = null; w.addEventListener?.("release", () => { wake = null; });
+        if (!(autoRun || playing || listening)) { w.release?.().catch?.(() => {}); wake = null; }
+      }).catch(() => { wakeAsk = null; });
+    } else if (!want && wake) { try { wake.release?.()?.catch?.(() => {}); } catch {} wake = null; }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepAwake(); });
 
   async function load() {
     if (DATA) return DATA;
@@ -122,12 +148,63 @@ export function initAdhkar({ $, t, store, show }) {
     const d = day();
     $("azMorningDone").textContent = d.done[MORNING] ? "✓" : "";
     $("azEveningDone").textContent = d.done[EVENING] ? "✓" : "";
-    const sel = $("azCats");
-    const keep = sel.value;
-    sel.replaceChildren(...DATA.cats.map((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = `${c.name} (${c.items.length})`; return o; }));
-    if (keep) sel.value = keep;
     $("azPicks").replaceChildren(...PICKS.map((p) => { const b = document.createElement("button"); b.lang = "ar"; b.dir = "rtl"; b.className = "pick"; b.textContent = p; b.addEventListener("click", () => openFree(p)); return b; }));
-    show("adhkar"); $("azHome").classList.remove("hidden"); $("azView").classList.add("hidden");
+    renderGroups(); renderCats();
+    show("adhkar"); $("azHome").classList.remove("hidden"); $("azView").classList.add("hidden"); $("azListView").classList.add("hidden");
+  }
+  // ---- the chapters, grouped by subject, with today's progress ----
+  let group = "all";
+  function renderGroups() {
+    const ids = ["all", ...SHOW_ORDER].filter((g) => g === "all" || DATA.cats.some((c) => groupOf(c.name)[0] === g));
+    $("azGroups").replaceChildren(...ids.map((g) => {
+      const b = document.createElement("button"); b.textContent = t("azG_" + g); b.className = g === group ? "on" : "";
+      b.addEventListener("click", () => { group = g; renderGroups(); renderCats(); }); return b;
+    }));
+  }
+  function renderCats() {
+    const d = day(), q = norm($("azSearch").value || ""), box = $("azCatList"), out = [];
+    let lastG = null, n = 0;
+    const order = DATA.cats.map((c, i) => ({ c, i, g: groupOf(c.name) }));
+    const rank = (g) => SHOW_ORDER.indexOf(g[0]);
+    if (group === "all" && !q) order.sort((a, b) => rank(a.g) - rank(b.g) || a.i - b.i);
+    for (const { c, i, g } of order) {
+      if (group !== "all" && g[0] !== group) continue;
+      if (q && !norm(c.name).includes(q) && !c.items.some((it) => norm(it.t).includes(q))) continue;
+      if (group === "all" && !q && g[0] !== lastG) { const h = document.createElement("div"); h.className = "azSec"; h.textContent = t("azG_" + g[0]); out.push(h); lastG = g[0]; }
+      const done = c.items.filter((it) => (d.counts[it.id] || 0) >= target(it)).length;
+      const b = document.createElement("button"); b.className = "azCat" + (done === c.items.length ? " done" : done ? " part" : ""); b.dataset.i = i;
+      b.style.animationDelay = Math.min(n++, 12) * 0.03 + "s";
+      const ico = document.createElement("span"); ico.className = "ico ic-" + g[1];
+      const nm = document.createElement("span"); nm.className = "nm"; nm.lang = "ar"; nm.dir = "rtl"; nm.textContent = c.name;
+      const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = done === c.items.length ? "✓ " + c.items.length : done ? `${done}/${c.items.length}` : String(c.items.length);
+      b.append(ico, nm, meta); b.addEventListener("click", () => openCat(i));
+      out.push(b);
+    }
+    if (!out.length) { const e = document.createElement("p"); e.className = "azEmpty"; e.textContent = t("azNoMatch"); out.push(e); }
+    box.replaceChildren(...out);
+  }
+  // ---- one chapter: its adhkar as a list, with today's count for each ----
+  function renderList() {
+    if (!cat || cat.free) return;
+    const d = day();
+    $("azHome").classList.add("hidden"); $("azView").classList.add("hidden"); $("azListView").classList.remove("hidden"); show("adhkar");
+    $("azListName").textContent = cat.name;
+    const done = cat.items.filter((it) => (d.counts[it.id] || 0) >= target(it)).length;
+    $("azListProg").textContent = t("azListDone", done, cat.items.length);
+    $("azListBar").style.width = (done / cat.items.length) * 100 + "%";
+    $("azStart").textContent = t(done === 0 ? "azStart" : done === cat.items.length ? "azStartAgain" : "azContinue");
+    $("azItems").replaceChildren(...cat.items.map((it, k) => {
+      const n = d.counts[it.id] || 0, tg = target(it), li = document.createElement("li");
+      const b = document.createElement("button"); b.className = "azItem" + (n >= tg ? " done" : ""); b.style.animationDelay = Math.min(k, 12) * 0.03 + "s";
+      const num = document.createElement("span"); num.className = "num"; num.textContent = n >= tg ? "✓" : String(k + 1);
+      const tx = document.createElement("span"); tx.className = "txt"; tx.lang = "ar"; tx.dir = "rtl"; tx.textContent = it.t;
+      const side = document.createElement("span"); side.className = "side";
+      const cnt = document.createElement("span"); cnt.className = "cnt"; cnt.textContent = `${n}/${tg}`; side.append(cnt);
+      if (audioFor[it.id] && withSound()) { const sn = document.createElement("span"); sn.className = "snd"; sn.title = t("azHasSound"); side.append(sn); }
+      b.append(num, tx, side); b.addEventListener("click", () => { idx = k; window.scrollTo(0, 0); renderItem(); });
+      li.append(b); return li;
+    }));
+    window.scrollTo?.(0, 0);
   }
 
   async function loadChapters() {
@@ -188,14 +265,14 @@ export function initAdhkar({ $, t, store, show }) {
     return true;
   }
   function openCat(i) {
-    cat = { ...DATA.cats[i], key: DATA.cats[i].name }; idx = firstUndone(); renderItem();
+    cat = { ...DATA.cats[i], key: DATA.cats[i].name }; idx = firstUndone(); renderList();
     const c = cat;
-    $("azAudioNote").textContent = t("azAudioLoading");
+    $("azAudioNote").textContent = $("azListNote").textContent = t("azAudioLoading");
     loadAudio(c).then((ok) => {
       if (cat !== c) return;
       const found = c.items.filter((it) => audioFor[it.id]).length;
-      $("azAudioNote").textContent = !ok && !found ? t("azAudioFail") : found < c.items.length ? t("azAudioSome", found, c.items.length) : "";
-      renderItem();
+      $("azAudioNote").textContent = $("azListNote").textContent = !ok && !found ? t("azAudioFail") : found < c.items.length ? t("azAudioSome", found, c.items.length) : "";
+      if (!$("azListView").classList.contains("hidden")) renderList(); else renderItem();
     });
   }
   // Tasbih: a Hisn al-Muslim recording of exactly these words if there is one, else the learner's own
@@ -262,7 +339,8 @@ export function initAdhkar({ $, t, store, show }) {
 
   function renderItem() {
     const it = cat.items[idx], d = day(), n = d.counts[it.id] || 0, tg = target(it);
-    $("azHome").classList.add("hidden"); $("azView").classList.remove("hidden");
+    keepAwake();
+    $("azHome").classList.add("hidden"); $("azListView").classList.add("hidden"); $("azView").classList.remove("hidden");
     $("azCatName").textContent = cat.name;
     $("azPos").textContent = cat.free ? "" : t("azPos", idx + 1, cat.items.length);
     $("azText").textContent = it.t;
@@ -286,6 +364,8 @@ export function initAdhkar({ $, t, store, show }) {
     $("azRecBtn").classList.toggle("hidden", !(cat.free && withSound()));
     $("azRecBtn").textContent = t(recorder ? "azRecStop" : myVoices()[it.id] ? "azRecAgain" : "azRecMine");
     $("azRecBtn").classList.toggle("on", !!recorder);
+    $("azRecDel").classList.toggle("hidden", !(cat.free && myVoices()[it.id] && !recorder));
+    if (document.activeElement !== $("azRepIn")) $("azRepIn").value = tg;
   }
 
   function bump(by = 1) {
@@ -388,7 +468,7 @@ export function initAdhkar({ $, t, store, show }) {
     autoTimer = setTimeout(autoTick, paceOf(cat.items[idx]) * 1000);
   }
   function startAuto() { if (listening) stopListening(); if (playing) stopPlaying(); autoRun = true; renderItem(); autoTimer = setTimeout(autoTick, paceOf(cat.items[idx]) * 1000); }
-  function stopAuto() { autoRun = false; clearTimeout(autoTimer); if (cat) renderItem(); }
+  function stopAuto() { autoRun = false; clearTimeout(autoTimer); keepAwake(); if (cat) renderItem(); }
   function setPace(delta) { const it = cat.items[idx], p = paces(); p[it.id] = Math.max(0.5, Math.min(60, paceOf(it) + delta)); store.set("adhkarPace", p); renderItem(); }
 
   // ---- cutting a recording: mark where the dhikr starts and ends ----
@@ -439,7 +519,7 @@ export function initAdhkar({ $, t, store, show }) {
     }
     playing = true; renderItem(); playOnce();
   }
-  function stopPlaying() { playing = false; piece = null; clearInterval(endTimer); try { player.pause(); } catch {} try { TTS?.cancel(); } catch {} if (cat) renderItem(); }
+  function stopPlaying() { playing = false; setTimeout(keepAwake, 0); piece = null; clearInterval(endTimer); try { player.pause(); } catch {} try { TTS?.cancel(); } catch {} if (cat) renderItem(); }
 
   // ---- listening ----
   function startListening() {
@@ -458,7 +538,7 @@ export function initAdhkar({ $, t, store, show }) {
     };
     rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { stopListening(); $("azHeard").textContent = t("azMicBlocked"); } };
     rec.onend = () => { if (listening) { try { rec.start(); } catch {} } }; // Chrome stops after a pause: carry on
-    listening = true;
+    listening = true; keepAwake();
     try { rec.start(); } catch {}
     $("azListen").classList.add("on"); $("azListen").textContent = t("azStopListening");
   }
@@ -467,6 +547,7 @@ export function initAdhkar({ $, t, store, show }) {
     try { rec?.stop(); } catch {}
     rec = null;
     $("azListen").classList.remove("on"); $("azListen").textContent = t("azListen");
+    keepAwake();
   }
 
   // ---- wiring ----
@@ -474,11 +555,25 @@ export function initAdhkar({ $, t, store, show }) {
   $("azNoMic").classList.toggle("hidden", !!SR);
   $("azMorning").addEventListener("click", () => { cat = null; openCat(DATA.cats.findIndex((c) => c.name === MORNING)); });
   $("azEvening").addEventListener("click", () => { cat = null; openCat(DATA.cats.findIndex((c) => c.name === EVENING)); });
-  $("azOpenCat").addEventListener("click", () => openCat(+$("azCats").value));
-  $("azSearch").addEventListener("input", (e) => {
-    const q = norm(e.target.value);
-    for (const o of $("azCats").options) o.hidden = !!q && !norm(o.textContent).includes(q);
-    const first = [...$("azCats").options].find((o) => !o.hidden); if (first) $("azCats").value = first.value;
+  $("azSearch").addEventListener("input", () => { if (norm($("azSearch").value)) group = "all"; renderGroups(); renderCats(); });
+  $("azStart").addEventListener("click", () => { idx = firstUndone(); renderItem(); });
+  $("azListBack").addEventListener("click", () => { stopAuto(); stopListening(); stopPlaying(); cat = null; renderHome(); });
+  const setRep = () => {
+    const v = parseInt($("azRepIn").value, 10); if (!cat) return;
+    if (!(v >= 1)) { $("azRepIn").value = target(cat.items[idx]); return; }
+    const c = custom(); c[cat.items[idx].id] = Math.min(10000, v); store.set("adhkarCounts", c); renderItem();
+  };
+  $("azRepIn").addEventListener("change", setRep);
+  $("azRepIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("azRepIn").blur(); setRep(); } });
+  $("azRepIn").addEventListener("focus", () => $("azRepIn").select?.());
+  $("azRecDel").addEventListener("click", () => {
+    if (!cat?.free) return; const id = cat.items[0].id;
+    if (!window.confirm(t("azRecDelQ"))) return;
+    if (playing) stopPlaying();
+    const all = myVoices(); delete all[id]; store.set("adhkarMyVoice", all);
+    const tr = store.get("adhkarTrims", {}); delete tr[id]; store.set("adhkarTrims", tr);
+    delete audioFor[id]; const text = cat.items[0].t; openFree(text);
+    $("azAudioNote").textContent = t("azRecDeleted");
   });
   $("azTap").addEventListener("click", () => bump(1));
   $("azUndo").addEventListener("click", () => { const it = cat.items[idx], d = day(); d.counts[it.id] = Math.max(0, (d.counts[it.id] || 0) - 1); saveDay(d); renderItem(); });
@@ -487,15 +582,19 @@ export function initAdhkar({ $, t, store, show }) {
   $("azPlus").addEventListener("click", () => setTarget(1));
   $("azPrev").addEventListener("click", () => { if (autoRun) stopAuto(); if (idx > 0) { idx--; if (playing) { renderItem(); playOnce(); } else renderItem(); } });
   $("azNext").addEventListener("click", () => { if (autoRun) stopAuto(); if (idx < cat.items.length - 1) { idx++; if (playing) { renderItem(); if (audioFor[cat.items[idx].id]) playOnce(); else stopPlaying(); } else renderItem(); } });
-  $("azBack").addEventListener("click", () => { if (editing) closeEdit(); stopAuto(); stopListening(); stopPlaying(); cat = null; $("azAudioNote").textContent = ""; renderHome(); });
+  $("azBack").addEventListener("click", () => {
+    if (editing) closeEdit(); stopAuto(); stopListening(); stopPlaying();
+    if (cat && !cat.free) return renderList(); // back to the chapter's list
+    cat = null; $("azAudioNote").textContent = ""; renderHome();
+  });
   $("azPlay").addEventListener("click", () => (playing ? stopPlaying() : startPlaying()));
   $("azCutBtn").addEventListener("click", openEdit);
   $("azRecBtn").addEventListener("click", toggleRecord);
   $("azAuto").addEventListener("click", () => (autoRun ? stopAuto() : startAuto()));
   $("azPaceM").addEventListener("click", () => setPace(-0.5));
   $("azPaceP").addEventListener("click", () => setPace(0.5));
-  $("azSndOn").addEventListener("change", () => { store.set("adhkarSound", true); stopAuto(); renderItem(); });
-  $("azSndOff").addEventListener("change", () => { store.set("adhkarSound", false); stopPlaying(); renderItem(); });
+  $("azSndOn").addEventListener("change", () => { store.set("adhkarSound", true); stopAuto(); if (cat) renderItem(); });
+  $("azSndOff").addEventListener("change", () => { store.set("adhkarSound", false); stopPlaying(); if (cat) renderItem(); });
   $("azListen").addEventListener("click", () => (listening ? stopListening() : startListening()));
 
   return {

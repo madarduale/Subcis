@@ -26,7 +26,7 @@ w.scrollTo=()=>{}; for (const k of ["window","document","localStorage","HTMLElem
 globalThis.Audio=w.Audio; globalThis.fetch=w.fetch; globalThis.SpeechSynthesisUtterance = w.SpeechSynthesisUtterance;
 new Function(fs.readFileSync("test/app.test.js","utf8").replace(/^export .*$/m,""))();
 const sleep=(ms)=>new Promise(r=>setTimeout(r,ms)); await sleep(50); const $=(id)=>w.document.getElementById(id);
-const open = async (i) => { $("tabAdhkar").click(); await sleep(20); $("azCats").value = String(i); $("azOpenCat").click(); await sleep(300); };
+const open = async (i) => { $("tabAdhkar").click(); await sleep(20); $("azCatList").querySelector(`[data-i="${i}"]`).click(); await sleep(300); $("azStart").click(); await sleep(10); };
 await open(rqI);
 console.log("ruqyah quran:", $("azAudioNote").textContent || "(all have sound)", "| play shown:", !$("azPlay").classList.contains("hidden"), "| cut shown:", !$("azCutBtn").classList.contains("hidden"));
 plays.length = 0; $("azPlay").click(); await sleep(200);
@@ -34,7 +34,6 @@ console.log("fatiha files:", plays.slice(0, 8).map(p => p.slice(-10)).join(" "),
 $("azBack").click(); await sleep(10);
 await open(rsI);
 console.log("ruqyah sunnah:", $("azAudioNote").textContent, "| chapters fetched:", fetched.filter(u => /\/\d+\.json$/.test(u)).length);
-const found = rs.items.map((it, i) => i).filter((i) => { $("azCats"); return true; });
 $("azBack").click(); await sleep(10);
 // tasbih
 $("tabAdhkar").click(); await sleep(10); $("azPicks").children[0].click(); await sleep(10);
