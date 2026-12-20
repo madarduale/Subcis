@@ -150,12 +150,17 @@ async function ensureTilawa() {
     tilawaFailed = true;
   }
 }
+let tfNote = "";
 async function ensureTf(key) {
   if (tfReady() || tfFailed) return;
   show("loading");
-  progress(t("stTf"), 0, 0);
-  try { await startTf(key, (done, total) => progress(t("stTf"), done, total)); }
-  catch (e) { console.error("TajweedFormer", e?.code, e?.errorCause, e); tfFailed = true; }
+  progress(t("stTfStart"), 0, 0);
+  try {
+    const r = await startTf(key, (done, total) => progress(t("stTf"), done, total), (stage) => progress(t(stage === "open" ? "stTfOpen" : "stTf"), 0, 0));
+    // Downloaded again although it was saved before: the phone didn't keep Quran Lab's files.
+    if (r.downloaded && store.get("tfSaved", false)) tfNote = t("tfRedownload");
+    store.set("tfSaved", true);
+  } catch (e) { console.error("TajweedFormer", e?.code, e?.errorCause, e); tfFailed = true; }
 }
 
 // ---------- session ----------
@@ -176,7 +181,8 @@ async function begin(set, round, carry = {}) {
   S = { ...set, round, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: carry.wordFails || {}, corrections: 0, firstMine: undefined };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
-  $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : "";
+  $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : tfNote;
+  tfNote = "";
   try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
   nextTurn();
 }
@@ -363,7 +369,8 @@ function showResult(tr, list, maybes = [], tf = []) {
   if (perfect) {
     const praise = t("praise");
     setStatus(praise[S.mine % praise.length] + (softCount ? t("softMaybe", softCount) : ""));
-    setActions([[t("continue"), go, true], [t("tryAgain"), again]]);
+    // With "maybe" notes to look at, Try again comes first and green, so a quick tap doesn't skip them.
+    setActions(softCount ? [[t("tryAgain"), again, true], [t("continue"), go]] : [[t("continue"), go, true], [t("tryAgain"), again]]);
     if (S.handsFree && !softCount) { const id = setTimeout(go, 1800); $("actions").addEventListener("click", () => clearTimeout(id), { once: true, capture: true }); }
     return;
   }
@@ -494,4 +501,6 @@ async function finish(early) {
     if (document.visibilityState === "visible" && S && !wakeLock) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {} }
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // Ask the browser to keep the app's saved files (listening models) instead of clearing them when space runs low.
+  try { navigator.storage?.persist?.(); } catch {}
 })();

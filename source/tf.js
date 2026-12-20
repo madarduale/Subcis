@@ -19,14 +19,21 @@ function loadScript() {
   });
 }
 
-export async function startTf(key, onProgress) {
-  if (model) return model;
+// onStage("open" | "download"): whether the model is already saved on this phone.
+// Returns { downloaded }: true when the model files had to be downloaded this time.
+export async function startTf(key, onProgress, onStage) {
+  if (model) return { downloaded: false };
   await loadScript();
-  client = client || await globalThis.QuranLab.TajweedClient.create({ key, appVersion: "1.3.0" });
-  try { await client.prefetch({ onProgress: (p) => onProgress?.(p.bytesDone, p.bytesTotal) }); } catch (e) { if (e?.code !== "invalid_argument") throw e; }
+  client = client || await globalThis.QuranLab.TajweedClient.create({ key, appVersion: "1.4.0" });
+  let stored = false;
+  try { stored = ((await client.storage()).models || []).length > 0; } catch { stored = false; }
+  onStage?.(stored ? "open" : "download");
+  if (!stored) {
+    try { await client.prefetch({ onProgress: (p) => onProgress?.(p.bytesDone, p.bytesTotal) }); } catch (e) { if (e?.code !== "invalid_argument") throw e; }
+  }
   model = await client.model();
   try { await model.reference?.fetch(); } catch (e) { console.warn("reference pack", e); }
-  return model;
+  return { downloaded: !stored };
 }
 export const tfReady = () => !!model;
 

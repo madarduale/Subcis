@@ -42317,6 +42317,9 @@ var T = {
     stRuntime: "Downloading the listening engine",
     stWarmup: "Preparing the listener",
     stTf: "Downloading TajweedFormer",
+    stTfOpen: "Opening TajweedFormer (saved on your phone)",
+    stTfStart: "Starting TajweedFormer",
+    tfRedownload: "TajweedFormer had to download its files again because the phone didn't keep them from last time. In Chrome, check that Settings > Site settings > Third-party cookies isn't set to block, and avoid incognito tabs, since TajweedFormer keeps its files in Quran Lab's part of the page.",
     savedOnPhone: " (saved on your phone)",
     mbOf: (a, b) => `${a} of ${b} MB`,
     listenFail: "The listening files couldn't load, so this session runs without checking. You can still take turns: recite, then tap \u201CI recited it\u201D. Check your internet and open the app again to retry.",
@@ -42435,6 +42438,9 @@ var T = {
     stRuntime: "Waxaa la soo dejinayaa matoorka dhageysiga",
     stWarmup: "Waxaa la diyaarinayaa dhageystaha",
     stTf: "Waxaa la soo dejinayaa TajweedFormer",
+    stTfOpen: "Waxaa la furayaa TajweedFormer (taleefankaaga ayuu ku kaydsan yahay)",
+    stTfStart: "Waxaa la bilaabayaa TajweedFormer",
+    tfRedownload: "TajweedFormer wuxuu mar kale soo dejiyay faylashiisa sababtoo ah taleefanku ma kaydin markii hore. Chrome gudihiisa, hubi in Settings > Site settings > Third-party cookies aan la xannibin, kana fogow tabaha incognito, maxaa yeelay TajweedFormer wuxuu faylashiisa ku hayaa qaybta Quran Lab ee bogga.",
     savedOnPhone: " (taleefankaaga ayuu ku kaydsan yahay)",
     mbOf: (a, b) => `${a} ka mid ah ${b} MB`,
     listenFail: "Faylasha dhageysiga lama soo dejin karin, sidaas darteed fadhigan hubin la'aan ayuu socdaa. Weli waad kala badalan kartaan: akhri, kadibna taabo \u201CWaan akhriyay\u201D. Hubi internetka oo dib u fur barnaamijka.",
@@ -42553,6 +42559,9 @@ var T = {
     stRuntime: "\u062A\u0646\u0632\u064A\u0644 \u0645\u062D\u0631\u0651\u0643 \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639",
     stWarmup: "\u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0645\u0633\u062A\u0645\u0639",
     stTf: "\u062A\u0646\u0632\u064A\u0644 TajweedFormer",
+    stTfOpen: "\u0641\u062A\u062D TajweedFormer (\u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643)",
+    stTfStart: "\u062A\u0634\u063A\u064A\u0644 TajweedFormer",
+    tfRedownload: "\u0627\u0636\u0637\u0631 TajweedFormer \u0625\u0644\u0649 \u062A\u0646\u0632\u064A\u0644 \u0645\u0644\u0641\u0627\u062A\u0647 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649 \u0644\u0623\u0646 \u0627\u0644\u0647\u0627\u062A\u0641 \u0644\u0645 \u064A\u062D\u062A\u0641\u0638 \u0628\u0647\u0627 \u0645\u0646 \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629. \u0641\u064A Chrome \u062A\u0623\u0643\u062F \u0645\u0646 \u0623\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A > \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0645\u0648\u0627\u0642\u0639 > \u0645\u0644\u0641\u0627\u062A \u062A\u0639\u0631\u064A\u0641 \u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637 \u0627\u0644\u062A\u0627\u0628\u0639\u0629 \u0644\u062C\u0647\u0627\u062A \u062E\u0627\u0631\u062C\u064A\u0629 \u0644\u064A\u0633\u062A \u0645\u062D\u0638\u0648\u0631\u0629\u060C \u0648\u062A\u062C\u0646\u0651\u0628 \u0639\u0644\u0627\u0645\u0627\u062A \u0627\u0644\u062A\u0635\u0641\u062D \u0627\u0644\u0645\u062A\u062E\u0641\u064A\u060C \u0644\u0623\u0646 TajweedFormer \u064A\u062D\u0641\u0638 \u0645\u0644\u0641\u0627\u062A\u0647 \u062F\u0627\u062E\u0644 \u062C\u0632\u0621 Quran Lab \u0645\u0646 \u0627\u0644\u0635\u0641\u062D\u0629.",
     savedOnPhone: " (\u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643)",
     mbOf: (a, b) => `${a} \u0645\u0646 ${b} \u0645\u064A\u063A\u0627\u0628\u0627\u064A\u062A`,
     listenFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639\u060C \u0644\u0630\u0627 \u062A\u0639\u0645\u0644 \u0647\u0630\u0647 \u0627\u0644\u062C\u0644\u0633\u0629 \u062F\u0648\u0646 \u062A\u0635\u062D\u064A\u062D. \u0645\u0627 \u0632\u0627\u0644 \u0628\u0625\u0645\u0643\u0627\u0646\u0643\u0645\u0627 \u0627\u0644\u062A\u0646\u0627\u0648\u0628: \u0627\u0642\u0631\u0623 \u062B\u0645 \u0627\u0636\u063A\u0637 \xAB\u0642\u0631\u0623\u062A\u0647\u0627\xBB. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u0623\u0639\u062F \u0641\u062A\u062D \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0644\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u062C\u062F\u062F\u064B\u0627.",
@@ -42697,14 +42706,23 @@ function loadScript() {
     document.head.append(s);
   });
 }
-async function startTf(key, onProgress) {
-  if (model) return model;
+async function startTf(key, onProgress, onStage) {
+  if (model) return { downloaded: false };
   await loadScript();
-  client = client || await globalThis.QuranLab.TajweedClient.create({ key, appVersion: "1.3.0" });
+  client = client || await globalThis.QuranLab.TajweedClient.create({ key, appVersion: "1.4.0" });
+  let stored = false;
   try {
-    await client.prefetch({ onProgress: (p) => onProgress?.(p.bytesDone, p.bytesTotal) });
-  } catch (e) {
-    if (e?.code !== "invalid_argument") throw e;
+    stored = ((await client.storage()).models || []).length > 0;
+  } catch {
+    stored = false;
+  }
+  onStage?.(stored ? "open" : "download");
+  if (!stored) {
+    try {
+      await client.prefetch({ onProgress: (p) => onProgress?.(p.bytesDone, p.bytesTotal) });
+    } catch (e) {
+      if (e?.code !== "invalid_argument") throw e;
+    }
   }
   model = await client.model();
   try {
@@ -42712,7 +42730,7 @@ async function startTf(key, onProgress) {
   } catch (e) {
     console.warn("reference pack", e);
   }
-  return model;
+  return { downloaded: !stored };
 }
 var tfReady = () => !!model;
 async function startRecording() {
@@ -43102,12 +43120,15 @@ async function ensureTilawa() {
     tilawaFailed = true;
   }
 }
+var tfNote = "";
 async function ensureTf(key) {
   if (tfReady() || tfFailed) return;
   show("loading");
-  progress(t("stTf"), 0, 0);
+  progress(t("stTfStart"), 0, 0);
   try {
-    await startTf(key, (done, total) => progress(t("stTf"), done, total));
+    const r = await startTf(key, (done, total) => progress(t("stTf"), done, total), (stage) => progress(t(stage === "open" ? "stTfOpen" : "stTf"), 0, 0));
+    if (r.downloaded && store.get("tfSaved", false)) tfNote = t("tfRedownload");
+    store.set("tfSaved", true);
   } catch (e) {
     console.error("TajweedFormer", e?.code, e?.errorCause, e);
     tfFailed = true;
@@ -43132,7 +43153,8 @@ async function begin(set, round, carry = {}) {
   S = { ...set, round, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: carry.wordFails || {}, corrections: 0, firstMine: void 0 };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
-  $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : "";
+  $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : tfNote;
+  tfNote = "";
   try {
     wakeLock = await navigator.wakeLock?.request("screen");
   } catch {
@@ -43402,7 +43424,7 @@ function showResult(tr, list, maybes = [], tf2 = []) {
   if (perfect) {
     const praise = t("praise");
     setStatus(praise[S.mine % praise.length] + (softCount ? t("softMaybe", softCount) : ""));
-    setActions([[t("continue"), go2, true], [t("tryAgain"), again]]);
+    setActions(softCount ? [[t("tryAgain"), again, true], [t("continue"), go2]] : [[t("continue"), go2, true], [t("tryAgain"), again]]);
     if (S.handsFree && !softCount) {
       const id = setTimeout(go2, 1800);
       $("actions").addEventListener("click", () => clearTimeout(id), { once: true, capture: true });
@@ -43615,6 +43637,10 @@ async function finish2(early) {
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {
   });
+  try {
+    navigator.storage?.persist?.();
+  } catch {
+  }
 })();
 /*! Bundled license information:
 
