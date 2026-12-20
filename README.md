@@ -6,6 +6,11 @@ checks it, then a reciter recites the next ayah.
 - **Checking:** [Tilawa](https://github.com/yazinsai/tilawa) runs on the phone and marks missed or different words,
   and, in "Words and tajweed" mode, harakat, shadda, madd, ghunna, qalqalah and tafkheem notes.
   "Strict" mode lowers Tilawa's thresholds, counts self-corrections and shows uncertain findings as "maybe" notes.
+- **TajweedFormer (optional):** a second check for shadda, qalqalah and madd length, using Quran Lab's
+  TajweedFormer SDK and the app's own judge (`source/tf.js`, written from Quran Lab's feedback-engine description).
+  Each learner pastes their own web key in the app's settings; it is kept only in that browser, never in this repository.
+  The key must list this site's origin at sdk.quranlab.ai.
+- **Languages:** English, Somali and Arabic (`source/i18n.js`); Arabic reads right to left.
 - **Correction:** after three wrong tries on an ayah, the app plays al-Husary's teaching recitation of it
   with the words to fix marked, then asks for one more try.
 - **Quran text:** Tanzil Uthmani text from Tilawa's reference (`quran.json`), ayah counts checked against `quran-meta`.
@@ -19,7 +24,7 @@ Open the site in Chrome on Android and choose **Add to Home screen**. The first 
 - `index.html`, `style.css`, `app.js` (bundled), `quran.json`, `surahs.json`, `sw.js`, `manifest.webmanifest`
 - `source/app.js` is the readable source. Rebuild with:
   `npm i @tilawa/core@2.5.1 onnxruntime-web@1.30.0 esbuild && npx esbuild source/app.js --bundle --format=esm --target=es2020 --outfile=app.js`
-- `source/run.mjs`, `source/run2.mjs`, `source/run3.mjs` test the turn flow in jsdom with `source/fake-tilawa.js`.
+- `source/run*.mjs` test the turn flow and languages in jsdom with `source/fake-tilawa.js`; `source/judge.mjs` tests the TajweedFormer judge on made-up model output.
 
 Tilawa is MIT licensed (`TILAWA-LICENSE.txt`, `TILAWA-NOTICE.md`). Amiri Quran font: SIL Open Font License (`fonts/AMIRI-LICENSE.txt`).
 The check is a helper between lessons with a teacher, not a replacement for one.

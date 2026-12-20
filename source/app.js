@@ -1,47 +1,23 @@
 // Subcis: take turns reciting the Quran with a reciter.
-// You recite an ayah, Tilawa (on-device) checks words, harakat and tajweed,
-// then the reciter recites the next ayah from EveryAyah.
+// You recite an ayah, Tilawa (on-device) checks words, harakat and tajweed (and TajweedFormer
+// adds a second tajweed check when the learner adds its key), then the reciter recites the next ayah.
 import { createTilawa, prepareMicrophone } from "@tilawa/core/web";
+import { t, label, setLang, getLang, guessLang } from "./i18n.js";
+import { startTf, tfReady, startRecording, judgeTake } from "./tf.js";
 
 const $ = (id) => document.getElementById(id);
 
 const RECITERS = [
-  ["Alafasy_128kbps", "Mishary Alafasy"],
-  ["Husary_128kbps", "Mahmoud Khalil al-Husary"],
-  ["Husary_Muallim_128kbps", "Al-Husary (teaching, slow)"],
-  ["Minshawy_Murattal_128kbps", "Al-Minshawi (murattal)"],
-  ["Abdul_Basit_Murattal_192kbps", "Abdul Basit (murattal)"],
-  ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahman as-Sudais"],
-  ["MaherAlMuaiqly128kbps", "Maher al-Muaiqly"],
+  ["Alafasy_128kbps", "Mishary Alafasy", "مشاري العفاسي"],
+  ["Husary_128kbps", "Mahmoud Khalil al-Husary", "محمود خليل الحصري"],
+  ["Husary_Muallim_128kbps", "Al-Husary (teaching, slow)", "الحصري (المعلم)"],
+  ["Minshawy_Murattal_128kbps", "Al-Minshawi (murattal)", "المنشاوي (مرتل)"],
+  ["Abdul_Basit_Murattal_192kbps", "Abdul Basit (murattal)", "عبد الباسط (مرتل)"],
+  ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahman as-Sudais", "عبد الرحمن السديس"],
+  ["MaherAlMuaiqly128kbps", "Maher al-Muaiqly", "ماهر المعيقلي"],
 ];
 const AUDIO_BASE = "https://everyayah.com/data/";
-
-const LABELS = {
-  wrong_word: ["bad", "Different word", "You said another word here."],
-  omitted_word: ["bad", "Missed word", "This word wasn't heard."],
-  added_word: ["bad", "Extra word", "An extra word was heard near here."],
-  skipped_passage: ["bad", "Skipped part", "Part of the ayah was skipped."],
-  not_heard: ["bad", "Not heard", "The ayah stopped before this word."],
-  short_vowel: ["note", "Haraka", "Check the short vowel (fatha, kasra or damma)."],
-  long_vowel: ["note", "Long vowel", "Check the long vowel on this word."],
-  vowel_length: ["note", "Vowel length", "A vowel was held too long or too short."],
-  consonant_h_ha: ["note", "Letter: ه / ح", "Check ha (ه) against Haa (ح)."],
-  consonant_ain_hamza: ["note", "Letter: ع / ء", "Check 'ain (ع) against hamza (ء)."],
-  consonant_sad_sin: ["note", "Letter: ص / س", "Check saad (ص) against seen (س)."],
-  consonant_dad_dal: ["note", "Letter: ض / د", "Check daad (ض) against daal (د)."],
-  consonant_ta_ta: ["note", "Letter: ط / ت", "Check Taa (ط) against taa (ت)."],
-  consonant_qaf_kaf: ["note", "Letter: ق / ك", "Check qaaf (ق) against kaaf (ك)."],
-  consonant_dhal_zay: ["note", "Letter: ذ / ز", "Check dhaal (ذ) against zaay (ز)."],
-  consonant_tha_sin: ["note", "Letter: ث / س", "Check thaa (ث) against seen (س)."],
-  consonant_zha_dhal: ["note", "Letter: ظ / ذ", "Check DHaa (ظ) against dhaal (ذ)."],
-  consonant_kha_ha: ["note", "Letter: خ / ح", "Check khaa (خ) against Haa (ح)."],
-  consonant_shin_sin: ["note", "Letter: ش / س", "Check sheen (ش) against seen (س)."],
-  missing_shadda: ["note", "Shadda", "Hold the doubled letter (shadda) a little longer."],
-  madd_natural: ["note", "Madd", "Check how long the madd is held."],
-  tafkheem: ["note", "Tafkheem", "Check heavy and light letters (tafkheem / tarqeeq)."],
-  ghunna: ["note", "Ghunna", "Check the nasal sound (ghunna)."],
-  qalqalah: ["note", "Qalqalah", "Check the bounce (qalqalah) on this letter."],
-};
+const TEACHER = "Husary_Muallim_128kbps";
 
 // ---------- storage (safe) ----------
 const store = {
@@ -58,35 +34,59 @@ async function loadData() {
   QURAN = q; SURAHS = s;
 }
 const words = (s, a) => QURAN[s - 1][a - 1].split(" ");
+const surahName = (s) => (getLang() === "ar" ? SURAHS[s - 1].n : SURAHS[s - 1].en);
+
+// ---------- language ----------
+function applyLang(l) {
+  setLang(l); store.set("lang", getLang());
+  document.documentElement.lang = getLang();
+  document.documentElement.dir = getLang() === "ar" ? "rtl" : "ltr";
+  $("lang").value = getLang();
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  renderStreak();
+  if (SURAHS) fillLists();
+}
 
 // ---------- UI helpers ----------
 const show = (id) => { for (const x of ["setup", "loading", "practice", "done"]) $(x).classList.toggle("hidden", x !== id); window.scrollTo(0, 0); };
-const setStatus = (t) => { $("status").textContent = t; };
+const setStatus = (s) => { $("status").textContent = s; };
 function setActions(list) {
   const box = $("actions"); box.replaceChildren();
-  for (const [label, fn, primary] of list) {
-    const b = document.createElement("button"); b.textContent = label; if (primary) b.className = "primary";
+  for (const [text, fn, primary] of list) {
+    const b = document.createElement("button"); b.textContent = text; if (primary) b.className = "primary";
     b.addEventListener("click", fn); box.append(b);
   }
+}
+function setTurn(kind) {
+  $("turnLabel").textContent = t(kind === "me" ? "yourTurn" : kind === "fix" ? "correction" : "recitersTurn");
+  $("turnLabel").className = kind === "me" ? "turn" : "turn app";
 }
 function renderStreak() {
   const st = store.get("streak", { last: null, count: 0 });
   let n = st.count;
   if (st.last && dayDiff(st.last, today()) > 1) n = 0;
-  $("streak").textContent = n > 0 ? `${n} day${n === 1 ? "" : "s"} in a row` : "";
+  $("streak").textContent = n > 0 ? t("streak", n) : "";
 }
 function bumpStreak() {
-  const st = store.get("streak", { last: null, count: 0 }); const t = today();
-  if (st.last === t) return;
-  st.count = st.last && dayDiff(st.last, t) === 1 ? st.count + 1 : 1; st.last = t;
+  const st = store.get("streak", { last: null, count: 0 }); const d = today();
+  if (st.last === d) return;
+  st.count = st.last && dayDiff(st.last, d) === 1 ? st.count + 1 : 1; st.last = d;
   store.set("streak", st); renderStreak();
 }
+const opt = (value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; return o; };
 
 // ---------- setup ----------
+function fillLists() {
+  const sel = $("surah"), keep = sel.value, rk = $("reciter").value;
+  sel.replaceChildren(...SURAHS.map((s, i) => opt(i + 1, getLang() === "ar" ? `${i + 1}. ${s.n} (${s.c})` : `${i + 1}. ${s.en} · ${s.n} (${s.c})`)));
+  $("reciter").replaceChildren(...RECITERS.map(([v, en, ar]) => opt(v, getLang() === "ar" ? ar : en)));
+  if (keep) sel.value = keep; if (rk) $("reciter").value = rk;
+  const last = store.get("last", null);
+  $("resumeNote").textContent = last && SURAHS[last.surah - 1] && last.ayah <= SURAHS[last.surah - 1].c ? t("resume", surahName(last.surah), last.ayah) : "";
+}
 function fillSetup() {
+  fillLists();
   const sel = $("surah");
-  sel.innerHTML = SURAHS.map((s, i) => `<option value="${i + 1}">${i + 1}. ${s.en} · ${s.n} (${s.c})</option>`).join("");
-  $("reciter").innerHTML = RECITERS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
   const st = store.get("settings", {});
   const last = store.get("last", null);
   sel.value = st.surah || 1;
@@ -95,11 +95,11 @@ function fillSetup() {
   if (st.starter) $(st.starter === "app" ? "startApp" : "startMe").checked = true;
   if (typeof st.hideText === "boolean") $("hideText").checked = st.hideText;
   if (typeof st.handsFree === "boolean") $("handsFree").checked = st.handsFree;
+  $("tfOn").checked = !!st.tfOn;
+  $("tfKey").value = store.get("tfkey", "");
+  if ($("tfKey").value) $("tfBox").open = true;
   syncRange(st.from, st.to);
-  if (last && SURAHS[last.surah - 1] && last.ayah <= SURAHS[last.surah - 1].c) {
-    $("resumeNote").textContent = `Last time you reached ${SURAHS[last.surah - 1].en} ayah ${last.ayah}. It's set to carry on from there.`;
-    sel.value = last.surah; syncRange(last.ayah, SURAHS[last.surah - 1].c);
-  }
+  if (last && SURAHS[last.surah - 1] && last.ayah <= SURAHS[last.surah - 1].c) { sel.value = last.surah; syncRange(last.ayah, SURAHS[last.surah - 1].c); }
   if (store.get("loadedOnce", false)) $("firstTimeNote").classList.add("hidden");
 }
 function syncRange(from, to) {
@@ -113,6 +113,8 @@ function readSetup() {
   let from = Math.min(Math.max(+$("fromAyah").value || 1, 1), c);
   let to = Math.min(Math.max(+$("toAyah").value || c, 1), c);
   if (to < from) [from, to] = [to, from];
+  const key = $("tfKey").value.trim();
+  store.set("tfkey", key); // kept only on this phone
   const s = {
     surah, from, to,
     starter: $("startApp").checked ? "app" : "me",
@@ -120,34 +122,41 @@ function readSetup() {
     reciter: $("reciter").value,
     hideText: $("hideText").checked,
     handsFree: $("handsFree").checked,
+    tfOn: $("tfOn").checked && !!key,
   };
   store.set("settings", s);
   return s;
 }
 
 // ---------- Tilawa ----------
-let tilawa = null, tilawaFailed = false, prepared = null;
+let tilawa = null, tilawaFailed = false, prepared = null, tfFailed = false;
+const progress = (text, loaded, total, cached) => {
+  $("loadText").textContent = text + (cached ? t("savedOnPhone") : "") + "…";
+  $("loadBar").style.width = total ? Math.round((loaded / total) * 100) + "%" : "0%";
+  $("loadDetail").textContent = total ? t("mbOf", (loaded / 1e6).toFixed(1), (total / 1e6).toFixed(1)) : "";
+};
 async function ensureTilawa() {
   if (tilawa || tilawaFailed) return;
   show("loading");
-  const stages = { model: "Downloading the listening model", reference: "Downloading the Quran reference", runtime: "Downloading the listening engine", warmup: "Preparing the listener" };
+  const stages = { model: "stModel", reference: "stReference", runtime: "stRuntime", warmup: "stWarmup" };
   try {
     tilawa = await createTilawa({
       telemetry: false,
-      onProgress: (p) => {
-        $("loadText").textContent = (stages[p.stage] || "Getting ready") + (p.fromCache ? " (saved on your phone)" : "") + "…";
-        $("loadBar").style.width = Math.round((p.fraction || 0) * 100) + "%";
-        if (p.total) $("loadDetail").textContent = `${(p.loaded / 1e6).toFixed(1)} of ${(p.total / 1e6).toFixed(1)} MB`;
-      },
+      onProgress: (p) => progress(t(stages[p.stage] || "gettingReady"), p.loaded || 0, p.total || 0, p.fromCache),
     });
     store.set("loadedOnce", true);
   } catch (e) {
     console.error(e);
     tilawaFailed = true;
-    alertBox("The listening files couldn't load, so this session runs without checking. You can still take turns: recite, then tap “I recited it”. Check your internet and open the app again to retry.");
   }
 }
-function alertBox(text) { setStatus(text); }
+async function ensureTf(key) {
+  if (tfReady() || tfFailed) return;
+  show("loading");
+  progress(t("stTf"), 0, 0);
+  try { await startTf(key, (done, total) => progress(t("stTf"), done, total)); }
+  catch (e) { console.error("TajweedFormer", e?.code, e?.errorCause, e); tfFailed = true; }
+}
 
 // ---------- session ----------
 let S = null; // current session state
@@ -155,11 +164,13 @@ let wakeLock = null;
 
 async function startPractice() {
   const set = readSetup();
-  // Ask for the microphone while the tap is fresh.
-  try { prepared = prepareMicrophone(); } catch { prepared = null; }
+  try { prepared = prepareMicrophone(); } catch { prepared = null; } // ask for the microphone while the tap is fresh
   await ensureTilawa();
+  if (set.tfOn && set.mode !== "words" && !tilawaFailed) await ensureTf(store.get("tfkey", ""));
   S = { ...set, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], fails: {}, corrections: 0 };
+  S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
+  $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : "";
   try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
   nextTurn();
 }
@@ -170,7 +181,7 @@ function nextTurn() {
   if (!S) return;
   if (S.i > S.to) return finish();
   store.set("last", { surah: S.surah, ayah: S.i });
-  $("progress").textContent = `${SURAHS[S.surah - 1].en} · ayah ${S.i} of ${S.to}`;
+  $("progress").textContent = t("progress", surahName(S.surah), S.i, S.to);
   if (whoseTurn(S.i) === "me") myTurn(S.i, S.handsFree || S.firstMine !== false);
   else appTurn(S.i);
 }
@@ -193,25 +204,23 @@ const wordEl = (k) => $("ayahText").querySelector(`[data-k="${k}"]`);
 // ---------- my turn ----------
 function myTurn(a, autostart) {
   S.firstMine = false;
-  const hide = S.hideText;
-  const ws = renderAyah(a, hide);
-  $("turnLabel").textContent = "Your turn"; $("turnLabel").className = "turn";
+  const ws = renderAyah(a, S.hideText);
+  setTurn("me");
   $("card").classList.remove("app");
-  const t = { a, n: ws.length, reached: 0, marks: new Map(), maybes: new Map(), session: null, mic: null, timer: null, quiet: null, finished: false };
-  S.turn = t;
-  const begin = () => listen(t);
+  const tr = { a, n: ws.length, reached: 0, marks: new Map(), maybes: new Map(), session: null, mic: null, rec: null, timer: null, quiet: null, finished: false };
+  S.turn = tr;
   if (tilawaFailed || !tilawa) {
-    setStatus(`Recite ayah ${a}, then tap “I recited it”.`);
-    setActions([["I recited it", () => { S.mine++; bumpStreak(); S.i++; nextTurn(); }, true], ["Show the ayah", () => renderAyah(a, false)]]);
+    setStatus(t("reciteThen", a));
+    setActions([[t("iRecited"), () => { S.mine++; bumpStreak(); S.i++; nextTurn(); }, true], [t("showAyah"), () => renderAyah(a, false)]]);
     return;
   }
-  if (autostart) begin();
-  else { setStatus(`Your turn: recite ayah ${a}.`); setActions([["Start reciting", begin, true]]); }
+  if (autostart) listen(tr);
+  else { setStatus(t("yourTurnRecite", a)); setActions([[t("startReciting"), () => listen(tr), true]]); }
 }
 
-async function listen(t) {
-  setStatus("Listening… recite the ayah.");
-  setActions([["I'm done", () => endListening(t), true], ["Start over", () => restart(t)]]);
+async function listen(tr) {
+  setStatus(t("listening"));
+  setActions([[t("imDone"), () => endListening(tr), true], [t("startOver"), () => restart(tr)]]);
   $("levelWrap").classList.add("on");
   const policy = { confirm: { after: "next-word" } };
   if (S.mode === "tajweed") policy.pronunciation = true;
@@ -221,86 +230,99 @@ async function listen(t) {
     policy.countSelfCorrections = true;
     policy.pronunciation = { minConf: 0.6, slipNeed: 3.5 };
   }
-  t.session = tilawa.startMemorization({ surah: S.surah, fromAyah: t.a, toAyah: t.a }, policy);
-  t.session.subscribe((e) => onEvent(t, e));
-  t.quiet = setTimeout(() => { if (!t.finished && t.reached === 0) setStatus("I can't hear the ayah yet. Recite clearly, close to the phone."); }, 9000);
+  tr.session = tilawa.startMemorization({ surah: S.surah, fromAyah: tr.a, toAyah: tr.a }, policy);
+  tr.session.subscribe((e) => onEvent(tr, e));
+  tr.quiet = setTimeout(() => { if (!tr.finished && tr.reached === 0) setStatus(t("cantHear")); }, 9000);
   try {
     const opts = { onLevel: (db) => { $("level").style.width = Math.max(0, Math.min(100, (db + 60) * 1.8)) + "%"; } };
     if (prepared) { opts.prepared = prepared; prepared = null; }
-    t.mic = await tilawa.listen(t.session, opts);
+    tr.mic = await tilawa.listen(tr.session, opts);
+    if (S?.useTf && !tr.finished) startRecording().then((r) => { if (tr.finished) r.cancel(); else tr.rec = r; }).catch((e) => console.warn("recording", e));
   } catch (e) {
     console.error(e);
-    clearTimeout(t.quiet); $("levelWrap").classList.remove("on");
+    clearTimeout(tr.quiet); $("levelWrap").classList.remove("on");
     const r = e && e.reason;
-    setStatus(r === "denied"
-      ? "The microphone is blocked. In Chrome, tap the lock or settings icon by the address, allow Microphone, then tap Try again."
-      : r === "insecure-context" ? "The microphone only works when the app is opened from its https link."
-      : "The microphone couldn't start. Close other apps using it, then tap Try again.");
-    setActions([["Try again", () => listen(t), true], ["I recited it", () => { S.i++; nextTurn(); }]]);
+    setStatus(t(r === "denied" ? "micDenied" : r === "insecure-context" ? "micInsecure" : "micFail"));
+    setActions([[t("tryAgain"), () => listen(tr), true], [t("iRecited"), () => { S.i++; nextTurn(); }]]);
   }
 }
 
-function onEvent(t, e) {
-  if (t.finished && e.type === "position") return;
+function onEvent(tr, e) {
+  if (tr.finished && e.type === "position") return;
   if (e.type === "position") {
     const w = e.expected && e.state === "locked" ? e.expected : e.observed?.[0]?.word;
-    if (!w || w.surah !== S.surah || w.ayah !== t.a) return;
-    if (w.word > t.reached) {
-      for (let k = t.reached + 1; k <= w.word; k++) { const el = wordEl(k); if (el) el.classList.remove("hide"); }
-      t.reached = w.word;
+    if (!w || w.surah !== S.surah || w.ayah !== tr.a) return;
+    if (w.word > tr.reached) {
+      for (let k = tr.reached + 1; k <= w.word; k++) { const el = wordEl(k); if (el) el.classList.remove("hide"); }
+      tr.reached = w.word;
       document.querySelectorAll("#ayahText .w.cur").forEach((x) => x.classList.remove("cur"));
-      wordEl(Math.min(t.reached + 1, t.n))?.classList.add("cur");
-      if (t.reached >= t.n) { clearTimeout(t.timer); t.timer = setTimeout(() => endListening(t), 1600); }
+      wordEl(Math.min(tr.reached + 1, tr.n))?.classList.add("cur");
+      if (tr.reached >= tr.n) { clearTimeout(tr.timer); tr.timer = setTimeout(() => endListening(tr), 1600); }
     }
   } else if (e.type === "checker") {
-    if (e.location.surah !== S.surah || e.location.ayah !== t.a) return;
-    if (e.state === "confirmed") { t.marks.set(e.id, e); t.maybes.delete(e.id); }
-    else if (e.state === "resolved") { t.marks.delete(e.id); t.maybes.delete(e.id); }
-    else if (e.state === "uncertain") { t.marks.delete(e.id); if (S.mode === "strict") t.maybes.set(e.id, e); }
+    if (e.location.surah !== S.surah || e.location.ayah !== tr.a) return;
+    if (e.state === "confirmed") { tr.marks.set(e.id, e); tr.maybes.delete(e.id); }
+    else if (e.state === "resolved") { tr.marks.delete(e.id); tr.maybes.delete(e.id); }
+    else if (e.state === "uncertain") { tr.marks.delete(e.id); if (S.mode === "strict") tr.maybes.set(e.id, e); }
   }
 }
 
-async function restart(t) {
-  t.finished = true; clearTimeout(t.timer); clearTimeout(t.quiet);
-  try { await t.mic?.stop(); } catch {}
-  myTurn(t.a, true);
+async function restart(tr) {
+  tr.finished = true; clearTimeout(tr.timer); clearTimeout(tr.quiet);
+  tr.rec?.cancel();
+  try { await tr.mic?.stop(); } catch {}
+  myTurn(tr.a, true);
 }
 
-async function endListening(t) {
-  if (t.finished) return;
-  t.finished = true; clearTimeout(t.timer); clearTimeout(t.quiet);
-  setStatus("Checking…"); setActions([]);
-  try { const fin = await t.mic?.stop(); (fin || []).forEach((e) => { if (e.type === "checker") onEvent(t, e); }); } catch (e) { console.error(e); }
+async function endListening(tr) {
+  if (tr.finished) return;
+  tr.finished = true; clearTimeout(tr.timer); clearTimeout(tr.quiet);
+  setStatus(t("checking")); setActions([]);
+  const recP = tr.rec ? tr.rec.stop().catch(() => null) : Promise.resolve(null);
+  try { const fin = await tr.mic?.stop(); (fin || []).forEach((e) => { if (e.type === "checker") onEvent(tr, e); }); } catch (e) { console.error(e); }
   $("levelWrap").classList.remove("on");
   let list = [];
-  try { list = t.session.mistakes().filter((m) => m.location.surah === S.surah && m.location.ayah === t.a); } catch { list = [...t.marks.values()]; }
-  if (!list.length) list = [...t.marks.values()];
+  try { list = tr.session.mistakes().filter((m) => m.location.surah === S.surah && m.location.ayah === tr.a); } catch { list = [...tr.marks.values()]; }
+  if (!list.length) list = [...tr.marks.values()];
   const ids = new Set(list.map((m) => m.id));
-  const maybes = [...t.maybes.values()].filter((m) => !ids.has(m.id));
-  showResult(t, list, maybes);
+  const maybes = [...tr.maybes.values()].filter((m) => !ids.has(m.id));
+  let tf = [];
+  const rec = await recP;
+  if (rec && S?.useTf) {
+    setStatus(t("checkingTajweed"));
+    try { tf = await judgeTake(S.surah, tr.a, rec, S.mode === "strict"); } catch (e) { console.warn("TajweedFormer judge", e); }
+  }
+  if (S) showResult(tr, list, maybes, tf);
 }
 
-function showResult(t, list, maybes = []) {
-  const per = new Map(); // word -> [{kind,label,tip}]
-  const add = (k, cls, extra) => {
-    const L = LABELS[cls] || ["note", cls, ""];
-    const arr = per.get(k) || []; if (!arr.some((x) => x.label === L[1])) arr.push({ kind: L[0], label: L[1], tip: L[2] + (extra || "") }); per.set(k, arr);
-  };
-  const maybe = new Map(); // word -> labels, for strict mode's softer hints
-  for (const m of maybes) {
-    const k = Math.min(Math.max(m.location.word, 1), t.n), L = LABELS[m.errorClass] || ["note", m.errorClass, ""];
-    const arr = maybe.get(k) || []; if (!arr.some((x) => x.label === L[1])) arr.push({ kind: "maybe", label: "Maybe " + L[1].toLowerCase(), tip: L[2] }); maybe.set(k, arr);
-  }
-  for (const m of list) {
-    const extra = m.madd ? ` You held about ${Math.round(m.madd.held)}, expected ${m.madd.expected.min}${m.madd.expected.max !== m.madd.expected.min ? "–" + m.madd.expected.max : ""} counts.` : "";
-    add(Math.min(Math.max(m.location.word, 1), t.n), m.errorClass, extra);
-  }
-  // words never reached and not already marked
-  if (t.reached < t.n) for (let k = Math.max(t.reached + 1, 1); k <= t.n; k++) if (!per.has(k)) add(k, "not_heard");
+// Tilawa's class names that a TajweedFormer finding of the same kind would repeat.
+const SAME = { missing_shadda: ["missing_shadda"], qalqalah: ["qalqalah"], madd_count: ["madd_natural", "long_vowel", "vowel_length"] };
 
-  const ws = words(S.surah, t.a);
+function showResult(tr, list, maybes = [], tf = []) {
+  const per = new Map();   // word -> [{kind,label,tip,cls}]
+  const maybe = new Map(); // softer hints (strict mode, or checks not yet validated)
+  const put = (map, k, item) => { const arr = map.get(k) || []; if (!arr.some((x) => x.label === item.label)) arr.push(item); map.set(k, arr); };
+  const clamp = (w) => Math.min(Math.max(w, 1), tr.n);
+  for (const m of list) {
+    const [kind, l, tip] = label(m.errorClass);
+    const extra = m.madd ? t("heldCounts", Math.round(m.madd.held), `${m.madd.expected.min}${m.madd.expected.max !== m.madd.expected.min ? "–" + m.madd.expected.max : ""}`) : "";
+    put(per, clamp(m.location.word), { kind, label: l, tip: tip + extra, cls: m.errorClass });
+  }
+  for (const m of maybes) { const [, l, tip] = label(m.errorClass); put(maybe, clamp(m.location.word), { kind: "maybe", label: t("maybe", l), tip, cls: m.errorClass }); }
+  for (const f of tf) {
+    const k = clamp(f.word);
+    if ((per.get(k) || []).some((x) => (SAME[f.cls] || []).includes(x.cls))) continue; // Tilawa already said it
+    const [, l, tip] = label(f.cls);
+    const extra = f.cls === "madd_count" ? t("heldCounts", f.held, f.expected) : "";
+    const tipText = (f.cls === "madd_count" ? label("madd_natural")[2] : tip) + extra + (f.exp ? t("notValidated") : "");
+    if (f.exp) put(maybe, k, { kind: "maybe", label: t("maybe", l) + t("byTf"), tip: tipText, cls: f.cls });
+    else put(per, k, { kind: "note", label: l + t("byTf"), tip: tipText, cls: f.cls });
+  }
+  if (tr.reached < tr.n) for (let k = Math.max(tr.reached + 1, 1); k <= tr.n; k++) if (!per.has(k)) { const [kind, l, tip] = label("not_heard"); put(per, k, { kind, label: l, tip, cls: "not_heard" }); }
+
+  const ws = words(S.surah, tr.a);
   let bad = 0, notes = 0;
-  for (let k = 1; k <= t.n; k++) {
+  for (let k = 1; k <= tr.n; k++) {
     const el = wordEl(k); if (!el) continue;
     el.classList.remove("hide", "cur");
     const arr = per.get(k);
@@ -311,7 +333,7 @@ function showResult(t, list, maybes = []) {
   $("memoNote").classList.add("hidden");
   const ul = $("notes"); ul.replaceChildren();
   const all = new Map(per);
-  for (const [k, arr] of maybe) if (!per.has(k)) all.set(k, arr);
+  for (const [k, arr] of maybe) all.set(k, [...(all.get(k) || []), ...arr]);
   for (const [k, arr] of [...all.entries()].sort((a, b) => a[0] - b[0])) for (const x of arr) {
     const li = document.createElement("li"); li.className = x.kind === "bad" ? "bad" : x.kind === "maybe" ? "maybe" : "";
     const ar = document.createElement("span"); ar.className = "ar"; ar.lang = "ar"; ar.dir = "rtl"; ar.textContent = ws[k - 1];
@@ -321,50 +343,48 @@ function showResult(t, list, maybes = []) {
   S.mine++; S.notes += notes; bumpStreak();
   const perfect = bad === 0 && notes === 0;
   if (perfect) S.perfect++;
-  S.results.push({ a: t.a, bad, notes });
-  const praise = ["MashaAllah, every word was right.", "BarakAllahu feek, beautifully done.", "Excellent, all words correct.", "MashaAllah, clean recitation."];
+  S.results.push({ a: tr.a, bad, notes });
   const go = () => { S.i++; nextTurn(); };
-  const again = () => myTurn(t.a, true);
+  const again = () => myTurn(tr.a, true);
+  const softCount = [...maybe.keys()].filter((k) => !per.has(k)).length;
   if (perfect) {
-    delete S.fails[t.a];
-    const soft = maybe.size ? ` ${maybe.size} word${maybe.size === 1 ? "" : "s"} might need a closer listen.` : "";
-    setStatus(praise[S.mine % praise.length] + soft);
-    setActions([["Continue", go, true], ["Try again", again]]);
-    if (S.handsFree && !maybe.size) { const id = setTimeout(go, 1800); $("actions").addEventListener("click", () => clearTimeout(id), { once: true, capture: true }); }
+    delete S.fails[tr.a];
+    const praise = t("praise");
+    setStatus(praise[S.mine % praise.length] + (softCount ? t("softMaybe", softCount) : ""));
+    setActions([[t("continue"), go, true], [t("tryAgain"), again]]);
+    if (S.handsFree && !softCount) { const id = setTimeout(go, 1800); $("actions").addEventListener("click", () => clearTimeout(id), { once: true, capture: true }); }
     return;
   }
-  const tries = (S.fails[t.a] = (S.fails[t.a] || 0) + 1);
-  const what = bad === 0 ? `All words right, with ${notes} tajweed note${notes === 1 ? "" : "s"} to look at.`
-    : `Good effort. ${bad} word${bad === 1 ? "" : "s"} to look at${notes ? `, and ${notes} tajweed note${notes === 1 ? "" : "s"}` : ""}.`;
+  const tries = (S.fails[tr.a] = (S.fails[tr.a] || 0) + 1);
+  const what = bad === 0 ? t("allWordsNotes", notes) : t("goodEffort", bad, notes);
   if (tries >= 3) {
-    S.fails[t.a] = 0; S.corrections++;
+    S.fails[tr.a] = 0; S.corrections++;
     const focus = [...per.keys()].sort((x, y) => x - y);
-    setStatus(`${what} That's three tries, so let's correct it together. Listen to the teacher's recitation, then recite once more.`);
-    playCorrection(t.a, focus, () => {
-      setStatus("Now recite the ayah once more, paying attention to the marked words.");
-      setActions([["Recite again", again, true], ["Listen again", () => playCorrection(t.a, focus)], ["Continue", go]]);
+    setStatus(what + t("threeTries"));
+    playCorrection(tr.a, focus, () => {
+      setStatus(t("reciteOnce"));
+      setActions([[t("reciteAgain"), again, true], [t("listenAgain"), () => playCorrection(tr.a, focus)], [t("continue"), go]]);
     });
     return;
   }
-  setStatus(`${what} Try ${tries + 1} of 3.`);
-  setActions([["Try again", again, true], ["Continue", go]]);
+  setStatus(what + t("tryOf", tries + 1));
+  setActions([[t("tryAgain"), again, true], [t("continue"), go]]);
 }
 
 // The correction: the teaching recitation (al-Husary, slow), with the words to fix marked.
-const TEACHER = "Husary_Muallim_128kbps";
 function playCorrection(a, focus, after) {
   const box = $("focus"); const ws = words(S.surah, a);
   box.replaceChildren(...focus.map((k) => { const sp = document.createElement("span"); sp.lang = "ar"; sp.dir = "rtl"; sp.textContent = ws[k - 1]; return sp; }));
   box.classList.toggle("hidden", !focus.length);
   for (const k of focus) wordEl(k)?.classList.add("fix");
-  $("turnLabel").textContent = "Correction"; $("turnLabel").className = "turn app";
+  setTurn("fix");
   const token = (S.playToken = {});
-  const finish = () => { if (S && S.playToken === token) { S.playToken = null; $("turnLabel").textContent = "Your turn"; $("turnLabel").className = "turn"; after?.(); } };
-  setActions([["Stop", () => { audio.pause(); finish(); }]]);
+  const finish = () => { if (S && S.playToken === token) { S.playToken = null; setTurn("me"); after?.(); } };
+  setActions([[t("stop"), () => { audio.pause(); finish(); }]]);
   audio.src = `${AUDIO_BASE}${TEACHER}/${pad(S.surah)}${pad(a)}.mp3`;
   audio.onended = finish;
-  audio.onerror = () => { setStatus("The teacher's recitation couldn't play. Check your internet."); finish(); };
-  audio.play().catch(() => { setActions([["Play the correction", () => playCorrection(a, focus, after), true], ["Skip", finish]]); });
+  audio.onerror = () => { setStatus(t("teacherFail")); finish(); };
+  audio.play().catch(() => { setActions([[t("playCorrection"), () => playCorrection(a, focus, after), true], [t("skip"), finish]]); });
 }
 
 // ---------- reciter's turn ----------
@@ -375,10 +395,10 @@ const ayahUrl = (s, a) => `${AUDIO_BASE}${S.reciter}/${pad(s)}${pad(a)}.mp3`;
 
 function appTurn(a) {
   renderAyah(a, false);
-  $("turnLabel").textContent = "Reciter's turn"; $("turnLabel").className = "turn app";
+  setTurn("app");
   $("card").classList.add("app");
   document.querySelectorAll("#ayahText .w").forEach((x) => x.classList.add("play"));
-  setStatus("Listen to the next ayah…");
+  setStatus(t("listenNext"));
   const queue = [];
   if (a === 1 && S.surah !== 1 && S.surah !== 9) queue.push(ayahUrl(1, 1)); // basmala
   queue.push(ayahUrl(S.surah, a));
@@ -390,23 +410,22 @@ function appTurn(a) {
     audio.src = queue[k];
     audio.onended = () => play(k + 1);
     audio.onerror = () => {
-      setStatus("The recitation couldn't play. Check your internet, then try again.");
-      setActions([["Try again", () => play(k), true], ["Skip", () => { S.playToken = null; audio.pause(); done(); }]]);
+      setStatus(t("audioFail"));
+      setActions([[t("tryAgain"), () => play(k), true], [t("skip"), () => { S.playToken = null; audio.pause(); done(); }]]);
     };
     audio.play().catch(() => {
-      setStatus("Tap Play to hear the reciter.");
-      setActions([["Play", () => play(k), true], ["Skip", () => { S.playToken = null; done(); }]]);
+      setStatus(t("tapPlay"));
+      setActions([[t("play"), () => play(k), true], [t("skip"), () => { S.playToken = null; done(); }]]);
     });
   };
-  setActions([["Replay", () => play(0)], ["Skip", () => { S.playToken = null; audio.pause(); done(); }]]);
+  setActions([[t("replay"), () => play(0)], [t("skip"), () => { S.playToken = null; audio.pause(); done(); }]]);
   play(0);
-  // warm up the next audio after this one
   if (a + 2 <= S.to) { const pre = new Audio(); pre.preload = "auto"; pre.src = ayahUrl(S.surah, a + 2); }
 }
 
 // ---------- end ----------
 async function stopAll() {
-  if (S?.turn && !S.turn.finished) { S.turn.finished = true; clearTimeout(S.turn.timer); clearTimeout(S.turn.quiet); try { await S.turn.mic?.stop(); } catch {} }
+  if (S?.turn && !S.turn.finished) { S.turn.finished = true; clearTimeout(S.turn.timer); clearTimeout(S.turn.quiet); S.turn.rec?.cancel(); try { await S.turn.mic?.stop(); } catch {} }
   if (S) S.playToken = null;
   audio.pause();
   try { await wakeLock?.release(); } catch {} wakeLock = null;
@@ -416,23 +435,17 @@ async function finish(early) {
   if (!s) return show("setup");
   const next = s.i > s.to ? Math.min(s.to + 1, SURAHS[s.surah - 1].c) : s.i;
   store.set("last", { surah: s.surah, ayah: next });
-  $("doneTitle").textContent = early ? "Practice saved" : "MashaAllah, session complete";
-  $("doneText").textContent = s.mine
-    ? `You recited ${s.mine} time${s.mine === 1 ? "" : "s"}, and ${s.perfect} ${s.perfect === 1 ? "was" : "were"} fully correct.`
-    : "No ayahs recited this time.";
-  if (s.corrections) $("doneText").textContent += ` The teacher corrected ${s.corrections} ayah${s.corrections === 1 ? "" : "s"} after three tries.`;
-  $("doneList").replaceChildren(...s.results.filter((r) => r.bad || r.notes).map((r) => {
-    const li = document.createElement("li");
-    li.textContent = `Ayah ${r.a}: ${r.bad ? r.bad + " word" + (r.bad === 1 ? "" : "s") + " to look at" : ""}${r.bad && r.notes ? ", " : ""}${r.notes ? r.notes + " tajweed note" + (r.notes === 1 ? "" : "s") : ""}`;
-    return li;
-  }));
+  $("doneTitle").textContent = t(early ? "saved" : "done");
+  $("doneText").textContent = (s.mine ? t("doneText", s.mine, s.perfect) : t("noneRecited")) + (s.corrections ? t("corrected", s.corrections) : "");
+  $("doneList").replaceChildren(...s.results.filter((r) => r.bad || r.notes).map((r) => { const li = document.createElement("li"); li.textContent = t("doneLine", r.a, r.bad, r.notes); return li; }));
   show("done");
 }
 
 // ---------- boot ----------
 (async () => {
-  renderStreak();
-  try { await loadData(); } catch (e) { $("resumeNote").textContent = "The Quran text couldn't load. Check your internet and reopen the app."; return; }
+  applyLang(store.get("lang", null) || guessLang());
+  $("lang").addEventListener("change", (e) => applyLang(e.target.value));
+  try { await loadData(); } catch (e) { $("resumeNote").textContent = t("textFail"); return; }
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));
   $("startBtn").addEventListener("click", startPractice);

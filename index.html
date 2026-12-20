@@ -17,65 +17,78 @@
     <span class="mark" aria-hidden="true">﴾ ﴿</span>
     <div>
       <h1>Subcis</h1>
-      <p class="sub">Your daily Quran partner</p>
+      <p class="sub" data-i18n="tagline">Your daily Quran partner</p>
     </div>
   </div>
-  <div class="streak" id="streak" title="Days in a row you practised"></div>
+  <div class="topr">
+    <div class="streak" id="streak"></div>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="so">Soomaali</option><option value="ar">العربية</option></select>
+  </div>
 </header>
 
 <main>
   <!-- Setup -->
   <section id="setup" class="panel">
-    <h2>Today's practice</h2>
+    <h2 data-i18n="todays">Today's practice</h2>
     <p class="hint" id="resumeNote"></p>
 
-    <label for="surah">Surah</label>
+    <label for="surah" data-i18n="surah">Surah</label>
     <select id="surah"></select>
 
     <div class="row2">
       <div>
-        <label for="fromAyah">From ayah</label>
+        <label for="fromAyah" data-i18n="from">From ayah</label>
         <input id="fromAyah" type="number" min="1" inputmode="numeric">
       </div>
       <div>
-        <label for="toAyah">To ayah</label>
+        <label for="toAyah" data-i18n="to">To ayah</label>
         <input id="toAyah" type="number" min="1" inputmode="numeric">
       </div>
     </div>
 
     <fieldset>
-      <legend>Who starts?</legend>
+      <legend data-i18n="whoStarts">Who starts?</legend>
       <div class="seg">
-        <input type="radio" name="starter" id="startMe" value="me" checked><label for="startMe">Me</label>
-        <input type="radio" name="starter" id="startApp" value="app"><label for="startApp">The reciter</label>
+        <input type="radio" name="starter" id="startMe" value="me" checked><label for="startMe" data-i18n="me">Me</label>
+        <input type="radio" name="starter" id="startApp" value="app"><label for="startApp" data-i18n="reciterStarts">The reciter</label>
       </div>
     </fieldset>
 
     <fieldset>
-      <legend>How careful should the check be?</legend>
+      <legend data-i18n="howCareful">How careful should the check be?</legend>
       <div class="seg">
-        <input type="radio" name="mode" id="modeWords" value="words"><label for="modeWords">Words only</label>
-        <input type="radio" name="mode" id="modeTajweed" value="tajweed" checked><label for="modeTajweed">Words and tajweed</label>
-        <input type="radio" name="mode" id="modeStrict" value="strict"><label for="modeStrict">Strict</label>
+        <input type="radio" name="mode" id="modeWords" value="words"><label for="modeWords" data-i18n="modeWords">Words only</label>
+        <input type="radio" name="mode" id="modeTajweed" value="tajweed" checked><label for="modeTajweed" data-i18n="modeTajweed">Words and tajweed</label>
+        <input type="radio" name="mode" id="modeStrict" value="strict"><label for="modeStrict" data-i18n="modeStrict">Strict</label>
       </div>
-      <p class="hint small">Strict catches more mistakes and also shows "maybe" notes, but it may sometimes flag a correct word. After three wrong tries on an ayah, the app plays the teacher's recitation to correct you.</p>
+      <p class="hint small" data-i18n="strictHint">Strict catches more mistakes and also shows "maybe" notes, but it may sometimes flag a correct word. After three wrong tries on an ayah, the app plays the teacher's recitation to correct you.</p>
     </fieldset>
 
-    <label for="reciter">Reciter</label>
+    <label for="reciter" data-i18n="reciter">Reciter</label>
     <select id="reciter"></select>
 
     <div class="toggles">
-      <label class="tog"><input type="checkbox" id="hideText"> Hide the ayah on my turn (from memory)</label>
-      <label class="tog"><input type="checkbox" id="handsFree" checked> Start listening by itself after the reciter</label>
+      <label class="tog"><input type="checkbox" id="hideText"> <span data-i18n="hideText">Hide the ayah on my turn (from memory)</span></label>
+      <label class="tog"><input type="checkbox" id="handsFree" checked> <span data-i18n="handsFree">Start listening by itself after the reciter</span></label>
     </div>
 
-    <button id="startBtn" class="primary big">Start practice</button>
-    <p class="hint small" id="firstTimeNote">The first time, the app downloads its listening files (about 60 MB). After that it opens straight away.</p>
+    <details class="tf" id="tfBox">
+      <summary data-i18n="tfTitle">Extra tajweed check (TajweedFormer)</summary>
+      <p class="hint small" data-i18n="tfHint"></p>
+      <label for="tfKey" data-i18n="tfKey">TajweedFormer key</label>
+      <input id="tfKey" type="password" autocomplete="off" spellcheck="false" autocapitalize="off">
+      <label class="tog"><input type="checkbox" id="tfOn"> <span data-i18n="tfOn">Use TajweedFormer too</span></label>
+    </details>
+    <div>
+    </div>
+
+    <button id="startBtn" class="primary big" data-i18n="start">Start practice</button>
+    <p class="hint small" id="firstTimeNote" data-i18n="firstTime"></p>
   </section>
 
   <!-- Loading -->
   <section id="loading" class="panel hidden" aria-live="polite">
-    <h2>Getting ready</h2>
+    <h2 data-i18n="gettingReady">Getting ready</h2>
     <p id="loadText">Downloading the listening files…</p>
     <div class="bar"><div id="loadBar"></div></div>
     <p class="hint small" id="loadDetail"></p>
@@ -92,9 +105,10 @@
       <p class="ref" id="ayahRef"></p>
       <p class="basmala hidden" id="basmala" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
       <p class="ayah" id="ayahText" lang="ar" dir="rtl"></p>
-      <p class="memo hidden" id="memoNote">Recite from memory. The words appear as you say them.</p>
+      <p class="memo hidden" id="memoNote" data-i18n="memo"></p>
     </article>
 
+    <p class="hint small" id="notice"></p>
     <div class="status" id="status" aria-live="polite"></div>
     <div class="level" id="levelWrap"><div id="level"></div></div>
 
@@ -104,13 +118,13 @@
     <div class="actions" id="actions"></div>
 
     <div class="legend">
-      <span><i class="k ok"></i>Correct</span>
-      <span><i class="k note"></i>Tajweed or harakat note</span>
-      <span><i class="k bad"></i>Missed or different word</span>
-      <span><i class="k maybe"></i>Maybe (strict)</span>
+      <span><i class="k ok"></i><span data-i18n="legendOk"></span></span>
+      <span><i class="k note"></i><span data-i18n="legendNote"></span></span>
+      <span><i class="k bad"></i><span data-i18n="legendBad"></span></span>
+      <span><i class="k maybe"></i><span data-i18n="legendMaybe"></span></span>
     </div>
 
-    <button id="stopBtn" class="link">End practice</button>
+    <button id="stopBtn" class="link" data-i18n="endPractice">End practice</button>
   </section>
 
   <!-- Done -->
@@ -118,14 +132,11 @@
     <h2 id="doneTitle">MashaAllah, session complete</h2>
     <p id="doneText"></p>
     <ul class="summary" id="doneList"></ul>
-    <button id="againBtn" class="primary big">Practise again</button>
+    <button id="againBtn" class="primary big" data-i18n="again">Practise again</button>
   </section>
 </main>
 
-<footer class="foot">
-  Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Listening and checking: Tilawa, on your phone.
-  The check is a helper between lessons with your teacher, not a replacement for one.
-</footer>
+<footer class="foot" data-i18n="foot"></footer>
 
 <script type="module" src="app.js"></script>
 </body>
