@@ -27,6 +27,8 @@ checks it, then a reciter recites the next ayah.
   from the Quran text by `source/tools/similar.mjs` (`similar.json`). Study each group with the shared words marked,
   then practise with a quiz (which surah, what comes next, what comes before, answered by tapping or by saying it),
   take a 10 or 20 question exam, and review your mistakes. Works for the whole Quran, a juz or a surah.
+- **Reasons of revelation (asbab al-nuzul):** from al-Wahidi's "Asbab al-Nuzul", loaded on the phone from the free
+  [Quranpedia.net](https://quranpedia.net) API (book 2919), one ayah at a time within its rate limit, and kept on the phone.
 - **Languages:** English, Somali and Arabic (`source/i18n.js`); Arabic reads right to left.
 - **Correction:** after the same word is missed three times, the app plays al-Husary's teaching recitation of it
   with the words to fix marked, then asks for one more try.

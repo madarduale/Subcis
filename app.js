@@ -25216,9 +25216,9 @@ function fitBounds(ref, starts, end, obs, bar) {
   const m = obs.length;
   const found = [];
   const floor = new Float64Array(m);
-  const plain = new Float64Array(m);
+  const plain2 = new Float64Array(m);
   for (let j = 0; j < m; j++)
-    [floor[j], plain[j]] = [indelFloor(obs[j]), indelCost(obs[j], false)];
+    [floor[j], plain2[j]] = [indelFloor(obs[j]), indelCost(obs[j], false)];
   const subs = /* @__PURE__ */ new Map();
   const subRow = (r) => {
     let row = subs.get(r);
@@ -25265,7 +25265,7 @@ function fitBounds(ref, starts, end, obs, bar) {
         const d = row[j - 1] + sub[j - 1];
         if (d < v)
           v = d;
-        const ins = next[j - 1] + (!one ? floor[j - 1] : p === before || p === after ? insertionCost(ref, at2, p, e) : plain[j - 1]);
+        const ins = next[j - 1] + (!one ? floor[j - 1] : p === before || p === after ? insertionCost(ref, at2, p, e) : plain2[j - 1]);
         if (ins < v)
           v = ins;
         next[j] = v;
@@ -27268,10 +27268,10 @@ function createTracker(index, options = {}) {
     return [...byStart.values()].sort((a, b) => a.cost - b.cost || a.offset - b.offset);
   };
   const locate = () => {
-    const plain = fuzzyMatches(observed, observedConf);
+    const plain2 = fuzzyMatches(observed, observedConf);
     const prefix = alignSubstring(observed, 0, observed.length, basmala, (o) => o === 0, { strictStart: true });
     if (!prefix || prefix.per > MAX_BASMALA_PER || observed.length - prefix.end < index.gramSize)
-      return plain;
+      return plain2;
     const k2 = prefix.end;
     const after = fuzzyMatches(observed.slice(k2), observedConf.slice(k2)).filter((m) => m.offset !== fatihaAyah2).map((m) => ({
       ...m,
@@ -27282,7 +27282,7 @@ function createTracker(index, options = {}) {
       path: m.path.map((o) => o.op === "del" ? o : { ...o, obsAt: o.obsAt + k2 })
     }));
     const byStart = /* @__PURE__ */ new Map();
-    for (const m of [...plain, ...after])
+    for (const m of [...plain2, ...after])
       if (!byStart.has(m.offset) || byStart.get(m.offset).cost > m.cost)
         byStart.set(m.offset, m);
     return [...byStart.values()].sort((a, b) => a.cost - b.cost || a.offset - b.offset);
@@ -31793,18 +31793,18 @@ function createChecker(index, options = {}) {
     const op = new Uint8Array(d.length);
     const ps = new Array(m + 1);
     const noise = new Float64Array(m + 1);
-    const plain = new Float64Array(m + 1);
+    const plain2 = new Float64Array(m + 1);
     for (let j2 = 1; j2 <= m; j2++) {
       const p = obs[from + j2 - 1].p;
       ps[j2] = p;
       noise[j2] = p === obs[from + j2 - 2]?.p ? HELD3 : UNIT;
       const c = insertionCost("", 0, p, 0);
-      plain[j2] = c < noise[j2] ? c : noise[j2];
+      plain2[j2] = c < noise[j2] ? c : noise[j2];
     }
     const ins = (at2, j2) => {
       const p = ps[j2];
       if (!(at2 > 0 && reference[at2 - 1] === p || at2 < n && reference[at2] === p))
-        return plain[j2];
+        return plain2[j2];
       return Math.min(insertionCost(reference, at2, p, n), noise[j2]);
     };
     const del = (at2) => reference[at2] === reference[at2 - 1] || reference[at2] === reference[at2 + 1] ? HELD3 : deletionCost(reference, at2);
@@ -42286,6 +42286,25 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    tabAsbab: "Reasons",
+    abTitle: "Reasons of revelation (asbab al-nuzul)",
+    abIntro: "Why and when an ayah was revealed, from al-Wahidi's book Asbab al-Nuzul. Only some ayahs have a recorded reason.",
+    abScanBtn: "Find the reasons in this surah",
+    abResume: "Keep looking through this surah",
+    abStop: "Stop looking",
+    abRescan: "Show this surah's reasons",
+    abChecked: (k2, n, f) => `Looked through ${k2} of ${n} ayahs and found ${f} so far. The answers stay on your phone.`,
+    abDoneN: (f) => f === 1 ? "This surah has 1 reason of revelation in al-Wahidi's book." : `This surah has ${f} reasons of revelation in al-Wahidi's book.`,
+    abNone: "Al-Wahidi's book records no reason of revelation for this surah.",
+    abOneAyah: "Or look up one ayah",
+    abShowBtn: "Show",
+    abLoading: "Loading\u2026",
+    abNoneAyah: (a) => `Al-Wahidi's book has no reason recorded for ayah ${a}.`,
+    abAyahN: (a) => `ayah ${a}`,
+    abAyahsN: (a, b) => `ayahs ${a}\u2013${b}`,
+    abBusy: "Quranpedia asked the app to slow down. It will carry on in a moment.",
+    abFail: "The reasons couldn't load from Quranpedia. Check your internet and try again.",
+    abSource: "Text from al-Wahidi's Asbab al-Nuzul, loaded on your phone from quranpedia.net.",
     makki: "Makkah",
     madani: "Madinah",
     ayahsN: (n) => `${n} ayahs`,
@@ -42536,6 +42555,25 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    tabAsbab: "Sababaha",
+    abTitle: "Sababaha soo degitaanka (asbaab an-nuzuul)",
+    abIntro: "Sababta iyo goorta aayad u soo degtay, laga soo qaatay kitaabka Al-Waaxidi ee Asbaab an-Nuzuul. Aayadaha qaar keliya ayaa sabab loo qoray.",
+    abScanBtn: "Ka raadi sababaha suuradan",
+    abResume: "Sii wad raadinta suuradan",
+    abStop: "Jooji raadinta",
+    abRescan: "Tus sababaha suuradan",
+    abChecked: (k2, n, f) => `${k2} ka mid ah ${n} aayadood ayaa la eegay, ${f} ayaa la helay ilaa hadda. Jawaabaha taleefankaaga ayay ku keydsan yihiin.`,
+    abDoneN: (f) => `Suuradan ${f} sababood ayay ku leedahay kitaabka Al-Waaxidi.`,
+    abNone: "Kitaabka Al-Waaxidi sabab uma qorin suuradan.",
+    abOneAyah: "Ama eeg hal aayad",
+    abShowBtn: "Tus",
+    abLoading: "Waa la soo dejinayaa\u2026",
+    abNoneAyah: (a) => `Kitaabka Al-Waaxidi sabab uma qorin aayadda ${a}.`,
+    abAyahN: (a) => `aayadda ${a}`,
+    abAyahsN: (a, b) => `aayadaha ${a}\u2013${b}`,
+    abBusy: "Quranpedia waxay codsatay in la gaabiyo. Wax yar kadib wuu sii wadi doonaa.",
+    abFail: "Sababaha lagama soo dejin karin Quranpedia. Hubi internetka oo isku day mar kale.",
+    abSource: "Qoraalka waxaa laga soo qaatay Asbaab an-Nuzuul ee Al-Waaxidi, taleefankaaga ayaa ka soo dejiya quranpedia.net.",
     makki: "Makka",
     madani: "Madiina",
     ayahsN: (n) => `${n} aayadood`,
@@ -42786,6 +42824,25 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    tabAsbab: "\u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0646\u0632\u0648\u0644",
+    abTitle: "\u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0646\u0632\u0648\u0644",
+    abIntro: "\u0633\u0628\u0628 \u0646\u0632\u0648\u0644 \u0627\u0644\u0622\u064A\u0629 \u0648\u0648\u0642\u062A\u0647\u060C \u0645\u0646 \u0643\u062A\u0627\u0628 \u0623\u0633\u0628\u0627\u0628 \u0646\u0632\u0648\u0644 \u0627\u0644\u0642\u0631\u0622\u0646 \u0644\u0644\u0648\u0627\u062D\u062F\u064A. \u0648\u0644\u0628\u0639\u0636 \u0627\u0644\u0622\u064A\u0627\u062A \u0641\u0642\u0637 \u0633\u0628\u0628 \u0645\u0630\u0643\u0648\u0631.",
+    abScanBtn: "\u0627\u0628\u062D\u062B \u0639\u0646 \u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0646\u0632\u0648\u0644 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629",
+    abResume: "\u062A\u0627\u0628\u0639 \u0627\u0644\u0628\u062D\u062B \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629",
+    abStop: "\u0623\u0648\u0642\u0641 \u0627\u0644\u0628\u062D\u062B",
+    abRescan: "\u0627\u0639\u0631\u0636 \u0623\u0633\u0628\u0627\u0628 \u0646\u0632\u0648\u0644 \u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629",
+    abChecked: (k2, n, f) => `\u0628\u064F\u062D\u062B \u0641\u064A ${k2} \u0645\u0646 ${n} \u0622\u064A\u0629\u060C \u0648\u0648\u064F\u062C\u062F ${f} \u062D\u062A\u0649 \u0627\u0644\u0622\u0646. \u062A\u064F\u062D\u0641\u0638 \u0627\u0644\u0646\u062A\u0627\u0626\u062C \u0641\u064A \u0647\u0627\u062A\u0641\u0643.`,
+    abDoneN: (f) => `\u0644\u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629 ${f} \u0645\u0646 \u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0646\u0632\u0648\u0644 \u0641\u064A \u0643\u062A\u0627\u0628 \u0627\u0644\u0648\u0627\u062D\u062F\u064A.`,
+    abNone: "\u0644\u0645 \u064A\u0630\u0643\u0631 \u0627\u0644\u0648\u0627\u062D\u062F\u064A \u0633\u0628\u0628 \u0646\u0632\u0648\u0644 \u0644\u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629.",
+    abOneAyah: "\u0623\u0648 \u0627\u0628\u062D\u062B \u0639\u0646 \u0622\u064A\u0629 \u0648\u0627\u062D\u062F\u0629",
+    abShowBtn: "\u0627\u0639\u0631\u0636",
+    abLoading: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026",
+    abNoneAyah: (a) => `\u0644\u0645 \u064A\u0630\u0643\u0631 \u0627\u0644\u0648\u0627\u062D\u062F\u064A \u0633\u0628\u0628 \u0646\u0632\u0648\u0644 \u0644\u0644\u0622\u064A\u0629 ${a}.`,
+    abAyahN: (a) => `\u0627\u0644\u0622\u064A\u0629 ${a}`,
+    abAyahsN: (a, b) => `\u0627\u0644\u0622\u064A\u0627\u062A ${a}\u2013${b}`,
+    abBusy: "\u0637\u0644\u0628 Quranpedia \u0627\u0644\u062A\u0645\u0647\u0644\u060C \u0648\u0633\u064A\u062A\u0627\u0628\u0639 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u0639\u062F \u0642\u0644\u064A\u0644.",
+    abFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0646\u0632\u0648\u0644 \u0645\u0646 Quranpedia. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.",
+    abSource: "\u0627\u0644\u0646\u0635 \u0645\u0646 \u0643\u062A\u0627\u0628 \u0623\u0633\u0628\u0627\u0628 \u0646\u0632\u0648\u0644 \u0627\u0644\u0642\u0631\u0622\u0646 \u0644\u0644\u0648\u0627\u062D\u062F\u064A\u060C \u064A\u062D\u0645\u0651\u0644\u0647 \u0647\u0627\u062A\u0641\u0643 \u0645\u0646 quranpedia.net.",
     makki: "\u0645\u0643\u064A\u0629",
     madani: "\u0645\u062F\u0646\u064A\u0629",
     ayahsN: (n) => `${n} \u0622\u064A\u0629`,
@@ -45036,6 +45093,225 @@ function initPicker({ $: $4, t: t2, getSurahs, getQuran, getLang: getLang2 }) {
   return { attach, refresh, isOpen: () => !!cur };
 }
 
+// src/asbab.js
+var APIS = ["https://api.quranpedia.net/v1", "https://quranpedia.net/api/v1"];
+var BOOK = 2919;
+var GAP = 550;
+var plain = (html) => {
+  const s = String(html ?? "");
+  if (!/[<&]/.test(s)) return s.trim();
+  try {
+    return new DOMParser().parseFromString(s, "text/html").body.textContent.replace(/\s+\n/g, "\n").trim();
+  } catch {
+    return s.replace(/<[^>]*>/g, " ").trim();
+  }
+};
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function initAsbab({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurahs, surahName: surahName2, refreshPicker = () => {
+} }) {
+  let scanning = null;
+  let api = 0;
+  const key = (s, a) => `asbab:${s}:${a}`;
+  const cached = (s, a) => {
+    try {
+      const v = localStorage.getItem("subcis." + key(s, a));
+      return v == null ? void 0 : JSON.parse(v);
+    } catch {
+      return void 0;
+    }
+  };
+  const keep = (s, a, v) => {
+    try {
+      localStorage.setItem("subcis." + key(s, a), JSON.stringify(v));
+    } catch {
+    }
+  };
+  async function fetchAyah(s, a) {
+    const have = cached(s, a);
+    if (have !== void 0) return have;
+    let lastErr = null;
+    for (let k2 = 0; k2 < APIS.length; k2++) {
+      const base = APIS[(api + k2) % APIS.length];
+      try {
+        const r = await fetch(`${base}/ayah/${s}/${a}/book/${BOOK}`, { headers: { Accept: "application/json" } });
+        if (r.status === 404) {
+          keep(s, a, []);
+          return [];
+        }
+        if (r.status === 429) throw Object.assign(new Error("busy"), { busy: true });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        const content = Array.isArray(j?.content) ? j.content : Array.isArray(j?.data?.content) ? j.data.content : [];
+        const out = content.map((c) => ({ t: plain(c?.text), r: String(c?.ayahs || `${s}:${a}`) })).filter((c) => c.t);
+        api = (api + k2) % APIS.length;
+        keep(s, a, out);
+        return out;
+      } catch (e) {
+        lastErr = e;
+        if (e.busy) throw e;
+      }
+    }
+    throw lastErr || new Error("failed");
+  }
+  const surahVal = () => +$4("abSurah").value || 1;
+  function fillSurahs() {
+    const sel = $4("abSurah"), cur = sel.value || store2.get("abSurah", 2);
+    sel.replaceChildren(...getSurahs().map((x, i) => {
+      const o = document.createElement("option");
+      o.value = i + 1;
+      o.textContent = `${i + 1}. ${surahName2(i + 1)}`;
+      return o;
+    }));
+    sel.value = cur;
+    refreshPicker();
+    $4("abAyah").max = getSurahs()[surahVal() - 1].c;
+  }
+  function ayahText(s, a) {
+    return getQuran()[s - 1][a - 1];
+  }
+  function renderFound(s) {
+    const c = getSurahs()[s - 1].c, seen = /* @__PURE__ */ new Map();
+    let checked = 0;
+    for (let a = 1; a <= c; a++) {
+      const v = cached(s, a);
+      if (v === void 0) continue;
+      checked++;
+      for (const e of v) if (!seen.has(e.t)) seen.set(e.t, { ...e, a });
+    }
+    const list = [...seen.values()];
+    $4("abFound").replaceChildren(...list.map(card));
+    $4("abSummary").textContent = checked === 0 ? "" : checked < c ? t2("abChecked", checked, c, list.length) : list.length ? t2("abDoneN", list.length) : t2("abNone");
+    $4("abBar").style.width = checked / c * 100 + "%";
+    $4("abScan").textContent = t2(scanning?.s === s ? "abStop" : checked && checked < c ? "abResume" : checked === c ? "abRescan" : "abScanBtn");
+    $4("abScan").classList.toggle("on", scanning?.s === s);
+    return { checked, c, n: list.length };
+  }
+  function card(e) {
+    const s = surahVal();
+    const box = document.createElement("article");
+    box.className = "abCard";
+    const h = document.createElement("div");
+    h.className = "abRef";
+    h.textContent = `${surahName2(s)} \xB7 ${rangeLabel(e.r, e.a)}`;
+    const ay2 = document.createElement("p");
+    ay2.className = "abAyah";
+    ay2.lang = "ar";
+    ay2.dir = "rtl";
+    ay2.textContent = ayahText(s, e.a);
+    const why = document.createElement("p");
+    why.className = "abText";
+    why.lang = "ar";
+    why.dir = "rtl";
+    why.textContent = e.t;
+    box.append(h, ay2, why);
+    return box;
+  }
+  function rangeLabel(r, a) {
+    const m = String(r).match(/(\d+):(\d+)(?:\s*-\s*(\d+):(\d+))?/);
+    if (!m) return t2("abAyahN", a);
+    return m[3] && (m[3] !== m[1] || m[4] !== m[2]) ? t2("abAyahsN", m[2], m[4]) : t2("abAyahN", m[2]);
+  }
+  async function scan() {
+    const s = surahVal();
+    if (scanning) {
+      scanning.stop = true;
+      if (scanning.s === s) return;
+    }
+    const job = { s, stop: false };
+    scanning = job;
+    const c = getSurahs()[s - 1].c;
+    let fails = 0;
+    $4("abNote").textContent = "";
+    renderFound(s);
+    for (let a = 1; a <= c && !job.stop; a++) {
+      if (cached(s, a) !== void 0) continue;
+      try {
+        await fetchAyah(s, a);
+        fails = 0;
+        $4("abNote").textContent = "";
+      } catch (e) {
+        if (e.busy) {
+          $4("abNote").textContent = t2("abBusy");
+          await sleep(2e4);
+          a--;
+          continue;
+        }
+        if (++fails >= 3) {
+          $4("abNote").textContent = t2("abFail");
+          break;
+        }
+        await sleep(1500);
+        a--;
+        continue;
+      }
+      if (surahVal() === s) renderFound(s);
+      await sleep(GAP);
+    }
+    if (scanning === job) scanning = null;
+    if (surahVal() === s) renderFound(s);
+  }
+  async function showOne() {
+    const s = surahVal(), c = getSurahs()[s - 1].c, a = Math.min(c, Math.max(1, parseInt($4("abAyah").value, 10) || 1));
+    $4("abAyah").value = a;
+    $4("abOne").replaceChildren();
+    $4("abNote").textContent = t2("abLoading");
+    try {
+      const v = await fetchAyah(s, a);
+      $4("abNote").textContent = "";
+      if (!v.length) {
+        const p = document.createElement("p");
+        p.className = "hint";
+        p.textContent = t2("abNoneAyah", a);
+        $4("abOne").replaceChildren(p);
+      } else $4("abOne").replaceChildren(...v.map((e) => card({ ...e, a })));
+      renderFound(s);
+    } catch (e) {
+      $4("abNote").textContent = t2(e.busy ? "abBusy" : "abFail");
+    }
+  }
+  $4("abSurah").addEventListener("change", () => {
+    store2.set("abSurah", surahVal());
+    $4("abAyah").max = getSurahs()[surahVal() - 1].c;
+    $4("abAyah").value = 1;
+    $4("abOne").replaceChildren();
+    $4("abNote").textContent = "";
+    renderFound(surahVal());
+  });
+  $4("abScan").addEventListener("click", () => {
+    if (scanning && scanning.s === surahVal()) {
+      scanning.stop = true;
+      scanning = null;
+      renderFound(surahVal());
+    } else scan();
+  });
+  $4("abShow").addEventListener("click", showOne);
+  $4("abAyah").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      showOne();
+    }
+  });
+  return {
+    open() {
+      fillSurahs();
+      show2("asbab");
+      renderFound(surahVal());
+    },
+    close() {
+      if (scanning) {
+        scanning.stop = true;
+        scanning = null;
+      }
+    },
+    refresh() {
+      if (!$4("asbab").classList.contains("hidden")) {
+        fillSurahs();
+        renderFound(surahVal());
+      }
+    }
+  };
+}
+
 // src/app.js
 var picker = null;
 var $ = (id) => document.getElementById(id);
@@ -45095,15 +45371,19 @@ function applyLang(l) {
   renderStreak();
   if (SURAHS) fillLists();
   simRefresh();
+  asbabRefresh();
   picker?.refresh();
 }
 var simRefresh = () => {
 };
+var asbabRefresh = () => {
+};
 var show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar"]) $(x).classList.toggle("hidden", x !== id);
-  $("tabQuran").classList.toggle("on", id !== "adhkar" && id !== "similar");
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab"]) $(x).classList.toggle("hidden", x !== id);
+  $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab"].includes(id));
   $("tabAdhkar").classList.toggle("on", id === "adhkar");
   $("tabSimilar").classList.toggle("on", id === "similar");
+  $("tabAsbab").classList.toggle("on", id === "asbab");
   window.scrollTo(0, 0);
 };
 var setStatus = (s) => {
@@ -45718,19 +45998,31 @@ async function finish2(early) {
   });
   simRefresh = () => similar.refresh();
   picker.attach($("simScope"), "scope");
+  const asbab = initAsbab({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, refreshPicker: () => picker?.refresh() });
+  picker.attach($("abSurah"), "surah");
+  asbabRefresh = () => asbab.refresh();
   $("tabAdhkar").addEventListener("click", async () => {
     if (S) await finish2(true);
     similar.close();
+    asbab.close();
     adhkar.open();
   });
   $("tabSimilar").addEventListener("click", async () => {
     if (S) await finish2(true);
     adhkar.close();
+    asbab.close();
     similar.open();
+  });
+  $("tabAsbab").addEventListener("click", async () => {
+    if (S) await finish2(true);
+    adhkar.close();
+    similar.close();
+    asbab.open();
   });
   $("tabQuran").addEventListener("click", () => {
     adhkar.close();
     similar.close();
+    asbab.close();
     if (!S) {
       fillSetup();
       show("setup");

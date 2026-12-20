@@ -8,6 +8,7 @@ import { initAdhkar } from "./adhkar.js";
 import { initSimilar } from "./similar.js";
 import { celebrate } from "./ui.js";
 import { initPicker } from "./picker.js";
+import { initAsbab } from "./asbab.js";
 let picker = null;
 
 const $ = (id) => document.getElementById(id);
@@ -51,16 +52,16 @@ function applyLang(l) {
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   renderStreak();
   if (SURAHS) fillLists();
-  simRefresh();
+  simRefresh(); asbabRefresh();
   picker?.refresh();
 }
-let simRefresh = () => {};
+let simRefresh = () => {}, asbabRefresh = () => {};
 
 // ---------- UI helpers ----------
 const show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar"]) $(x).classList.toggle("hidden", x !== id);
-  $("tabQuran").classList.toggle("on", id !== "adhkar" && id !== "similar"); $("tabAdhkar").classList.toggle("on", id === "adhkar");
-  $("tabSimilar").classList.toggle("on", id === "similar");
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab"]) $(x).classList.toggle("hidden", x !== id);
+  $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab"].includes(id)); $("tabAdhkar").classList.toggle("on", id === "adhkar");
+  $("tabSimilar").classList.toggle("on", id === "similar"); $("tabAsbab").classList.toggle("on", id === "asbab");
   window.scrollTo(0, 0);
 };
 const setStatus = (s) => { $("status").textContent = s; };
@@ -500,9 +501,13 @@ async function finish(early) {
   });
   simRefresh = () => similar.refresh();
   picker.attach($("simScope"), "scope");
-  $("tabAdhkar").addEventListener("click", async () => { if (S) await finish(true); similar.close(); adhkar.open(); });
-  $("tabSimilar").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.open(); });
-  $("tabQuran").addEventListener("click", () => { adhkar.close(); similar.close(); if (!S) { fillSetup(); show("setup"); } });
+  const asbab = initAsbab({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, refreshPicker: () => picker?.refresh() });
+  picker.attach($("abSurah"), "surah");
+  asbabRefresh = () => asbab.refresh();
+  $("tabAdhkar").addEventListener("click", async () => { if (S) await finish(true); similar.close(); asbab.close(); adhkar.open(); });
+  $("tabSimilar").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); asbab.close(); similar.open(); });
+  $("tabAsbab").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); asbab.open(); });
+  $("tabQuran").addEventListener("click", () => { adhkar.close(); similar.close(); asbab.close(); if (!S) { fillSetup(); show("setup"); } });
   $("startBtn").addEventListener("click", startPractice);
   $("stopBtn").addEventListener("click", () => finish(true));
   $("homeBtn").addEventListener("click", () => { fillSetup(); show("setup"); });

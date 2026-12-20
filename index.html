@@ -35,6 +35,7 @@
   <button id="tabQuran" class="tab on ic ic-book" data-i18n="tabQuran">Quran practice</button>
   <button id="tabSimilar" class="tab ic ic-layers" data-i18n="tabSimilar">Similar verses</button>
   <button id="tabAdhkar" class="tab ic ic-beads" data-i18n="tabAdhkar">Adhkar and dua</button>
+  <button id="tabAsbab" class="tab ic ic-scroll" data-i18n="tabAsbab">Asbab al-Nuzul</button>
 </nav>
 
 <main>
@@ -291,6 +292,44 @@
       <button id="simStudyMissed" class="big primary ic ic-open" data-i18n="simMissedTitle">Study the ones you missed</button>
       <button id="simDoneBack" class="big ic ic-home" data-i18n="azBack">Back</button>
     </div>
+  </section>
+
+  <!-- Reasons of revelation -->
+  <section id="asbab" class="hidden">
+    <div class="panel">
+      <div class="hero small" aria-hidden="true">
+        <svg viewBox="0 0 360 100" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f4d"/><stop offset=".55" stop-color="#7a4a3a"/><stop offset="1" stop-color="#e9b866"/></linearGradient>
+            <linearGradient id="gd3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d488"/><stop offset="1" stop-color="#b8852c"/></linearGradient>
+          </defs>
+          <rect width="360" height="100" fill="url(#sky3)"/>
+          <g fill="#fff7dc"><circle cx="40" cy="16" r="1.1"/><circle cx="110" cy="26" r="1"/><circle cx="210" cy="12" r="1.2"/><circle cx="300" cy="22" r="1"/></g>
+          <circle cx="292" cy="26" r="11" fill="#f6dc96"/><circle cx="297" cy="22" r="9.5" fill="#3d2b52"/>
+          <!-- the mountains around Makkah and the cave of Hira -->
+          <path d="M0 100V70l40-22 30 14 46-34 40 30 30-12 44 26 34-18 46 24 50-16v38z" fill="#3a2a2a"/>
+          <path d="M96 52l20-24 22 16-8 6-10-6-10 12z" fill="#1d1414"/>
+          <path d="M0 100V84l60-10 70 8 80-12 80 10 70-6v26z" fill="#5a3b2e"/>
+          <!-- an open scroll -->
+          <g transform="translate(130 62)"><rect x="6" y="2" width="88" height="30" rx="3" fill="#fffaf0" stroke="url(#gd3)" stroke-width="2"/><rect x="0" y="0" width="10" height="34" rx="5" fill="url(#gd3)"/><rect x="90" y="0" width="10" height="34" rx="5" fill="url(#gd3)"/><path d="M20 12h60M24 18h52M20 24h60" stroke="#c8963a" stroke-width="1.4" opacity=".75"/></g>
+        </svg>
+      </div>
+      <h2 data-i18n="abTitle">Reasons of revelation</h2>
+      <p class="hint" data-i18n="abIntro"></p>
+      <label for="abSurah" data-i18n="surah">Surah</label>
+      <select id="abSurah"></select>
+      <button id="abScan" class="big primary ic ic-search" data-i18n="abScanBtn">Find the reasons in this surah</button>
+      <div class="bar"><div id="abBar"></div></div>
+      <p class="hint small" id="abSummary"></p>
+      <div class="abOneRow">
+        <label for="abAyah" data-i18n="abOneAyah">Or look up one ayah</label>
+        <div class="azRow"><input id="abAyah" type="number" min="1" value="1" inputmode="numeric"><button id="abShow" class="primary" data-i18n="abShowBtn">Show</button></div>
+      </div>
+      <p class="status" id="abNote" aria-live="polite"></p>
+      <div id="abOne"></div>
+      <p class="hint small" data-i18n="abSource"></p>
+    </div>
+    <div id="abFound"></div>
   </section>
 
   <!-- Done -->

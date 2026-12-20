@@ -3,6 +3,15 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    tabAsbab: "Reasons", abTitle: "Reasons of revelation (asbab al-nuzul)",
+    abIntro: "Why and when an ayah was revealed, from al-Wahidi's book Asbab al-Nuzul. Only some ayahs have a recorded reason.",
+    abScanBtn: "Find the reasons in this surah", abResume: "Keep looking through this surah", abStop: "Stop looking", abRescan: "Show this surah's reasons",
+    abChecked: (k, n, f) => `Looked through ${k} of ${n} ayahs and found ${f} so far. The answers stay on your phone.`,
+    abDoneN: (f) => (f === 1 ? "This surah has 1 reason of revelation in al-Wahidi's book." : `This surah has ${f} reasons of revelation in al-Wahidi's book.`), abNone: "Al-Wahidi's book records no reason of revelation for this surah.",
+    abOneAyah: "Or look up one ayah", abShowBtn: "Show", abLoading: "Loading…", abNoneAyah: (a) => `Al-Wahidi's book has no reason recorded for ayah ${a}.`,
+    abAyahN: (a) => `ayah ${a}`, abAyahsN: (a, b) => `ayahs ${a}–${b}`,
+    abBusy: "Quranpedia asked the app to slow down. It will carry on in a moment.", abFail: "The reasons couldn't load from Quranpedia. Check your internet and try again.",
+    abSource: "Text from al-Wahidi's Asbab al-Nuzul, loaded on your phone from quranpedia.net.",
     makki: "Makkah", madani: "Madinah", ayahsN: (n) => `${n} ayahs`, pickSearch: "Search by name or number", pickSearchJuz: "Search a surah, juz or number", pickSurah2: "Choose a surah", allQuranSub: "All 114 surahs",
     azG_all: "All", azG_daily: "Morning, evening and sleep", azG_prayer: "Prayer and mosque", azG_praise: "Praise and forgiveness", azG_protect: "Protection and ruqyah",
     azG_life: "Home, food and daily life", azG_travel: "Travel", azG_hard: "Worry, illness and loss", azG_weather: "Rain and weather", azG_hajj: "Hajj and Umrah", azG_other: "Other",
@@ -121,6 +130,15 @@ const T = {
   },
 
   so: {
+    tabAsbab: "Sababaha", abTitle: "Sababaha soo degitaanka (asbaab an-nuzuul)",
+    abIntro: "Sababta iyo goorta aayad u soo degtay, laga soo qaatay kitaabka Al-Waaxidi ee Asbaab an-Nuzuul. Aayadaha qaar keliya ayaa sabab loo qoray.",
+    abScanBtn: "Ka raadi sababaha suuradan", abResume: "Sii wad raadinta suuradan", abStop: "Jooji raadinta", abRescan: "Tus sababaha suuradan",
+    abChecked: (k, n, f) => `${k} ka mid ah ${n} aayadood ayaa la eegay, ${f} ayaa la helay ilaa hadda. Jawaabaha taleefankaaga ayay ku keydsan yihiin.`,
+    abDoneN: (f) => `Suuradan ${f} sababood ayay ku leedahay kitaabka Al-Waaxidi.`, abNone: "Kitaabka Al-Waaxidi sabab uma qorin suuradan.",
+    abOneAyah: "Ama eeg hal aayad", abShowBtn: "Tus", abLoading: "Waa la soo dejinayaa…", abNoneAyah: (a) => `Kitaabka Al-Waaxidi sabab uma qorin aayadda ${a}.`,
+    abAyahN: (a) => `aayadda ${a}`, abAyahsN: (a, b) => `aayadaha ${a}–${b}`,
+    abBusy: "Quranpedia waxay codsatay in la gaabiyo. Wax yar kadib wuu sii wadi doonaa.", abFail: "Sababaha lagama soo dejin karin Quranpedia. Hubi internetka oo isku day mar kale.",
+    abSource: "Qoraalka waxaa laga soo qaatay Asbaab an-Nuzuul ee Al-Waaxidi, taleefankaaga ayaa ka soo dejiya quranpedia.net.",
     makki: "Makka", madani: "Madiina", ayahsN: (n) => `${n} aayadood`, pickSearch: "Ku raadi magac ama lambar", pickSearchJuz: "Raadi suurad, juz ama lambar", pickSurah2: "Dooro suurad", allQuranSub: "Dhammaan 114 suuradood",
     azG_all: "Dhammaan", azG_daily: "Subax, galab iyo hurdo", azG_prayer: "Salaadda iyo masjidka", azG_praise: "Ammaan iyo dembi dhaaf", azG_protect: "Ilaalin iyo ruqyo",
     azG_life: "Guriga, cuntada iyo nolosha", azG_travel: "Safarka", azG_hard: "Walwal, xanuun iyo geeri", azG_weather: "Roobka iyo cimilada", azG_hajj: "Xajka iyo Cumrada", azG_other: "Kale",
@@ -239,6 +257,15 @@ const T = {
   },
 
   ar: {
+    tabAsbab: "أسباب النزول", abTitle: "أسباب النزول",
+    abIntro: "سبب نزول الآية ووقته، من كتاب أسباب نزول القرآن للواحدي. ولبعض الآيات فقط سبب مذكور.",
+    abScanBtn: "ابحث عن أسباب النزول في هذه السورة", abResume: "تابع البحث في هذه السورة", abStop: "أوقف البحث", abRescan: "اعرض أسباب نزول هذه السورة",
+    abChecked: (k, n, f) => `بُحث في ${k} من ${n} آية، ووُجد ${f} حتى الآن. تُحفظ النتائج في هاتفك.`,
+    abDoneN: (f) => `لهذه السورة ${f} من أسباب النزول في كتاب الواحدي.`, abNone: "لم يذكر الواحدي سبب نزول لهذه السورة.",
+    abOneAyah: "أو ابحث عن آية واحدة", abShowBtn: "اعرض", abLoading: "جارٍ التحميل…", abNoneAyah: (a) => `لم يذكر الواحدي سبب نزول للآية ${a}.`,
+    abAyahN: (a) => `الآية ${a}`, abAyahsN: (a, b) => `الآيات ${a}–${b}`,
+    abBusy: "طلب Quranpedia التمهل، وسيتابع التطبيق بعد قليل.", abFail: "تعذّر تحميل أسباب النزول من Quranpedia. تحقق من الإنترنت وحاول مرة أخرى.",
+    abSource: "النص من كتاب أسباب نزول القرآن للواحدي، يحمّله هاتفك من quranpedia.net.",
     makki: "مكية", madani: "مدنية", ayahsN: (n) => `${n} آية`, pickSearch: "ابحث بالاسم أو الرقم", pickSearchJuz: "ابحث عن سورة أو جزء أو رقم", pickSurah2: "اختر السورة", allQuranSub: "السور الـ114 كلها",
     azG_all: "الكل", azG_daily: "الصباح والمساء والنوم", azG_prayer: "الصلاة والمسجد", azG_praise: "الذكر والاستغفار", azG_protect: "التحصين والرقية",
     azG_life: "البيت والطعام والحياة اليومية", azG_travel: "السفر", azG_hard: "الهم والمرض والمصيبة", azG_weather: "المطر والطقس", azG_hajj: "الحج والعمرة", azG_other: "أخرى",

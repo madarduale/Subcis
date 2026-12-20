@@ -397,3 +397,15 @@ body.pkOpen{overflow:hidden}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .pkAr{direction:rtl;text-align:left}
 [dir=rtl] .pkAr{text-align:right}
+.ic-scroll{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 21h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8M8 21a2 2 0 0 1-2-2V5a2 2 0 1 0-4 0v2h4M8 21a2 2 0 0 0 2-2v-2H4M10 8h6M10 12h6'/%3E%3C/svg%3E")}
+.ic-search{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")}
+#abScan.on{background:linear-gradient(135deg,#d64534,#a3271b)}
+.abOneRow{margin-top:14px}
+#abAyah{width:96px;min-height:48px;text-align:center;font-size:18px;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+#abFound{display:grid;gap:12px;margin-top:14px}
+.abCard{background:var(--panel);border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);animation:rise .35s var(--ease) both;margin-top:10px}
+.abRef{font-weight:700;color:var(--green2);font-size:14px;display:flex;align-items:center;gap:8px}
+.abRef::before{content:"";width:16px;height:16px;flex:none;background:var(--gold);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5.5c3.2-1.2 6.5-1 10 1 3.5-2 6.8-2.2 10-1v13c-3.2-1.2-6.5-1-10 1-3.5-2-6.8-2.2-10-1z'/%3E%3Cpath d='M12 6.5v13'/%3E%3C/svg%3E")}
+.abAyah{font-family:"Amiri Quran","Amiri",serif;font-size:22px;line-height:2;text-align:center;margin:8px 0;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.abText{font-family:"Amiri","Amiri Quran","Noto Naskh Arabic",serif;font-size:18px;line-height:1.95;margin:6px 0 0;white-space:pre-line;text-align:justify}
+@media (max-width:520px){.tab{flex-direction:column;font-size:11.5px;padding:8px 3px;gap:2px;line-height:1.2}.tab::before{margin:0}}
