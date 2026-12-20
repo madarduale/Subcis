@@ -37,29 +37,62 @@ export function countIn(W, S) {
 // Each item there has an AUDIO link. We match our items to theirs by their words.
 const HISN = "https://www.hisnmuslim.com/api/ar/";
 const https = (u) => String(u || "").replace(/^http:\/\//, "https://");
-function similarity(a, b) { // share of a's words found in b, in order
+function lcs(a, b) { // how many of a's words appear in b, in order
   if (!a.length || !b.length) return 0;
   const dp = new Array(b.length + 1).fill(0);
   for (let i = 1; i <= a.length; i++) { let prev = 0; for (let j = 1; j <= b.length; j++) { const tmp = dp[j]; dp[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(dp[j], dp[j - 1]); prev = tmp; } }
-  return dp[b.length] / Math.max(a.length, b.length);
+  return dp[b.length];
+}
+// How well their text fits ours. A close match of the same length scores above 1. Their text often holds more
+// than ours (the hadith around it, or the morning and evening wording together), so a longer text that contains
+// most of our words in order also counts, a little lower.
+export function matchScore(a, b) {
+  const n = lcs(a, b); if (!n) return 0;
+  const fit = n / Math.max(a.length, b.length), cover = n / a.length;
+  if (fit >= 0.5) return 1 + fit;
+  if (a.length >= 4 && cover >= 0.75) return 0.85 * cover + fit / 10; // below 1; the shorter of two such texts wins
+  // a short dhikr (1 to 3 words) counts only when its words stand together in their text
+  if (a.length < 4 && n === a.length && b.join(" ").includes(a.join(" "))) return 0.7 + fit / 10;
+  return 0;
 }
 const keyName = (s) => norm(s).replace(/ال/g, "").replace(/\s+/g, "");
 // Our category -> the hisnmuslim chapters that hold it (morning and evening share one chapter there).
+const STOP = new Set(["من", "في", "و", "عند", "على", "الى", "عن", "ما", "اذا"]);
+const titleWords = (s) => norm(s).split(" ").map((w) => w.replace(/^(و?ال|و)/, "")).filter((w) => w.length > 1 && !STOP.has(w));
 export function chaptersFor(name, chapters) {
-  const k = keyName(name);
-  if (/صباح|مساء/.test(name) && /^اذكار/.test(norm(name))) return chapters.filter((c) => /صباح/.test(c.TITLE) && /مساء/.test(c.TITLE));
-  const exact = chapters.filter((c) => keyName(c.TITLE) === k);
+  const k = keyName(name), n = norm(name);
+  if (/^اذكار (ال)?(صباح|مساء)$/.test(n)) {
+    const want = /صباح/.test(n) ? "صباح" : "مساء";
+    return chapters.filter((c) => { const ct = norm(c.TITLE || ""); return /اذكار|ذكر/.test(ct) && ct.includes(want); });
+  }
+  const exact = chapters.filter((c) => keyName(c.TITLE || "") === k);
   if (exact.length) return exact;
-  return chapters.filter((c) => { const ck = keyName(c.TITLE); return ck.length > 3 && (ck.includes(k) || k.includes(ck)); });
+  const part = chapters.filter((c) => { const ck = keyName(c.TITLE || ""); return ck.length > 3 && (ck.includes(k) || k.includes(ck)); });
+  if (part.length) return part;
+  // Last try: the chapters sharing the most title words with ours (at least 2), like
+  // "the ruqyah from the Quran" and "the ruqyah from the Quran and the Sunnah".
+  const ours = titleWords(name); let best = 1, out = [];
+  for (const c of chapters) {
+    const tw = titleWords(c.TITLE || ""), shared = ours.filter((w) => tw.includes(w)).length;
+    if (shared > best) { best = shared; out = [c]; } else if (shared === best && best > 1) out.push(c);
+  }
+  return out;
 }
 // Best recording for each of our items, or nothing when no item there is close enough.
 export function matchAudio(items, hisnItems) {
   const theirs = hisnItems.map((h) => ({ w: wordsOf(h.ARABIC_TEXT || ""), a: https(h.AUDIO) })).filter((h) => h.a);
-  const out = {};
+  const out = {}, claimed = new Set(), loose = [];
+  // First the close matches. A recording that closely fits one of our items is not lent to another item
+  // that only appears inside it (that item would play the wrong dhikr).
   for (const it of items) {
     const w = wordsOf(it.t); let best = 0, url = null;
-    for (const h of theirs) { const s = similarity(w, h.w); if (s > best) { best = s; url = h.a; } }
-    if (best >= 0.5) out[it.id] = url;
+    for (const h of theirs) { const s = matchScore(w, h.w); if (s > best) { best = s; url = h.a; } }
+    if (best > 1) { out[it.id] = url; claimed.add(url); } else if (best > 0) loose.push([it, w]);
+  }
+  for (const [it, w] of loose) {
+    let best = 0, url = null;
+    for (const h of theirs) { if (claimed.has(h.a)) continue; const s = matchScore(w, h.w); if (s > best) { best = s; url = h.a; } }
+    if (best > 0) out[it.id] = url;
   }
   return out;
 }
@@ -125,7 +158,12 @@ export function initAdhkar({ $, t, store, show }) {
     cat = { ...DATA.cats[i], key: DATA.cats[i].name }; idx = firstUndone(); renderItem();
     const c = cat;
     $("azAudioNote").textContent = t("azAudioLoading");
-    loadAudio(c).then((ok) => { if (cat !== c) return; $("azAudioNote").textContent = ok ? "" : t("azAudioFail"); renderItem(); });
+    loadAudio(c).then((ok) => {
+      if (cat !== c) return;
+      const found = c.items.filter((it) => audioFor[it.id]).length;
+      $("azAudioNote").textContent = !ok ? t("azAudioFail") : found < c.items.length ? t("azAudioSome", found, c.items.length) : "";
+      renderItem();
+    });
   }
   function openFree(text) { cat = { name: t("azFree"), key: "free:" + text, free: true, items: [{ id: "free:" + text, t: text, n: 33 }] }; idx = 0; $("azAudioNote").textContent = ""; renderItem(); }
   function firstUndone() { const d = day(); const i = cat.items.findIndex((it) => (d.counts[it.id] || 0) < target(it)); return i < 0 ? 0 : i; }

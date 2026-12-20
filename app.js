@@ -42286,6 +42286,7 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    azAudioSome: (f, n) => f ? `Recordings were found for ${f} of the ${n} here. The others can be counted by tapping, by voice or automatically.` : "No recordings were found for this list. You can count by tapping, by voice or automatically.",
     tabSimilar: "Similar verses",
     simTitle: "Similar verses (mutashabihat)",
     simIntro: "Ayahs that share words but begin or end differently, where memorizers often mix them up.",
@@ -42496,6 +42497,7 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    azAudioSome: (f, n) => f ? `Duubisyo ayaa loo helay ${f} ka mid ah ${n}-da halkan. Kuwa kale taabasho, cod ama si toos ah ayaa lagu tirin karaa.` : "Liiskan duubis looma helin. Taabasho, cod ama si toos ah ayaad ku tirin kartaa.",
     tabSimilar: "Aayadaha isku eg",
     simTitle: "Aayadaha isku eg (mutashaabihaat)",
     simIntro: "Aayado ereyo wadaaga laakiin si kale u bilaabma ama u dhammaada, oo xaafidiintu inta badan isku qasaan.",
@@ -42706,6 +42708,7 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    azAudioSome: (f, n) => f ? `\u0648\u064F\u062C\u062F\u062A \u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0644\u0640 ${f} \u0645\u0646 ${n} \u0647\u0646\u0627. \u0648\u064A\u0645\u0643\u0646 \u0639\u062F\u0651 \u0627\u0644\u0628\u0627\u0642\u064A \u0628\u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0628\u0627\u0644\u0635\u0648\u062A \u0623\u0648 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627.` : "\u0644\u0645 \u062A\u0648\u062C\u062F \u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0644\u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629. \u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0639\u062F\u0651 \u0628\u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0628\u0627\u0644\u0635\u0648\u062A \u0623\u0648 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627.",
     tabSimilar: "\u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0627\u062A",
     simTitle: "\u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0627\u062A",
     simIntro: "\u0622\u064A\u0627\u062A \u062A\u0634\u062A\u0631\u0643 \u0641\u064A \u0623\u0644\u0641\u0627\u0638 \u0648\u062A\u062E\u062A\u0644\u0641 \u0641\u064A \u0628\u062F\u0627\u064A\u062A\u0647\u0627 \u0623\u0648 \u0646\u0647\u0627\u064A\u062A\u0647\u0627\u060C \u0648\u0643\u062B\u064A\u0631\u064B\u0627 \u0645\u0627 \u064A\u062E\u0644\u0637 \u0628\u064A\u0646\u0647\u0627 \u0627\u0644\u062D\u0641\u0627\u0638.",
@@ -43253,7 +43256,7 @@ function countIn(W, S4) {
 }
 var HISN = "https://www.hisnmuslim.com/api/ar/";
 var https = (u) => String(u || "").replace(/^http:\/\//, "https://");
-function similarity(a, b) {
+function lcs(a, b) {
   if (!a.length || !b.length) return 0;
   const dp = new Array(b.length + 1).fill(0);
   for (let i = 1; i <= a.length; i++) {
@@ -43264,33 +43267,76 @@ function similarity(a, b) {
       prev = tmp;
     }
   }
-  return dp[b.length] / Math.max(a.length, b.length);
+  return dp[b.length];
+}
+function matchScore(a, b) {
+  const n = lcs(a, b);
+  if (!n) return 0;
+  const fit = n / Math.max(a.length, b.length), cover = n / a.length;
+  if (fit >= 0.5) return 1 + fit;
+  if (a.length >= 4 && cover >= 0.75) return 0.85 * cover + fit / 10;
+  if (a.length < 4 && n === a.length && b.join(" ").includes(a.join(" "))) return 0.7 + fit / 10;
+  return 0;
 }
 var keyName = (s) => norm2(s).replace(/ال/g, "").replace(/\s+/g, "");
+var STOP = /* @__PURE__ */ new Set(["\u0645\u0646", "\u0641\u064A", "\u0648", "\u0639\u0646\u062F", "\u0639\u0644\u0649", "\u0627\u0644\u0649", "\u0639\u0646", "\u0645\u0627", "\u0627\u0630\u0627"]);
+var titleWords = (s) => norm2(s).split(" ").map((w) => w.replace(/^(و?ال|و)/, "")).filter((w) => w.length > 1 && !STOP.has(w));
 function chaptersFor(name2, chapters) {
-  const k2 = keyName(name2);
-  if (/صباح|مساء/.test(name2) && /^اذكار/.test(norm2(name2))) return chapters.filter((c) => /صباح/.test(c.TITLE) && /مساء/.test(c.TITLE));
-  const exact = chapters.filter((c) => keyName(c.TITLE) === k2);
+  const k2 = keyName(name2), n = norm2(name2);
+  if (/^اذكار (ال)?(صباح|مساء)$/.test(n)) {
+    const want = /صباح/.test(n) ? "\u0635\u0628\u0627\u062D" : "\u0645\u0633\u0627\u0621";
+    return chapters.filter((c) => {
+      const ct2 = norm2(c.TITLE || "");
+      return /اذكار|ذكر/.test(ct2) && ct2.includes(want);
+    });
+  }
+  const exact = chapters.filter((c) => keyName(c.TITLE || "") === k2);
   if (exact.length) return exact;
-  return chapters.filter((c) => {
-    const ck = keyName(c.TITLE);
+  const part = chapters.filter((c) => {
+    const ck = keyName(c.TITLE || "");
     return ck.length > 3 && (ck.includes(k2) || k2.includes(ck));
   });
+  if (part.length) return part;
+  const ours = titleWords(name2);
+  let best = 1, out = [];
+  for (const c of chapters) {
+    const tw2 = titleWords(c.TITLE || ""), shared = ours.filter((w) => tw2.includes(w)).length;
+    if (shared > best) {
+      best = shared;
+      out = [c];
+    } else if (shared === best && best > 1) out.push(c);
+  }
+  return out;
 }
 function matchAudio(items, hisnItems) {
   const theirs = hisnItems.map((h) => ({ w: wordsOf(h.ARABIC_TEXT || ""), a: https(h.AUDIO) })).filter((h) => h.a);
-  const out = {};
+  const out = {}, claimed = /* @__PURE__ */ new Set(), loose = [];
   for (const it2 of items) {
     const w = wordsOf(it2.t);
     let best = 0, url = null;
     for (const h of theirs) {
-      const s = similarity(w, h.w);
+      const s = matchScore(w, h.w);
       if (s > best) {
         best = s;
         url = h.a;
       }
     }
-    if (best >= 0.5) out[it2.id] = url;
+    if (best > 1) {
+      out[it2.id] = url;
+      claimed.add(url);
+    } else if (best > 0) loose.push([it2, w]);
+  }
+  for (const [it2, w] of loose) {
+    let best = 0, url = null;
+    for (const h of theirs) {
+      if (claimed.has(h.a)) continue;
+      const s = matchScore(w, h.w);
+      if (s > best) {
+        best = s;
+        url = h.a;
+      }
+    }
+    if (best > 0) out[it2.id] = url;
   }
   return out;
 }
@@ -43393,7 +43439,8 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     $4("azAudioNote").textContent = t2("azAudioLoading");
     loadAudio(c).then((ok) => {
       if (cat !== c) return;
-      $4("azAudioNote").textContent = ok ? "" : t2("azAudioFail");
+      const found = c.items.filter((it2) => audioFor[it2.id]).length;
+      $4("azAudioNote").textContent = !ok ? t2("azAudioFail") : found < c.items.length ? t2("azAudioSome", found, c.items.length) : "";
       renderItem();
     });
   }

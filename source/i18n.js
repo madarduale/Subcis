@@ -3,6 +3,7 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    azAudioSome: (f, n) => (f ? `Recordings were found for ${f} of the ${n} here. The others can be counted by tapping, by voice or automatically.` : "No recordings were found for this list. You can count by tapping, by voice or automatically."),
     tabSimilar: "Similar verses", simTitle: "Similar verses (mutashabihat)",
     simIntro: "Ayahs that share words but begin or end differently, where memorizers often mix them up.",
     simScope: "Where", simAll: "Whole Quran", simJuzs: "Juz", simSurahs: "Surahs", simJuz: (n) => `Juz ${n}`,
@@ -113,6 +114,7 @@ const T = {
   },
 
   so: {
+    azAudioSome: (f, n) => (f ? `Duubisyo ayaa loo helay ${f} ka mid ah ${n}-da halkan. Kuwa kale taabasho, cod ama si toos ah ayaa lagu tirin karaa.` : "Liiskan duubis looma helin. Taabasho, cod ama si toos ah ayaad ku tirin kartaa."),
     tabSimilar: "Aayadaha isku eg", simTitle: "Aayadaha isku eg (mutashaabihaat)",
     simIntro: "Aayado ereyo wadaaga laakiin si kale u bilaabma ama u dhammaada, oo xaafidiintu inta badan isku qasaan.",
     simScope: "Meesha", simAll: "Quraanka oo dhan", simJuzs: "Juz", simSurahs: "Suuradaha", simJuz: (n) => `Juz ${n}`,
@@ -223,6 +225,7 @@ const T = {
   },
 
   ar: {
+    azAudioSome: (f, n) => (f ? `وُجدت تسجيلات لـ ${f} من ${n} هنا. ويمكن عدّ الباقي بالضغط أو بالصوت أو تلقائيًا.` : "لم توجد تسجيلات لهذه القائمة. يمكنك العدّ بالضغط أو بالصوت أو تلقائيًا."),
     tabSimilar: "المتشابهات", simTitle: "الآيات المتشابهات",
     simIntro: "آيات تشترك في ألفاظ وتختلف في بدايتها أو نهايتها، وكثيرًا ما يخلط بينها الحفاظ.",
     simScope: "النطاق", simAll: "القرآن كاملًا", simJuzs: "الأجزاء", simSurahs: "السور", simJuz: (n) => `الجزء ${n}`,
