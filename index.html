@@ -164,7 +164,21 @@
         <button id="azUndo" data-i18n="azUndo">Undo</button>
         <button id="azReset" data-i18n="azReset">Reset</button>
       </div>
+      <div class="seg azSnd">
+        <input type="radio" name="azSnd" id="azSndOn" checked><label for="azSndOn" data-i18n="azSndOn">With the recording</label>
+        <input type="radio" name="azSnd" id="azSndOff"><label for="azSndOff" data-i18n="azSndOff">Count myself</label>
+      </div>
       <button id="azPlay" class="big primary hidden" data-i18n="azPlay">Play and count</button>
+      <button id="azCutBtn" class="link hidden" data-i18n="azCut">Cut this recording</button>
+      <div id="azTrim" class="panel azTrim hidden">
+        <p class="hint small" data-i18n="azCutHint"></p>
+        <input type="range" id="azSeek" min="0" max="1" step="0.1" value="0" aria-label="Position">
+        <div class="azRow"><button id="azBack5">−2 s</button><button id="azTrPlay" class="primary">▶</button><button id="azFwd5">+2 s</button><span id="azTrTime"></span></div>
+        <div class="azRow"><button id="azTrStart" data-i18n="azStartHere">Start here</button><button id="azTrSm">−</button><b id="azTrStartV"></b><button id="azTrSp">+</button></div>
+        <div class="azRow"><button id="azTrEnd" data-i18n="azEndHere">End here</button><button id="azTrEm">−</button><b id="azTrEndV"></b><button id="azTrEp">+</button></div>
+        <div class="azRow"><button id="azTrPreview" data-i18n="azPreview">Play the cut part</button><button id="azTrSave" class="primary" data-i18n="azSave">Save</button></div>
+        <div class="azRow"><button id="azTrClear" data-i18n="azWhole">Use the whole recording</button><button id="azTrClose" data-i18n="azClose">Close</button></div>
+      </div>
       <p class="hint small" id="azAudioNote"></p>
       <button id="azListen" class="big" data-i18n="azListen">Listen and count as I say it</button>
       <p class="hint small hidden" id="azNoMic" data-i18n="azNoMic"></p>

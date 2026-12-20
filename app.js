@@ -42286,6 +42286,18 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    azSndOn: "With the recording",
+    azSndOff: "Count myself",
+    azCut: "Cut this recording",
+    azCutEdit: "Change the cut",
+    azCutHint: "Play the recording. Tap Start here where this dhikr begins and End here where it ends, then Save. From then on only that part plays, and each play counts once. The cut is kept on this phone.",
+    azStartHere: "Start here",
+    azEndHere: "End here",
+    azPreview: "Play the cut part",
+    azSave: "Save",
+    azWhole: "Use the whole recording",
+    azClose: "Close",
+    azCutSaved: "Saved. Only the part you chose will play.",
     azPlay: "Play the recording and count",
     azStopPlay: "Stop the recording",
     azAudioLoading: "Looking for recordings\u2026",
@@ -42437,6 +42449,18 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    azSndOn: "Duubista la socota",
+    azSndOff: "Anigu tiri",
+    azCut: "Jar duubistan",
+    azCutEdit: "Beddel jarista",
+    azCutHint: "Shid duubista. Taabo Halkan ka bilow meesha dikrigani ka bilaabanayo iyo Halkan ku dhammee meesha uu ku dhammaanayo, kadibna Kaydi. Intaas kadib qaybtaas oo keliya ayaa la shidayaa, shid kastana hal mar ayaa la tirinayaa. Jaristu taleefankan ayay ku jirtaa.",
+    azStartHere: "Halkan ka bilow",
+    azEndHere: "Halkan ku dhammee",
+    azPreview: "Shid qaybta la jaray",
+    azSave: "Kaydi",
+    azWhole: "Isticmaal duubista oo dhan",
+    azClose: "Xir",
+    azCutSaved: "Waa la kaydiyay. Qaybta aad dooratay oo keliya ayaa la shidayaa.",
     azPlay: "Shid duubista oo tiri",
     azStopPlay: "Jooji duubista",
     azAudioLoading: "Duubisyada ayaa la raadinayaa\u2026",
@@ -42588,6 +42612,18 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    azSndOn: "\u0645\u0639 \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
+    azSndOff: "\u0623\u0639\u062F\u0651 \u0628\u0646\u0641\u0633\u064A",
+    azCut: "\u0642\u0635\u0651 \u0647\u0630\u0627 \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
+    azCutEdit: "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0642\u0635\u0651",
+    azCutHint: "\u0634\u063A\u0651\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u060C \u0648\u0627\u0636\u063A\u0637 \xAB\u0627\u0628\u062F\u0623 \u0645\u0646 \u0647\u0646\u0627\xBB \u062D\u064A\u062B \u064A\u0628\u062F\u0623 \u0647\u0630\u0627 \u0627\u0644\u0630\u0643\u0631 \u0648\xAB\u0627\u0646\u062A\u0647\u0650 \u0647\u0646\u0627\xBB \u062D\u064A\u062B \u064A\u0646\u062A\u0647\u064A\u060C \u062B\u0645 \u0627\u062D\u0641\u0638. \u0628\u0639\u062F\u0647\u0627 \u064A\u064F\u0634\u063A\u064E\u0651\u0644 \u0630\u0644\u0643 \u0627\u0644\u062C\u0632\u0621 \u0641\u0642\u0637\u060C \u0648\u062A\u064F\u0639\u062F\u0651 \u0643\u0644 \u0645\u0631\u0629 \u062A\u0634\u063A\u064A\u0644 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629. \u064A\u064F\u062D\u0641\u0638 \u0627\u0644\u0642\u0635\u0651 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0647\u0627\u062A\u0641.",
+    azStartHere: "\u0627\u0628\u062F\u0623 \u0645\u0646 \u0647\u0646\u0627",
+    azEndHere: "\u0627\u0646\u062A\u0647\u0650 \u0647\u0646\u0627",
+    azPreview: "\u0634\u063A\u0651\u0644 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0645\u0642\u0635\u0648\u0635",
+    azSave: "\u062D\u0641\u0638",
+    azWhole: "\u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u0643\u0627\u0645\u0644\u064B\u0627",
+    azClose: "\u0625\u063A\u0644\u0627\u0642",
+    azCutSaved: "\u062A\u0645 \u0627\u0644\u062D\u0641\u0638. \u0633\u064A\u064F\u0634\u063A\u064E\u0651\u0644 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0630\u064A \u0627\u062E\u062A\u0631\u062A\u0647 \u0641\u0642\u0637.",
     azPlay: "\u0634\u063A\u0651\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u0648\u0639\u064F\u062F\u0651",
     azStopPlay: "\u0623\u0648\u0642\u0641 \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
     azAudioLoading: "\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A\u2026",
@@ -43246,7 +43282,12 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     $4("azPrev").disabled = idx === 0;
     $4("azNext").disabled = idx >= cat.items.length - 1;
     $4("azHeard").textContent = "";
-    $4("azPlay").classList.toggle("hidden", !audioFor[it2.id]);
+    const snd = withSound() && !!audioFor[it2.id] && !editing;
+    $4("azPlay").classList.toggle("hidden", !snd);
+    $4("azCutBtn").classList.toggle("hidden", !snd);
+    $4("azCutBtn").textContent = t2(trimOf(it2.id) ? "azCutEdit" : "azCut");
+    $4("azSndOn").checked = withSound();
+    $4("azSndOff").checked = !withSound();
     $4("azPlay").textContent = t2(playing ? "azStopPlay" : "azPlay");
   }
   function bump(by2 = 1) {
@@ -43280,6 +43321,30 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     store2.set("adhkarCounts", c);
     renderItem();
   }
+  const trims = () => store2.get("adhkarTrims", {});
+  const trimOf = (id) => trims()[id] || null;
+  const withSound = () => store2.get("adhkarSound", true);
+  let endTimer = null, editing = false, edit = null;
+  function seekTo(sec) {
+    if (player.readyState >= 1) player.currentTime = sec;
+    else player.addEventListener?.("loadedmetadata", () => {
+      player.currentTime = sec;
+    }, { once: true });
+  }
+  function watchEnd(e, done) {
+    clearInterval(endTimer);
+    if (e == null) return;
+    endTimer = setInterval(() => {
+      if (player.currentTime >= e) {
+        clearInterval(endTimer);
+        try {
+          player.pause();
+        } catch {
+        }
+        done();
+      }
+    }, 60);
+  }
   function playOnce() {
     const it2 = cat.items[idx], url = audioFor[it2.id];
     if (!url) {
@@ -43287,13 +43352,15 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       return;
     }
     if (player.src !== url) player.src = url;
-    player.currentTime = 0;
+    const tr = trimOf(it2.id);
+    seekTo(tr ? tr.s : 0);
     player.play().catch(() => {
       stopPlaying();
       $4("azAudioNote").textContent = t2("azPlayFail");
     });
+    watchEnd(tr ? tr.e : null, onPieceEnd);
   }
-  player.addEventListener?.("ended", () => {
+  function onPieceEnd() {
     if (!playing || !cat) return;
     const it2 = cat.items[idx], before = day().counts[it2.id] || 0, tg2 = target(it2);
     bump(1);
@@ -43314,21 +43381,130 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       renderItem();
       playOnce();
     }, 800);
+  }
+  player.addEventListener?.("ended", () => {
+    if (editing) return;
+    clearInterval(endTimer);
+    onPieceEnd();
   });
   player.addEventListener?.("error", () => {
-    if (playing) {
+    if (playing || editing) {
       stopPlaying();
       $4("azAudioNote").textContent = t2("azPlayFail");
     }
   });
+  const fmt = (x) => x == null || !isFinite(x) ? "\u2013" : x.toFixed(1) + " s";
+  function showEdit() {
+    $4("azTrStartV").textContent = fmt(edit.s);
+    $4("azTrEndV").textContent = fmt(edit.e);
+    $4("azTrTime").textContent = fmt(player.currentTime || 0) + (isFinite(player.duration) ? " / " + fmt(player.duration) : "");
+    if (isFinite(player.duration)) {
+      $4("azSeek").max = player.duration;
+      $4("azSeek").value = player.currentTime || 0;
+    }
+    $4("azTrPlay").textContent = player.paused ? "\u25B6" : "\u23F8";
+  }
+  function openEdit() {
+    const it2 = cat.items[idx], url = audioFor[it2.id];
+    if (!url) return;
+    stopPlaying();
+    stopListening();
+    editing = true;
+    const tr = trimOf(it2.id);
+    edit = { s: tr ? tr.s : 0, e: tr ? tr.e : null };
+    if (player.src !== url) player.src = url;
+    seekTo(edit.s);
+    $4("azTrim").classList.remove("hidden");
+    $4("azPlay").classList.add("hidden");
+    $4("azCutBtn").classList.add("hidden");
+    showEdit();
+  }
+  function closeEdit() {
+    editing = false;
+    clearInterval(endTimer);
+    try {
+      player.pause();
+    } catch {
+    }
+    $4("azTrim").classList.add("hidden");
+    renderItem();
+  }
+  player.addEventListener?.("timeupdate", () => {
+    if (editing) showEdit();
+  });
+  player.addEventListener?.("loadedmetadata", () => {
+    if (editing) showEdit();
+  });
+  $4("azTrPlay").addEventListener("click", () => {
+    clearInterval(endTimer);
+    if (player.paused) player.play().catch(() => {
+    });
+    else player.pause();
+    setTimeout(showEdit, 50);
+  });
+  $4("azSeek").addEventListener("input", (e) => {
+    player.currentTime = +e.target.value;
+    showEdit();
+  });
+  $4("azBack5").addEventListener("click", () => {
+    player.currentTime = Math.max(0, player.currentTime - 2);
+    showEdit();
+  });
+  $4("azFwd5").addEventListener("click", () => {
+    player.currentTime = Math.min(player.duration || 1e9, player.currentTime + 2);
+    showEdit();
+  });
+  $4("azTrStart").addEventListener("click", () => {
+    edit.s = Math.max(0, player.currentTime);
+    if (edit.e != null && edit.e <= edit.s) edit.e = null;
+    showEdit();
+  });
+  $4("azTrEnd").addEventListener("click", () => {
+    edit.e = player.currentTime;
+    if (edit.e <= edit.s) edit.s = 0;
+    showEdit();
+  });
+  for (const [id, key, d] of [["azTrSm", "s", -0.3], ["azTrSp", "s", 0.3], ["azTrEm", "e", -0.3], ["azTrEp", "e", 0.3]])
+    $4(id).addEventListener("click", () => {
+      if (edit[key] == null) edit[key] = player.duration || 0;
+      edit[key] = Math.max(0, edit[key] + d);
+      showEdit();
+    });
+  $4("azTrPreview").addEventListener("click", () => {
+    seekTo(edit.s);
+    player.play().catch(() => {
+    });
+    watchEnd(edit.e, () => showEdit());
+  });
+  $4("azTrSave").addEventListener("click", () => {
+    const all = trims(), id = cat.items[idx].id;
+    all[id] = { s: edit.s || 0, e: edit.e != null && edit.e > (edit.s || 0) ? edit.e : null };
+    store2.set("adhkarTrims", all);
+    closeEdit();
+    $4("azAudioNote").textContent = t2("azCutSaved");
+  });
+  $4("azTrClear").addEventListener("click", () => {
+    const all = trims();
+    delete all[cat.items[idx].id];
+    store2.set("adhkarTrims", all);
+    closeEdit();
+  });
+  $4("azTrClose").addEventListener("click", closeEdit);
   function startPlaying() {
     if (listening) stopListening();
+    if (!cat.free) {
+      const d = day();
+      let j = idx;
+      while (j < cat.items.length && (d.counts[cat.items[j].id] || 0) >= target(cat.items[j])) j++;
+      if (j < cat.items.length && audioFor[cat.items[j].id]) idx = j;
+    }
     playing = true;
     renderItem();
     playOnce();
   }
   function stopPlaying() {
     playing = false;
+    clearInterval(endTimer);
     try {
       player.pause();
     } catch {
@@ -43437,6 +43613,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     }
   });
   $4("azBack").addEventListener("click", () => {
+    if (editing) closeEdit();
     stopListening();
     stopPlaying();
     cat = null;
@@ -43444,6 +43621,16 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
     renderHome();
   });
   $4("azPlay").addEventListener("click", () => playing ? stopPlaying() : startPlaying());
+  $4("azCutBtn").addEventListener("click", openEdit);
+  $4("azSndOn").addEventListener("change", () => {
+    store2.set("adhkarSound", true);
+    renderItem();
+  });
+  $4("azSndOff").addEventListener("change", () => {
+    store2.set("adhkarSound", false);
+    stopPlaying();
+    renderItem();
+  });
   $4("azListen").addEventListener("click", () => listening ? stopListening() : startListening());
   return {
     async open() {
@@ -43457,6 +43644,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       }
     },
     close() {
+      if (editing) closeEdit();
       stopListening();
       stopPlaying();
     }

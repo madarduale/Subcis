@@ -143,7 +143,11 @@ export function initAdhkar({ $, t, store, show }) {
     $("azCard").classList.toggle("full", n >= tg);
     $("azPrev").disabled = idx === 0; $("azNext").disabled = idx >= cat.items.length - 1;
     $("azHeard").textContent = "";
-    $("azPlay").classList.toggle("hidden", !audioFor[it.id]);
+    const snd = withSound() && !!audioFor[it.id] && !editing;
+    $("azPlay").classList.toggle("hidden", !snd);
+    $("azCutBtn").classList.toggle("hidden", !snd);
+    $("azCutBtn").textContent = t(trimOf(it.id) ? "azCutEdit" : "azCut");
+    $("azSndOn").checked = withSound(); $("azSndOff").checked = !withSound();
     $("azPlay").textContent = t(playing ? "azStopPlay" : "azPlay");
   }
 
@@ -169,14 +173,30 @@ export function initAdhkar({ $, t, store, show }) {
   }
 
   // ---- playing the recording and counting each time it ends ----
+  // Cuts the learner made: { [item id]: { s, e } } in seconds, kept on this phone.
+  const trims = () => store.get("adhkarTrims", {});
+  const trimOf = (id) => trims()[id] || null;
+  const withSound = () => store.get("adhkarSound", true);
+  let endTimer = null, editing = false, edit = null;
+  function seekTo(sec) {
+    if (player.readyState >= 1) player.currentTime = sec;
+    else player.addEventListener?.("loadedmetadata", () => { player.currentTime = sec; }, { once: true });
+  }
+  function watchEnd(e, done) {
+    clearInterval(endTimer);
+    if (e == null) return;
+    endTimer = setInterval(() => { if (player.currentTime >= e) { clearInterval(endTimer); try { player.pause(); } catch {} done(); } }, 60);
+  }
   function playOnce() {
     const it = cat.items[idx], url = audioFor[it.id];
     if (!url) { stopPlaying(); return; }
     if (player.src !== url) player.src = url;
-    player.currentTime = 0;
+    const tr = trimOf(it.id);
+    seekTo(tr ? tr.s : 0);
     player.play().catch(() => { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); });
+    watchEnd(tr ? tr.e : null, onPieceEnd);
   }
-  player.addEventListener?.("ended", () => {
+  function onPieceEnd() {
     if (!playing || !cat) return;
     const it = cat.items[idx], before = day().counts[it.id] || 0, tg = target(it);
     bump(1);
@@ -191,10 +211,58 @@ export function initAdhkar({ $, t, store, show }) {
       if (!audioFor[cat.items[idx].id]) { stopPlaying(); return; }
       renderItem(); playOnce();
     }, 800);
+  }
+  player.addEventListener?.("ended", () => { if (editing) return; clearInterval(endTimer); onPieceEnd(); });
+  player.addEventListener?.("error", () => { if (playing || editing) { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); } });
+
+  // ---- cutting a recording: mark where the dhikr starts and ends ----
+  const fmt = (x) => (x == null || !isFinite(x) ? "–" : x.toFixed(1) + " s");
+  function showEdit() {
+    $("azTrStartV").textContent = fmt(edit.s); $("azTrEndV").textContent = fmt(edit.e);
+    $("azTrTime").textContent = fmt(player.currentTime || 0) + (isFinite(player.duration) ? " / " + fmt(player.duration) : "");
+    if (isFinite(player.duration)) { $("azSeek").max = player.duration; $("azSeek").value = player.currentTime || 0; }
+    $("azTrPlay").textContent = player.paused ? "▶" : "⏸";
+  }
+  function openEdit() {
+    const it = cat.items[idx], url = audioFor[it.id]; if (!url) return;
+    stopPlaying(); stopListening(); editing = true;
+    const tr = trimOf(it.id); edit = { s: tr ? tr.s : 0, e: tr ? tr.e : null };
+    if (player.src !== url) player.src = url;
+    seekTo(edit.s);
+    $("azTrim").classList.remove("hidden"); $("azPlay").classList.add("hidden"); $("azCutBtn").classList.add("hidden");
+    showEdit();
+  }
+  function closeEdit() { editing = false; clearInterval(endTimer); try { player.pause(); } catch {} $("azTrim").classList.add("hidden"); renderItem(); }
+  player.addEventListener?.("timeupdate", () => { if (editing) showEdit(); });
+  player.addEventListener?.("loadedmetadata", () => { if (editing) showEdit(); });
+  $("azTrPlay").addEventListener("click", () => { clearInterval(endTimer); if (player.paused) player.play().catch(() => {}); else player.pause(); setTimeout(showEdit, 50); });
+  $("azSeek").addEventListener("input", (e) => { player.currentTime = +e.target.value; showEdit(); });
+  $("azBack5").addEventListener("click", () => { player.currentTime = Math.max(0, player.currentTime - 2); showEdit(); });
+  $("azFwd5").addEventListener("click", () => { player.currentTime = Math.min(player.duration || 1e9, player.currentTime + 2); showEdit(); });
+  $("azTrStart").addEventListener("click", () => { edit.s = Math.max(0, player.currentTime); if (edit.e != null && edit.e <= edit.s) edit.e = null; showEdit(); });
+  $("azTrEnd").addEventListener("click", () => { edit.e = player.currentTime; if (edit.e <= edit.s) edit.s = 0; showEdit(); });
+  for (const [id, key, d] of [["azTrSm", "s", -0.3], ["azTrSp", "s", 0.3], ["azTrEm", "e", -0.3], ["azTrEp", "e", 0.3]])
+    $(id).addEventListener("click", () => { if (edit[key] == null) edit[key] = player.duration || 0; edit[key] = Math.max(0, edit[key] + d); showEdit(); });
+  $("azTrPreview").addEventListener("click", () => { seekTo(edit.s); player.play().catch(() => {}); watchEnd(edit.e, () => showEdit()); });
+  $("azTrSave").addEventListener("click", () => {
+    const all = trims(), id = cat.items[idx].id;
+    all[id] = { s: edit.s || 0, e: edit.e != null && edit.e > (edit.s || 0) ? edit.e : null };
+    store.set("adhkarTrims", all); closeEdit(); $("azAudioNote").textContent = t("azCutSaved");
   });
-  player.addEventListener?.("error", () => { if (playing) { stopPlaying(); $("azAudioNote").textContent = t("azPlayFail"); } });
-  function startPlaying() { if (listening) stopListening(); playing = true; renderItem(); playOnce(); }
-  function stopPlaying() { playing = false; try { player.pause(); } catch {} if (cat) renderItem(); }
+  $("azTrClear").addEventListener("click", () => { const all = trims(); delete all[cat.items[idx].id]; store.set("adhkarTrims", all); closeEdit(); });
+  $("azTrClose").addEventListener("click", closeEdit);
+
+  function startPlaying() {
+    if (listening) stopListening();
+    // Start from this dhikr, or the next one with a recording that still needs counting.
+    if (!cat.free) {
+      const d = day(); let j = idx;
+      while (j < cat.items.length && (d.counts[cat.items[j].id] || 0) >= target(cat.items[j])) j++;
+      if (j < cat.items.length && audioFor[cat.items[j].id]) idx = j;
+    }
+    playing = true; renderItem(); playOnce();
+  }
+  function stopPlaying() { playing = false; clearInterval(endTimer); try { player.pause(); } catch {} if (cat) renderItem(); }
 
   // ---- listening ----
   function startListening() {
@@ -241,12 +309,15 @@ export function initAdhkar({ $, t, store, show }) {
   $("azPlus").addEventListener("click", () => setTarget(1));
   $("azPrev").addEventListener("click", () => { if (idx > 0) { idx--; if (playing) { renderItem(); playOnce(); } else renderItem(); } });
   $("azNext").addEventListener("click", () => { if (idx < cat.items.length - 1) { idx++; if (playing) { renderItem(); if (audioFor[cat.items[idx].id]) playOnce(); else stopPlaying(); } else renderItem(); } });
-  $("azBack").addEventListener("click", () => { stopListening(); stopPlaying(); cat = null; $("azAudioNote").textContent = ""; renderHome(); });
+  $("azBack").addEventListener("click", () => { if (editing) closeEdit(); stopListening(); stopPlaying(); cat = null; $("azAudioNote").textContent = ""; renderHome(); });
   $("azPlay").addEventListener("click", () => (playing ? stopPlaying() : startPlaying()));
+  $("azCutBtn").addEventListener("click", openEdit);
+  $("azSndOn").addEventListener("change", () => { store.set("adhkarSound", true); renderItem(); });
+  $("azSndOff").addEventListener("change", () => { store.set("adhkarSound", false); stopPlaying(); renderItem(); });
   $("azListen").addEventListener("click", () => (listening ? stopListening() : startListening()));
 
   return {
     async open() { try { await load(); renderHome(); } catch { show("adhkar"); $("azHome").classList.remove("hidden"); $("azText").textContent = t("azLoadFail"); } },
-    close() { stopListening(); stopPlaying(); },
+    close() { if (editing) closeEdit(); stopListening(); stopPlaying(); },
   };
 }

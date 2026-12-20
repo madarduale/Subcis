@@ -3,6 +3,10 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    azSndOn: "With the recording", azSndOff: "Count myself", azCut: "Cut this recording", azCutEdit: "Change the cut",
+    azCutHint: "Play the recording. Tap Start here where this dhikr begins and End here where it ends, then Save. From then on only that part plays, and each play counts once. The cut is kept on this phone.",
+    azStartHere: "Start here", azEndHere: "End here", azPreview: "Play the cut part", azSave: "Save", azWhole: "Use the whole recording", azClose: "Close",
+    azCutSaved: "Saved. Only the part you chose will play.",
     azPlay: "Play the recording and count", azStopPlay: "Stop the recording", azAudioLoading: "Looking for recordings…",
     azAudioFail: "The recordings couldn't load from hisnmuslim.com, so you can count by tapping or by voice.", azPlayFail: "This recording couldn't play. Check your internet.",
     tabQuran: "Quran practice", tabAdhkar: "Adhkar and dua", azTitle: "Adhkar and dua", azMorning: "Morning adhkar", azEvening: "Evening adhkar",
@@ -90,6 +94,10 @@ const T = {
   },
 
   so: {
+    azSndOn: "Duubista la socota", azSndOff: "Anigu tiri", azCut: "Jar duubistan", azCutEdit: "Beddel jarista",
+    azCutHint: "Shid duubista. Taabo Halkan ka bilow meesha dikrigani ka bilaabanayo iyo Halkan ku dhammee meesha uu ku dhammaanayo, kadibna Kaydi. Intaas kadib qaybtaas oo keliya ayaa la shidayaa, shid kastana hal mar ayaa la tirinayaa. Jaristu taleefankan ayay ku jirtaa.",
+    azStartHere: "Halkan ka bilow", azEndHere: "Halkan ku dhammee", azPreview: "Shid qaybta la jaray", azSave: "Kaydi", azWhole: "Isticmaal duubista oo dhan", azClose: "Xir",
+    azCutSaved: "Waa la kaydiyay. Qaybta aad dooratay oo keliya ayaa la shidayaa.",
     azPlay: "Shid duubista oo tiri", azStopPlay: "Jooji duubista", azAudioLoading: "Duubisyada ayaa la raadinayaa…",
     azAudioFail: "Duubisyada lagama soo dejin karin hisnmuslim.com, sidaas darteed taabasho ama cod ku tiri.", azPlayFail: "Duubistan lama shidin karin. Hubi internetkaaga.",
     tabQuran: "Tababarka Quraanka", tabAdhkar: "Adkaar iyo ducooyin", azTitle: "Adkaar iyo ducooyin", azMorning: "Adkaarta subaxa", azEvening: "Adkaarta fiidka",
@@ -177,6 +185,10 @@ const T = {
   },
 
   ar: {
+    azSndOn: "مع التسجيل", azSndOff: "أعدّ بنفسي", azCut: "قصّ هذا التسجيل", azCutEdit: "تعديل القصّ",
+    azCutHint: "شغّل التسجيل، واضغط «ابدأ من هنا» حيث يبدأ هذا الذكر و«انتهِ هنا» حيث ينتهي، ثم احفظ. بعدها يُشغَّل ذلك الجزء فقط، وتُعدّ كل مرة تشغيل مرة واحدة. يُحفظ القصّ على هذا الهاتف.",
+    azStartHere: "ابدأ من هنا", azEndHere: "انتهِ هنا", azPreview: "شغّل الجزء المقصوص", azSave: "حفظ", azWhole: "استخدم التسجيل كاملًا", azClose: "إغلاق",
+    azCutSaved: "تم الحفظ. سيُشغَّل الجزء الذي اخترته فقط.",
     azPlay: "شغّل التسجيل وعُدّ", azStopPlay: "أوقف التسجيل", azAudioLoading: "جارٍ البحث عن التسجيلات…",
     azAudioFail: "تعذّر تحميل التسجيلات من hisnmuslim.com، فيمكنك العدّ بالضغط أو بالصوت.", azPlayFail: "تعذّر تشغيل هذا التسجيل. تحقّق من الإنترنت.",
     tabQuran: "تدريب القرآن", tabAdhkar: "الأذكار والأدعية", azTitle: "الأذكار والأدعية", azMorning: "أذكار الصباح", azEvening: "أذكار المساء",

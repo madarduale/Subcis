@@ -120,3 +120,7 @@ h3{margin:20px 0 8px;font-size:17px}
 .azRow button{min-width:56px}
 #azListen.on{background:var(--bad);border-color:var(--bad);color:#fff}
 .back{margin:0;padding:8px 0}
+.azSnd{margin:10px 0}
+.azTrim{margin:10px 0}
+#azSeek{width:100%;accent-color:var(--green);min-height:36px}
+#azTrStartV,#azTrEndV{min-width:64px;text-align:center}
