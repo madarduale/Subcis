@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5c4c">
+<title>Subcis</title>
+<meta name="description" content="Daily Quran practice with a partner: you recite an ayah, the app checks your words, harakat and tajweed, then recites the next ayah back to you.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">﴾ ﴿</span>
+    <div>
+      <h1>Subcis</h1>
+      <p class="sub">Your daily Quran partner</p>
+    </div>
+  </div>
+  <div class="streak" id="streak" title="Days in a row you practised"></div>
+</header>
+
+<main>
+  <!-- Setup -->
+  <section id="setup" class="panel">
+    <h2>Today's practice</h2>
+    <p class="hint" id="resumeNote"></p>
+
+    <label for="surah">Surah</label>
+    <select id="surah"></select>
+
+    <div class="row2">
+      <div>
+        <label for="fromAyah">From ayah</label>
+        <input id="fromAyah" type="number" min="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="toAyah">To ayah</label>
+        <input id="toAyah" type="number" min="1" inputmode="numeric">
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>Who starts?</legend>
+      <div class="seg">
+        <input type="radio" name="starter" id="startMe" value="me" checked><label for="startMe">Me</label>
+        <input type="radio" name="starter" id="startApp" value="app"><label for="startApp">The reciter</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>How careful should the check be?</legend>
+      <div class="seg">
+        <input type="radio" name="mode" id="modeWords" value="words"><label for="modeWords">Words only</label>
+        <input type="radio" name="mode" id="modeTajweed" value="tajweed" checked><label for="modeTajweed">Words and tajweed</label>
+      </div>
+    </fieldset>
+
+    <label for="reciter">Reciter</label>
+    <select id="reciter"></select>
+
+    <div class="toggles">
+      <label class="tog"><input type="checkbox" id="hideText"> Hide the ayah on my turn (from memory)</label>
+      <label class="tog"><input type="checkbox" id="handsFree" checked> Start listening by itself after the reciter</label>
+    </div>
+
+    <button id="startBtn" class="primary big">Start practice</button>
+    <p class="hint small" id="firstTimeNote">The first time, the app downloads its listening files (about 60 MB). After that it opens straight away.</p>
+  </section>
+
+  <!-- Loading -->
+  <section id="loading" class="panel hidden" aria-live="polite">
+    <h2>Getting ready</h2>
+    <p id="loadText">Downloading the listening files…</p>
+    <div class="bar"><div id="loadBar"></div></div>
+    <p class="hint small" id="loadDetail"></p>
+  </section>
+
+  <!-- Practice -->
+  <section id="practice" class="hidden">
+    <div class="turnbar">
+      <span id="turnLabel" class="turn">Your turn</span>
+      <span id="progress" class="prog"></span>
+    </div>
+
+    <article class="card" id="card">
+      <p class="ref" id="ayahRef"></p>
+      <p class="basmala hidden" id="basmala" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+      <p class="ayah" id="ayahText" lang="ar" dir="rtl"></p>
+      <p class="memo hidden" id="memoNote">Recite from memory. The words appear as you say them.</p>
+    </article>
+
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="level" id="levelWrap"><div id="level"></div></div>
+
+    <ul class="notes" id="notes"></ul>
+
+    <div class="actions" id="actions"></div>
+
+    <div class="legend">
+      <span><i class="k ok"></i>Correct</span>
+      <span><i class="k note"></i>Tajweed or harakat note</span>
+      <span><i class="k bad"></i>Missed or different word</span>
+    </div>
+
+    <button id="stopBtn" class="link">End practice</button>
+  </section>
+
+  <!-- Done -->
+  <section id="done" class="panel hidden">
+    <h2 id="doneTitle">MashaAllah, session complete</h2>
+    <p id="doneText"></p>
+    <ul class="summary" id="doneList"></ul>
+    <button id="againBtn" class="primary big">Practise again</button>
+  </section>
+</main>
+
+<footer class="foot">
+  Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Listening and checking: Tilawa, on your phone.
+  The check is a helper between lessons with your teacher, not a replacement for one.
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

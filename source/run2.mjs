@@ -1,0 +1,17 @@
+import { JSDOM } from "jsdom"; import fs from "fs";
+const html = fs.readFileSync("site/index.html", "utf8").replace('<script type="module" src="app.js"></script>', "");
+const dom = new JSDOM(html, { url: "https://example.test/subcis/", pretendToBeVisual: true }); const w = dom.window;
+const Q = JSON.parse(fs.readFileSync("site/quran.json")); const SU = fs.readFileSync("site/surahs.json", "utf8");
+globalThis.__words = (s, a) => Q[s - 1][a - 1].split(" ").length;
+w.fetch = async (u) => ({ json: async () => (String(u).includes("quran") ? Q : JSON.parse(SU)) });
+const played = []; w.Audio = class { set src(v){this._s=v} play(){played.push(this._s);setTimeout(()=>this.onended?.(),5);return Promise.resolve()} pause(){} };
+w.scrollTo=()=>{}; for (const k of ["window","document","localStorage","HTMLElement","Node"]) globalThis[k]= k==="window"?w:w[k]; Object.defineProperty(globalThis,"navigator",{value:w.navigator,configurable:true});
+globalThis.Audio=w.Audio; globalThis.fetch=w.fetch;
+new Function(fs.readFileSync("test/app.test.js","utf8").replace(/^export .*$/m,""))();
+process.on("unhandledRejection",e=>console.log("UNHANDLED",e)); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms)); await sleep(50); const $=(id)=>w.document.getElementById(id);
+$("surah").value="2"; $("surah").dispatchEvent(new w.Event("change")); $("fromAyah").value="1"; $("toAyah").value="3";
+$("startApp").checked=true; $("modeWords").checked=true; $("startBtn").click();
+await sleep(150); console.log("first turn:", $("turnLabel").textContent, "| basmala shown:", !$("basmala").classList.contains("hidden"), "| played:", played);
+await sleep(2400); console.log("after my ayah 2:", $("status").textContent);
+await sleep(2200); console.log("section:", ["setup","practice","done"].filter(x=>!$(x).classList.contains("hidden")), "| played:", played.length);
+console.log("done:", $("doneTitle").textContent, "|", $("doneText").textContent, "| last:", w.localStorage.getItem("subcis.last"));

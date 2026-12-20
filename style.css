@@ -1,0 +1,86 @@
+@font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran-arabic.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+25CC}
+
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f4f1e8,#0c1a17);
+  --panel:light-dark(#ffffff,#132824);
+  --ink:light-dark(#13231f,#eef3ef);
+  --muted:light-dark(#5b6b66,#a7b8b2);
+  --line:light-dark(#dcd6c6,#25403a);
+  --green:#0f5c4c;
+  --green2:light-dark(#0f5c4c,#3fb594);
+  --gold:#c2912e;
+  --ok:light-dark(#127a52,#4fd39a);
+  --note:light-dark(#b86e00,#f2b544);
+  --bad:light-dark(#c0392b,#ff7a6b);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.hidden{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:var(--green);color:#fff}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{font-family:"Amiri Quran",serif;font-size:28px;color:var(--gold)}
+h1{margin:0;font-size:24px;line-height:1.05}
+.sub{margin:2px 0 0;font-size:13px;opacity:.85}
+.streak{font-size:14px;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.streak:empty{display:none}
+main{max-width:640px;margin:0 auto;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+select,input[type=number]{width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+fieldset{border:0;padding:0;margin:16px 0 0}
+legend{font-weight:600;margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1;margin:0;text-align:center;padding:12px 8px;font-weight:500;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center}
+.seg input:checked+label{background:var(--green);color:#fff}
+.seg input:focus-visible+label{outline:3px solid var(--gold);outline-offset:-3px}
+.toggles{margin-top:14px}
+.tog{display:flex;gap:10px;align-items:center;font-weight:400;margin:8px 0;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--green)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px 16px;min-height:48px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.big{width:100%;margin-top:18px;font-size:18px;min-height:56px}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;margin:18px auto 0;display:block}
+.hint{color:var(--muted);margin:4px 0}
+.small{font-size:13px}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:14px 0 6px}
+.bar div{height:100%;width:0;background:var(--green2);transition:width .2s}
+
+.turnbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.turn{font-weight:700;font-size:18px;color:var(--green2)}
+.turn.app{color:var(--gold)}
+.prog{color:var(--muted);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 16px 22px;min-height:40vh;display:flex;flex-direction:column;justify-content:center}
+.card.app{border-color:var(--gold)}
+.ref{margin:0 0 6px;color:var(--muted);font-size:14px;text-align:center}
+.basmala{font-family:"Amiri Quran","Amiri",serif;font-size:24px;text-align:center;margin:0 0 8px;color:var(--muted)}
+.ayah{font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif;font-size:clamp(28px,7.5vw,40px);line-height:2.1;text-align:center;margin:0;word-spacing:4px}
+.w{border-radius:8px;padding:0 3px;transition:background .2s,color .2s}
+.w.cur{background:light-dark(#e7f2ee,#1d3a33)}
+.w.ok{color:var(--ok)}
+.w.note{color:var(--note);text-decoration:underline wavy;text-underline-offset:10px;text-decoration-thickness:1px}
+.w.bad{color:var(--bad);text-decoration:underline;text-underline-offset:10px}
+.w.hide{color:transparent;background:light-dark(#ece7d9,#1b302b);text-decoration:none}
+.w.play{background:light-dark(#fbf0d7,#3a3015)}
+.memo{text-align:center;color:var(--muted);font-size:14px;margin:12px 0 0}
+.status{min-height:26px;margin:14px 2px 6px;font-weight:500}
+.level{height:6px;background:var(--line);border-radius:999px;overflow:hidden;opacity:.0;transition:opacity .2s}
+.level.on{opacity:1}
+.level div{height:100%;width:0;background:var(--green2)}
+.notes{list-style:none;padding:0;margin:10px 0}
+.notes li{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--note);border-radius:10px;padding:10px 12px;margin:8px 0}
+.notes li.bad{border-left-color:var(--bad)}
+.notes li.good{border-left-color:var(--ok)}
+.notes .ar{font-family:"Amiri Quran",serif;font-size:22px}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}
+.actions button{font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:13px;color:var(--muted)}
+.k{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.k.ok{background:var(--ok)}.k.note{background:var(--note)}.k.bad{background:var(--bad)}
+.summary{padding-left:18px}
+.foot{max-width:640px;margin:8px auto 24px;padding:0 16px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
