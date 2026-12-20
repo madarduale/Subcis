@@ -7,6 +7,8 @@ import { startTf, tfReady, startRecording, judgeTake } from "./tf.js";
 import { initAdhkar } from "./adhkar.js";
 import { initSimilar } from "./similar.js";
 import { celebrate } from "./ui.js";
+import { initPicker } from "./picker.js";
+let picker = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -50,6 +52,7 @@ function applyLang(l) {
   renderStreak();
   if (SURAHS) fillLists();
   simRefresh();
+  picker?.refresh();
 }
 let simRefresh = () => {};
 
@@ -112,6 +115,7 @@ function fillSetup() {
   syncRange(st.from, st.to);
   if (last && SURAHS[last.surah - 1] && last.ayah <= SURAHS[last.surah - 1].c) { sel.value = last.surah; syncRange(last.ayah, SURAHS[last.surah - 1].c); }
   if (store.get("loadedOnce", false)) $("firstTimeNote").classList.add("hidden");
+  picker?.refresh();
 }
 function syncRange(from, to) {
   const c = SURAHS[$("surah").value - 1].c;
@@ -484,15 +488,18 @@ async function finish(early) {
   applyLang(store.get("lang", null) || guessLang());
   $("lang").addEventListener("change", (e) => applyLang(e.target.value));
   try { await loadData(); } catch (e) { $("resumeNote").textContent = t("textFail"); return; }
+  picker = initPicker({ $, t, getSurahs: () => SURAHS, getQuran: () => QURAN, getLang });
+  picker.attach($("surah"), "surah");
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));
   const adhkar = initAdhkar({ $, t, store, show });
   const similar = initSimilar({
-    $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName,
+    $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, refreshPicker: () => picker?.refresh(),
     // "Recite it": practise the ayah with the one before and after it, taking turns as usual
     practice(s, from, to) { fillSetup(); $("surah").value = s; syncRange(from, to); startPractice(); },
   });
   simRefresh = () => similar.refresh();
+  picker.attach($("simScope"), "scope");
   $("tabAdhkar").addEventListener("click", async () => { if (S) await finish(true); similar.close(); adhkar.open(); });
   $("tabSimilar").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.open(); });
   $("tabQuran").addEventListener("click", () => { adhkar.close(); similar.close(); if (!S) { fillSetup(); show("setup"); } });

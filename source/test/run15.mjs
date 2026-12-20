@@ -1,0 +1,33 @@
+import { JSDOM } from "jsdom"; import fs from "fs";
+const html = fs.readFileSync("site/index.html", "utf8").replace('<script type="module" src="app.js"></script>', "");
+const dom = new JSDOM(html, { url: "https://example.test/subcis/", pretendToBeVisual: true }); const w = dom.window;
+const Q = JSON.parse(fs.readFileSync("site/quran.json")); const SU = JSON.parse(fs.readFileSync("site/surahs.json", "utf8")); const SIM = JSON.parse(fs.readFileSync("site/similar.json", "utf8"));
+w.fetch = async (u) => { u = String(u); return { ok: true, json: async () => (u.includes("similar") ? SIM : u.includes("quran") ? Q : SU) }; };
+w.Audio = class { addEventListener(){} play(){ return Promise.resolve(); } pause(){} };
+w.webkitSpeechRecognition = class { start(){} stop(){} };
+w.scrollTo=()=>{}; for (const k of ["window","document","localStorage","HTMLElement","Node","Event"]) globalThis[k]= k==="window"?w:w[k]; Object.defineProperty(globalThis,"navigator",{value:w.navigator,configurable:true}); globalThis.Audio=w.Audio; globalThis.fetch=w.fetch;
+new Function(fs.readFileSync("test/app.test.js","utf8").replace(/^export .*$/m,""))();
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms)); await sleep(50); const $=(id)=>w.document.getElementById(id);
+const q = (s) => w.document.querySelector(s), qa = (s) => [...w.document.querySelectorAll(s)];
+const btn = $("surah").nextElementSibling;
+console.log("surah card:", btn.className, "|", btn.textContent.replace(/\s+/g, " ").trim());
+btn.click(); await sleep(5);
+console.log("sheet open:", !q(".pkSheet").classList.contains("hidden"), "| rows:", qa(".pkBody .pkRow").length, "| title:", q(".pkTitleH").textContent);
+const s = q(".pkSearch"); s.value = "kahf"; s.dispatchEvent(new w.Event("input"));
+console.log("search kahf:", qa(".pkBody .pkRow").map(r => r.textContent.replace(/\s+/g, " ").trim()).join(" | "));
+qa(".pkBody .pkRow")[0].click(); await sleep(5);
+console.log("picked -> select:", $("surah").value, "| from", $("fromAyah").value, "to", $("toAyah").value, "| sheet closed:", q(".pkSheet").classList.contains("hidden"), "| card:", btn.textContent.replace(/\s+/g, " ").trim());
+s.value = "2"; // number search
+btn.click(); s.value = "2"; s.dispatchEvent(new w.Event("input")); console.log("search 2:", qa(".pkBody .pkRow").length); q(".pkClose").click();
+// similar scope picker
+$("tabSimilar").click(); await sleep(30);
+const sb = $("simScope").nextElementSibling;
+console.log("scope card:", sb.textContent.replace(/\s+/g, " ").trim());
+sb.click(); await sleep(5);
+console.log("tabs:", qa(".pkTabs button").map(b => b.textContent).join(","), "| first rows:", qa(".pkBody .pkRow").slice(0, 2).map(r => r.textContent.replace(/\s+/g, " ").trim()).join(" | "));
+qa(".pkTabs button")[1].click(); await sleep(5);
+console.log("juz tiles:", qa(".pkGrid .pkRow").length, "|", qa(".pkGrid .pkRow")[29].textContent.replace(/\s+/g, " ").trim());
+qa(".pkGrid .pkRow")[29].click(); await sleep(10);
+console.log("scope now:", $("simScope").value, "|", $("simCount").textContent, "| card:", sb.textContent.replace(/\s+/g, " ").trim());
+$("lang").value = "ar"; $("lang").dispatchEvent(new w.Event("change")); await sleep(5);
+console.log("arabic card:", sb.textContent.replace(/\s+/g, " ").trim(), "|", btn.textContent.replace(/\s+/g, " ").trim());

@@ -34042,9 +34042,9 @@ function createWordVerifier(spec, backend) {
       const raw = fbankSlice(s10, e10);
       if (!raw || raw.length !== t10 * MEL_BINS)
         return [];
-      const norm4 = normalizeCropFbank(raw, t10);
+      const norm5 = normalizeCropFbank(raw, t10);
       const out = await backend.run({
-        fbank: { type: "float32", data: norm4, dims: [1, t10, MEL_BINS] },
+        fbank: { type: "float32", data: norm5, dims: [1, t10, MEL_BINS] },
         lengths: { type: "int64", data: BigInt64Array.from([BigInt(t10)]), dims: [1] }
       });
       const logProbs = out.log_probs?.data;
@@ -34288,16 +34288,16 @@ var _Resampler = class _Resampler {
     for (; this.pos + taps < buf.length; this.pos += this.ratio) {
       const c = Math.floor(this.pos);
       let s = 0;
-      let norm4 = 0;
+      let norm5 = 0;
       for (let k2 = c - taps + 1; k2 <= c + taps; k2++) {
         const x = (k2 - this.pos) * this.cutoff;
         const w = 0.5 + 0.5 * Math.cos(Math.PI * (k2 - this.pos) / (taps + 1));
         const h = (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)) * w;
-        norm4 += h;
+        norm5 += h;
         if (k2 >= 0)
           s += buf[k2] * h;
       }
-      out.push(s / norm4);
+      out.push(s / norm5);
     }
     const keep = Math.max(0, Math.floor(this.pos) - taps);
     this.history = buf.slice(keep);
@@ -36635,10 +36635,10 @@ async function addInsertionEvidence(model2, audio2, chunks, index, phrases) {
     if (!spelling)
       continue;
     const candidateForms = /* @__PURE__ */ new Set([spelling]);
-    const norm4 = (s) => collapseHeld([...s].filter((p) => !"\u0687\u06DC\u0619".includes(p))).join("");
+    const norm5 = (s) => collapseHeld([...s].filter((p) => !"\u0687\u06DC\u0619".includes(p))).join("");
     for (const list of index.wordForms ?? [])
       for (const f of list)
-        if (norm4(f) === spelling)
+        if (norm5(f) === spelling)
           candidateForms.add(collapse(f));
     const candidate = [...candidateForms].map((f) => [...f].map((p) => ids.get(p)));
     const marginal = seamInsertionMarginal(crop.frames, map(before), candidate, map([c.word, next]), from, Math.min(end, crop.frames.endFrame), PHRASE_SWITCH);
@@ -42286,6 +42286,13 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    makki: "Makkah",
+    madani: "Madinah",
+    ayahsN: (n) => `${n} ayahs`,
+    pickSearch: "Search by name or number",
+    pickSearchJuz: "Search a surah, juz or number",
+    pickSurah2: "Choose a surah",
+    allQuranSub: "All 114 surahs",
     azG_all: "All",
     azG_daily: "Morning, evening and sleep",
     azG_prayer: "Prayer and mosque",
@@ -42529,6 +42536,13 @@ var T = {
     heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
   },
   so: {
+    makki: "Makka",
+    madani: "Madiina",
+    ayahsN: (n) => `${n} aayadood`,
+    pickSearch: "Ku raadi magac ama lambar",
+    pickSearchJuz: "Raadi suurad, juz ama lambar",
+    pickSurah2: "Dooro suurad",
+    allQuranSub: "Dhammaan 114 suuradood",
     azG_all: "Dhammaan",
     azG_daily: "Subax, galab iyo hurdo",
     azG_prayer: "Salaadda iyo masjidka",
@@ -42772,6 +42786,13 @@ var T = {
     heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    makki: "\u0645\u0643\u064A\u0629",
+    madani: "\u0645\u062F\u0646\u064A\u0629",
+    ayahsN: (n) => `${n} \u0622\u064A\u0629`,
+    pickSearch: "\u0627\u0628\u062D\u062B \u0628\u0627\u0644\u0627\u0633\u0645 \u0623\u0648 \u0627\u0644\u0631\u0642\u0645",
+    pickSearchJuz: "\u0627\u0628\u062D\u062B \u0639\u0646 \u0633\u0648\u0631\u0629 \u0623\u0648 \u062C\u0632\u0621 \u0623\u0648 \u0631\u0642\u0645",
+    pickSurah2: "\u0627\u062E\u062A\u0631 \u0627\u0644\u0633\u0648\u0631\u0629",
+    allQuranSub: "\u0627\u0644\u0633\u0648\u0631 \u0627\u0644\u0640114 \u0643\u0644\u0647\u0627",
     azG_all: "\u0627\u0644\u0643\u0644",
     azG_daily: "\u0627\u0644\u0635\u0628\u0627\u062D \u0648\u0627\u0644\u0645\u0633\u0627\u0621 \u0648\u0627\u0644\u0646\u0648\u0645",
     azG_prayer: "\u0627\u0644\u0635\u0644\u0627\u0629 \u0648\u0627\u0644\u0645\u0633\u062C\u062F",
@@ -43315,11 +43336,11 @@ var quran_refs_default = { "171": [[2, 285, 286]], "181": [[2, 284, 286]], "207"
 
 // src/ui.js
 var calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-function pop(el2, cls = "pop") {
-  if (!el2) return;
-  el2.classList.remove(cls);
-  void el2.offsetWidth;
-  el2.classList.add(cls);
+function pop(el3, cls = "pop") {
+  if (!el3) return;
+  el3.classList.remove(cls);
+  void el3.offsetWidth;
+  el3.classList.add(cls);
 }
 function celebrate(count = 26) {
   if (calm() || !document.body) return;
@@ -44425,7 +44446,8 @@ var todayKey = () => {
   const d = /* @__PURE__ */ new Date();
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 };
-function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurahs, surahName: surahName2, practice }) {
+function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurahs, surahName: surahName2, practice, refreshPicker = () => {
+} }) {
   let G = null, JUZ = null;
   let list = [];
   let studyList = [], studyPos = 0;
@@ -44477,6 +44499,7 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
     getSurahs().forEach((_, i) => add2(gs, "s" + (i + 1), `${i + 1}. ${surahName2(i + 1)}`));
     sel.append(gj, gs);
     sel.value = cur;
+    refreshPicker();
   }
   function renderHome() {
     for (const v of ["simStudyView", "simQuizView", "simDoneView"]) $4(v).classList.add("hidden");
@@ -44835,7 +44858,186 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
   };
 }
 
+// src/juz.json
+var juz_default = [[1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41], [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 56], [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1]];
+
+// src/picker.js
+var norm4 = (s) => s.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "").replace(/[إأآٱ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").toLowerCase();
+var el2 = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+function initPicker({ $: $4, t: t2, getSurahs, getQuran, getLang: getLang2 }) {
+  const attached = [];
+  const surahEn = (s) => getSurahs()[s - 1].en;
+  const surahAr = (s) => getSurahs()[s - 1].n;
+  const juzWords = (j) => {
+    const [s, a] = juz_default[j - 1];
+    const q = getQuran();
+    return q ? q[s - 1][a - 1].split(" ").slice(0, 3).join(" ") : "";
+  };
+  const badge = (n, cls = "") => {
+    const b = el2("span", "pkBadge " + cls);
+    b.append(el2("span", "", String(n)));
+    return b;
+  };
+  function place(s) {
+    const m = getSurahs()[s - 1].m;
+    const p = el2("span", "pkPlace " + (m ? "mk" : "md"), t2(m ? "makki" : "madani"));
+    return p;
+  }
+  function surahFace(s, withMeta = true) {
+    const f = el2("span", "pkFace");
+    const names = el2("span", "pkNames");
+    const ar2 = el2("span", "pkAr", surahAr(s));
+    ar2.lang = "ar";
+    ar2.dir = "rtl";
+    names.append(ar2, el2("span", "pkEn", getLang2() === "ar" ? "" : surahEn(s)));
+    f.append(badge(s), names);
+    if (withMeta) {
+      const meta = el2("span", "pkMeta");
+      meta.append(place(s), el2("span", "pkCount", t2("ayahsN", getSurahs()[s - 1].c)));
+      f.append(meta);
+    }
+    return f;
+  }
+  function juzFace(j) {
+    const f = el2("span", "pkFace");
+    const names = el2("span", "pkNames");
+    const ar2 = el2("span", "pkAr", juzWords(j));
+    ar2.lang = "ar";
+    ar2.dir = "rtl";
+    const [s, a] = juz_default[j - 1];
+    names.append(el2("span", "pkTitle", t2("simJuz", j)), ar2);
+    const meta = el2("span", "pkMeta");
+    meta.append(el2("span", "pkCount", `${getLang2() === "ar" ? surahAr(s) : surahEn(s)} ${a}`));
+    f.append(badge(j, "juz"), names, meta);
+    return f;
+  }
+  function allFace() {
+    const f = el2("span", "pkFace");
+    const b = el2("span", "pkBadge all");
+    b.append(el2("span", "pkBook"));
+    const names = el2("span", "pkNames");
+    names.append(el2("span", "pkTitle", t2("simAll")), el2("span", "pkEn", t2("allQuranSub")));
+    f.append(b, names);
+    return f;
+  }
+  const faceFor = (v) => v === "all" ? allFace() : v[0] === "j" ? juzFace(+v.slice(1)) : surahFace(+(v[0] === "s" ? v.slice(1) : v));
+  const sheet = el2("div", "pkSheet hidden");
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-modal", "true");
+  const back = el2("div", "pkBackdrop");
+  const panel = el2("div", "pkPanel");
+  const head = el2("div", "pkHead");
+  const title = el2("h2", "pkTitleH");
+  const close = el2("button", "pkClose", "\u2715");
+  close.setAttribute("aria-label", "Close");
+  head.append(title, close);
+  const search = el2("input", "pkSearch");
+  search.type = "search";
+  const tabs = el2("div", "pkTabs");
+  const body = el2("div", "pkBody");
+  panel.append(head, search, tabs, body);
+  sheet.append(back, panel);
+  document.body.append(sheet);
+  let cur = null, mode = "surahs";
+  const shut = () => {
+    sheet.classList.add("hidden");
+    document.body.classList.remove("pkOpen");
+    cur = null;
+  };
+  back.addEventListener("click", shut);
+  close.addEventListener("click", shut);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && cur) shut();
+  });
+  function choose(v) {
+    const s = cur.select;
+    shut();
+    if (s.value !== v) {
+      s.value = v;
+      s.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    refresh();
+  }
+  function row(v, face, on) {
+    const b = el2("button", "pkRow" + (on ? " on" : ""));
+    b.append(face);
+    b.addEventListener("click", () => choose(v));
+    return b;
+  }
+  function renderBody() {
+    const q = norm4(search.value.trim()), out = [], v = cur.select.value;
+    const surahMatch = (s) => !q || String(s) === q || norm4(surahEn(s)).includes(q) || norm4(surahAr(s)).includes(q);
+    if (cur.kind === "scope" && mode === "juz") {
+      const grid = el2("div", "pkGrid");
+      for (let j = 1; j <= 30; j++) if (!q || String(j) === q || norm4(juzWords(j)).includes(q)) grid.append(row("j" + j, juzFace(j), v === "j" + j));
+      out.push(grid);
+    } else {
+      if (cur.kind === "scope" && !q) out.push(row("all", allFace(), v === "all"));
+      for (let s = 1; s <= 114; s++) if (surahMatch(s)) out.push(row(cur.kind === "scope" ? "s" + s : String(s), surahFace(s), v === (cur.kind === "scope" ? "s" + s : String(s))));
+    }
+    if (!out.length) out.push(el2("p", "azEmpty", t2("azNoMatch")));
+    body.replaceChildren(...out);
+  }
+  function renderTabs() {
+    tabs.replaceChildren();
+    tabs.classList.toggle("hidden", cur.kind !== "scope");
+    if (cur.kind !== "scope") return;
+    for (const [m, label2] of [["surahs", t2("simSurahs")], ["juz", t2("simJuzs")]]) {
+      const b = el2("button", m === mode ? "on" : "", label2);
+      b.addEventListener("click", () => {
+        mode = m;
+        renderTabs();
+        renderBody();
+      });
+      tabs.append(b);
+    }
+  }
+  function open(a) {
+    cur = a;
+    search.value = "";
+    search.placeholder = t2(a.kind === "scope" ? "pickSearchJuz" : "pickSearch");
+    mode = a.kind === "scope" && a.select.value[0] === "j" ? "juz" : "surahs";
+    title.textContent = t2(a.kind === "scope" ? "simScope" : "pickSurah2");
+    renderTabs();
+    renderBody();
+    sheet.classList.remove("hidden");
+    document.body.classList.add("pkOpen");
+    body.querySelector(".pkRow.on")?.scrollIntoView?.({ block: "center" });
+  }
+  search.addEventListener("input", renderBody);
+  function attach(select, kind) {
+    const btn = el2("button", "pkBtn");
+    btn.type = "button";
+    select.classList.add("pkHidden");
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    select.after(btn);
+    const a = { select, kind, btn };
+    btn.addEventListener("click", () => open(a));
+    select.addEventListener("change", () => refresh());
+    attached.push(a);
+    refresh();
+    return a;
+  }
+  function refresh() {
+    if (!getSurahs()) return;
+    for (const a of attached) {
+      const v = a.select.value;
+      if (!v) continue;
+      const chev = el2("span", "pkChev");
+      a.btn.replaceChildren(faceFor(v), chev);
+    }
+  }
+  return { attach, refresh, isOpen: () => !!cur };
+}
+
 // src/app.js
+var picker = null;
 var $ = (id) => document.getElementById(id);
 var RECITERS = [
   ["Alafasy_128kbps", "Mishary Alafasy", "\u0645\u0634\u0627\u0631\u064A \u0627\u0644\u0639\u0641\u0627\u0633\u064A"],
@@ -44884,15 +45086,16 @@ function applyLang(l) {
   document.documentElement.lang = getLang();
   document.documentElement.dir = getLang() === "ar" ? "rtl" : "ltr";
   $("lang").value = getLang();
-  document.querySelectorAll("[data-i18n]").forEach((el2) => {
-    el2.textContent = t(el2.dataset.i18n);
+  document.querySelectorAll("[data-i18n]").forEach((el3) => {
+    el3.textContent = t(el3.dataset.i18n);
   });
-  document.querySelectorAll("[data-i18n-ph]").forEach((el2) => {
-    el2.placeholder = t(el2.dataset.i18nPh);
+  document.querySelectorAll("[data-i18n-ph]").forEach((el3) => {
+    el3.placeholder = t(el3.dataset.i18nPh);
   });
   renderStreak();
   if (SURAHS) fillLists();
   simRefresh();
+  picker?.refresh();
 }
 var simRefresh = () => {
 };
@@ -44971,6 +45174,7 @@ function fillSetup() {
     syncRange(last.ayah, SURAHS[last.surah - 1].c);
   }
   if (store.get("loadedOnce", false)) $("firstTimeNote").classList.add("hidden");
+  picker?.refresh();
 }
 function syncRange(from, to2) {
   const c = SURAHS[$("surah").value - 1].c;
@@ -45161,8 +45365,8 @@ function onEvent(tr, e) {
     if (!w || w.surah !== S.surah || w.ayah !== tr.a) return;
     if (w.word > tr.reached) {
       for (let k2 = tr.reached + 1; k2 <= w.word; k2++) {
-        const el2 = wordEl(k2);
-        if (el2) el2.classList.remove("hide");
+        const el3 = wordEl(k2);
+        if (el3) el3.classList.remove("hide");
       }
       tr.reached = w.word;
       document.querySelectorAll("#ayahText .w.cur").forEach((x) => x.classList.remove("cur"));
@@ -45272,16 +45476,16 @@ function showResult(tr, list, maybes = [], tf2 = []) {
   const ws = words(S.surah, tr.a);
   let bad = 0, notes = 0;
   for (let k2 = 1; k2 <= tr.n; k2++) {
-    const el2 = wordEl(k2);
-    if (!el2) continue;
-    el2.classList.remove("hide", "cur");
+    const el3 = wordEl(k2);
+    if (!el3) continue;
+    el3.classList.remove("hide", "cur");
     const arr = per.get(k2);
-    if (!arr) el2.classList.add(maybe.has(k2) ? "maybe" : "ok");
+    if (!arr) el3.classList.add(maybe.has(k2) ? "maybe" : "ok");
     else if (arr.some((x) => x.kind === "bad")) {
-      el2.classList.add("bad");
+      el3.classList.add("bad");
       bad++;
     } else {
-      el2.classList.add("note");
+      el3.classList.add("note");
       notes++;
     }
   }
@@ -45490,6 +45694,8 @@ async function finish2(early) {
     $("resumeNote").textContent = t("textFail");
     return;
   }
+  picker = initPicker({ $, t, getSurahs: () => SURAHS, getQuran: () => QURAN, getLang });
+  picker.attach($("surah"), "surah");
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));
   const adhkar = initAdhkar({ $, t, store, show });
@@ -45501,6 +45707,7 @@ async function finish2(early) {
     getQuran: () => QURAN,
     getSurahs: () => SURAHS,
     surahName,
+    refreshPicker: () => picker?.refresh(),
     // "Recite it": practise the ayah with the one before and after it, taking turns as usual
     practice(s, from, to2) {
       fillSetup();
@@ -45510,6 +45717,7 @@ async function finish2(early) {
     }
   });
   simRefresh = () => similar.refresh();
+  picker.attach($("simScope"), "scope");
   $("tabAdhkar").addEventListener("click", async () => {
     if (S) await finish2(true);
     similar.close();

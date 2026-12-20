@@ -9,7 +9,7 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
-export function initSimilar({ $, t, store, show, getQuran, getSurahs, surahName, practice }) {
+export function initSimilar({ $, t, store, show, getQuran, getSurahs, surahName, practice, refreshPicker = () => {} }) {
   let G = null, JUZ = null;          // all groups, juz starts
   let list = [];                     // groups in the chosen scope (indexes into G)
   let studyList = [], studyPos = 0;
@@ -42,6 +42,7 @@ export function initSimilar({ $, t, store, show, getQuran, getSurahs, surahName,
     const gs = document.createElement("optgroup"); gs.label = t("simSurahs");
     getSurahs().forEach((_, i) => add(gs, "s" + (i + 1), `${i + 1}. ${surahName(i + 1)}`));
     sel.append(gj, gs); sel.value = cur;
+    refreshPicker();
   }
   function renderHome() {
     for (const v of ["simStudyView", "simQuizView", "simDoneView"]) $(v).classList.add("hidden");

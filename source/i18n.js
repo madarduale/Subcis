@@ -3,6 +3,7 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    makki: "Makkah", madani: "Madinah", ayahsN: (n) => `${n} ayahs`, pickSearch: "Search by name or number", pickSearchJuz: "Search a surah, juz or number", pickSurah2: "Choose a surah", allQuranSub: "All 114 surahs",
     azG_all: "All", azG_daily: "Morning, evening and sleep", azG_prayer: "Prayer and mosque", azG_praise: "Praise and forgiveness", azG_protect: "Protection and ruqyah",
     azG_life: "Home, food and daily life", azG_travel: "Travel", azG_hard: "Worry, illness and loss", azG_weather: "Rain and weather", azG_hajj: "Hajj and Umrah", azG_other: "Other",
     azNoMatch: "Nothing matches that search.", azListDone: (d, n) => `${d} of ${n} done today`, azStart: "Start", azContinue: "Continue", azStartAgain: "Start again",
@@ -120,6 +121,7 @@ const T = {
   },
 
   so: {
+    makki: "Makka", madani: "Madiina", ayahsN: (n) => `${n} aayadood`, pickSearch: "Ku raadi magac ama lambar", pickSearchJuz: "Raadi suurad, juz ama lambar", pickSurah2: "Dooro suurad", allQuranSub: "Dhammaan 114 suuradood",
     azG_all: "Dhammaan", azG_daily: "Subax, galab iyo hurdo", azG_prayer: "Salaadda iyo masjidka", azG_praise: "Ammaan iyo dembi dhaaf", azG_protect: "Ilaalin iyo ruqyo",
     azG_life: "Guriga, cuntada iyo nolosha", azG_travel: "Safarka", azG_hard: "Walwal, xanuun iyo geeri", azG_weather: "Roobka iyo cimilada", azG_hajj: "Xajka iyo Cumrada", azG_other: "Kale",
     azNoMatch: "Waxba kuma habboona raadintaas.", azListDone: (d, n) => `${d} ka mid ah ${n} ayaa maanta dhammaaday`, azStart: "Bilow", azContinue: "Sii wad", azStartAgain: "Dib u bilow",
@@ -237,6 +239,7 @@ const T = {
   },
 
   ar: {
+    makki: "مكية", madani: "مدنية", ayahsN: (n) => `${n} آية`, pickSearch: "ابحث بالاسم أو الرقم", pickSearchJuz: "ابحث عن سورة أو جزء أو رقم", pickSurah2: "اختر السورة", allQuranSub: "السور الـ114 كلها",
     azG_all: "الكل", azG_daily: "الصباح والمساء والنوم", azG_prayer: "الصلاة والمسجد", azG_praise: "الذكر والاستغفار", azG_protect: "التحصين والرقية",
     azG_life: "البيت والطعام والحياة اليومية", azG_travel: "السفر", azG_hard: "الهم والمرض والمصيبة", azG_weather: "المطر والطقس", azG_hajj: "الحج والعمرة", azG_other: "أخرى",
     azNoMatch: "لا شيء يطابق هذا البحث.", azListDone: (d, n) => `أتممت اليوم ${d} من ${n}`, azStart: "ابدأ", azContinue: "تابع", azStartAgain: "ابدأ من جديد",
