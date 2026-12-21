@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function memberPath(h) { return /databases/$(database)/documents/halaqas/$(h)/members/$(request.auth.uid); }
+    function isMember(h) { return signedIn() && exists(memberPath(h)); }
+    function isLeader(h) { return isMember(h) && get(memberPath(h)).data.role == "leader"; }
+    function shortText(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
+
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && me() == uid && shortText(request.resource.data.name, 40);
+    }
+
+    match /halaqas/{h} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == me() && shortText(request.resource.data.name, 60);
+      allow update: if isLeader(h) && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if signedIn() && resource.data.ownerUid == me();
+
+      match /members/{uid} {
+        allow read: if isMember(h);
+        allow create: if signedIn() && me() == uid
+          && (request.resource.data.role == "student"
+              || get(/databases/$(database)/documents/halaqas/$(h)).data.ownerUid == me());
+        allow update: if isLeader(h)
+          || (signedIn() && me() == uid
+              && request.resource.data.role == resource.data.role
+              && request.resource.data.get("task", null) == resource.data.get("task", null));
+        allow delete: if isLeader(h) || (signedIn() && me() == uid);
+      }
+
+      match /feed/{f} {
+        allow read: if isMember(h);
+        allow create: if isMember(h) && request.resource.data.uid == me();
+        allow delete: if isLeader(h) || (signedIn() && resource.data.uid == me());
+      }
+
+      match /games/{g} {
+        allow read: if isMember(h);
+        allow create: if isMember(h) && request.resource.data.hostUid == me();
+        allow update, delete: if isMember(h) && (resource.data.hostUid == me() || isLeader(h));
+        match /answers/{a} {
+          allow read: if isMember(h);
+          allow create: if isMember(h) && request.resource.data.uid == me()
+            && a == me() + "_" + string(request.resource.data.qi);
+        }
+      }
+    }
+  }
+}

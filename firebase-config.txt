@@ -1,0 +1,3 @@
+Subcis halaqa settings.
+Paste the firebaseConfig that Firebase shows you below this line (from "const firebaseConfig = {" to "};").
+
