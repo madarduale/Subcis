@@ -48050,15 +48050,24 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         store2.set("hqMine", []);
       } })
     ].filter(Boolean));
-    const mine = await api.myHalaqas().catch(() => []);
-    store2.set("hqMine", mine.map((x) => x.id));
-    list.replaceChildren(...mine.length ? mine.map((x) => h(
-      "button",
-      { class: "hqCard", onclick: () => openRoom(x.id) },
-      h("span", { class: "hqCardIc ic ic-mosque" }),
-      h("span", { class: "hqCardTx" }, h("b", { text: x.name }), h("small", { text: x.ownerUid === user.uid ? t2("hqYouLead") : t2("hqLedBy", x.ownerName || "") })),
-      h("span", { class: "hqCode", text: x.code })
-    )) : [h("p", { class: "hint", text: t2("hqNone") })]);
+    const draw = (mine) => {
+      store2.set("hqMine", mine.map((x) => x.id));
+      list.replaceChildren(...mine.length ? mine.map((x) => h(
+        "button",
+        { class: "hqCard", onclick: () => openRoom(x.id) },
+        h("span", { class: "hqCardIc ic ic-mosque" }),
+        h("span", { class: "hqCardTx" }, h("b", { text: x.name }), h("small", { text: x.ownerUid === user.uid ? t2("hqYouLead") : t2("hqLedBy", x.ownerName || "") })),
+        h("span", { class: "hqCode", text: x.code })
+      )) : [h("p", { class: "hint", text: t2("hqNone") })]);
+    };
+    stopHome();
+    if (api.watchMyHalaqas) homeUnsub = api.watchMyHalaqas(draw);
+    else draw(await api.myHalaqas().catch(() => []));
+  }
+  let homeUnsub = null;
+  function stopHome() {
+    homeUnsub?.();
+    homeUnsub = null;
   }
   function renderSignIn(box, editing = false) {
     box.replaceChildren();
@@ -48189,6 +48198,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
     }
   }
   function leaveRoom() {
+    stopHome();
     if (room) {
       room.unsubs.forEach((u) => u?.());
       room.voice?.destroy();
@@ -48959,6 +48969,17 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
       liveTimer = setInterval(tick, 250);
     }
   }
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      hiddenAt = Date.now();
+      return;
+    }
+    if (api && hiddenAt && Date.now() - hiddenAt > 3e3 && !$4("halaqa").classList.contains("hidden")) api.reconnect?.();
+  });
+  window.addEventListener?.("online", () => {
+    if (api) api.reconnect?.();
+  });
   $4("hqSheetBg").addEventListener("click", closeSheet);
   $4("hqSheetClose").addEventListener("click", closeSheet);
   return {

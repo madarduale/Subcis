@@ -25,6 +25,8 @@ export function makeWorld() {
       async leave(id) { delete H(id).members[uid]; db.profiles[uid].halaqas = (db.profiles[uid].halaqas || []).filter((x) => x !== id); emit(); },
       async deleteHalaqa(id) { if (H(id).ownerUid !== uid) deny(); delete db.halaqas[id]; emit(); },
       async myHalaqas() { return (db.profiles[uid]?.halaqas || []).filter((id) => H(id)).map((id) => ({ id, name: H(id).name, code: H(id).code, ownerUid: H(id).ownerUid, ownerName: H(id).ownerName })); },
+      async reconnect() { this._reconnects = (this._reconnects || 0) + 1; },
+      watchMyHalaqas(cb) { return watch(() => (db.profiles[uid]?.halaqas || []).filter((id) => H(id)).map((id) => ({ id, name: H(id).name, code: H(id).code, ownerUid: H(id).ownerUid, ownerName: H(id).ownerName })), cb); },
       watchHalaqa(id, cb) { return watch(() => (H(id) ? { id, name: H(id).name, desc: H(id).desc, code: H(id).code, ownerUid: H(id).ownerUid } : null), cb); },
       async renameHalaqa(id, name, desc) { if (!lead(id)) deny(); Object.assign(H(id), { name, desc }); emit(); },
       watchMembers(id, cb) { return watch(() => (H(id) && mem(id) ? clone(Object.values(H(id).members)) : []), cb); },

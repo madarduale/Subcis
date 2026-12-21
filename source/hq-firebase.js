@@ -3,19 +3,22 @@
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, signInWithRedirect, linkWithPopup, linkWithRedirect, signInWithCredential, getRedirectResult, GoogleAuthProvider, signOut as fbSignOut } from "firebase/auth";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit,
+  getFirestore, initializeFirestore, enableNetwork, disableNetwork, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit,
   onSnapshot, getDocs, arrayUnion, arrayRemove, serverTimestamp,
 } from "firebase/firestore";
 
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
 const snapList = (qs) => qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+const safeCb = (cb) => (...a) => { try { cb(...a); } catch (e) { console.warn("subcis view", e); } };
 
 export async function connect(config, opts = {}) {
   // The app's name must stay the same between visits: Firebase keeps the sign-in under it.
   const name = opts.name || "subcis";
   const app = getApps().find((a) => a.name === name) || initializeApp(config, name);
-  const auth = getAuth(app), db = getFirestore(app);
+  const auth = getAuth(app);
+  // Long polling: live updates keep arriving on networks and browsers that hold back streamed data.
+  let db; try { db = initializeFirestore(app, opts.emulator && !opts.longPolling ? {} : { experimentalForceLongPolling: true }); } catch { db = getFirestore(app); }
   if (opts.emulator) {
     const { connectAuthEmulator } = await import("firebase/auth"); const { connectFirestoreEmulator } = await import("firebase/firestore");
     connectAuthEmulator(auth, opts.emulator.auth, { disableWarnings: true }); connectFirestoreEmulator(db, ...opts.emulator.firestore);
@@ -87,32 +90,47 @@ export async function connect(config, opts = {}) {
       }
       return out;
     },
-    watchHalaqa(id, cb) { return onSnapshot(H(id), (s) => cb(s.exists() ? { id, ...s.data() } : null), () => cb(null)); },
+    // Ask Firebase to reconnect: after the phone sleeps or the network comes back, so live updates resume.
+    async reconnect() { try { await disableNetwork(db); } catch {} try { await enableNetwork(db); } catch {} },
+    // My halaqas, kept up to date (joining on another phone, a halaqa renamed or deleted).
+    watchMyHalaqas(cb) {
+      let halUnsubs = new Map(), ids = [], data = {};
+      const out = safeCb(cb);
+      const push = () => out(ids.filter((id) => data[id]).map((id) => ({ id, ...data[id] })));
+      const pu = onSnapshot(profileRef(), (p) => {
+        ids = (p.exists() && p.data().halaqas) || [];
+        for (const [id, u] of halUnsubs) if (!ids.includes(id)) { u(); halUnsubs.delete(id); delete data[id]; }
+        for (const id of ids) if (!halUnsubs.has(id)) halUnsubs.set(id, onSnapshot(H(id), (x) => { data[id] = x.exists() ? x.data() : null; push(); }, () => { data[id] = null; push(); }));
+        push();
+      }, () => out([]));
+      return () => { pu(); for (const u of halUnsubs.values()) u(); halUnsubs.clear(); };
+    },
+    watchHalaqa(id, cb) { return onSnapshot(H(id), (s) => safeCb(cb)(s.exists() ? { id, ...s.data() } : null), () => safeCb(cb)(null)); },
     async renameHalaqa(id, name, desc) { await updateDoc(H(id), { name, desc }); },
-    watchMembers(id, cb) { return onSnapshot(collection(db, "halaqas", id, "members"), (qs) => cb(snapList(qs)), () => cb([])); },
+    watchMembers(id, cb) { return onSnapshot(collection(db, "halaqas", id, "members"), (qs) => safeCb(cb)(snapList(qs)), () => safeCb(cb)([])); },
     async updateMe(id, patch) { await updateDoc(M(id, auth.currentUser.uid), patch); },
     async updateMember(id, uid, patch) { await updateDoc(M(id, uid), patch); },
     async removeMember(id, uid) { await deleteDoc(M(id, uid)); },
     async post(id, item) { await addDoc(collection(db, "halaqas", id, "feed"), { ...item, uid: auth.currentUser.uid, at: Date.now() }); },
-    watchFeed(id, cb) { return onSnapshot(query(collection(db, "halaqas", id, "feed"), orderBy("at", "desc"), limit(40)), (qs) => cb(snapList(qs)), () => cb([])); },
+    watchFeed(id, cb) { return onSnapshot(query(collection(db, "halaqas", id, "feed"), orderBy("at", "desc"), limit(40)), (qs) => safeCb(cb)(snapList(qs)), () => safeCb(cb)([])); },
     async deletePost(id, fid) { await deleteDoc(doc(db, "halaqas", id, "feed", fid)); },
 
     async createGame(id, game) { const r = await addDoc(collection(db, "halaqas", id, "games"), { ...game, hostUid: auth.currentUser.uid, createdAt: Date.now() }); return r.id; },
-    watchGames(id, cb) { return onSnapshot(query(collection(db, "halaqas", id, "games"), orderBy("createdAt", "desc"), limit(5)), (qs) => cb(snapList(qs)), () => cb([])); },
-    watchGame(id, gid, cb) { return onSnapshot(doc(db, "halaqas", id, "games", gid), (s) => cb(s.exists() ? { id: gid, ...s.data() } : null), () => cb(null)); },
+    watchGames(id, cb) { return onSnapshot(query(collection(db, "halaqas", id, "games"), orderBy("createdAt", "desc"), limit(5)), (qs) => safeCb(cb)(snapList(qs)), () => safeCb(cb)([])); },
+    watchGame(id, gid, cb) { return onSnapshot(doc(db, "halaqas", id, "games", gid), (s) => safeCb(cb)(s.exists() ? { id: gid, ...s.data() } : null), () => safeCb(cb)(null)); },
     async updateGame(id, gid, patch) { await updateDoc(doc(db, "halaqas", id, "games", gid), patch); },
     async deleteGame(id, gid) { await deleteDoc(doc(db, "halaqas", id, "games", gid)); },
     async answer(id, gid, qi, data) { await setDoc(doc(db, "halaqas", id, "games", gid, "answers", `${auth.currentUser.uid}_${qi}`), { ...data, qi, uid: auth.currentUser.uid, at: Date.now() }); },
     // voice room: halaqas/{id}/voice/room, with peers (who is in) and signals (connection messages)
-    watchVoice(id, cb) { return onSnapshot(doc(db, "halaqas", id, "voice", "room"), (x) => cb(x.exists() ? x.data() : null), () => cb(null)); },
+    watchVoice(id, cb) { return onSnapshot(doc(db, "halaqas", id, "voice", "room"), (x) => safeCb(cb)(x.exists() ? x.data() : null), () => safeCb(cb)(null)); },
     async setVoice(id, data) { await setDoc(doc(db, "halaqas", id, "voice", "room"), data, { mergeFields: Object.keys(data) }); },
-    watchPeers(id, cb) { return onSnapshot(collection(db, "halaqas", id, "voice", "room", "peers"), (qs) => cb(qs.docs.map((d) => ({ ...d.data(), uid: d.id }))), () => cb([])); },
+    watchPeers(id, cb) { return onSnapshot(collection(db, "halaqas", id, "voice", "room", "peers"), (qs) => safeCb(cb)(qs.docs.map((d) => ({ ...d.data(), uid: d.id }))), () => safeCb(cb)([])); },
     async setPeer(id, data) { await setDoc(doc(db, "halaqas", id, "voice", "room", "peers", auth.currentUser.uid), { ...data, uid: auth.currentUser.uid }, { merge: true }); },
     async removePeer(id, uid) { await deleteDoc(doc(db, "halaqas", id, "voice", "room", "peers", uid)); },
     async sendSignal(id, to, data) { await addDoc(collection(db, "halaqas", id, "voice", "room", "signals"), { ...data, from: auth.currentUser.uid, to, at: Date.now() }); },
-    watchSignals(id, cb) { return onSnapshot(query(collection(db, "halaqas", id, "voice", "room", "signals"), where("to", "==", auth.currentUser.uid)), (qs) => cb(snapList(qs)), () => cb([])); },
+    watchSignals(id, cb) { return onSnapshot(query(collection(db, "halaqas", id, "voice", "room", "signals"), where("to", "==", auth.currentUser.uid)), (qs) => safeCb(cb)(snapList(qs)), () => safeCb(cb)([])); },
     async deleteSignal(id, sid) { await deleteDoc(doc(db, "halaqas", id, "voice", "room", "signals", sid)); },
-    watchAnswers(id, gid, cb) { return onSnapshot(collection(db, "halaqas", id, "games", gid, "answers"), (qs) => cb(snapList(qs)), () => cb([])); },
+    watchAnswers(id, gid, cb) { return onSnapshot(collection(db, "halaqas", id, "games", gid, "answers"), (qs) => safeCb(cb)(snapList(qs)), () => safeCb(cb)([])); },
   };
   return api;
 }

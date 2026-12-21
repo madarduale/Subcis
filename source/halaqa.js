@@ -103,12 +103,18 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
         if (api.anon && !window.confirm(t("hqSignOutAnonQ"))) return;
         await api.signOut(); store.set("hqMine", []);
       } })].filter(Boolean)); // never add a missing button as the word "null"
-    const mine = await api.myHalaqas().catch(() => []);
-    store.set("hqMine", mine.map((x) => x.id));
-    list.replaceChildren(...(mine.length ? mine.map((x) => h("button", { class: "hqCard", onclick: () => openRoom(x.id) },
-      h("span", { class: "hqCardIc ic ic-mosque" }), h("span", { class: "hqCardTx" }, h("b", { text: x.name }), h("small", { text: x.ownerUid === user.uid ? t("hqYouLead") : t("hqLedBy", x.ownerName || "") })),
-      h("span", { class: "hqCode", text: x.code }))) : [h("p", { class: "hint", text: t("hqNone") })]));
+    const draw = (mine) => {
+      store.set("hqMine", mine.map((x) => x.id));
+      list.replaceChildren(...(mine.length ? mine.map((x) => h("button", { class: "hqCard", onclick: () => openRoom(x.id) },
+        h("span", { class: "hqCardIc ic ic-mosque" }), h("span", { class: "hqCardTx" }, h("b", { text: x.name }), h("small", { text: x.ownerUid === user.uid ? t("hqYouLead") : t("hqLedBy", x.ownerName || "") })),
+        h("span", { class: "hqCode", text: x.code }))) : [h("p", { class: "hint", text: t("hqNone") })]));
+    };
+    stopHome();
+    if (api.watchMyHalaqas) homeUnsub = api.watchMyHalaqas(draw); // stays up to date by itself
+    else draw(await api.myHalaqas().catch(() => []));
   }
+  let homeUnsub = null;
+  function stopHome() { homeUnsub?.(); homeUnsub = null; }
   function renderSignIn(box, editing = false) {
     box.replaceChildren();
     let av = profile?.avatar ?? store.get("hqAvatar", 0);
@@ -174,7 +180,7 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
   }
 
   // ---------- a halaqa ----------
-  function leaveRoom() { if (room) { room.unsubs.forEach((u) => u?.()); room.voice?.destroy(); voiceAwake(false); room = null; } closeSheet(); }
+  function leaveRoom() { stopHome(); if (room) { room.unsubs.forEach((u) => u?.()); room.voice?.destroy(); voiceAwake(false); room = null; } closeSheet(); }
   function openRoom(id, tab = "board") {
     leaveRoom(); stopLive();
     room = { id, h: null, members: [], feed: [], games: [], tab, unsubs: [] };
@@ -554,6 +560,14 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
       tick(); liveTimer = setInterval(tick, 250);
     }
   }
+
+  // ---------- live updates after sleep or a network drop ----------
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+    if (api && hiddenAt && Date.now() - hiddenAt > 3000 && !$("halaqa").classList.contains("hidden")) api.reconnect?.();
+  });
+  window.addEventListener?.("online", () => { if (api) api.reconnect?.(); });
 
   // ---------- wiring ----------
   $("hqSheetBg").addEventListener("click", closeSheet); $("hqSheetClose").addEventListener("click", closeSheet);
