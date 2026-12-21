@@ -157,10 +157,10 @@ var rf = N(() => {
       e?.tensorLayout !== void 0 && e.tensorLayout === "NHWC" ? (o = r.dims[2], i = r.dims[3]) : (o = r.dims[3], i = r.dims[2]);
       let a = e?.format !== void 0 ? e.format : "RGB", s = e?.norm, u, l;
       s === void 0 || s.mean === void 0 ? u = [255, 255, 255, 255] : typeof s.mean == "number" ? u = [s.mean, s.mean, s.mean, s.mean] : (u = [s.mean[0], s.mean[1], s.mean[2], 0], s.mean[3] !== void 0 && (u[3] = s.mean[3])), s === void 0 || s.bias === void 0 ? l = [0, 0, 0, 0] : typeof s.bias == "number" ? l = [s.bias, s.bias, s.bias, s.bias] : (l = [s.bias[0], s.bias[1], s.bias[2], 0], s.bias[3] !== void 0 && (l[3] = s.bias[3]));
-      let c = i * o, p = 0, h = c, m = c * 2, g = -1;
-      a === "RGBA" ? (p = 0, h = c, m = c * 2, g = c * 3) : a === "RGB" ? (p = 0, h = c, m = c * 2) : a === "RBG" && (p = 0, m = c, h = c * 2);
+      let c = i * o, p = 0, h2 = c, m = c * 2, g = -1;
+      a === "RGBA" ? (p = 0, h2 = c, m = c * 2, g = c * 3) : a === "RGB" ? (p = 0, h2 = c, m = c * 2) : a === "RBG" && (p = 0, m = c, h2 = c * 2);
       for (let _ = 0; _ < i; _++) for (let I = 0; I < o; I++) {
-        let w = (r.data[p++] - l[0]) * u[0], x = (r.data[h++] - l[1]) * u[1], $4 = (r.data[m++] - l[2]) * u[2], O = g === -1 ? 255 : (r.data[g++] - l[3]) * u[3];
+        let w = (r.data[p++] - l[0]) * u[0], x = (r.data[h2++] - l[1]) * u[1], $4 = (r.data[m++] - l[2]) * u[2], O = g === -1 ? 255 : (r.data[g++] - l[3]) * u[3];
         t2.fillStyle = "rgba(" + w + "," + x + "," + $4 + "," + O + ")", t2.fillRect(I, _, 1, 1);
       }
       if ("toDataURL" in n) return n.toDataURL();
@@ -175,9 +175,9 @@ var rf = N(() => {
       u === void 0 || u.mean === void 0 ? l = [255, 255, 255, 255] : typeof u.mean == "number" ? l = [u.mean, u.mean, u.mean, u.mean] : (l = [u.mean[0], u.mean[1], u.mean[2], 255], u.mean[3] !== void 0 && (l[3] = u.mean[3])), u === void 0 || u.bias === void 0 ? c = [0, 0, 0, 0] : typeof u.bias == "number" ? c = [u.bias, u.bias, u.bias, u.bias] : (c = [u.bias[0], u.bias[1], u.bias[2], 0], u.bias[3] !== void 0 && (c[3] = u.bias[3]));
       let p = i * o;
       if (e !== void 0 && (e.format !== void 0 && a === 4 && e.format !== "RGBA" || a === 3 && e.format !== "RGB" && e.format !== "BGR")) throw new Error("Tensor format doesn't match input tensor dims");
-      let h = 4, m = 0, g = 1, _ = 2, I = 3, w = 0, x = p, $4 = p * 2, O = -1;
+      let h2 = 4, m = 0, g = 1, _ = 2, I = 3, w = 0, x = p, $4 = p * 2, O = -1;
       s === "RGBA" ? (w = 0, x = p, $4 = p * 2, O = p * 3) : s === "RGB" ? (w = 0, x = p, $4 = p * 2) : s === "RBG" && (w = 0, $4 = p, x = p * 2), t2 = n.createImageData(o, i);
-      for (let P = 0; P < i * o; m += h, g += h, _ += h, I += h, P++) t2.data[m] = (r.data[w++] - c[0]) * l[0], t2.data[g] = (r.data[x++] - c[1]) * l[1], t2.data[_] = (r.data[$4++] - c[2]) * l[2], t2.data[I] = O === -1 ? 255 : (r.data[O++] - c[3]) * l[3];
+      for (let P = 0; P < i * o; m += h2, g += h2, _ += h2, I += h2, P++) t2.data[m] = (r.data[w++] - c[0]) * l[0], t2.data[g] = (r.data[x++] - c[1]) * l[1], t2.data[_] = (r.data[$4++] - c[2]) * l[2], t2.data[I] = O === -1 ? 255 : (r.data[O++] - c[3]) * l[3];
     } else throw new Error("Can not access image data");
     return t2;
   };
@@ -197,9 +197,9 @@ var cf = N(() => {
     if (e.tensorLayout === "NHWC") throw new Error("NHWC Tensor layout is not supported yet");
     let { height: n, width: t2 } = e, o = e.norm ?? { mean: 255, bias: 0 }, i, a;
     typeof o.mean == "number" ? i = [o.mean, o.mean, o.mean, o.mean] : i = [o.mean[0], o.mean[1], o.mean[2], o.mean[3] ?? 255], typeof o.bias == "number" ? a = [o.bias, o.bias, o.bias, o.bias] : a = [o.bias[0], o.bias[1], o.bias[2], o.bias[3] ?? 0];
-    let s = e.format !== void 0 ? e.format : "RGBA", u = e.tensorFormat !== void 0 && e.tensorFormat !== void 0 ? e.tensorFormat : "RGB", l = n * t2, c = u === "RGBA" ? new Float32Array(l * 4) : new Float32Array(l * 3), p = 4, h = 0, m = 1, g = 2, _ = 3, I = 0, w = l, x = l * 2, $4 = -1;
-    s === "RGB" && (p = 3, h = 0, m = 1, g = 2, _ = -1), u === "RGBA" ? $4 = l * 3 : u === "RBG" ? (I = 0, x = l, w = l * 2) : u === "BGR" && (x = 0, w = l, I = l * 2);
-    for (let P = 0; P < l; P++, h += p, g += p, m += p, _ += p) c[I++] = (r[h] + a[0]) / i[0], c[w++] = (r[m] + a[1]) / i[1], c[x++] = (r[g] + a[2]) / i[2], $4 !== -1 && _ !== -1 && (c[$4++] = (r[_] + a[3]) / i[3]);
+    let s = e.format !== void 0 ? e.format : "RGBA", u = e.tensorFormat !== void 0 && e.tensorFormat !== void 0 ? e.tensorFormat : "RGB", l = n * t2, c = u === "RGBA" ? new Float32Array(l * 4) : new Float32Array(l * 3), p = 4, h2 = 0, m = 1, g = 2, _ = 3, I = 0, w = l, x = l * 2, $4 = -1;
+    s === "RGB" && (p = 3, h2 = 0, m = 1, g = 2, _ = -1), u === "RGBA" ? $4 = l * 3 : u === "RBG" ? (I = 0, x = l, w = l * 2) : u === "BGR" && (x = 0, w = l, I = l * 2);
+    for (let P = 0; P < l; P++, h2 += p, g += p, m += p, _ += p) c[I++] = (r[h2] + a[0]) / i[0], c[w++] = (r[m] + a[1]) / i[1], c[x++] = (r[g] + a[2]) / i[2], $4 !== -1 && _ !== -1 && (c[$4++] = (r[_] + a[3]) / i[3]);
     return u === "RGBA" ? new ft("float32", c, [1, 4, n, t2]) : new ft("float32", c, [1, 3, n, t2]);
   }, of = async (r, e) => {
     let n = typeof HTMLImageElement < "u" && r instanceof HTMLImageElement, t2 = typeof ImageData < "u" && r instanceof ImageData, o = typeof ImageBitmap < "u" && r instanceof ImageBitmap, i = typeof r == "string", a, s = e ?? {}, u = () => {
@@ -212,19 +212,19 @@ var cf = N(() => {
       c.width = r.width, c.height = r.height;
       let p = l(c);
       if (p != null) {
-        let h = r.height, m = r.width;
-        if (e !== void 0 && e.resizedHeight !== void 0 && e.resizedWidth !== void 0 && (h = e.resizedHeight, m = e.resizedWidth), e !== void 0) {
+        let h2 = r.height, m = r.width;
+        if (e !== void 0 && e.resizedHeight !== void 0 && e.resizedWidth !== void 0 && (h2 = e.resizedHeight, m = e.resizedWidth), e !== void 0) {
           if (s = e, e.tensorFormat !== void 0) throw new Error("Image input config format must be RGBA for HTMLImageElement");
-          s.tensorFormat = "RGBA", s.height = h, s.width = m;
-        } else s.tensorFormat = "RGBA", s.height = h, s.width = m;
-        p.drawImage(r, 0, 0), a = p.getImageData(0, 0, m, h).data;
+          s.tensorFormat = "RGBA", s.height = h2, s.width = m;
+        } else s.tensorFormat = "RGBA", s.height = h2, s.width = m;
+        p.drawImage(r, 0, 0), a = p.getImageData(0, 0, m, h2).data;
       } else throw new Error("Can not access image data");
     } else if (t2) {
       let c, p;
       if (e !== void 0 && e.resizedWidth !== void 0 && e.resizedHeight !== void 0 ? (c = e.resizedHeight, p = e.resizedWidth) : (c = r.height, p = r.width), e !== void 0 && (s = e), s.format = "RGBA", s.height = c, s.width = p, e !== void 0) {
-        let h = u();
-        h.width = p, h.height = c;
-        let m = l(h);
+        let h2 = u();
+        h2.width = p, h2.height = c;
+        let m = l(h2);
         if (m != null) m.putImageData(r, 0, 0), a = m.getImageData(0, 0, p, c).data;
         else throw new Error("Can not access image data");
       } else a = r.data;
@@ -234,18 +234,18 @@ var cf = N(() => {
       c.width = r.width, c.height = r.height;
       let p = l(c);
       if (p != null) {
-        let h = r.height, m = r.width;
-        return p.drawImage(r, 0, 0, m, h), a = p.getImageData(0, 0, m, h).data, s.height = h, s.width = m, zs(a, s);
+        let h2 = r.height, m = r.width;
+        return p.drawImage(r, 0, 0, m, h2), a = p.getImageData(0, 0, m, h2).data, s.height = h2, s.width = m, zs(a, s);
       } else throw new Error("Can not access image data");
     } else {
       if (i) return new Promise((c, p) => {
-        let h = u(), m = l(h);
+        let h2 = u(), m = l(h2);
         if (!r || !m) return p();
         let g = new Image();
         g.crossOrigin = "Anonymous", g.src = r, g.onload = () => {
-          h.width = g.width, h.height = g.height, m.drawImage(g, 0, 0, h.width, h.height);
-          let _ = m.getImageData(0, 0, h.width, h.height);
-          s.height = h.height, s.width = h.width, c(zs(_.data, s));
+          h2.width = g.width, h2.height = g.height, m.drawImage(g, 0, 0, h2.width, h2.height);
+          let _ = m.getImageData(0, 0, h2.width, h2.height);
+          s.height = h2.height, s.width = h2.width, c(zs(_.data, s));
         };
       });
       throw new Error("Input data provided is not supported - aborted tensor creation");
@@ -525,8 +525,8 @@ var yf = N(() => {
         } else {
           let l = false, c = Object.getOwnPropertyNames(n);
           for (let p of this.outputNames) if (c.indexOf(p) !== -1) {
-            let h = n[p];
-            (h === null || h instanceof $t) && (l = true, a = false, o[p] = h);
+            let h2 = n[p];
+            (h2 === null || h2 instanceof $t) && (l = true, a = false, o[p] = h2);
           }
           if (l) {
             if (typeof t2 == "object" && t2 !== null) i = t2;
@@ -556,19 +556,19 @@ var yf = N(() => {
         if (i = e, typeof n == "object" && n !== null) a = n;
         else if (typeof n < "u") throw new TypeError("'options' must be an object.");
       } else if (e instanceof ArrayBuffer || typeof SharedArrayBuffer < "u" && e instanceof SharedArrayBuffer) {
-        let c = e, p = 0, h = e.byteLength;
+        let c = e, p = 0, h2 = e.byteLength;
         if (typeof n == "object" && n !== null) a = n;
         else if (typeof n == "number") {
           if (p = n, !Number.isSafeInteger(p)) throw new RangeError("'byteOffset' must be an integer.");
           if (p < 0 || p >= c.byteLength) throw new RangeError(`'byteOffset' is out of range [0, ${c.byteLength}).`);
-          if (h = e.byteLength - p, typeof t2 == "number") {
-            if (h = t2, !Number.isSafeInteger(h)) throw new RangeError("'byteLength' must be an integer.");
-            if (h <= 0 || p + h > c.byteLength) throw new RangeError(`'byteLength' is out of range (0, ${c.byteLength - p}].`);
+          if (h2 = e.byteLength - p, typeof t2 == "number") {
+            if (h2 = t2, !Number.isSafeInteger(h2)) throw new RangeError("'byteLength' must be an integer.");
+            if (h2 <= 0 || p + h2 > c.byteLength) throw new RangeError(`'byteLength' is out of range (0, ${c.byteLength - p}].`);
             if (typeof o == "object" && o !== null) a = o;
             else if (typeof o < "u") throw new TypeError("'options' must be an object.");
           } else if (typeof t2 < "u") throw new TypeError("'byteLength' must be a number.");
         } else if (typeof n < "u") throw new TypeError("'options' must be an object.");
-        i = new Uint8Array(c, p, h);
+        i = new Uint8Array(c, p, h2);
       } else throw new TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
       let [s, u] = await Xp(a), l = await s.createInferenceSessionHandler(i, u);
       return ur("InferenceSession.create"), _t(), new r(l);
@@ -1058,8 +1058,8 @@ var qs = N(() => {
   X.neg = X.negate;
   X.add = function(e) {
     gt(e) || (e = Lt(e));
-    var n = this.high >>> 16, t2 = this.high & 65535, o = this.low >>> 16, i = this.low & 65535, a = e.high >>> 16, s = e.high & 65535, u = e.low >>> 16, l = e.low & 65535, c = 0, p = 0, h = 0, m = 0;
-    return m += i + l, h += m >>> 16, m &= 65535, h += o + u, p += h >>> 16, h &= 65535, p += t2 + s, c += p >>> 16, p &= 65535, c += n + a, c &= 65535, Le(h << 16 | m, c << 16 | p, this.unsigned);
+    var n = this.high >>> 16, t2 = this.high & 65535, o = this.low >>> 16, i = this.low & 65535, a = e.high >>> 16, s = e.high & 65535, u = e.low >>> 16, l = e.low & 65535, c = 0, p = 0, h2 = 0, m = 0;
+    return m += i + l, h2 += m >>> 16, m &= 65535, h2 += o + u, p += h2 >>> 16, h2 &= 65535, p += t2 + s, c += p >>> 16, p &= 65535, c += n + a, c &= 65535, Le(h2 << 16 | m, c << 16 | p, this.unsigned);
   };
   X.subtract = function(e) {
     return gt(e) || (e = Lt(e)), this.add(e.neg());
@@ -1077,8 +1077,8 @@ var qs = N(() => {
     if (this.isNegative()) return e.isNegative() ? this.neg().mul(e.neg()) : this.neg().mul(e).neg();
     if (e.isNegative()) return this.mul(e.neg()).neg();
     if (this.lt(Lf) && e.lt(Lf)) return Nt(this.toNumber() * e.toNumber(), this.unsigned);
-    var t2 = this.high >>> 16, o = this.high & 65535, i = this.low >>> 16, a = this.low & 65535, s = e.high >>> 16, u = e.high & 65535, l = e.low >>> 16, c = e.low & 65535, p = 0, h = 0, m = 0, g = 0;
-    return g += a * c, m += g >>> 16, g &= 65535, m += i * c, h += m >>> 16, m &= 65535, m += a * l, h += m >>> 16, m &= 65535, h += o * c, p += h >>> 16, h &= 65535, h += i * l, p += h >>> 16, h &= 65535, h += a * u, p += h >>> 16, h &= 65535, p += t2 * c + o * l + i * u + a * s, p &= 65535, Le(m << 16 | g, p << 16 | h, this.unsigned);
+    var t2 = this.high >>> 16, o = this.high & 65535, i = this.low >>> 16, a = this.low & 65535, s = e.high >>> 16, u = e.high & 65535, l = e.low >>> 16, c = e.low & 65535, p = 0, h2 = 0, m = 0, g = 0;
+    return g += a * c, m += g >>> 16, g &= 65535, m += i * c, h2 += m >>> 16, m &= 65535, m += a * l, h2 += m >>> 16, m &= 65535, h2 += o * c, p += h2 >>> 16, h2 &= 65535, h2 += i * l, p += h2 >>> 16, h2 &= 65535, h2 += a * u, p += h2 >>> 16, h2 &= 65535, p += t2 * c + o * l + i * u + a * s, p &= 65535, Le(m << 16 | g, p << 16 | h2, this.unsigned);
   };
   X.mul = X.multiply;
   X.divide = function(e) {
@@ -1912,8 +1912,8 @@ var ou = ie((sn) => {
     static endNode(e) {
       return e.endObject();
     }
-    static createNode(e, n, t2, o, i, a, s, u, l, c, p, h, m, g) {
-      return r.startNode(e), r.addName(e, n), r.addDocString(e, t2), r.addDomain(e, o), r.addSinceVersion(e, i), r.addIndex(e, a), r.addOpType(e, s), r.addType(e, u), r.addExecutionProviderType(e, l), r.addInputs(e, c), r.addOutputs(e, p), r.addAttributes(e, h), r.addInputArgCounts(e, m), r.addImplicitInputs(e, g), r.endNode(e);
+    static createNode(e, n, t2, o, i, a, s, u, l, c, p, h2, m, g) {
+      return r.startNode(e), r.addName(e, n), r.addDocString(e, t2), r.addDomain(e, o), r.addSinceVersion(e, i), r.addIndex(e, a), r.addOpType(e, s), r.addType(e, u), r.addExecutionProviderType(e, l), r.addInputs(e, c), r.addOutputs(e, p), r.addAttributes(e, h2), r.addInputArgCounts(e, m), r.addImplicitInputs(e, g), r.endNode(e);
     }
   };
   sn.Node = ru;
@@ -4652,7 +4652,7 @@ var fh = ie((RN, ph) => {
       n[t2] = function(c) {
         if (i) if (i = false, c) u(c);
         else {
-          for (var p = new Array(arguments.length - 1), h = 0; h < p.length; ) p[h++] = arguments[h];
+          for (var p = new Array(arguments.length - 1), h2 = 0; h2 < p.length; ) p[h2++] = arguments[h2];
           s.apply(null, p);
         }
       };
@@ -4821,8 +4821,8 @@ var $h = ie((BN, Sh) => {
       }
       r.writeDoubleLE = e.bind(null, wh, 0, 4), r.writeDoubleBE = e.bind(null, xh, 4, 0);
       function n(t2, o, i, a, s) {
-        var u = t2(a, s + o), l = t2(a, s + i), c = (l >> 31) * 2 + 1, p = l >>> 20 & 2047, h = 4294967296 * (l & 1048575) + u;
-        return p === 2047 ? h ? NaN : c * (1 / 0) : p === 0 ? c * 5e-324 * h : c * Math.pow(2, p - 1075) * (h + 4503599627370496);
+        var u = t2(a, s + o), l = t2(a, s + i), c = (l >> 31) * 2 + 1, p = l >>> 20 & 2047, h2 = 4294967296 * (l & 1048575) + u;
+        return p === 2047 ? h2 ? NaN : c * (1 / 0) : p === 0 ? c * 5e-324 * h2 : c * Math.pow(2, p - 1075) * (h2 + 4503599627370496);
       }
       r.readDoubleLE = n.bind(null, Th, 0, 4), r.readDoubleBE = n.bind(null, Ih, 4, 0);
     })(), r;
@@ -5029,10 +5029,10 @@ var Lh = ie((Eo, fl) => {
       return Z.unsigned = v, Z;
     }
     n.fromString = p;
-    function h(V, v) {
+    function h2(V, v) {
       return typeof V == "number" ? u(V, v) : typeof V == "string" ? p(V, v) : l(V.low, V.high, typeof v == "boolean" ? v : V.unsigned);
     }
-    n.fromValue = h;
+    n.fromValue = h2;
     var m = 65536, g = 1 << 24, _ = m * m, I = _ * _, w = I / 2, x = s(g), $4 = s(0);
     n.ZERO = $4;
     var O = s(0, true);
@@ -5093,7 +5093,7 @@ var Lh = ie((Eo, fl) => {
     }, B.isEven = function() {
       return (this.low & 1) === 0;
     }, B.equals = function(v) {
-      return t2(v) || (v = h(v)), this.unsigned !== v.unsigned && this.high >>> 31 === 1 && v.high >>> 31 === 1 ? false : this.high === v.high && this.low === v.low;
+      return t2(v) || (v = h2(v)), this.unsigned !== v.unsigned && this.high >>> 31 === 1 && v.high >>> 31 === 1 ? false : this.high === v.high && this.low === v.low;
     }, B.eq = B.equals, B.notEquals = function(v) {
       return !this.eq(v);
     }, B.neq = B.notEquals, B.ne = B.notEquals, B.lessThan = function(v) {
@@ -5105,20 +5105,20 @@ var Lh = ie((Eo, fl) => {
     }, B.gt = B.greaterThan, B.greaterThanOrEqual = function(v) {
       return this.comp(v) >= 0;
     }, B.gte = B.greaterThanOrEqual, B.ge = B.greaterThanOrEqual, B.compare = function(v) {
-      if (t2(v) || (v = h(v)), this.eq(v)) return 0;
+      if (t2(v) || (v = h2(v)), this.eq(v)) return 0;
       var R = this.isNegative(), j = v.isNegative();
       return R && !j ? -1 : !R && j ? 1 : this.unsigned ? v.high >>> 0 > this.high >>> 0 || v.high === this.high && v.low >>> 0 > this.low >>> 0 ? -1 : 1 : this.sub(v).isNegative() ? -1 : 1;
     }, B.comp = B.compare, B.negate = function() {
       return !this.unsigned && this.eq(W) ? W : this.not().add(P);
     }, B.neg = B.negate, B.add = function(v) {
-      t2(v) || (v = h(v));
+      t2(v) || (v = h2(v));
       var R = this.high >>> 16, j = this.high & 65535, J = this.low >>> 16, Z = this.low & 65535, oe = v.high >>> 16, ue = v.high & 65535, pe = v.low >>> 16, ke = v.low & 65535, fe = 0, G = 0, q = 0, ye = 0;
       return ye += Z + ke, q += ye >>> 16, ye &= 65535, q += J + pe, G += q >>> 16, q &= 65535, G += j + ue, fe += G >>> 16, G &= 65535, fe += R + oe, fe &= 65535, l(q << 16 | ye, fe << 16 | G, this.unsigned);
     }, B.subtract = function(v) {
-      return t2(v) || (v = h(v)), this.add(v.neg());
+      return t2(v) || (v = h2(v)), this.add(v.neg());
     }, B.sub = B.subtract, B.multiply = function(v) {
       if (this.isZero()) return this;
-      if (t2(v) || (v = h(v)), e) {
+      if (t2(v) || (v = h2(v)), e) {
         var R = e.mul(this.low, this.high, v.low, v.high);
         return l(R, e.get_high(), this.unsigned);
       }
@@ -5131,7 +5131,7 @@ var Lh = ie((Eo, fl) => {
       var j = this.high >>> 16, J = this.high & 65535, Z = this.low >>> 16, oe = this.low & 65535, ue = v.high >>> 16, pe = v.high & 65535, ke = v.low >>> 16, fe = v.low & 65535, G = 0, q = 0, ye = 0, Je = 0;
       return Je += oe * fe, ye += Je >>> 16, Je &= 65535, ye += Z * fe, q += ye >>> 16, ye &= 65535, ye += oe * ke, q += ye >>> 16, ye &= 65535, q += J * fe, G += q >>> 16, q &= 65535, q += Z * ke, G += q >>> 16, q &= 65535, q += oe * pe, G += q >>> 16, q &= 65535, G += j * fe + J * ke + Z * pe + oe * ue, G &= 65535, l(ye << 16 | Je, G << 16 | q, this.unsigned);
     }, B.mul = B.multiply, B.divide = function(v) {
-      if (t2(v) || (v = h(v)), v.isZero()) throw Error("division by zero");
+      if (t2(v) || (v = h2(v)), v.isZero()) throw Error("division by zero");
       if (e) {
         if (!this.unsigned && this.high === -2147483648 && v.low === -1 && v.high === -1) return this;
         var R = (this.unsigned ? e.div_u : e.div_s)(this.low, this.high, v.low, v.high);
@@ -5161,7 +5161,7 @@ var Lh = ie((Eo, fl) => {
       }
       return Z;
     }, B.div = B.divide, B.modulo = function(v) {
-      if (t2(v) || (v = h(v)), e) {
+      if (t2(v) || (v = h2(v)), e) {
         var R = (this.unsigned ? e.rem_u : e.rem_s)(this.low, this.high, v.low, v.high);
         return l(R, e.get_high(), this.unsigned);
       }
@@ -5173,11 +5173,11 @@ var Lh = ie((Eo, fl) => {
     }, B.clz = B.countLeadingZeros, B.countTrailingZeros = function() {
       return this.low ? o(this.low) : o(this.high) + 32;
     }, B.ctz = B.countTrailingZeros, B.and = function(v) {
-      return t2(v) || (v = h(v)), l(this.low & v.low, this.high & v.high, this.unsigned);
+      return t2(v) || (v = h2(v)), l(this.low & v.low, this.high & v.high, this.unsigned);
     }, B.or = function(v) {
-      return t2(v) || (v = h(v)), l(this.low | v.low, this.high | v.high, this.unsigned);
+      return t2(v) || (v = h2(v)), l(this.low | v.low, this.high | v.high, this.unsigned);
     }, B.xor = function(v) {
-      return t2(v) || (v = h(v)), l(this.low ^ v.low, this.high ^ v.high, this.unsigned);
+      return t2(v) || (v = h2(v)), l(this.low ^ v.low, this.high ^ v.high, this.unsigned);
     }, B.shiftLeft = function(v) {
       return t2(v) && (v = v.toInt()), (v &= 63) === 0 ? this : v < 32 ? l(this.low << v, this.high << v | this.low >>> 32 - v, this.unsigned) : l(0, this.low << v - 32, this.unsigned);
     }, B.shl = B.shiftLeft, B.shiftRight = function(v) {
@@ -5212,7 +5212,7 @@ var Lh = ie((Eo, fl) => {
       var j = Number(BigInt.asIntN(32, v)), J = Number(BigInt.asIntN(32, v >> BigInt(32)));
       return l(j, J, R);
     }, n.fromValue = function(v, R) {
-      return typeof v == "bigint" ? n.fromBigInt(v, R) : h(v, R);
+      return typeof v == "bigint" ? n.fromBigInt(v, R) : h2(v, R);
     }, B.toBigInt = function() {
       var v = BigInt(this.low >>> 0), R = BigInt(this.unsigned ? this.high >>> 0 : this.high);
       return R << BigInt(32) | v;
@@ -8165,13 +8165,13 @@ var Be = N(() => {
         let s = ae.size(a), u = o ? e : new at(a, i || e.type);
         if (a.length === 0) u.set([], t2(e.get([]), n.get([])));
         else {
-          let l = new Array(a.length), c = new Array(e.dims.length), p = new Array(n.dims.length), h = 0, m = 0, g = false, _ = false;
-          e.dims.length === 0 && (h = e.get([]), g = true), n.dims.length === 0 && (m = n.get([]), _ = true);
+          let l = new Array(a.length), c = new Array(e.dims.length), p = new Array(n.dims.length), h2 = 0, m = 0, g = false, _ = false;
+          e.dims.length === 0 && (h2 = e.get([]), g = true), n.dims.length === 0 && (m = n.get([]), _ = true);
           let I;
           for (let w = 0; w < s; w++) {
             I = w;
             for (let x = a.length - 1; x >= 0; x--) l[x] = I % a[x], I = Math.floor(I / a[x]);
-            g || (r.fillIndex(l, e.dims, c), h = e.get(c)), _ || (r.fillIndex(l, n.dims, p), m = n.get(p)), u.set(l, t2(h, m));
+            g || (r.fillIndex(l, e.dims, c), h2 = e.get(c)), _ || (r.fillIndex(l, n.dims, p), m = n.get(p)), u.set(l, t2(h2, m));
           }
         }
         return u;
@@ -8491,8 +8491,8 @@ var Be = N(() => {
         case "SAME_UPPER":
           if (t2 !== 1) throw new Error("Dilation not supported for SAME_UPPER or SAME_LOWER");
           {
-            let h = (Math.floor((e + n - 1) / n) - 1) * n + o - e;
-            return i[a] = Math.floor(u === "SAME_LOWER" ? (h + 1) / 2 : h / 2), i[s] = h - i[a], r.computeOutputSize(e + i[a] + i[s] - c, n, e, i[a], l);
+            let h2 = (Math.floor((e + n - 1) / n) - 1) * n + o - e;
+            return i[a] = Math.floor(u === "SAME_LOWER" ? (h2 + 1) / 2 : h2 / 2), i[s] = h2 - i[a], r.computeOutputSize(e + i[a] + i[s] - c, n, e, i[a], l);
           }
         default:
           throw new Error("Unsupported AutoPad type");
@@ -8949,7 +8949,7 @@ var Tm = N(() => {
   wm = { name: "pack", inputNames: ["A"], inputTypes: [1] }, hA = (r, e) => {
     let n = ce(r.session.backend.glContext.version), t2 = e.dims, o = t2.length, i = e.dims.length, a = yt(i), s = io("rc", i), u = bA(i, s, t2[t2.length - 2], t2[t2.length - 1]), l;
     o === 0 ? l = [1, 1] : o === 1 ? l = [t2[0], 1] : l = [t2[i - 1], t2[i - 2]];
-    let c = mA(i, l, s), p = gA(t2, s), h = `
+    let c = mA(i, l, s), p = gA(t2, s), h2 = `
         void main() {
           ${a} rc = getOutputCoords();
 
@@ -8962,7 +8962,7 @@ var Tm = N(() => {
           }
         }
       `;
-    return { ...wm, hasMain: true, output: { dims: e.dims, type: e.type, textureType: 2 }, shaderSource: h };
+    return { ...wm, hasMain: true, output: { dims: e.dims, type: e.type, textureType: 2 }, shaderSource: h2 };
   }, xm = (r, e) => ({ ...wm, get: () => hA(r, e) });
 });
 function Pl(r) {
@@ -9279,11 +9279,11 @@ var Nm = N(() => {
           if (s.length === 4) {
             let u = [s[0], Math.ceil(s[1] * s[2] * s[3] / 4)], l = zo(this.session.layoutStrategy, u, n), c = e.numberData;
             if (s[1] * s[2] * s[3] % 4 !== 0) {
-              let p = s[0], h = s[1] * s[2] * s[3], m = Math.ceil(h * 1 / 4) * 4, g = p * m;
+              let p = s[0], h2 = s[1] * s[2] * s[3], m = Math.ceil(h2 * 1 / 4) * 4, g = p * m;
               c = new Float32Array(g);
               for (let _ = 0; _ < p; ++_) {
-                let I = _ * h, w = _ * m + _ % 1 * h;
-                c.set(e.numberData.subarray(I, I + h), w);
+                let I = _ * h2, w = _ * m + _ % 1 * h2;
+                c.set(e.numberData.subarray(I, I + h2), w);
               }
             }
             return this.createTextureData(l, e.type, c, e, 1);
@@ -9637,7 +9637,7 @@ var Jm = N(() => {
       let c = bt.calcShape(e[0].dims, e[1].dims, false);
       if (!c) throw new Error("Can't perform binary op on the given tensors");
       a = c;
-      let p = a.length, h = e[0].dims.length !== 0 ? e[0].dims.length : 1, m = e[1].dims.length !== 0 ? e[1].dims.length : 1, g = e[0].dims.length !== 0 ? "bcastIndices_A(indices, aindices);" : "aindices[0] = 0;", _ = e[1].dims.length !== 0 ? "bcastIndices_B(indices, bindices);" : "bindices[0] = 0;", I = ce(r.session.backend.glContext.version), w = s ? `
+      let p = a.length, h2 = e[0].dims.length !== 0 ? e[0].dims.length : 1, m = e[1].dims.length !== 0 ? e[1].dims.length : 1, g = e[0].dims.length !== 0 ? "bcastIndices_A(indices, aindices);" : "aindices[0] = 0;", _ = e[1].dims.length !== 0 ? "bcastIndices_B(indices, bindices);" : "bindices[0] = 0;", I = ce(r.session.backend.glContext.version), w = s ? `
       ${n.body}
       void main() {
         vec4 a = getAAtOutCoords();
@@ -9647,7 +9647,7 @@ var Jm = N(() => {
       }` : `
       ${n.body}
       float process(int indices[${p}]) {
-        int aindices[${h}];
+        int aindices[${h2}];
         int bindices[${m}];
         ${g}
         ${_}
@@ -9698,23 +9698,23 @@ var ng = N(() => {
       for (let M = 0; M < o.length; M++) if (M === t2) i[t2] += C[M];
       else if (o[M] !== C[M]) throw new Error("non concat dimensions must match");
     }
-    let a = i.length, s = io("coords", a), u = yt(a), l = Mn(), c = n.map((P) => P.dims), p = Xt(a), h = new Array(c.length - 1);
-    h[0] = c[0][t2];
-    for (let P = 1; P < h.length; P++) h[P] = h[P - 1] + c[P][t2];
-    let m = p[t2], g = p.slice(-2), _ = p.join(), I = `if (${m} < ${h[0]}) {
+    let a = i.length, s = io("coords", a), u = yt(a), l = Mn(), c = n.map((P) => P.dims), p = Xt(a), h2 = new Array(c.length - 1);
+    h2[0] = c[0][t2];
+    for (let P = 1; P < h2.length; P++) h2[P] = h2[P - 1] + c[P][t2];
+    let m = p[t2], g = p.slice(-2), _ = p.join(), I = `if (${m} < ${h2[0]}) {
         return getChannel(
             getX0(${_}), vec2(${g.join()}));
         }`;
-    for (let P = 1; P < h.length; P++) {
-      let C = h[P - 1];
+    for (let P = 1; P < h2.length; P++) {
+      let C = h2[P - 1];
       I += `
-            if (${m} < ${h[P]}  && ${m} >= ${h[P - 1]}) {
+            if (${m} < ${h2[P]}  && ${m} >= ${h2[P - 1]}) {
               return getChannel(
                 getX${P}(${Zi(p, m, C)}),
                 vec2(${Zi(g, m, C)}));
             }`;
     }
-    let w = h.length, x = h[h.length - 1];
+    let w = h2.length, x = h2[h2.length - 1];
     I += `
             return getChannel(
               getX${w}(${Zi(p, m, x)}),
@@ -9789,7 +9789,7 @@ var ag = N(() => {
     for (let m = 0; m < s.length; ++m) u += n[m].dims[t2], s[m] = u;
     let l = "";
     n.length < 5 ? l = og(s) : l = ZA(s);
-    let c = JA(n.length, a), p = YA(s), h = `
+    let c = JA(n.length, a), p = YA(s), h2 = `
         ${c}
         ${p}
         ${l}
@@ -9802,7 +9802,7 @@ var ag = N(() => {
 
           return fetchDataFromCorrectTexture(textureIndex, indices);
         }`;
-    return { ...e, output: { dims: i, type: n[0].type, textureType: 0 }, shaderSource: h };
+    return { ...e, output: { dims: i, type: n[0].type, textureType: 0 }, shaderSource: h2 };
   }, XA = (r, e, n) => {
     let t2 = jA(e.length, n.cacheKey);
     return { ...t2, get: () => KA(r, t2, e, n.axis) };
@@ -10090,7 +10090,7 @@ var Cg = N(() => {
   wO = (r, e) => ({ name: "GroupedConv", inputNames: r ? ["X", "W", "Bias"] : ["X", "W"], inputTypes: r ? [0, 0, 0] : [0, 0], cacheHint: e }), xO = (r, e, n, t2) => {
     let i = e.length > 2 ? "value += getBias(output_channel);" : "", a = e[0].dims.slice(), s = e[1].dims.slice(), u = s[0] / t2.group;
     Ge.verbose("GroupedConv", `autpPad:${t2.autoPad}, dilations:${t2.dilations}, group:${t2.group}, kernelShape:${t2.kernelShape}, pads:${t2.pads}, strides:${t2.strides}`);
-    let l = so(a, s, t2.dilations, t2.pads, t2.strides), c = ce(r.session.backend.glContext.version), { activationFunction: p, applyActivation: h } = Bn(t2), m = `
+    let l = so(a, s, t2.dilations, t2.pads, t2.strides), c = ce(r.session.backend.glContext.version), { activationFunction: p, applyActivation: h2 } = Bn(t2), m = `
   const ivec2 strides = ivec2(${t2.strides[0]}, ${t2.strides[1]});
   const ivec2 pads = ivec2(${t2.pads[0]}, ${t2.pads[1]});
   ${p}
@@ -10124,7 +10124,7 @@ var Cg = N(() => {
       }
     }
     ${i}
-    ${h}
+    ${h2}
     ${c.output} = vec4(value, .0, .0, .0);
   }
 `;
@@ -10143,7 +10143,7 @@ var kg = N(() => {
   Pe();
   Rr();
   TO = (r) => ({ name: "Im2Col (packed)", inputNames: ["A"], inputTypes: [2], cacheHint: r }), IO = (r, e, n, t2, o, i) => {
-    let a = n.dims, s = t2.dims, u = 2, l = 3, c = o.length, p = [s[1] * s[2] * s[3], o[2] * o[3]], h = s[2] * s[3], m = Mn(), g = ce(r.session.backend.glContext.version), _ = "";
+    let a = n.dims, s = t2.dims, u = 2, l = 3, c = o.length, p = [s[1] * s[2] * s[3], o[2] * o[3]], h2 = s[2] * s[3], m = Mn(), g = ce(r.session.backend.glContext.version), _ = "";
     for (let w = 0; w <= 1; w++) for (let x = 0; x <= 1; x++) _ += `
             blockIndex = rc.x + ${x};
             pos = rc.y + ${w};
@@ -10151,16 +10151,16 @@ var kg = N(() => {
             if(blockIndex < ${p[1]} && pos < ${p[0]}) {
               offsetY = int(blockIndex / (${o[c - 1]})) * ${i.strides[0]} -
                 ${i.pads[0]};
-              d0 = offsetY + ${i.dilations[0]} * (imod(pos, ${h}) / ${s[2]});
+              d0 = offsetY + ${i.dilations[0]} * (imod(pos, ${h2}) / ${s[2]});
 
               if(d0 < ${a[u]} && d0 >= 0) {
                 offsetX = imod(blockIndex, ${o[c - 1]}) * ${i.strides[1]} -
                   ${i.pads[1]};
-                d1 = offsetX + ${i.dilations[1]} * imod(imod(pos, ${h}), ${s[2]});
+                d1 = offsetX + ${i.dilations[1]} * imod(imod(pos, ${h2}), ${s[2]});
 
                 if(d1 < ${a[l]} && d1 >= 0) {
 
-                  ch = int(float(pos)/ ${h}.);
+                  ch = int(float(pos)/ ${h2}.);
                     innerDims = vec2(d0, d1);
                     result[${w * 2 + x}] = getChannel(
                       getA(0, ch, int(innerDims.x),
@@ -10191,9 +10191,9 @@ var kg = N(() => {
 function $O(r, e, n) {
   let t2 = e[0].dims, o = e[1].dims, i = bt.calcShape(t2, o, true);
   if (!i) throw new Error("Can't use matmul on the given tensors");
-  let a = yt(i.length), s = Xt(), { activationFunction: u, applyActivation: l } = Bn(n), c = e.length > 2, p = c ? "value += getBiasForMatmul();" : "", h = c ? `${Vl(a, s, e[2].dims, i, false)}` : "", m = i.length, g = t2.length, _ = o.length, I = t2[t2.length - 1], w = `
+  let a = yt(i.length), s = Xt(), { activationFunction: u, applyActivation: l } = Bn(n), c = e.length > 2, p = c ? "value += getBiasForMatmul();" : "", h2 = c ? `${Vl(a, s, e[2].dims, i, false)}` : "", m = i.length, g = t2.length, _ = o.length, I = t2[t2.length - 1], w = `
     ${u}
-    ${h}
+    ${h2}
     float process(int indices[${m}]) {
         int a[${g}];
         int b[${_}];
@@ -10220,8 +10220,8 @@ function Vl(r, e, n, t2, o) {
   let i = "", a = n.length, s = t2.length, u = s - a;
   s < 2 && a > 0 ? i = "coords" : i = n.map((_, I) => `coords.${e[I + u]}`).join(", ");
   let c = bt.getBroadcastDims(n, t2).map((_) => `coords.${e[_ + u]} = 0;`).join(`
-`), h = ae.size(n) === 1, m = "vec4(outputValue.xx, outputValue.yy)";
-  return h && (m = "vec4(outputValue.x)"), o ? `
+`), h2 = ae.size(n) === 1, m = "vec4(outputValue.xx, outputValue.yy)";
+  return h2 && (m = "vec4(outputValue.x)"), o ? `
 vec4 getBiasForMatmul() {
   ${r} coords = getOutputCoords();
   ${c}
@@ -10254,10 +10254,10 @@ var Yi = N(() => {
   };
 });
 function EO(r, e, n, t2) {
-  let o = [], i = [], a = n[0].dims, s = n[1].dims, u = a.length, l = s.length, c = t2.length, p = c - u, h = c - l;
-  o = a.map(($4, O) => `coords.${e[O + p]}`), o[u - 1] = "i*2", o.join(", "), i = s.map(($4, O) => `coords.${e[O + h]}`), i[l - 2] = "i*2", i.join(", ");
+  let o = [], i = [], a = n[0].dims, s = n[1].dims, u = a.length, l = s.length, c = t2.length, p = c - u, h2 = c - l;
+  o = a.map(($4, O) => `coords.${e[O + p]}`), o[u - 1] = "i*2", o.join(", "), i = s.map(($4, O) => `coords.${e[O + h2]}`), i[l - 2] = "i*2", i.join(", ");
   let m = bt.getBroadcastDims(a, t2), g = bt.getBroadcastDims(s, t2), _ = m.map(($4) => `coords.${e[$4 + p]} = 0;`).join(`
-`), I = g.map(($4) => `coords.${e[$4 + h]} = 0;`).join(`
+`), I = g.map(($4) => `coords.${e[$4 + h2]} = 0;`).join(`
 `), w = `int lastDim = coords.${e[c - 1]};
   coords.${e[c - 1]} = coords.${e[c - 2]};
   coords.${e[c - 2]} = lastDim;`;
@@ -10302,7 +10302,7 @@ var Gl = N(() => {
   OO = (r, e) => ({ name: "MatMul (packed)", inputNames: r ? ["A", "B", "Bias"] : ["A", "B"], inputTypes: r ? [2, 2, 2] : [2, 2], cacheHint: e }), PO = (r, e, n, t2) => {
     let o = n.length > 2, i = o ? "value += getBiasForMatmul();" : "", a = n[0].dims, s = n[1].dims, u = bt.calcShape(a, s, true), l = !ae.areEqual(n[0].dims, n[1].dims);
     if (!u) throw new Error("Can't use matmul on the given tensors");
-    let c = a[a.length - 1], p = Math.ceil(c / 2), h = a.length, m = s.length, g = ce(r.session.backend.glContext.version), _ = yt(u.length), I = u.length, w = Xt(), { activationFunction: x, applyActivation: $4 } = Bn(t2), O = o ? `${Vl(_, w, n[2].dims, u, true)}` : "", P = l ? `${EO(_, w, n, u)}` : "", C = l ? "getAAtOutCoordsMatmul(i)" : `getA(${CO(w, h)})`, M = l ? "getBAtOutCoordsMatmul(i)" : `getB(${DO(w, m)})`, T4 = l ? "" : `${_} rc =
+    let c = a[a.length - 1], p = Math.ceil(c / 2), h2 = a.length, m = s.length, g = ce(r.session.backend.glContext.version), _ = yt(u.length), I = u.length, w = Xt(), { activationFunction: x, applyActivation: $4 } = Bn(t2), O = o ? `${Vl(_, w, n[2].dims, u, true)}` : "", P = l ? `${EO(_, w, n, u)}` : "", C = l ? "getAAtOutCoordsMatmul(i)" : `getA(${CO(w, h2)})`, M = l ? "getBAtOutCoordsMatmul(i)" : `getB(${DO(w, m)})`, T4 = l ? "" : `${_} rc =
           getOutputCoords(); int lastDim = rc.${w[I - 1]}; rc.${w[I - 1]} =
           rc.${w[I - 2]}; rc.${w[I - 2]} = lastDim;
       `, U = `
@@ -10411,7 +10411,7 @@ var Vg = N(() => {
   zr();
   Ul();
   LO = (r, e) => ({ name: "ConvDotProduct", inputNames: r ? ["Im2Col", "K", "B"] : ["Im2Col", "K"], inputTypes: r ? [0, 4, 0] : [0, 4], cacheKey: e.activationCacheKey }), RO = (r, e, n, t2, o) => {
-    let i = n[0].dims, a = n[1].dims, s = [a[0], Math.ceil(i[1] * a[2] * a[3] / 4)], u = Fl(i, a, t2), [l, c] = r.calculateTextureWidthAndHeight(s, 4), p = ae.computeStrides(u), [h, m] = r.calculateTextureWidthAndHeight(u, 4), g = t2.length, _ = n.length < 3 ? "0.0" : "_B(b)", I = Math.ceil(i[1] * a[2] * a[3] / 4), { activationFunction: w, applyActivation: x } = Bn(o), $4 = ce(r.session.backend.glContext.version), O = `
+    let i = n[0].dims, a = n[1].dims, s = [a[0], Math.ceil(i[1] * a[2] * a[3] / 4)], u = Fl(i, a, t2), [l, c] = r.calculateTextureWidthAndHeight(s, 4), p = ae.computeStrides(u), [h2, m] = r.calculateTextureWidthAndHeight(u, 4), g = t2.length, _ = n.length < 3 ? "0.0" : "_B(b)", I = Math.ceil(i[1] * a[2] * a[3] / 4), { activationFunction: w, applyActivation: x } = Bn(o), $4 = ce(r.session.backend.glContext.version), O = `
 ${w}
 float process(int indices[${g}]) {
   int b[1];
@@ -10424,7 +10424,7 @@ float process(int indices[${g}]) {
   int kernelOffset = indices[1] * ${s[1]};
   float value = ${_};
   for (int i = 0; i < ${I}; ++i) {
-    vec2 im2colCoords = offsetToCoords(im2colOffset, ${h}, ${m});
+    vec2 im2colCoords = offsetToCoords(im2colOffset, ${h2}, ${m});
     vec2 kernelCoords = offsetToCoords(kernelOffset, ${l}, ${c});
     value += dot(${$4.texture2D}(Im2Col, im2colCoords), ${$4.texture2D}(K, kernelCoords));
     ++im2colOffset;
@@ -10458,8 +10458,8 @@ var Ji = N(() => {
   Ul();
   Yi();
   so = (r, e, n, t2, o) => {
-    let i = r[0], a = r.slice(2), s = a.length, u = e[0], c = e.slice(2).map((g, _) => g + (g - 1) * (n[_] - 1)), h = a.map((g, _) => g + t2[_] + t2[_ + s]).map((g, _) => Math.floor((g - c[_] + o[_]) / o[_]));
-    return [i, u].concat(...h);
+    let i = r[0], a = r.slice(2), s = a.length, u = e[0], c = e.slice(2).map((g, _) => g + (g - 1) * (n[_] - 1)), h2 = a.map((g, _) => g + t2[_] + t2[_ + s]).map((g, _) => Math.floor((g - c[_] + o[_]) / o[_]));
+    return [i, u].concat(...h2);
   }, Wl = (r, e, n) => (GO(e, n), zO(r, e, n)), zO = (r, e, n) => {
     let t2 = VO(n, e), o = r.session.pack, i = t2.kernelShape[0] === 1 && t2.kernelShape[1] === 1;
     return t2.group > 1 ? [r.run(Eg(r, e, t2), e)] : i && o ? [MO(r, e, t2)] : o && e[0].dims.length === 4 && e[0].dims[0] === 1 && !i ? [Rg(r, e, t2)] : [BO(r, e, t2)];
@@ -10518,17 +10518,17 @@ var Ug = N(() => {
   }, WO = (r, e, n, t2, o, i, a, s) => {
     let u = r.length - 2, l = s.length === 0;
     for (let c = 0; c < u; ++c) {
-      let p = l ? r[c + 2] * i[c] : s[c], h = FO(r[c + 2], i[c], o[c], e[c], n[c], p);
-      UO(h, t2, o, c, c + u), l && s.push(i[c] * (r[c + 2] - 1) + a[c] + (e[c] - 1) * n[c] + 1 - o[c] - o[c + u]);
+      let p = l ? r[c + 2] * i[c] : s[c], h2 = FO(r[c + 2], i[c], o[c], e[c], n[c], p);
+      UO(h2, t2, o, c, c + u), l && s.push(i[c] * (r[c + 2] - 1) + a[c] + (e[c] - 1) * n[c] + 1 - o[c] - o[c + u]);
     }
   }, Gg = (r, e, n) => (JO(e, n), HO(r, e, n)), HO = (r, e, n) => {
     let t2 = ZO(n, e);
     return [XO(r, e, t2)];
   }, qO = (r, e) => ({ name: "ConvTranspose", inputNames: r ? ["X", "W", "B"] : ["X", "W"], inputTypes: r ? [0, 0, 0] : [0, 0], cacheHint: e }), jO = (r, e, n, t2) => {
-    let i = e.length > 2 ? "getB(output_channel)" : "0.0", a = e[0].dims, s = e[1].dims, u = s[1], l = s[0] / t2.group, c = [e[0].dims[0], e[1].dims[1] * t2.group, ...t2.outputShape], p = ce(r.session.backend.glContext.version), { activationFunction: h, applyActivation: m } = Bn(t2), g = `
+    let i = e.length > 2 ? "getB(output_channel)" : "0.0", a = e[0].dims, s = e[1].dims, u = s[1], l = s[0] / t2.group, c = [e[0].dims[0], e[1].dims[1] * t2.group, ...t2.outputShape], p = ce(r.session.backend.glContext.version), { activationFunction: h2, applyActivation: m } = Bn(t2), g = `
   const ivec2 strides = ivec2(${t2.strides[0]}, ${t2.strides[1]});
   const ivec2 pads = ivec2(${t2.pads[0]}, ${t2.pads[1]});
-  ${h}
+  ${h2}
   void main() {
     ivec4 coords = getOutputCoords();
     int batch = coords.x;
@@ -10690,7 +10690,7 @@ var tb = N(() => {
     let o = n[0].dims.slice(), i = n[1].dims.slice(), a = new Array(o.length + i.length - 1);
     t2 = ae.normalizeAxis(t2, o.length);
     let s = [];
-    for (let h = 0; h < a.length; h++) h < t2 ? (a[h] = o[h], s.push(`inputIdx[${h}] = outputIdx[${h}];`)) : h < t2 + i.length ? (a[h] = i[h - t2], s.push(`indexDataIdx[${h - t2}] = outputIdx[${h}];`)) : (a[h] = o[h - i.length + 1], s.push(`inputIdx[${h - i.length + 1}] = outputIdx[${h}];`));
+    for (let h2 = 0; h2 < a.length; h2++) h2 < t2 ? (a[h2] = o[h2], s.push(`inputIdx[${h2}] = outputIdx[${h2}];`)) : h2 < t2 + i.length ? (a[h2] = i[h2 - t2], s.push(`indexDataIdx[${h2 - t2}] = outputIdx[${h2}];`)) : (a[h2] = o[h2 - i.length + 1], s.push(`inputIdx[${h2 - i.length + 1}] = outputIdx[${h2}];`));
     let u = a.length || 1, l = o.length, c = i.length || 1, p = `
       float process(int outputIdx[${u}]) {
         int inputIdx[${l}];
@@ -10738,7 +10738,7 @@ var ib = N(() => {
     if (!s) throw new Error("Can't use gemm on the given tensors");
     let u = t2[t2.length - 1], l = "";
     n.transA && (u = t2[0]), n.transA && n.transB ? l = "value += _A_T(a) * _B_T(b);" : n.transA && !n.transB ? l = "value += _A_T(a) * _B(b);" : !n.transA && n.transB ? l = "value += _A(a) * _B_T(b);" : !n.transA && !n.transB && (l = "value += _A(a) * _B(b);");
-    let c = s.length, p = e.length === 3 ? `int c[${e[2].dims.length}];` : "", h = e.length === 3 ? "bcastIndices_C(indices, c);" : "", m = e.length === 3 ? "value += beta * _C(c);" : "", g = `
+    let c = s.length, p = e.length === 3 ? `int c[${e[2].dims.length}];` : "", h2 = e.length === 3 ? "bcastIndices_C(indices, c);" : "", m = e.length === 3 ? "value += beta * _C(c);" : "", g = `
       float process(int indices[${c}]) {
           int a[${c}];
           int b[${c}];
@@ -10746,7 +10746,7 @@ var ib = N(() => {
 
           copyVec(indices, a);
           copyVec(indices, b);
-          ${h}
+          ${h2}
 
           float value = 0.0;
           for (int k=0; k<${u}; ++k) {
@@ -11116,7 +11116,7 @@ var kb = N(() => {
   }, Db = (r, e, n, t2, o) => {
     let i = r.length;
     if (e.kernelShape.length <= 2) {
-      let a = e.kernelShape[e.kernelShape.length - 1], s = e.strides[e.strides.length - 1], u = e.pads[e.pads.length / 2 - 1], l = e.pads[e.pads.length - 1], c = r[i - 1], p = "", h = "", m = "";
+      let a = e.kernelShape[e.kernelShape.length - 1], s = e.strides[e.strides.length - 1], u = e.pads[e.pads.length / 2 - 1], l = e.pads[e.pads.length - 1], c = r[i - 1], p = "", h2 = "", m = "";
       if (u + l !== 0 ? p = `
           for (int i = 0; i < ${a}; i++) {
             x[${i} - 1] = indices[${i} - 1] * ${s} - ${u} + i;
@@ -11131,14 +11131,14 @@ var kb = N(() => {
             ${n}
           }`, e.kernelShape.length === 2) {
         let _ = e.kernelShape[e.kernelShape.length - 2], I = e.strides[e.strides.length - 2], w = e.pads[e.pads.length / 2 - 2], x = e.pads[e.pads.length - 2], $4 = r[i - 2];
-        w + x !== 0 ? h = `
+        w + x !== 0 ? h2 = `
             for (int j = 0; j < ${_}; j++) {
               x[${i} - 2] = indices[${i} - 2] * ${I} - ${w} + j;
               if (x[${i} - 2] < 0 || x[${i} - 2] >= ${$4}) {
                 pad+= ${a};
                 continue;
               }
-          ` : h = `
+          ` : h2 = `
             for (int j = 0; j < ${_}; j++) {
               x[${i} - 2] = indices[${i} - 2] * ${I} - ${w} + j;
             `, m = `
@@ -11152,7 +11152,7 @@ var kb = N(() => {
 
           float value = ${o};
           int pad = 0;
-          ${h}
+          ${h2}
           ${p}
           ${m}
           ${t2}
@@ -11160,7 +11160,7 @@ var kb = N(() => {
         }
       `;
     } else {
-      let a = ae.size(e.kernelShape), s = ae.computeStrides(e.kernelShape), u = s.length, l = e.pads.length, c = LP(u), p = ta(r, "inputDims"), h = ta(e.pads, "pads"), m = ta(s, "kernelStrides"), g = ta(e.strides, "strides"), _ = e.pads.reduce((x, $4) => x + $4), I = "";
+      let a = ae.size(e.kernelShape), s = ae.computeStrides(e.kernelShape), u = s.length, l = e.pads.length, c = LP(u), p = ta(r, "inputDims"), h2 = ta(e.pads, "pads"), m = ta(s, "kernelStrides"), g = ta(e.strides, "strides"), _ = e.pads.reduce((x, $4) => x + $4), I = "";
       return _ ? I = `
             if (x[j] >= inputDims[j] || x[j] < 0) {
               pad++;
@@ -11183,7 +11183,7 @@ var kb = N(() => {
           int inputDims[${i}];
           int kernelStrides[${u}];
           int strides[${u}];
-          ${h}
+          ${h2}
           ${p}
           ${g}
           ${m}
@@ -11320,14 +11320,14 @@ var Zl = N(() => {
     if (["round_prefer_floor", "round_prefer_ceil", "floor", "ceil", ""].indexOf(l) === -1) throw new Error(`nearest_mode '${l}' is not supported`);
     let c = r.attributes.getFloat("cubic_coeff_a", -0.75), p = r.attributes.getInt("exclude_outside", 0) !== 0;
     if (p && t2 !== "cubic") throw new Error("exclude_outside can be set to 1 only when mode is CUBIC.");
-    let h = e < 11 ? true : t2 === "nearest" && a === "asymmetric" && l === "floor", m = 0, g = 0, _ = 0;
-    return e > 10 ? r.inputs.length > 2 ? (m = 1, g = 2, _ = 3) : (g = 1, _ = 2) : e === 9 && (g = 1), Te({ opset: e, isResize: n, mode: t2, scales: o, extrapolationValue: i, coordinateTransformMode: a, useExtrapolation: u, needRoiInput: s, nearestMode: l, cubicCoefficientA: c, excludeOutside: p, useNearest2xOptimization: h, roiInputIdx: m, scalesInputIdx: g, sizesInputIdx: _ });
+    let h2 = e < 11 ? true : t2 === "nearest" && a === "asymmetric" && l === "floor", m = 0, g = 0, _ = 0;
+    return e > 10 ? r.inputs.length > 2 ? (m = 1, g = 2, _ = 3) : (g = 1, _ = 2) : e === 9 && (g = 1), Te({ opset: e, isResize: n, mode: t2, scales: o, extrapolationValue: i, coordinateTransformMode: a, useExtrapolation: u, needRoiInput: s, nearestMode: l, cubicCoefficientA: c, excludeOutside: p, useNearest2xOptimization: h2, roiInputIdx: m, scalesInputIdx: g, sizesInputIdx: _ });
   }, MP = (r, e, n) => {
-    let t2 = ce(r.session.backend.glContext.version), [o, i] = r.calculateTextureWidthAndHeight(e[0].dims, 0), a = e[0].dims.map((_, I) => Math.floor(_ * n.scales[I])), [s, u] = r.calculateTextureWidthAndHeight(a, 0), l = a.length, c = new Array(l), p = new Array(l), h = `
+    let t2 = ce(r.session.backend.glContext.version), [o, i] = r.calculateTextureWidthAndHeight(e[0].dims, 0), a = e[0].dims.map((_, I) => Math.floor(_ * n.scales[I])), [s, u] = r.calculateTextureWidthAndHeight(a, 0), l = a.length, c = new Array(l), p = new Array(l), h2 = `
       int output_pitches[${l}];
       int input_pitches[${l}];
       `;
-    for (let _ = l - 1; _ >= 0; _--) c[_] = _ === l - 1 ? 1 : c[_ + 1] * a[_ + 1], p[_] = _ === l - 1 ? 1 : p[_ + 1] * e[0].dims[_ + 1], h += `
+    for (let _ = l - 1; _ >= 0; _--) c[_] = _ === l - 1 ? 1 : c[_ + 1] * a[_ + 1], p[_] = _ === l - 1 ? 1 : p[_ + 1] * e[0].dims[_ + 1], h2 += `
         output_pitches[${_}] = ${c[_]};
         input_pitches[${_}] = ${p[_]};
         `;
@@ -11343,7 +11343,7 @@ var Zl = N(() => {
       int input_index = 0;
       int output_index = coordsToOffset(TexCoords, ${s}, ${u});
 
-      ${h}
+      ${h2}
 
       int d, m;
       for (int dim = 0; dim < ${l}; ++dim) {
@@ -11366,7 +11366,7 @@ var Zl = N(() => {
       int input_index = 0;
       int output_index = coordsToOffset(TexCoords, ${s}, ${u});
 
-      ${h}
+      ${h2}
 
       int m;
       int index_of_dim0, index_of_dim1, index_of_dim2, index_of_dim3;
@@ -11420,7 +11420,7 @@ var Zl = N(() => {
       int input_index = 0;
       int output_index = coordsToOffset(TexCoords, ${s}, ${u});
 
-      ${h}
+      ${h2}
 
       int m;
       int index_of_dim0, index_of_dim1;
@@ -11499,7 +11499,7 @@ var Xb = N(() => {
     if (s < 2) throw new Error(`output dimension should be at least 2, but got ${s}`);
     let u = i[s - 2], l = i[s - 1], c = e[0].dims;
     if (s !== c.length) throw new Error(`output dimension should match input ${c.length}, but got ${s}`);
-    let p = c[s - 2], h = c[s - 1], m = o[s - 2], g = o[s - 1], _ = "";
+    let p = c[s - 2], h2 = c[s - 1], m = o[s - 2], g = o[s - 1], _ = "";
     if (n.mode !== "linear") throw new Error(`resize (packed) does not support mode: '${n.mode}'`);
     switch (n.coordinateTransformMode) {
       case "asymmetric":
@@ -11534,7 +11534,7 @@ var Xb = N(() => {
                     vec4 getSourceFracIndex(ivec4 coords) {
                         vec4 resized = vec4(${l}.0 - 1.0, ${u}.0 - 1.0, ${l}.0 - 1.0,
                             ${u}.0 - 1.0);
-                        vec4 original = vec4(${h}.0 - 1.0, ${p}.0 - 1.0, ${h}.0 - 1.0,
+                        vec4 original = vec4(${h2}.0 - 1.0, ${p}.0 - 1.0, ${h2}.0 - 1.0,
                             ${p}.0 - 1.0);
                         vec4 new_scale = original / resized;
                         return vec4(coords) * new_scale;
@@ -11545,7 +11545,7 @@ var Xb = N(() => {
         throw new Error(`resize (packed) does not support coordinateTransformMode:                                 '${n.coordinateTransformMode}'`);
     }
     let I = yt(s), w = Mn(), x = `
-            const vec2 inputWH = vec2(${p}.0, ${h}.0);
+            const vec2 inputWH = vec2(${p}.0, ${h2}.0);
             const vec4 scaleWHWH = vec4(float(${m}), float(${g}), float(${m}), float(${g}));
             ${w}
             ${_}
@@ -11667,7 +11667,7 @@ var ny = N(() => {
     let e = r.attributes.getInts("starts"), n = r.attributes.getInts("ends"), t2 = r.attributes.getInts("axes", []);
     return Te({ starts: e, ends: n, axes: t2 });
   }, ey = (r, e, n) => {
-    let t2 = n.axes.length === 0 ? e.dims.slice(0).map((p, h) => h) : n.axes, o = ae.normalizeAxes(t2, e.dims.length), i = n.starts.map((p, h) => p > e.dims[o[h]] - 1 ? e.dims[o[h]] : ae.normalizeAxis(p, e.dims[o[h]])), a = n.ends.map((p, h) => p > e.dims[o[h]] - 1 ? e.dims[o[h]] : ae.normalizeAxis(p, e.dims[o[h]])), s = e.dims.slice(), u = [];
+    let t2 = n.axes.length === 0 ? e.dims.slice(0).map((p, h2) => h2) : n.axes, o = ae.normalizeAxes(t2, e.dims.length), i = n.starts.map((p, h2) => p > e.dims[o[h2]] - 1 ? e.dims[o[h2]] : ae.normalizeAxis(p, e.dims[o[h2]])), a = n.ends.map((p, h2) => p > e.dims[o[h2]] - 1 ? e.dims[o[h2]] : ae.normalizeAxis(p, e.dims[o[h2]])), s = e.dims.slice(), u = [];
     for (let p = 0; p < o.length; p++) s[o[p]] = a[p] - i[p], i[p] > 0 && u.push(`outputIdx[${o[p]}] += ${i[p]};`);
     let c = `
       float process(int outputIdx[${s.length}]) {
@@ -11723,7 +11723,7 @@ var py = N(() => {
     dy(e);
     let t2 = e[0].dims.slice(), o = ae.normalizeAxis(n.axis, t2.length), i = t2.length, a = o !== i - 1, s = [], u = [], l = [], c;
     a && (u = Array.from({ length: i }).map((g, _) => _), u[o] = i - 1, u[i - 1] = o, u.map((g) => s.push(t2[g])), c = Te({ perm: u }), l = Mr(r, e, c));
-    let p = a ? ae.sizeToDimension(s, i - 1) : ae.sizeToDimension(t2, i - 1), h = a ? ae.sizeFromDimension(s, i - 1) : ae.sizeFromDimension(t2, i - 1), m = cy(r, a ? l : e, n, p, h);
+    let p = a ? ae.sizeToDimension(s, i - 1) : ae.sizeToDimension(t2, i - 1), h2 = a ? ae.sizeFromDimension(s, i - 1) : ae.sizeFromDimension(t2, i - 1), m = cy(r, a ? l : e, n, p, h2);
     return a ? Mr(r, m, c) : m;
   }, cy = (r, e, n, t2, o) => {
     let i = jP(r, e[0], t2, o, [t2]), a = r.run({ ...ry, cacheHint: n.cacheKey, get: () => i }, e), s = KP(r, e[0], t2, o, i.output.dims, [t2]), u = r.run({ ...oy, cacheHint: n.cacheKey, get: () => s }, [e[0], a]), l = XP(r, e[0], t2, o, i.output.dims, s.output.dims);
@@ -11992,13 +11992,13 @@ function Ey(r) {
 `);
       }), c = `${p}
  ${c}`, c = c.replace("return", `${s} = `);
-      let h = `
+      let h2 = `
       ${l}
       {
         ${c}
       }
       `;
-      r = r.replace(n[0], h);
+      r = r.replace(n[0], h2);
     }
   }
   return r = r.replace(Py, ""), r;
@@ -12407,7 +12407,7 @@ var ky = N(() => {
       }), e;
     }
     getPackedSamplerAtOutputCoords(e, n, t2, o) {
-      let i = n.unpackedShape, a = t2.unpackedShape, u = Wi(o), l = i.length, c = a.length, p = bt.getBroadcastDims(i, a), h = yt(c), m = c - l, g, _ = Xt();
+      let i = n.unpackedShape, a = t2.unpackedShape, u = Wi(o), l = i.length, c = a.length, p = bt.getBroadcastDims(i, a), h2 = yt(c), m = c - l, g, _ = Xt();
       l === 0 ? g = "" : c < 2 && p.length >= 1 ? g = "coords = 0;" : g = p.map((T4) => `coords.${_[T4 + m]} = 0;`).join(`
 `);
       let I = "";
@@ -12431,7 +12431,7 @@ var ky = N(() => {
         coords.${_[c - 2]} = lastDim;
       `, M = `
       vec4 ${e}() {
-        ${h} coords = getOutputCoords();
+        ${h2} coords = getOutputCoords();
         ${C}
         ${g}
         vec4 outputValue = ${u}(${I});
@@ -12450,14 +12450,14 @@ var ky = N(() => {
         `;
         return new ee($4, ["coordinates.sampleTexture"]);
       }
-      let h = yt(u), m = bt.getBroadcastDims(l, c), g = u - s, _, I = Xt();
+      let h2 = yt(u), m = bt.getBroadcastDims(l, c), g = u - s, _, I = Xt();
       s === 0 ? _ = "" : u < 2 && m.length >= 1 ? _ = "coords = 0;" : _ = m.map(($4) => `coords.${I[$4 + g]} = 0;`).join(`
 `);
       let w = "";
       u < 2 && s > 0 ? w = "coords" : w = n.unpackedShape.map(($4, O) => `coords.${I[O + g]}`).join(", ");
       let x = `
         float ${e}() {
-          ${h} coords = getOutputCoords();
+          ${h2} coords = getOutputCoords();
           ${_}
           return ${p}(${w});
         }
@@ -12524,11 +12524,11 @@ var ky = N(() => {
       }`;
         return new ee(m);
       }
-      let l = i, c = Math.ceil(o[1] / 2), h = `vec4 ${e}(int row, int col) {
+      let l = i, c = Math.ceil(o[1] / 2), h2 = `vec4 ${e}(int row, int col) {
       vec2 uv = packedUVfrom2D(${l[1]}, ${l[0]}, ${c}, row, col);
       return ${a.texture2D}(${n}, uv);
     }`;
-      return new ee(h, ["coordinates.packedUVfrom2D"]);
+      return new ee(h2, ["coordinates.packedUVfrom2D"]);
     }
     getPackedSampler3D(e, n, t2) {
       let o = t2.unpackedShape, i = [t2.width, t2.height], a = [i[0], i[1]], s = ce(this.context.glContext.version);
@@ -12548,8 +12548,8 @@ var ky = N(() => {
       return new ee(m, ["coordinates.packedUVfrom3D"]);
     }
     getPackedSamplerND(e, n, t2) {
-      let o = t2.unpackedShape, i = o.length, a = [t2.width, t2.height], s = ce(this.context.glContext.version), u = [a[0], a[1]], l = u[1], c = u[0], p = Math.ceil(o[i - 1] / 2), h = p * Math.ceil(o[i - 2] / 2), m = "int b, int row, int col", g = `b * ${h} + (row / 2) * ${p} + (col / 2)`;
-      for (let w = 2; w < i - 1; w++) m = `int b${w}, ` + m, h *= o[i - w - 1], g = `b${w} * ${h} + ` + g;
+      let o = t2.unpackedShape, i = o.length, a = [t2.width, t2.height], s = ce(this.context.glContext.version), u = [a[0], a[1]], l = u[1], c = u[0], p = Math.ceil(o[i - 1] / 2), h2 = p * Math.ceil(o[i - 2] / 2), m = "int b, int row, int col", g = `b * ${h2} + (row / 2) * ${p} + (col / 2)`;
+      for (let w = 2; w < i - 1; w++) m = `int b${w}, ` + m, h2 *= o[i - w - 1], g = `b${w} * ${h2} + ` + g;
       let I = `vec4 ${e}(${m}) {
       int index = ${g};
       int texR = index / ${c};
@@ -12617,9 +12617,9 @@ var ky = N(() => {
     getUnpackedSampler2D(e, n, t2) {
       let o = t2.unpackedShape, i = [t2.height, t2.width];
       if (i != null && Cr.arraysEqual(o, i)) {
-        let h = i[1], m = i[0], g = `
+        let h2 = i[1], m = i[0], g = `
           float ${e}(int row, int col) {
-            vec2 uv = (vec2(row, col) + halfCR) / vec2(${h}.0, ${m}.0);
+            vec2 uv = (vec2(row, col) + halfCR) / vec2(${h2}.0, ${m}.0);
             return sampleTexture(${n}, uv);
           }
         `;
@@ -12627,8 +12627,8 @@ var ky = N(() => {
       }
       let { newShape: a, keptDims: s } = uo(o), u = a;
       if (u.length < o.length) {
-        let h = ro(o, u), m = JSON.parse(JSON.stringify(t2));
-        m.unpackedShape = h;
+        let h2 = ro(o, u), m = JSON.parse(JSON.stringify(t2));
+        m.unpackedShape = h2;
         let g = ["col", "row"], _ = `
           ${this.getUnpackedSamplerFromInput(e, n, m).routineBody}
           float ${e}(int row, int col) {
@@ -12639,7 +12639,7 @@ var ky = N(() => {
       }
       let l = i[1], c = i[0];
       if (c === 1) {
-        let h = `
+        let h2 = `
           float ${e}(int row, int col) {
             int offset_${n} = coordsToOffset(TexCoords, ${l}, ${c});
             float index = dot(vec3(row, col, offset_${n}), vec3(${o[1]}, 1, 1));
@@ -12647,10 +12647,10 @@ var ky = N(() => {
             return sampleTexture(${n}, uv);
           }
         `;
-        return new ee(h, ["coordinates.sampleTexture", "coordinates.coordsToOffset"]);
+        return new ee(h2, ["coordinates.sampleTexture", "coordinates.coordsToOffset"]);
       }
       if (l === 1) {
-        let h = `
+        let h2 = `
           float ${e}(int row, int col) {
             int offset_${n} = coordsToOffset(TexCoords, ${l}, ${c});
             float index = dot(vec3(row, col, offset_${n}), vec3(${o[1]}, 1, 1));
@@ -12658,7 +12658,7 @@ var ky = N(() => {
             return sampleTexture(${n}, uv);
           }
         `;
-        return new ee(h, ["coordinates.sampleTexture", "coordinates.coordsToOffset"]);
+        return new ee(h2, ["coordinates.sampleTexture", "coordinates.coordsToOffset"]);
       }
       let p = `
         float ${e}(int row, int col) {
@@ -12682,7 +12682,7 @@ var ky = N(() => {
         `;
         return new ee(x, I.dependencies);
       }
-      let c = t2.width, p = t2.height, h = `
+      let c = t2.width, p = t2.height, h2 = `
           float ${e}(int depth, int row, int col) {
             // Explicitly use integer operations as dot() only works on floats.
             int index = depth * ${i} + col * ${a} + row;
@@ -12690,7 +12690,7 @@ var ky = N(() => {
             return sampleTexture(${n}, uv);
           }
       `;
-      return new ee(h, ["coordinates.uvFromFlat", "coordinates.sampleTexture", "coordinates.coordsToOffset"]);
+      return new ee(h2, ["coordinates.uvFromFlat", "coordinates.sampleTexture", "coordinates.coordsToOffset"]);
     }
     getUnpackedSampler4D(e, n, t2) {
       let o = t2.unpackedShape, i = o[3], a = o[2] * i, s = o[1] * a, u = t2.width, l = t2.height, c = `
@@ -12716,11 +12716,11 @@ var ky = N(() => {
         `;
         return new ee(w, ["coordinates.sampleTexture", "coordinates.uvFromFlat"]);
       }
-      let p = t2.width, h = t2.height, m = `
+      let p = t2.width, h2 = t2.height, m = `
         float ${e}(int row, int col, int depth, int depth2, int depth3) {
           int index = row * ${u} + col * ${s} + depth * ${a} +
           depth3 * ${i} + depth2;
-          vec2 uv = uvFromFlat(${p}, ${h}, index);
+          vec2 uv = uvFromFlat(${p}, ${h2}, index);
           return sampleTexture(${n}, uv);
         }
       `;
@@ -12740,12 +12740,12 @@ var ky = N(() => {
           `;
         return new ee(x, ["coordinates.sampleTexture", "coordinates.uvFromFlat"]);
       }
-      let h = t2.width, m = t2.height, g = `
+      let h2 = t2.width, m = t2.height, g = `
           float ${e}(int row, int col, int depth,
             int depth2, int depth3, int depth4) {
             int index = row * ${l} + col * ${u} + depth * ${s} +
             depth2 * ${a} + depth3 * ${i} + depth4;
-            vec2 uv = uvFromFlat(${h}, ${m}, index);
+            vec2 uv = uvFromFlat(${h2}, ${m}, index);
             return sampleTexture(${n}, uv);
           }
         `;
@@ -13138,11 +13138,11 @@ var By = N(() => {
         for (let l in u) {
           let c = a + "." + l, p;
           i[c] ? (p = i[c], p.routineBody = u[l].routineBody) : (p = new Mo(c, u[l].routineBody), i[c] = p);
-          let h = u[l].dependencies;
-          if (h) for (let m = 0; m < h.length; ++m) if (i[h[m]]) p.addDependency(i[h[m]]);
+          let h2 = u[l].dependencies;
+          if (h2) for (let m = 0; m < h2.length; ++m) if (i[h2[m]]) p.addDependency(i[h2[m]]);
           else {
-            let g = new Mo(h[m]);
-            i[h[m]] = g, p.addDependency(g);
+            let g = new Mo(h2[m]);
+            i[h2[m]] = g, p.addDependency(g);
           }
         }
       }
@@ -13305,9 +13305,9 @@ var Gy = N(() => {
       let s = n.width, u = n.height, l, c;
       if (this.config.reuseTextures) {
         l = `${s}x${u}_${a.format}_${a.internalFormat}_${a.textureType}`, c = this.inUseTextures.get(l), c || (c = [], this.inUseTextures.set(l, c));
-        let h = this.idleTextures.get(l);
-        if (h && h.length > 0) {
-          let m = h.pop();
+        let h2 = this.idleTextures.get(l);
+        if (h2 && h2.length > 0) {
+          let m = h2.pop();
           return c.push(m), o === 1 && this.glContext.updateTexture(m, s, u, a, this.toTextureData(e, t2)), m;
         }
       }
@@ -13852,14 +13852,14 @@ var Xy = N(() => {
         let t2 = e.createInferenceHandler(), o = this.graph.getInputIndices();
         if (n.length !== o.length) throw new Error(`number of input tensors don't match the number of inputs to the model: actual: ${n.length} expected: ${o.length}`);
         n.forEach((c, p) => {
-          let h = o[p];
-          this._values[h] = c;
+          let h2 = o[p];
+          this._values[h2] = c;
         });
         let i = this._starter.slice(0), a = this.graph.getValues(), s = this.graph.getNodes(), u = 0;
         for (; u < i.length; ) {
-          let c = i[u++], p = this._ops[c], h = p.node.inputs.map((I) => this._values[I]);
-          if (h.indexOf(void 0) !== -1) throw new Error(`unresolved input detected: op: ${p.node}`);
-          let m = h;
+          let c = i[u++], p = this._ops[c], h2 = p.node.inputs.map((I) => this._values[I]);
+          if (h2.indexOf(void 0) !== -1) throw new Error(`unresolved input detected: op: ${p.node}`);
+          let m = h2;
           Ge.verbose("ExecPlan", `Running op:${p.node.name} (${m.map((I, w) => `'${p.node.inputs[w]}': ${I.type}[${I.dims.join(",")}]`).join(", ")})`);
           let g = await this.profiler.event("node", p.node.name, async () => p.op.impl(t2, m, p.op.context));
           if (g.length !== p.node.outputs.length) throw new Error("the size of output does not match model definition.");
@@ -13883,9 +13883,9 @@ var Xy = N(() => {
         }
         let l = [];
         for (let c = 0; c < this.graph.getOutputIndices().length; c++) {
-          let p = this.graph.getOutputIndices()[c], h = this._values[p];
-          if (h === void 0) throw new Error(`required output [${p}] does not have value`);
-          p === 0 ? await h.getData() : h.data, l.push(h);
+          let p = this.graph.getOutputIndices()[c], h2 = this._values[p];
+          if (h2 === void 0) throw new Error(`required output [${p}] does not have value`);
+          p === 0 ? await h2.getData() : h2.data, l.push(h2);
         }
         return Ge.verbose("ExecPlan", "disposing of inferenceHandler"), t2.dispose(), l;
       });
@@ -14184,8 +14184,8 @@ var Jy = N(() => {
         for (let s = 0; s < e.nodeArgsLength(); s++) if (e.nodeArgs(s)?.name() === a) {
           let u = new Vn();
           if (e.nodeArgs(s)?.type()?.valueType() !== cl.TypeInfoValue.tensor_type) throw new Error("Unexpected value type for the nodeArg.");
-          let c = e.nodeArgs(s).type().value(new ll.TensorTypeAndShape()), p = mt.tensorDataTypeFromProto(c.elemType()), h = c.shape(), m = [];
-          for (let _ = 0; _ < h.dimLength(); _++) m.push(Tt.longToNumber(h.dim(_).value().dimValue()));
+          let c = e.nodeArgs(s).type().value(new ll.TensorTypeAndShape()), p = mt.tensorDataTypeFromProto(c.elemType()), h2 = c.shape(), m = [];
+          for (let _ = 0; _ < h2.dimLength(); _++) m.push(Tt.longToNumber(h2.dim(_).value().dimValue()));
           u.type = { shape: { dims: m }, tensorType: p };
           let g = this._allData.push(u) - 1;
           n.set(a, g), o.push(a);
@@ -14722,7 +14722,7 @@ async function l_(r = {}) {
       throw Error(f.status + " : " + f.url);
     };
   }
-  var h, m, g, _, I, w, x = console.log.bind(console), $4 = console.error.bind(console), O = x, P = $4, C = false, M = (d) => d.startsWith("file://");
+  var h2, m, g, _, I, w, x = console.log.bind(console), $4 = console.error.bind(console), O = x, P = $4, C = false, M = (d) => d.startsWith("file://");
   function T4() {
     nr.buffer != W.buffer && ke();
   }
@@ -14773,7 +14773,7 @@ async function l_(r = {}) {
     throw P(d = "Aborted(" + d + ")"), C = true, d = new WebAssembly.RuntimeError(d + ". Build with -sASSERTIONS for more info."), I?.(d), d;
   }
   function q() {
-    return { a: { ma: L1, hb: N1, g: dT, J: pT, f: fT, o: hT, i: mT, $: gT, b: bT, S: yT, Ha: ld, n: _T, aa: fd, Ya: hd, Da: md, Fa: gd, Za: bd, Wa: yd, Pa: _d, Va: vd, ka: wd, Ea: xd, Ba: Td, Xa: Id, Ca: Sd, cb: vT, fa: xT, wa: TT, ua: ST, ea: AT, N: OT, H: PT, va: ET, _: zT, xa: MT, Sa: BT, za: GT, Ia: FT, sa: UT, ga: WT, Ra: _s, $a: HT, Q: XT, r: e1, c: bs, ib: t1, y: n1, M: r1, D: o1, l: i1, s: kd, jb: a1, I: s1, R: u1, j: l1, u: c1, q: d1, k: p1, Ma: f1, Na: h1, Oa: m1, Ka: zd, La: Md, ta: Bd, eb: b1, bb: v1, v: w1, ba: x1, ha: T1, ab: y1, V: I1, _a: S1, Aa: $1, F: g1, U: A1, la: li, ya: P1, gb: O1, fb: E1, Ta: Ud, Ua: Wd, Ga: ps, T: Hd, Ja: qd, ja: jd, Qa: Kd, ia: Xd, lb: y2, na: f2, mb: b2, oa: p2, G: t22, e: B1, t: z1, w: R1, B: X1, nb: l2, Z: u2, x: F1, pa: c2, X: h2, ca: s2, ob: a2, pb: i2, O: Z1, qb: r2, qa: o2, rb: n2, L: Q1, Y: d2, d: M1, A: G1, m: V1, kb: _2, p: W1, z: H1, C: U1, E: q1, K: J1, ra: e2, P: m2, da: Y1, W: g2, sb: K1, tb: j1, h: D1, a: nr, db: Qo } };
+    return { a: { ma: L1, hb: N1, g: dT, J: pT, f: fT, o: hT, i: mT, $: gT, b: bT, S: yT, Ha: ld, n: _T, aa: fd, Ya: hd, Da: md, Fa: gd, Za: bd, Wa: yd, Pa: _d, Va: vd, ka: wd, Ea: xd, Ba: Td, Xa: Id, Ca: Sd, cb: vT, fa: xT, wa: TT, ua: ST, ea: AT, N: OT, H: PT, va: ET, _: zT, xa: MT, Sa: BT, za: GT, Ia: FT, sa: UT, ga: WT, Ra: _s, $a: HT, Q: XT, r: e1, c: bs, ib: t1, y: n1, M: r1, D: o1, l: i1, s: kd, jb: a1, I: s1, R: u1, j: l1, u: c1, q: d1, k: p1, Ma: f1, Na: h1, Oa: m1, Ka: zd, La: Md, ta: Bd, eb: b1, bb: v1, v: w1, ba: x1, ha: T1, ab: y1, V: I1, _a: S1, Aa: $1, F: g1, U: A1, la: li, ya: P1, gb: O1, fb: E1, Ta: Ud, Ua: Wd, Ga: ps, T: Hd, Ja: qd, ja: jd, Qa: Kd, ia: Xd, lb: y2, na: f2, mb: b2, oa: p2, G: t22, e: B1, t: z1, w: R1, B: X1, nb: l2, Z: u2, x: F1, pa: c2, X: h22, ca: s2, ob: a2, pb: i2, O: Z1, qb: r2, qa: o2, rb: n2, L: Q1, Y: d2, d: M1, A: G1, m: V1, kb: _2, p: W1, z: H1, C: U1, E: q1, K: J1, ra: e2, P: m2, da: Y1, W: g2, sb: K1, tb: j1, h: D1, a: nr, db: Qo } };
   }
   async function ye() {
     function d(b, S4) {
@@ -14792,7 +14792,7 @@ async function l_(r = {}) {
       });
     }) : o ? d(new WebAssembly.Instance(m, q()), m) : (ue ?? (ue = e.locateFile ? e.locateFile ? e.locateFile("ort-wasm-simd-threaded.jsep.wasm", p) : p + "ort-wasm-simd-threaded.jsep.wasm" : new URL("ort-wasm-simd-threaded.jsep.wasm", import.meta.url).href), f = await (async function(b) {
       var S4 = ue;
-      if (!h && !M(S4)) try {
+      if (!h2 && !M(S4)) try {
         var E = fetch(S4, { credentials: "same-origin" });
         return await WebAssembly.instantiateStreaming(E, b);
       } catch (L) {
@@ -14801,12 +14801,12 @@ async function l_(r = {}) {
       return (async function(L, F) {
         try {
           var Y = await (async function(ne) {
-            if (!h) try {
+            if (!h2) try {
               var _e = await s(ne);
               return new Uint8Array(_e);
             } catch {
             }
-            if (ne == ue && h) ne = new Uint8Array(h);
+            if (ne == ue && h2) ne = new Uint8Array(h2);
             else {
               if (!u) throw "both async and sync fetching of the wasm failed";
               ne = u(ne);
@@ -15617,7 +15617,7 @@ async function l_(r = {}) {
       })();
       Ne++, await f, --Ne == 0 && je && (f = je, je = null, f());
     });
-  })(), o || (nr = new WebAssembly.Memory({ initial: 256, maximum: 65536, shared: true }), ke()), e.wasmBinary && (h = e.wasmBinary), e.stackSave = () => Ie(), e.stackRestore = (d) => xe(d), e.stackAlloc = (d) => Ps(d), e.setValue = function(d, f, y = "i8") {
+  })(), o || (nr = new WebAssembly.Memory({ initial: 256, maximum: 65536, shared: true }), ke()), e.wasmBinary && (h2 = e.wasmBinary), e.stackSave = () => Ie(), e.stackRestore = (d) => xe(d), e.stackAlloc = (d) => Ps(d), e.setValue = function(d, f, y = "i8") {
     switch (y.endsWith("*") && (y = "*"), y) {
       case "i1":
       case "i8":
@@ -16222,7 +16222,7 @@ async function l_(r = {}) {
       Se(1, 0);
     }
   }
-  function h2(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe) {
+  function h22(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe) {
     var He = Ie();
     try {
       return Fp(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe);
@@ -16404,7 +16404,7 @@ var gr = N(() => {
     }
     let t2 = S3();
     n > 1 && !t2 && (typeof self < "u" && !self.crossOriginIsolated && console.warn("env.wasm.numThreads is set to " + n + ", but this will not work unless you enable crossOriginIsolated mode. See https://web.dev/cross-origin-isolation-guide/ for more info."), console.warn("WebAssembly multi-threading is not supported in the current environment. Falling back to single-threading."), r.numThreads = n = 1);
-    let o = r.wasmPaths, i = typeof o == "string" ? o : void 0, a = o?.mjs, s = a?.href ?? a, u = o?.wasm, l = u?.href ?? u, c = r.wasmBinary, [p, h] = await y_(s, i, n > 1, !!c || !!l), m = false, g = [];
+    let o = r.wasmPaths, i = typeof o == "string" ? o : void 0, a = o?.mjs, s = a?.href ?? a, u = o?.wasm, l = u?.href ?? u, c = r.wasmBinary, [p, h2] = await y_(s, i, n > 1, !!c || !!l), m = false, g = [];
     if (e > 0 && g.push(new Promise((_) => {
       setTimeout(() => {
         m = true, _();
@@ -16418,7 +16418,7 @@ var gr = N(() => {
         let x = m_();
         x && (w.locateFile = ($4) => x + $4);
       }
-      h(w).then((x) => {
+      h2(w).then((x) => {
         Ea = false, mc = true, hc = x, _(), p && URL.revokeObjectURL(p);
       }, (x) => {
         Ea = false, __ = true, I(x);
@@ -16533,8 +16533,8 @@ var T_ = N(() => {
       switch (i) {
         case "webnn":
           if (i = "WEBNN", co(r, "session.disable_quant_qdq", "1", n), co(r, "session.disable_qdq_constant_folding", "1", n), typeof o != "string") {
-            let h = o?.deviceType;
-            h && co(r, "deviceType", h, n);
+            let h2 = o?.deviceType;
+            h2 && co(r, "deviceType", h2, n);
           }
           break;
         case "webgpu":
@@ -16572,14 +16572,14 @@ var T_ = N(() => {
         if (typeof o.enableGraphCapture != "boolean") throw new Error(`enableGraphCapture must be a boolean value: ${o.enableGraphCapture}`);
         co(n, "enableGraphCapture", o.enableGraphCapture.toString(), t2);
       }
-      if (o.freeDimensionOverrides) for (let [p, h] of Object.entries(o.freeDimensionOverrides)) {
+      if (o.freeDimensionOverrides) for (let [p, h2] of Object.entries(o.freeDimensionOverrides)) {
         if (typeof p != "string") throw new Error(`free dimension override name must be a string: ${p}`);
-        if (typeof h != "number" || !Number.isInteger(h) || h < 0) throw new Error(`free dimension override value must be a non-negative integer: ${h}`);
+        if (typeof h2 != "number" || !Number.isInteger(h2) || h2 < 0) throw new Error(`free dimension override value must be a non-negative integer: ${h2}`);
         let m = Et(p, t2);
-        e._OrtAddFreeDimensionOverride(n, m, h) !== 0 && Ee(`Can't set a free dimension override: ${p} - ${h}.`);
+        e._OrtAddFreeDimensionOverride(n, m, h2) !== 0 && Ee(`Can't set a free dimension override: ${p} - ${h2}.`);
       }
-      return o.extra !== void 0 && Wo(o.extra, "", /* @__PURE__ */ new WeakSet(), (p, h) => {
-        co(n, p, h, t2);
+      return o.extra !== void 0 && Wo(o.extra, "", /* @__PURE__ */ new WeakSet(), (p, h2) => {
+        co(n, p, h2, t2);
       }), [n, t2];
     } catch (i) {
       throw n !== 0 && e._OrtReleaseSessionOptions(n) !== 0 && Ee("Can't release session options."), t2.forEach((a) => e._free(a)), i;
@@ -16955,8 +16955,8 @@ var me = N(() => {
         case "SAME_UPPER":
           if (t2 !== 1) throw new Error("Dilation not supported for SAME_UPPER or SAME_LOWER");
           {
-            let h = (Math.floor((e + n - 1) / n) - 1) * n + o - e;
-            return i[a] = Math.floor(u === "SAME_LOWER" ? (h + 1) / 2 : h / 2), i[s] = h - i[a], r.computeOutputSize(e + i[a] + i[s] - c, n, e, i[a], l);
+            let h2 = (Math.floor((e + n - 1) / n) - 1) * n + o - e;
+            return i[a] = Math.floor(u === "SAME_LOWER" ? (h2 + 1) / 2 : h2 / 2), i[s] = h2 - i[a], r.computeOutputSize(e + i[a] + i[s] - c, n, e, i[a], l);
           }
         default:
           throw new Error("Unsupported AutoPad type");
@@ -17205,8 +17205,8 @@ var k_ = N(() => {
       let u = this.getMLContext(e);
       for (let [c, p] of this.freeTensors.entries()) if (p.canReuseTensor(u, n, t2)) {
         we("verbose", () => `[WebNN] Reusing tensor {dataType: ${n}, ${s ? `fallbackDataType: ${s},` : ""} shape: ${t2}`);
-        let h = this.freeTensors.splice(c, 1)[0];
-        return h.sessionId = e, h;
+        let h2 = this.freeTensors.splice(c, 1)[0];
+        return h2.sessionId = e, h2;
       }
       we("verbose", () => `[WebNN] MLContext.createTensor {dataType: ${n}, ${s ? `fallbackDataType: ${s},` : ""} shape: ${t2}}`);
       let l = await u.createTensor({ dataType: s ?? n, shape: t2, dimensions: t2, usage: o, writable: i, readable: a });
@@ -17590,7 +17590,7 @@ var be = N(() => {
       n.length !== 0 && e.push({ type: 12, data: n }, { type: 12, data: k.computeStrides(n) });
     }), e;
   }, Ce = (r) => r % 4 === 0 ? 4 : r % 2 === 0 ? 2 : 1, Oc = (r = "f32", e, n = "0") => !e || e === 1 ? `${r}(${n})` : `vec${e}<${r}>(${n})`, Ur = (r, e, n) => r === "f32" ? n : e === 1 ? `f32(${n})` : `vec${e}<f32>(${n})`, Zt = (r, e) => e === 4 ? `(${r}.x + ${r}.y + ${r}.z + ${r}.w)` : e === 2 ? `(${r}.x + ${r}.y)` : e === 3 ? `(${r}.x + ${r}.y + ${r}.z)` : r, re = (r, e, n, t2) => r.startsWith("uniforms.") && n > 4 ? typeof e == "string" ? t2 === "f16" ? `${r}[(${e}) / 8][(${e}) % 8 / 4][(${e}) % 8 % 4]` : `${r}[(${e}) / 4][(${e}) % 4]` : t2 === "f16" ? `${r}[${Math.floor(e / 8)}][${Math.floor(e % 8 / 4)}][${e % 8 % 4}]` : `${r}[${Math.floor(e / 4)}][${e % 4}]` : n > 1 ? `${r}[${e}]` : r, Fa = (r, e, n, t2, o) => {
-    let i = typeof n == "number", a = i ? n : n.length, s = [...new Array(a).keys()], u = a < 2 ? "u32" : a <= 4 ? `vec${a}<u32>` : `array<u32, ${a}>`, l = Ac(e, o), c = typeof l == "string" ? l : l[1], p = typeof l == "string" ? l : l[0], h = { indices: u, value: c, storage: p, tensor: e }, m = (G) => typeof G == "string" ? G : `${G}u`, g = { offsetToIndices: false, indicesToOffset: false, broadcastedIndicesToOffset: false, set: false, setByIndices: false, get: false, getByIndices: false }, _ = i ? "uniforms." : "", I = `${_}${r}_shape`, w = `${_}${r}_strides`, x = "";
+    let i = typeof n == "number", a = i ? n : n.length, s = [...new Array(a).keys()], u = a < 2 ? "u32" : a <= 4 ? `vec${a}<u32>` : `array<u32, ${a}>`, l = Ac(e, o), c = typeof l == "string" ? l : l[1], p = typeof l == "string" ? l : l[0], h2 = { indices: u, value: c, storage: p, tensor: e }, m = (G) => typeof G == "string" ? G : `${G}u`, g = { offsetToIndices: false, indicesToOffset: false, broadcastedIndicesToOffset: false, set: false, setByIndices: false, get: false, getByIndices: false }, _ = i ? "uniforms." : "", I = `${_}${r}_shape`, w = `${_}${r}_strides`, x = "";
     for (let G = 0; G < a - 1; G++) x += `
     let dim${G} = current / ${re(w, G, a)};
     let rest${G} = current % ${re(w, G, a)};
@@ -17599,17 +17599,17 @@ var be = N(() => {
     `;
     x += `indices[${a - 1}] = current;`;
     let $4 = a < 2 ? "" : `
-  fn o2i_${r}(offset: u32) -> ${h.indices} {
-    var indices: ${h.indices};
+  fn o2i_${r}(offset: u32) -> ${h2.indices} {
+    var indices: ${h2.indices};
     var current = offset;
     ${x}
     return indices;
   }`, O = (G) => (g.offsetToIndices = true, a < 2 ? G : `o2i_${r}(${G})`), P = [];
     if (a >= 2) for (let G = a - 1; G >= 0; G--) P.push(`${re(w, G, a)} * (indices[${G}])`);
     let C = a < 2 ? "" : `
-  fn i2o_${r}(indices: ${h.indices}) -> u32 {
+  fn i2o_${r}(indices: ${h2.indices}) -> u32 {
     return ${P.join("+")};
-  }`, M = (G) => (g.indicesToOffset = true, a < 2 ? G : `i2o_${r}(${G})`), T4 = (...G) => a === 0 ? "0u" : `${h.indices}(${G.map(m).join(",")})`, U = (G, q) => a < 2 ? `${G}` : `${re(G, q, a)}`, W = (G, q, ye) => a < 2 ? `${G}=${ye};` : `${re(G, q, a)}=${ye};`, B = {}, te = (G, q) => {
+  }`, M = (G) => (g.indicesToOffset = true, a < 2 ? G : `i2o_${r}(${G})`), T4 = (...G) => a === 0 ? "0u" : `${h2.indices}(${G.map(m).join(",")})`, U = (G, q) => a < 2 ? `${G}` : `${re(G, q, a)}`, W = (G, q, ye) => a < 2 ? `${G}=${ye};` : `${re(G, q, a)}=${ye};`, B = {}, te = (G, q) => {
       g.broadcastedIndicesToOffset = true;
       let ye = `${q.name}broadcastedIndicesTo${r}Offset`;
       if (ye in B) return `${ye}(${G})`;
@@ -17622,19 +17622,19 @@ var be = N(() => {
              return ${Je.length > 0 ? Je.join("+") : "0u"};
            }`, `${ye}(${G})`;
     }, V = (G, q) => (() => {
-      if (h.storage === h.value) return `${r}[${G}]=${q};`;
-      if (h.storage === "vec2<u32>" && h.value === "i32") return `${r}[${G}]=vec2<u32>(u32(${q}), select(0u, 0xFFFFFFFFu, ${q} < 0));`;
-      if (h.storage === "vec2<u32>" && h.value === "u32") return `${r}[${G}]=vec2<u32>(u32(${q}), 0u);`;
-      if (h.storage === "u32" && h.value === "vec4<bool>") return `${r}[${G}]=dot(vec4<u32>(0x1, 0x100, 0x10000, 0x1000000), vec4<u32>(${q}));`;
-      throw new Error(`not supported combination of storage type ${h.storage} and value type ${h.value} yet`);
+      if (h2.storage === h2.value) return `${r}[${G}]=${q};`;
+      if (h2.storage === "vec2<u32>" && h2.value === "i32") return `${r}[${G}]=vec2<u32>(u32(${q}), select(0u, 0xFFFFFFFFu, ${q} < 0));`;
+      if (h2.storage === "vec2<u32>" && h2.value === "u32") return `${r}[${G}]=vec2<u32>(u32(${q}), 0u);`;
+      if (h2.storage === "u32" && h2.value === "vec4<bool>") return `${r}[${G}]=dot(vec4<u32>(0x1, 0x100, 0x10000, 0x1000000), vec4<u32>(${q}));`;
+      throw new Error(`not supported combination of storage type ${h2.storage} and value type ${h2.value} yet`);
     })(), v = (G) => (() => {
-      if (h.storage === h.value) return `${r}[${G}]`;
-      if (h.storage === "vec2<u32>" && h.value === "i32") return `i32(${r}[${G}].x)`;
-      if (h.storage === "vec2<u32>" && h.value === "u32") return `u32(${r}[${G}].x)`;
-      if (h.storage === "u32" && h.value === "vec4<bool>") return `vec4<bool>(bool(${r}[${G}] & 0xFFu), bool(${r}[${G}] & 0xFF00u), bool(${r}[${G}] & 0xFF0000u), bool(${r}[${G}] & 0xFF000000u))`;
-      throw new Error(`not supported combination of storage type ${h.storage} and value type ${h.value} yet`);
+      if (h2.storage === h2.value) return `${r}[${G}]`;
+      if (h2.storage === "vec2<u32>" && h2.value === "i32") return `i32(${r}[${G}].x)`;
+      if (h2.storage === "vec2<u32>" && h2.value === "u32") return `u32(${r}[${G}].x)`;
+      if (h2.storage === "u32" && h2.value === "vec4<bool>") return `vec4<bool>(bool(${r}[${G}] & 0xFFu), bool(${r}[${G}] & 0xFF00u), bool(${r}[${G}] & 0xFF0000u), bool(${r}[${G}] & 0xFF000000u))`;
+      throw new Error(`not supported combination of storage type ${h2.storage} and value type ${h2.value} yet`);
     })(), R = a < 2 ? "" : `
-  fn get_${r}ByIndices(indices: ${h.indices}) -> ${c} {
+  fn get_${r}ByIndices(indices: ${h2.indices}) -> ${c} {
     return ${v(`i2o_${r}(indices)`)};
   }`, j = a < 2 ? "" : (() => {
       let G = s.map((ye) => `d${ye}: u32`).join(", "), q = s.map((ye) => `d${ye}`).join(", ");
@@ -17647,7 +17647,7 @@ var be = N(() => {
       let q = G.map(m).join(",");
       return a === 0 ? v("0u") : a === 1 ? v(q[0]) : (g.get = true, g.getByIndices = true, g.indicesToOffset = true, `get_${r}(${q})`);
     }, Z = (G) => a < 2 ? v(G) : (g.getByIndices = true, g.indicesToOffset = true, `get_${r}ByIndices(${G})`), oe = a < 2 ? "" : `
-  fn set_${r}ByIndices(indices: ${h.indices}, value: ${c}) {
+  fn set_${r}ByIndices(indices: ${h2.indices}, value: ${c}) {
     ${V(`i2o_${r}(indices)`, "value")}
   }`, ue = a < 2 ? "" : (() => {
       let G = s.map((ye) => `d${ye}: u32`).join(", "), q = s.map((ye) => `d${ye}`).join(", ");
@@ -17658,9 +17658,9 @@ var be = N(() => {
     })();
     return { impl: () => {
       let G = [], q = false;
-      return g.offsetToIndices && (G.push($4), q = true), g.indicesToOffset && (G.push(C), q = true), g.broadcastedIndicesToOffset && (Object.values(B).forEach((ye) => G.push(ye)), q = true), g.set && (G.push(ue), q = true), g.setByIndices && (G.push(oe), q = true), g.get && (G.push(j), q = true), g.getByIndices && (G.push(R), q = true), !i && q && G.unshift(`const ${I} = ${h.indices}(${n.join(",")});`, `const ${w} = ${h.indices}(${k.computeStrides(n).join(",")});`), G.join(`
+      return g.offsetToIndices && (G.push($4), q = true), g.indicesToOffset && (G.push(C), q = true), g.broadcastedIndicesToOffset && (Object.values(B).forEach((ye) => G.push(ye)), q = true), g.set && (G.push(ue), q = true), g.setByIndices && (G.push(oe), q = true), g.get && (G.push(j), q = true), g.getByIndices && (G.push(R), q = true), !i && q && G.unshift(`const ${I} = ${h2.indices}(${n.join(",")});`, `const ${w} = ${h2.indices}(${k.computeStrides(n).join(",")});`), G.join(`
 `);
-    }, type: h, offsetToIndices: O, indicesToOffset: M, broadcastedIndicesToOffset: te, indices: T4, indicesGet: U, indicesSet: W, set: (...G) => {
+    }, type: h2, offsetToIndices: O, indicesToOffset: M, broadcastedIndicesToOffset: te, indices: T4, indicesGet: U, indicesSet: W, set: (...G) => {
       if (G.length !== a + 1) throw new Error(`indices length must be ${a}`);
       let q = G[a];
       if (typeof q != "string") throw new Error("value must be string");
@@ -17797,9 +17797,9 @@ var Qn = N(() => {
       let _ = k.size(i);
       return { outputs: [{ dims: i, dataType: r.dataType }], dispatchGroup: { x: Math.ceil(_ / 64 / 4) }, programUniforms: [{ type: 12, data: Math.ceil(_ / 4) }] };
     }, getShaderSource: l };
-    let { newShape: c, newPerm: p } = W3(r.dims, o), h = k.areEqual(p, [2, 3, 1]), m = k.areEqual(p, [3, 1, 2]);
-    if (c.length === 2 || h || m) {
-      a = h ? [c[0], c[1] * c[2]] : m ? [c[0] * c[1], c[2]] : c, s = [a[1], a[0]];
+    let { newShape: c, newPerm: p } = W3(r.dims, o), h2 = k.areEqual(p, [2, 3, 1]), m = k.areEqual(p, [3, 1, 2]);
+    if (c.length === 2 || h2 || m) {
+      a = h2 ? [c[0], c[1] * c[2]] : m ? [c[0] * c[1], c[2]] : c, s = [a[1], a[0]];
       let _ = 16;
       return l = (I) => {
         let w = z("a", n, a.length), x = H("output", n, s.length);
@@ -17903,31 +17903,31 @@ var t0 = N(() => {
     }
     return n;
   }, tE = (r, e, n, t2, o, i, a) => {
-    let s = n[0].dims, u = k.size(i), l = k.size(a), c = z("_A", n[0].dataType, s), p = H("output", o, i), h = 64;
-    u === 1 && (h = 256);
+    let s = n[0].dims, u = k.size(i), l = k.size(a), c = z("_A", n[0].dataType, s), p = H("output", o, i), h2 = 64;
+    u === 1 && (h2 = 256);
     let m = `
-          var<workgroup> aBestValues : array<f32, ${h}>;
+          var<workgroup> aBestValues : array<f32, ${h2}>;
        `, g = (_) => `
         ${_.registerUniform("reduceSize", "u32").declareVariables(c, p)}
         ${m}
         fn DIV_CEIL(a : u32, b : u32) -> u32 {
           return ((a - 1u) / b + 1u);
          }
-         ${_.mainStart(h)}
+         ${_.mainStart(h2)}
 
-          let outputIndex = global_idx / ${h};
+          let outputIndex = global_idx / ${h2};
           let offset = outputIndex * uniforms.reduceSize;
 
           var bestValue = f32(${K3[t2]});
           let Length = uniforms.reduceSize;
-          for (var k = local_idx; k < Length; k = k + ${h}) {
+          for (var k = local_idx; k < Length; k = k + ${h2}) {
            let candidate = f32(${c.getByOffset("offset + k")});
            bestValue = ${q3[t2]};
           }
           aBestValues[local_idx] = bestValue;
           workgroupBarrier();
 
-         var reduceSize = min(Length, ${h}u);
+         var reduceSize = min(Length, ${h2}u);
          for (var currentSize = reduceSize / 2u; reduceSize > 1u;
              currentSize = reduceSize / 2u) {
            let interval = DIV_CEIL(reduceSize, 2u);
@@ -17944,14 +17944,14 @@ var t0 = N(() => {
           ${p.setByOffset("outputIndex", `${t2 === "mean" ? `${p.type.storage}(bestValue / f32(uniforms.reduceSize))` : `${p.type.storage}(${X3[t2]})`}`)};
          }
         }`;
-    return { name: r, shaderCache: { hint: `${e};${h}`, inputDependencies: ["type"] }, getShaderSource: g, getRunData: () => ({ outputs: [{ dims: i, dataType: o }], dispatchGroup: { x: u }, programUniforms: [{ type: 12, data: l }] }) };
+    return { name: r, shaderCache: { hint: `${e};${h2}`, inputDependencies: ["type"] }, getShaderSource: g, getRunData: () => ({ outputs: [{ dims: i, dataType: o }], dispatchGroup: { x: u }, programUniforms: [{ type: 12, data: l }] }) };
   }, Wn = (r, e, n, t2) => {
     let o = r.inputs.length === 1 ? n : Pc(r.inputs, n), i = o.axes;
     i.length === 0 && !o.noopWithEmptyAxes && (i = r.inputs[0].dims.map((m, g) => g));
     let a = k.normalizeAxes(i, r.inputs[0].dims.length), s = a, u = r.inputs[0], l = eE(s, r.inputs[0].dims.length);
     l.length > 0 && (u = r.compute(ct(r.inputs[0], l), { inputs: [0], outputs: [-1] })[0], s = Z3(s.length, u.dims.length));
-    let [c, p] = J3(u.dims, s), h = c;
-    o.keepDims && (h = Y3(c, a)), r.compute(tE(e, o.cacheKey, [u], t2, r.inputs[0].dataType, h, p), { inputs: [u] });
+    let [c, p] = J3(u.dims, s), h2 = c;
+    o.keepDims && (h2 = Y3(c, a)), r.compute(tE(e, o.cacheKey, [u], t2, r.inputs[0].dataType, h2, p), { inputs: [u] });
   }, H_ = (r, e) => {
     Wn(r, "ReduceMeanShared", e, "mean");
   }, q_ = (r, e) => {
@@ -18011,14 +18011,14 @@ var Wa = N(() => {
     if (!r || r.length === 0 || r.length > 2) throw new Error("Reduce op requires 1 or 2 inputs.");
     if (r.length === 2 && r[1].dims.length !== 1) throw new Error("Invalid axes input dims.");
   }, nE = (r) => ["", "", `var value = ${r.getByIndices("input_indices")};`, ""], Ha = (r, e, n, t2, o, i, a = false, s = false) => {
-    let u = [], l = n[0].dims, c = l.length, p = k.normalizeAxes(o, c), h = !s && p.length === 0;
+    let u = [], l = n[0].dims, c = l.length, p = k.normalizeAxes(o, c), h2 = !s && p.length === 0;
     l.forEach((I, w) => {
-      h || p.indexOf(w) >= 0 ? a && u.push(1) : u.push(I);
+      h2 || p.indexOf(w) >= 0 ? a && u.push(1) : u.push(I);
     });
     let m = u.length, g = k.size(u);
     return { name: r, shaderCache: e, getShaderSource: (I) => {
       let w = [], x = z("_A", n[0].dataType, c), $4 = H("output", i, m), O = t2(x, $4, p), P = O[2];
-      for (let C = 0, M = 0; C < c; C++) h || p.indexOf(C) >= 0 ? (a && M++, P = `for(var j${C}: u32 = 0; j${C} < ${l[C]}; j${C}++) {
+      for (let C = 0, M = 0; C < c; C++) h2 || p.indexOf(C) >= 0 ? (a && M++, P = `for(var j${C}: u32 = 0; j${C} < ${l[C]}; j${C}++) {
                   ${O[2].includes("last_index") ? `let last_index = j${C};` : ""}
                   ${x.indicesSet("input_indices", C, `j${C}`)}
                   ${P}
@@ -18172,23 +18172,23 @@ var qa = N(() => {
     if (t2.dims.length !== 2) throw new Error('Input "weights" is expected to have 2 dimensions');
     if (t2.dims[0] !== c) throw new Error("Input 1 dimension 0 should have same length as dimension 2 of input 0");
     if (o.dims[0] !== t2.dims[1]) throw new Error('Input "bias" dimension 0 should have same length as dimension 1 of input "weights"');
-    let p = o.dims[0] / 3, h = p, m = h;
+    let p = o.dims[0] / 3, h2 = p, m = h2;
     if (e.qkvHiddenSizes.length > 0) {
       if (e.qkvHiddenSizes.length !== 3) throw new Error("qkv_hidden_sizes attribute should have 3 elements");
       for (let $4 of e.qkvHiddenSizes) if ($4 % e.numHeads !== 0) throw new Error("qkv_hidden_sizes should be divisible by num_heads");
-      p = e.qkvHiddenSizes[0], h = e.qkvHiddenSizes[1], m = e.qkvHiddenSizes[2];
+      p = e.qkvHiddenSizes[0], h2 = e.qkvHiddenSizes[1], m = e.qkvHiddenSizes[2];
     }
     let g = l;
-    if (p !== h) throw new Error("qkv_hidden_sizes first element should be same as the second");
-    if (o.dims[0] !== p + h + m) throw new Error('Input "bias" dimension 0 should have same length as sum of Q/K/V hidden sizes');
+    if (p !== h2) throw new Error("qkv_hidden_sizes first element should be same as the second");
+    if (o.dims[0] !== p + h2 + m) throw new Error('Input "bias" dimension 0 should have same length as sum of Q/K/V hidden sizes');
     let _ = 0;
     if (a) {
-      if (h !== m) throw new Error('Input "past" expect k_hidden_size == v_hidden_size');
+      if (h2 !== m) throw new Error('Input "past" expect k_hidden_size == v_hidden_size');
       if (a.dims.length !== 5) throw new Error('Input "past" must have 5 dimensions');
       if (a.dims[0] !== 2) throw new Error('Input "past" first dimension must be 2');
       if (a.dims[1] !== u) throw new Error('Input "past" second dimension must be batch_size');
       if (a.dims[2] !== e.numHeads) throw new Error('Input "past" third dimension must be num_heads');
-      if (a.dims[4] !== h / e.numHeads) throw new Error('Input "past" fifth dimension must be k_hidden_size / num_heads');
+      if (a.dims[4] !== h2 / e.numHeads) throw new Error('Input "past" fifth dimension must be k_hidden_size / num_heads');
       e.pastPresentShareBuffer || (_ = a.dims[3]);
     }
     let I = g + _, w = -1, x = 0;
@@ -18215,7 +18215,7 @@ var qa = N(() => {
     `, hE = (r, e, n, t2, o, i, a, s) => {
     let u = Ce(a ? 1 : i), l = 64, c = i / u;
     c < l && (l = 32);
-    let p = Math.ceil(i / u / l), h = [{ type: 12, data: e }, { type: 12, data: n }, { type: 12, data: t2 }, { type: 12, data: o }, { type: 12, data: c }, { type: 12, data: p }], m = Fe(r.dataType, u), g = nt(1, u), _ = ["type"];
+    let p = Math.ceil(i / u / l), h2 = [{ type: 12, data: e }, { type: 12, data: n }, { type: 12, data: t2 }, { type: 12, data: o }, { type: 12, data: c }, { type: 12, data: p }], m = Fe(r.dataType, u), g = nt(1, u), _ = ["type"];
     a && _.push("type"), s && _.push("type");
     let I = (w) => {
       let x = H("x", r.dataType, r.dims, u), $4 = [x], O = a ? z("seq_lens", a.dataType, a.dims) : void 0;
@@ -18298,9 +18298,9 @@ var qa = N(() => {
         }` : ""};
   }`;
     };
-    return { name: "AttentionProbsSoftmax", shaderCache: { hint: `${l};${m};${u}`, inputDependencies: _ }, getShaderSource: I, getRunData: () => ({ outputs: [], dispatchGroup: { x: 1, y: o, z: e * n }, programUniforms: h }) };
+    return { name: "AttentionProbsSoftmax", shaderCache: { hint: `${l};${m};${u}`, inputDependencies: _ }, getShaderSource: I, getRunData: () => ({ outputs: [], dispatchGroup: { x: 1, y: o, z: e * n }, programUniforms: h2 }) };
   }, mE = (r, e, n, t2, o, i, a, s, u) => {
-    let l = a + i.kvSequenceLength, c = [i.batchSize, i.numHeads, i.sequenceLength, l], p = r > 1 && t2, h = i.kvNumHeads ? i.kvNumHeads : i.numHeads, m = p ? [i.batchSize, h, l, i.headSize] : void 0, g = i.nReps ? i.nReps : 1, _ = i.scale === 0 ? 1 / Math.sqrt(i.headSize) : i.scale, I = Ce(i.headSize), w = i.headSize / I, x = 12, $4 = { x: Math.ceil(l / x), y: Math.ceil(i.sequenceLength / x), z: i.batchSize * i.numHeads }, O = [{ type: 12, data: i.sequenceLength }, { type: 12, data: w }, { type: 12, data: l }, { type: 12, data: i.numHeads }, { type: 12, data: i.headSize }, { type: 1, data: _ }, { type: 12, data: a }, { type: 12, data: i.kvSequenceLength }, { type: 12, data: g }], P = p && t2 && k.size(t2.dims) > 0, C = ["type", "type"];
+    let l = a + i.kvSequenceLength, c = [i.batchSize, i.numHeads, i.sequenceLength, l], p = r > 1 && t2, h2 = i.kvNumHeads ? i.kvNumHeads : i.numHeads, m = p ? [i.batchSize, h2, l, i.headSize] : void 0, g = i.nReps ? i.nReps : 1, _ = i.scale === 0 ? 1 / Math.sqrt(i.headSize) : i.scale, I = Ce(i.headSize), w = i.headSize / I, x = 12, $4 = { x: Math.ceil(l / x), y: Math.ceil(i.sequenceLength / x), z: i.batchSize * i.numHeads }, O = [{ type: 12, data: i.sequenceLength }, { type: 12, data: w }, { type: 12, data: l }, { type: 12, data: i.numHeads }, { type: 12, data: i.headSize }, { type: 1, data: _ }, { type: 12, data: a }, { type: 12, data: i.kvSequenceLength }, { type: 12, data: g }], P = p && t2 && k.size(t2.dims) > 0, C = ["type", "type"];
     P && C.push("type"), o && C.push("type"), s && C.push("type"), u && C.push("type");
     let M = [{ dims: c, dataType: e.dataType, gpuDataType: 0 }];
     p && M.push({ dims: m, dataType: e.dataType, gpuDataType: 0 });
@@ -18390,7 +18390,7 @@ var qa = N(() => {
     };
     return { name: "AttentionProbs", shaderCache: { hint: `${I};${o !== void 0};${t2 !== void 0};${r}`, inputDependencies: C }, getRunData: () => ({ outputs: M, dispatchGroup: $4, programUniforms: O }), getShaderSource: T4 };
   }, gE = (r, e, n, t2, o, i, a = void 0, s = void 0) => {
-    let u = i + o.kvSequenceLength, l = o.nReps ? o.nReps : 1, c = o.vHiddenSize * l, p = r > 1 && t2, h = o.kvNumHeads ? o.kvNumHeads : o.numHeads, m = p ? [o.batchSize, h, u, o.headSize] : void 0, g = [o.batchSize, o.sequenceLength, c], _ = 12, I = { x: Math.ceil(o.vHeadSize / _), y: Math.ceil(o.sequenceLength / _), z: o.batchSize * o.numHeads }, w = [{ type: 12, data: o.sequenceLength }, { type: 12, data: u }, { type: 12, data: o.vHeadSize }, { type: 12, data: o.numHeads }, { type: 12, data: o.headSize }, { type: 12, data: c }, { type: 12, data: i }, { type: 12, data: o.kvSequenceLength }, { type: 12, data: l }], x = p && t2 && k.size(t2.dims) > 0, $4 = ["type", "type"];
+    let u = i + o.kvSequenceLength, l = o.nReps ? o.nReps : 1, c = o.vHiddenSize * l, p = r > 1 && t2, h2 = o.kvNumHeads ? o.kvNumHeads : o.numHeads, m = p ? [o.batchSize, h2, u, o.headSize] : void 0, g = [o.batchSize, o.sequenceLength, c], _ = 12, I = { x: Math.ceil(o.vHeadSize / _), y: Math.ceil(o.sequenceLength / _), z: o.batchSize * o.numHeads }, w = [{ type: 12, data: o.sequenceLength }, { type: 12, data: u }, { type: 12, data: o.vHeadSize }, { type: 12, data: o.numHeads }, { type: 12, data: o.headSize }, { type: 12, data: c }, { type: 12, data: i }, { type: 12, data: o.kvSequenceLength }, { type: 12, data: l }], x = p && t2 && k.size(t2.dims) > 0, $4 = ["type", "type"];
     x && $4.push("type"), a && $4.push("type"), s && $4.push("type");
     let O = [{ dims: g, dataType: e.dataType, gpuDataType: 0 }];
     p && O.push({ dims: m, dataType: e.dataType, gpuDataType: 0 });
@@ -18463,22 +18463,22 @@ var qa = N(() => {
     };
     return { name: "AttentionScore", shaderCache: { hint: `${t2 !== void 0};${r}`, inputDependencies: $4 }, getRunData: () => ({ outputs: O, dispatchGroup: I, programUniforms: w }), getShaderSource: P };
   }, fo = (r, e, n, t2, o, i, a, s, u, l, c = void 0, p = void 0) => {
-    let h = Math.min(r.outputCount, 1 + (a ? 1 : 0) + (s ? 1 : 0)), m = h > 1 ? a : void 0, g = h > 1 ? s : void 0, _ = h > 1 ? l.pastSequenceLength : 0, I = _ + l.kvSequenceLength, w = u && k.size(u.dims) > 0 ? u : void 0, x = [e, n];
+    let h2 = Math.min(r.outputCount, 1 + (a ? 1 : 0) + (s ? 1 : 0)), m = h2 > 1 ? a : void 0, g = h2 > 1 ? s : void 0, _ = h2 > 1 ? l.pastSequenceLength : 0, I = _ + l.kvSequenceLength, w = u && k.size(u.dims) > 0 ? u : void 0, x = [e, n];
     m && k.size(m.dims) > 0 && x.push(m), w && x.push(w), c && x.push(c), p && x.push(p);
-    let $4 = r.compute(mE(h, e, n, m, w, l, _, c, p), { inputs: x, outputs: h > 1 ? [-1, 1] : [-1] })[0];
+    let $4 = r.compute(mE(h2, e, n, m, w, l, _, c, p), { inputs: x, outputs: h2 > 1 ? [-1, 1] : [-1] })[0];
     r.compute(hE($4, l.batchSize, l.numHeads, _, l.sequenceLength, I, c, p), { inputs: c && p ? [$4, c, p] : [$4], outputs: [] });
     let O = [$4, t2];
-    g && k.size(g.dims) > 0 && O.push(g), c && O.push(c), p && O.push(p), r.compute(gE(h, $4, t2, g, l, _, c, p), { inputs: O, outputs: h > 1 ? [0, 2] : [0] });
+    g && k.size(g.dims) > 0 && O.push(g), c && O.push(c), p && O.push(p), r.compute(gE(h2, $4, t2, g, l, _, c, p), { inputs: O, outputs: h2 > 1 ? [0, 2] : [0] });
   }, bE = (r, e) => {
     let n = [e.batchSize, e.numHeads, e.sequenceLength, e.headSize], t2 = e.sequenceLength, o = e.inputHiddenSize, i = e.headSize, a = 12, s = { x: Math.ceil(e.headSize / a), y: Math.ceil(e.sequenceLength / a), z: e.batchSize * e.numHeads }, u = [r.inputs[0], r.inputs[1], r.inputs[2]], l = [{ type: 12, data: t2 }, { type: 12, data: o }, { type: 12, data: i }, { type: 12, data: e.numHeads }, { type: 12, data: e.headSize }, { type: 12, data: e.hiddenSize }, { type: 12, data: e.hiddenSize + e.hiddenSize + e.vHiddenSize }], c = (p) => {
-      let h = H("output_q", u[0].dataType, n), m = H("output_k", u[0].dataType, n), g = H("output_v", u[0].dataType, n), _ = z("input", u[0].dataType, u[0].dims), I = z("weight", u[1].dataType, u[1].dims), w = z("bias", u[2].dataType, u[2].dims), x = _.type.storage, $4 = [{ name: "M", type: "u32" }, { name: "K", type: "u32" }, { name: "N", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "head_size", type: "u32" }, { name: "hidden_size", type: "u32" }, { name: "ldb", type: "u32" }];
+      let h2 = H("output_q", u[0].dataType, n), m = H("output_k", u[0].dataType, n), g = H("output_v", u[0].dataType, n), _ = z("input", u[0].dataType, u[0].dims), I = z("weight", u[1].dataType, u[1].dims), w = z("bias", u[2].dataType, u[2].dims), x = _.type.storage, $4 = [{ name: "M", type: "u32" }, { name: "K", type: "u32" }, { name: "N", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "head_size", type: "u32" }, { name: "hidden_size", type: "u32" }, { name: "ldb", type: "u32" }];
       return `
   const TILE_SIZE = ${a}u;
   var<workgroup> tileInput: array<${x}, ${a * a}>;
   var<workgroup> tileWeightQ: array<${x}, ${a * a}>;
   var<workgroup> tileWeightK: array<${x}, ${a * a}>;
   var<workgroup> tileWeightV: array<${x}, ${a * a}>;
-  ${p.registerUniforms($4).declareVariables(_, I, w, h, m, g)}
+  ${p.registerUniforms($4).declareVariables(_, I, w, h2, m, g)}
   ${p.mainStart([a, a, 1])}
     let batchIndex = workgroup_id.z / uniforms.num_heads;
     let headNumber = workgroup_id.z % uniforms.num_heads;
@@ -18560,27 +18560,27 @@ var y0 = N(() => {
       n(r[1].dims, t2, "Invalid input scale"), n(r[2].dims, t2, "Invalid input B"), n(r[3].dims, t2, "Invalid input mean"), n(r[4].dims, t2, "Invalid input var");
     } else n(r[1].dims, [1], "Invalid input scale"), n(r[2].dims, [1], "Invalid input B"), n(r[3].dims, [1], "Invalid input mean"), n(r[4].dims, [1], "Invalid input var");
   }, _E = (r, e) => {
-    let { epsilon: n, spatial: t2, format: o } = e, i = r[0].dims, a = t2 ? Ce(i[i.length - 1]) : 1, s = o === "NHWC" && i.length > 1 ? a : 1, u = k.size(i) / a, l = t2, c = l ? i.length : i, p = z("x", r[0].dataType, r[0].dims, a), h = z("scale", r[1].dataType, r[1].dims, s), m = z("bias", r[2].dataType, r[2].dims, s), g = z("inputMean", r[3].dataType, r[3].dims, s), _ = z("inputVar", r[4].dataType, r[4].dims, s), I = H("y", r[0].dataType, c, a), w = () => {
+    let { epsilon: n, spatial: t2, format: o } = e, i = r[0].dims, a = t2 ? Ce(i[i.length - 1]) : 1, s = o === "NHWC" && i.length > 1 ? a : 1, u = k.size(i) / a, l = t2, c = l ? i.length : i, p = z("x", r[0].dataType, r[0].dims, a), h2 = z("scale", r[1].dataType, r[1].dims, s), m = z("bias", r[2].dataType, r[2].dims, s), g = z("inputMean", r[3].dataType, r[3].dims, s), _ = z("inputVar", r[4].dataType, r[4].dims, s), I = H("y", r[0].dataType, c, a), w = () => {
       let $4 = "";
       if (t2) $4 = `let cOffset = ${i.length === 1 ? "0u" : o === "NHWC" ? `outputIndices[${i.length - 1}] / ${a}` : "outputIndices[1]"};`;
       else if (o === "NCHW") $4 = `
             ${I.indicesSet("outputIndices", "0", "0")}
             let cOffset = ${I.indicesToOffset("outputIndices")};`;
       else {
-        $4 = `var cIndices = ${h.type.indices}(0);
+        $4 = `var cIndices = ${h2.type.indices}(0);
                        cIndices[0] = outputIndices[${i.length - 1}];`;
-        for (let O = 1; O < h.rank; O++) $4 += `cIndices[${O}] = outputIndices[${O}];`;
-        $4 += `let cOffset = ${h.indicesToOffset("cIndices")};`;
+        for (let O = 1; O < h2.rank; O++) $4 += `cIndices[${O}] = outputIndices[${O}];`;
+        $4 += `let cOffset = ${h2.indicesToOffset("cIndices")};`;
       }
       return $4;
     }, x = ($4) => `
   const epsilon = ${n};
-  ${$4.registerUniform("outputSize", "u32").declareVariables(p, h, m, g, _, I)}
+  ${$4.registerUniform("outputSize", "u32").declareVariables(p, h2, m, g, _, I)}
   ${$4.mainStart()}
   ${$4.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.outputSize")}
     var outputIndices = ${I.offsetToIndices(`global_idx * ${a}`)};
     ${w()}
-    let scale = ${h.getByOffset("cOffset")};
+    let scale = ${h2.getByOffset("cOffset")};
     let bias = ${m.getByOffset("cOffset")};
     let inputMean = ${g.getByOffset("cOffset")};
     let inputVar = ${_.getByOffset("cOffset")};
@@ -18912,8 +18912,8 @@ var bv = N(() => {
   me();
   be();
   PE = (r, e, n, t2, o, i, a, s, u, l, c, p) => {
-    let h, m;
-    typeof s == "string" ? h = m = (x, $4) => `${s}((${x}),(${$4}))` : typeof s == "function" ? h = m = s : (h = s.scalar, m = s.vector);
+    let h2, m;
+    typeof s == "string" ? h2 = m = (x, $4) => `${s}((${x}),(${$4}))` : typeof s == "function" ? h2 = m = s : (h2 = s.scalar, m = s.vector);
     let g = H("outputData", c, t2.length, 4), _ = z("aData", u, e.length, 4), I = z("bData", l, n.length, 4), w;
     if (o) if (i) {
       let x = k.size(e) === 1, $4 = k.size(n) === 1, O = e.length > 0 && e[e.length - 1] % 4 === 0, P = n.length > 0 && n[n.length - 1] % 4 === 0;
@@ -18936,7 +18936,7 @@ var bv = N(() => {
             let indexB${O} = offsetB${O} / 4u;
             let componentA${O} = offsetA${O} % 4u;
             let componentB${O} = offsetB${O} % 4u;
-            ${$4}[${O}] = ${P}(${h(C, M)});
+            ${$4}[${O}] = ${P}(${h2(C, M)});
           `;
       };
       c === 9 ? w = `
@@ -18962,7 +18962,7 @@ var bv = N(() => {
         ${w}
       }`;
   }, EE = (r, e, n, t2, o, i, a = n.dataType) => {
-    let s = n.dims.map(Number), u = t2.dims.map(Number), l = !k.areEqual(s, u), c = s, p = k.size(s), h = false, m = false, g = [l];
+    let s = n.dims.map(Number), u = t2.dims.map(Number), l = !k.areEqual(s, u), c = s, p = k.size(s), h2 = false, m = false, g = [l];
     if (l) {
       let _ = Un.calcShape(s, u, false);
       if (!_) throw new Error("Can't perform binary op on the given tensors");
@@ -18975,9 +18975,9 @@ var bv = N(() => {
         if (C === M) O *= C;
         else break;
       }
-      O % 4 === 0 ? (m = true, h = true) : (I || w || x || $4) && (h = true);
-    } else h = true;
-    return g.push(h), { name: r, shaderCache: { hint: e + g.map((_) => _.toString()).join("_"), inputDependencies: ["rank", "rank"] }, getShaderSource: (_) => PE(_, s, u, c, h, l, m, o, n.dataType, t2.dataType, a, i), getRunData: () => ({ outputs: [{ dims: c, dataType: a }], dispatchGroup: { x: Math.ceil(p / 64 / 4) }, programUniforms: [{ type: 12, data: Math.ceil(k.size(c) / 4) }, ...K(s, u, c)] }) };
+      O % 4 === 0 ? (m = true, h2 = true) : (I || w || x || $4) && (h2 = true);
+    } else h2 = true;
+    return g.push(h2), { name: r, shaderCache: { hint: e + g.map((_) => _.toString()).join("_"), inputDependencies: ["rank", "rank"] }, getShaderSource: (_) => PE(_, s, u, c, h2, l, m, o, n.dataType, t2.dataType, a, i), getRunData: () => ({ outputs: [{ dims: c, dataType: a }], dispatchGroup: { x: Math.ceil(p / 64 / 4) }, programUniforms: [{ type: 12, data: Math.ceil(k.size(c) / 4) }, ...K(s, u, c)] }) };
   }, Kn = (r, e, n, t2, o, i) => {
     r.compute(EE(e, o ?? "", r.inputs[0], r.inputs[1], n, t2, i));
   }, sv = (r) => {
@@ -19062,7 +19062,7 @@ var vv = N(() => {
     for (let _ = 0; _ < r.length; ++_) s += r[_].dims[e], i[_] = s, l.push(r[_].dims.length), a[_] = z(`input${_}`, t2, l[_]), u.push("rank"), c.push({ type: 12, data: i[_] });
     for (let _ = 0; _ < r.length; ++_) c.push(...K(r[_].dims));
     c.push(...K(n));
-    let p = H("output", t2, n.length), h = p.indicesGet("indices", e), m = Array.from(Array(i.length).keys()).map((_) => `uniforms.sizeInConcatAxis${_}`).join(","), g = (_) => `
+    let p = H("output", t2, n.length), h2 = p.indicesGet("indices", e), m = Array.from(Array(i.length).keys()).map((_) => `uniforms.sizeInConcatAxis${_}`).join(","), g = (_) => `
 
   ${(() => {
       _.registerUniform("outputSize", "u32");
@@ -19077,10 +19077,10 @@ var vv = N(() => {
 
     var indices = ${p.offsetToIndices("global_idx")};
 
-    let inputIndex = calculateInputIndex(${h});
+    let inputIndex = calculateInputIndex(${h2});
     if (inputIndex != 0u) {
       let sizeInConcatAxis = array<u32, ${i.length}u>(${m});
-      ${h} -= sizeInConcatAxis[inputIndex - 1u];
+      ${h2} -= sizeInConcatAxis[inputIndex - 1u];
     }
 
     ${NE(a, p)}
@@ -19197,10 +19197,10 @@ var Ya = N(() => {
       }`).join("")}
 `;
   }, Ja = (r, e, n, t2, o = false, i) => {
-    let a = r[0].dims, s = r[1].dims, u = a[a.length - 2], l = s[s.length - 1], c = a[a.length - 1], p = Ce(l), h = Ce(c), m = Ce(u), g = k.size(n) / p / m, _ = r.length > 2, I = t2 ? t2.slice(0, -2) : n.slice(0, -2), x = [k.size(I), u, l], $4 = [{ type: 12, data: g }, { type: 12, data: u }, { type: 12, data: l }, { type: 12, data: c }];
+    let a = r[0].dims, s = r[1].dims, u = a[a.length - 2], l = s[s.length - 1], c = a[a.length - 1], p = Ce(l), h2 = Ce(c), m = Ce(u), g = k.size(n) / p / m, _ = r.length > 2, I = t2 ? t2.slice(0, -2) : n.slice(0, -2), x = [k.size(I), u, l], $4 = [{ type: 12, data: g }, { type: 12, data: u }, { type: 12, data: l }, { type: 12, data: c }];
     Yt(e, $4), $4.push(...K(I, a, s)), _ && $4.push(...K(r[2].dims)), $4.push(...K(x));
     let O = (P) => {
-      let C = Ua("batch_dims", r[0].dataType, I.length), M = z("a", r[0].dataType, a.length, h), T4 = z("b", r[1].dataType, s.length, p), U = H("output", r[0].dataType, x.length, p), W = Fe(U.type.tensor), B = Jt(e, U.type.value, W), te = [M, T4], V = "";
+      let C = Ua("batch_dims", r[0].dataType, I.length), M = z("a", r[0].dataType, a.length, h2), T4 = z("b", r[1].dataType, s.length, p), U = H("output", r[0].dataType, x.length, p), W = Fe(U.type.tensor), B = Jt(e, U.type.value, W), te = [M, T4], V = "";
       if (_) {
         let j = o ? p : 1;
         te.push(z("bias", r[2].dataType, r[2].dims.length, j)), V = `${o ? `value += bias[col / ${j}];` : `value += ${U.type.value}(bias[row + i]);`}`;
@@ -19209,12 +19209,12 @@ var Ya = N(() => {
       Qt(e, v);
       let R = () => {
         let j = `var a_data: ${M.type.value};`;
-        for (let J = 0; J < h; J++) j += `
+        for (let J = 0; J < h2; J++) j += `
               let b_data${J} = b[(b_offset + (k + ${J}) * uniforms.N + col) / ${p}];`;
         for (let J = 0; J < m; J++) {
-          j += `a_data = a[(a_offset + (row + ${J}) * uniforms.K + k) / ${h}];`;
-          for (let Z = 0; Z < h; Z++) j += `
-            values[${J}] = fma(${T4.type.value}(a_data${h === 1 ? "" : `[${Z}]`}), b_data${Z}, values[${J}]);
+          j += `a_data = a[(a_offset + (row + ${J}) * uniforms.K + k) / ${h2}];`;
+          for (let Z = 0; Z < h2; Z++) j += `
+            values[${J}] = fma(${T4.type.value}(a_data${h2 === 1 ? "" : `[${Z}]`}), b_data${Z}, values[${J}]);
 `;
         }
         return j;
@@ -19243,7 +19243,7 @@ var Ya = N(() => {
     ${T4.indicesSet("b_indices", T4.rank - 1, 0)}
     let b_offset = ${T4.indicesToOffset("b_indices")};
     var values: array<${U.type.value}, ${m}>;
-    for (var k: u32 = 0u; k < uniforms.K; k = k + ${h}) {
+    for (var k: u32 = 0u; k < uniforms.K; k = k + ${h2}) {
       ${R()}
     }
     for (var i = 0u; i < ${m}u; i++) {
@@ -19257,7 +19257,7 @@ var Ya = N(() => {
   }
   `;
     };
-    return { name: "MatMulNaive", shaderCache: { hint: `${e.activation};${p};${h};${m};${o}`, inputDependencies: _ ? ["rank", "rank", "rank"] : ["rank", "rank"] }, getRunData: () => ({ outputs: [{ dims: i ? i(n) : n, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(g / 64) }, programUniforms: $4 }), getShaderSource: O };
+    return { name: "MatMulNaive", shaderCache: { hint: `${e.activation};${p};${h2};${m};${o}`, inputDependencies: _ ? ["rank", "rank", "rank"] : ["rank", "rank"] }, getRunData: () => ({ outputs: [{ dims: i ? i(n) : n, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(g / 64) }, programUniforms: $4 }), getShaderSource: O };
   };
 });
 var RE;
@@ -19302,17 +19302,17 @@ var Qa = N(() => {
           acc[i] = BCached2 * ACached.z + acc[i];
           ${e === 3 ? "" : "acc[i] = BCached3 * ACached.w + acc[i];"}
         }`, Nc = (r, e, n = "f32", t2, o = false, i = 32, a = false, s = 32) => {
-    let u = e[1] * r[1], l = e[0] * r[0], c = o ? u : i, p = o ? i : u, h = c / e[0], m = i / e[1];
-    if (!((o && h === 4 && r[1] === 4 || !o && (h === 3 || h === 4)) && c % e[0] === 0 && i % e[1] === 0 && r[0] === 4)) throw new Error(`If transposeA ${o} is true, innerElementSize ${h} and workPerThread[1] ${r[1]} must be 4.
-      Otherwise, innerElementSize ${h} must be 3 or 4.
+    let u = e[1] * r[1], l = e[0] * r[0], c = o ? u : i, p = o ? i : u, h2 = c / e[0], m = i / e[1];
+    if (!((o && h2 === 4 && r[1] === 4 || !o && (h2 === 3 || h2 === 4)) && c % e[0] === 0 && i % e[1] === 0 && r[0] === 4)) throw new Error(`If transposeA ${o} is true, innerElementSize ${h2} and workPerThread[1] ${r[1]} must be 4.
+      Otherwise, innerElementSize ${h2} must be 3 or 4.
   tileAWidth ${c} must be divisible by workgroupSize[0]${e[0]}. tileInner ${i} must be divisible by workgroupSize[1] ${e[1]}. colPerThread ${r[0]} must be 4.`);
     return `
-var<workgroup> mm_Asub: array<array<vec${h}<${n}>, ${c / h}>, ${p}>;
+var<workgroup> mm_Asub: array<array<vec${h2}<${n}>, ${c / h2}>, ${p}>;
 var<workgroup> mm_Bsub: array<array<vec4<${n}>, ${l / r[0]}>, ${i}>;
 
 const rowPerThread = ${r[1]};
 const colPerThread = ${r[0]};
-const innerElementSize = ${h};
+const innerElementSize = ${h2};
 const tileInner = ${i};
 
 @compute @workgroup_size(${e[0]}, ${e[1]}, ${e[2]})
@@ -19358,9 +19358,9 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
           let BCached0 = mm_Bsub[k * innerElementSize][tileCol];
           let BCached1 = mm_Bsub[k * innerElementSize + 1][tileCol];
           let BCached2 = mm_Bsub[k * innerElementSize + 2][tileCol];
-          ${h === 3 ? "" : "let BCached3 = mm_Bsub[k * innerElementSize + 3][tileCol];"}
+          ${h2 === 3 ? "" : "let BCached3 = mm_Bsub[k * innerElementSize + 3][tileCol];"}
 
-          ${zE(o, h)}
+          ${zE(o, h2)}
       }
 
       workgroupBarrier();
@@ -19379,9 +19379,9 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
               globalRowStart + inputRow,
               kStart + inputCol${e ? ", batchIndices" : ""});
             `, ME = (r) => r ? "let ACached = mm_Asub[k][tileRow + innerRow];" : "let ACached = mm_Asub[tileRow + innerRow][k];", Lc = (r, e, n = "f32", t2, o = false, i = 32, a = false, s = 32, u = false) => {
-    let l = r[1] * e[1], c = r[0] * e[0], p = o ? l : i, h = o ? i : l;
-    if (!(h % e[1] === 0 && p % e[0] === 0 && i % e[1] === 0)) throw new Error(`tileAHight ${h} must be divisible by workgroupSize[1]${e[1]}, tileAWidth ${p} must be divisible by workgroupSize[0]${e[0]}, tileInner ${i} must be divisible by workgroupSize[1]${e[1]}`);
-    let m = h / e[1], g = p / e[0], _ = i / e[1], I = u ? `
+    let l = r[1] * e[1], c = r[0] * e[0], p = o ? l : i, h2 = o ? i : l;
+    if (!(h2 % e[1] === 0 && p % e[0] === 0 && i % e[1] === 0)) throw new Error(`tileAHight ${h2} must be divisible by workgroupSize[1]${e[1]}, tileAWidth ${p} must be divisible by workgroupSize[0]${e[0]}, tileInner ${i} must be divisible by workgroupSize[1]${e[1]}`);
+    let m = h2 / e[1], g = p / e[0], _ = i / e[1], I = u ? `
     let localRow = i32(localId.y);
     let localCol = i32(localId.x);
     let globalRowStart = i32(workgroupId.y) * ${l};
@@ -19390,7 +19390,7 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
     // Loop over shared dimension.
     for (var t = 0; t < num_tiles; t = t + 1) {
       // Load one tile of A into local memory.
-      for (var inputRow = localRow; inputRow < ${h}; inputRow = inputRow + ${e[1]}) {
+      for (var inputRow = localRow; inputRow < ${h2}; inputRow = inputRow + ${e[1]}) {
         for (var inputCol = localCol; inputCol < ${p}; inputCol = inputCol + ${e[0]}) {
           ${Iv(o, t2)}
         }
@@ -19490,7 +19490,7 @@ for (var innerRow = 0; innerRow < rowPerThread; innerRow = innerRow + 1) {
 }
 `;
     return `
-  var<workgroup> mm_Asub : array<array<${n}, ${p}>, ${h}>;
+  var<workgroup> mm_Asub : array<array<${n}, ${p}>, ${h2}>;
   var<workgroup> mm_Bsub : array<array<${n}, ${c}>, ${i}>;
   const rowPerThread = ${r[1]};
   const colPerThread = ${r[0]};
@@ -19552,7 +19552,7 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
     }
     `;
   }, Xo = (r, e, n, t2, o = false, i) => {
-    let a = r[0].dims, s = r[1].dims, u = a.slice(0, -2), l = s.slice(0, -2), c = t2 ? t2.slice(0, -2) : n.slice(0, -2), p = k.size(c), h = a[a.length - 2], m = a[a.length - 1], g = s[s.length - 1], _ = m % 4 === 0 && g % 4 === 0, I = h <= 8 ? [4, 1, 1] : [4, 4, 1], w = [8, 8, 1], x = [Math.ceil(g / w[0] / I[0]), Math.ceil(h / w[1] / I[1]), Math.ceil(p / w[2] / I[2])], $4 = _ ? 4 : 1, O = [...u, h, m / $4], P = O.length, C = [...l, m, g / $4], M = C.length, T4 = [p, h, g / $4], U = [{ type: 6, data: h }, { type: 6, data: g }, { type: 6, data: m }];
+    let a = r[0].dims, s = r[1].dims, u = a.slice(0, -2), l = s.slice(0, -2), c = t2 ? t2.slice(0, -2) : n.slice(0, -2), p = k.size(c), h2 = a[a.length - 2], m = a[a.length - 1], g = s[s.length - 1], _ = m % 4 === 0 && g % 4 === 0, I = h2 <= 8 ? [4, 1, 1] : [4, 4, 1], w = [8, 8, 1], x = [Math.ceil(g / w[0] / I[0]), Math.ceil(h2 / w[1] / I[1]), Math.ceil(p / w[2] / I[2])], $4 = _ ? 4 : 1, O = [...u, h2, m / $4], P = O.length, C = [...l, m, g / $4], M = C.length, T4 = [p, h2, g / $4], U = [{ type: 6, data: h2 }, { type: 6, data: g }, { type: 6, data: m }];
     Yt(e, U), U.push(...K(c, O, C));
     let W = ["rank", "rank"], B = r.length > 2;
     B && (U.push(...K(r[2].dims)), W.push("rank")), U.push(...K(T4));
@@ -19606,7 +19606,7 @@ var $v = N(() => {
         default:
           throw new Error(`innerElementSize ${W} is not supported.`);
       }
-    }, h = r ? `
+    }, h2 = r ? `
     let coord = vec4<i32>(batch, xRow, xCol, xCh);
     ` : `
     let coord = vec4<i32>(batch, xCh, xRow, xCol);
@@ -19637,7 +19637,7 @@ var $v = N(() => {
     // The bounds checking is always needed since we use it to pad zero for
     // the 'same' padding type.
     if (xRow >= 0 && xRow < ${g} && xCol >= 0 && xCol < ${_}) {
-      ${h}
+      ${h2}
       let xIndex = getIndexFromCoords4D(coord, vec4<i32>(uniforms.x_shape));
       ${c(a)}
     }
@@ -19688,7 +19688,7 @@ var $v = N(() => {
       }
     }`;
   }, Sv = (r, e, n, t2, o, i, a, s, u) => {
-    let l = e.format === "NHWC", c = l ? r[0].dims[3] : r[0].dims[1], p = n[0], h = l ? n[2] : n[3], m = l ? n[1] : n[2], g = l ? n[3] : n[1], _ = l && (c % 4 === 0 || c % 3 === 0) && g % 4 === 0, I = l ? g : h * m, w = l ? h * m : g, x = [8, 8, 1], $4 = t2 <= 8 ? [4, 1, 1] : [4, 4, 1], O = [Math.ceil(I / x[0] / $4[0]), Math.ceil(w / x[1] / $4[1]), Math.ceil(p / x[2] / $4[2])];
+    let l = e.format === "NHWC", c = l ? r[0].dims[3] : r[0].dims[1], p = n[0], h2 = l ? n[2] : n[3], m = l ? n[1] : n[2], g = l ? n[3] : n[1], _ = l && (c % 4 === 0 || c % 3 === 0) && g % 4 === 0, I = l ? g : h2 * m, w = l ? h2 * m : g, x = [8, 8, 1], $4 = t2 <= 8 ? [4, 1, 1] : [4, 4, 1], O = [Math.ceil(I / x[0] / $4[0]), Math.ceil(w / x[1] / $4[1]), Math.ceil(p / x[2] / $4[2])];
     we("verbose", () => `[conv2d_mm_webgpu] dispatch = ${O}`);
     let P = _ ? l && c % 4 !== 0 ? 3 : 4 : 1, C = x[1] * $4[1], M = x[0] * $4[0], T4 = Math.max(x[0] * P, x[1]), U = t2 % C === 0, W = o % M === 0, B = i % T4 === 0, te = _ ? [P, 4, 4] : [1, 1, 1], V = [{ type: 6, data: t2 }, { type: 6, data: o }, { type: 6, data: i }, { type: 6, data: [e.pads[0], e.pads[1]] }, { type: 6, data: e.strides }, { type: 6, data: e.dilations }];
     Yt(e, V), V.push(...K(r[0].dims, r[1].dims));
@@ -19754,40 +19754,40 @@ var Cv = N(() => {
     for (let a = 0; a < 3; a++) r[a] + 2 * o >= e[a] && (i[a] = Math.trunc((r[a] - e[a] + 2 * o) / t2[a] + 1));
     return i;
   }, UE = (r, e, n, t2, o, i, a, s, u, l) => {
-    let c, p, h, m;
+    let c, p, h2, m;
     if (r === "VALID" && (r = 0), typeof r == "number") {
       c = { top: r, bottom: r, left: r, right: r, front: r, back: r };
       let g = Ov([e, n, t2, 1], [s, u, l], 1, [o, i, a], r);
-      p = g[0], h = g[1], m = g[2];
+      p = g[0], h2 = g[1], m = g[2];
     } else if (Array.isArray(r)) {
       if (!r.every((_, I, w) => _ === w[0])) throw Error(`Unsupported padding parameter: ${r}`);
       c = { top: r[0], bottom: r[1], left: r[2], right: r[3], front: r[4], back: r[5] };
       let g = Ov([e, n, t2, 1], [s, u, l], 1, [o, i, a], r[0]);
-      p = g[0], h = g[1], m = g[2];
+      p = g[0], h2 = g[1], m = g[2];
     } else if (r === "SAME_UPPER") {
-      p = Math.ceil(e / o), h = Math.ceil(n / i), m = Math.ceil(t2 / a);
-      let g = (p - 1) * o + s - e, _ = (h - 1) * i + u - n, I = (m - 1) * a + l - t2, w = Math.floor(g / 2), x = g - w, $4 = Math.floor(_ / 2), O = _ - $4, P = Math.floor(I / 2), C = I - P;
+      p = Math.ceil(e / o), h2 = Math.ceil(n / i), m = Math.ceil(t2 / a);
+      let g = (p - 1) * o + s - e, _ = (h2 - 1) * i + u - n, I = (m - 1) * a + l - t2, w = Math.floor(g / 2), x = g - w, $4 = Math.floor(_ / 2), O = _ - $4, P = Math.floor(I / 2), C = I - P;
       c = { top: $4, bottom: O, left: P, right: C, front: w, back: x };
     } else throw Error(`Unknown padding parameter: ${r}`);
-    return { padInfo: c, outDepth: p, outHeight: h, outWidth: m };
+    return { padInfo: c, outDepth: p, outHeight: h2, outWidth: m };
   }, Pv = (r, e, n, t2, o, i = false, a = "channelsLast") => {
     let s, u, l, c, p;
     if (a === "channelsLast") [s, u, l, c, p] = r;
     else if (a === "channelsFirst") [s, p, u, l, c] = r;
     else throw new Error(`Unknown dataFormat ${a}`);
-    let [h, , m, g, _] = e, [I, w, x] = Av(n), [$4, O, P] = Av(t2), C = es(m, $4), M = es(g, O), T4 = es(_, P), { padInfo: U, outDepth: W, outHeight: B, outWidth: te } = UE(o, u, l, c, I, w, x, C, M, T4), V = i ? h * p : h, v = [0, 0, 0, 0, 0];
+    let [h2, , m, g, _] = e, [I, w, x] = Av(n), [$4, O, P] = Av(t2), C = es(m, $4), M = es(g, O), T4 = es(_, P), { padInfo: U, outDepth: W, outHeight: B, outWidth: te } = UE(o, u, l, c, I, w, x, C, M, T4), V = i ? h2 * p : h2, v = [0, 0, 0, 0, 0];
     return a === "channelsFirst" ? v = [s, V, W, B, te] : a === "channelsLast" && (v = [s, W, B, te, V]), { batchSize: s, dataFormat: a, inDepth: u, inHeight: l, inWidth: c, inChannels: p, outDepth: W, outHeight: B, outWidth: te, outChannels: V, padInfo: U, strideDepth: I, strideHeight: w, strideWidth: x, filterDepth: m, filterHeight: g, filterWidth: _, effectiveFilterDepth: C, effectiveFilterHeight: M, effectiveFilterWidth: T4, dilationDepth: $4, dilationHeight: O, dilationWidth: P, inShape: r, outShape: v, filterShape: e };
   }, Ev = (r, e, n, t2, o, i) => {
     let a = i === "channelsLast", s = a ? r[0].dims[3] : r[0].dims[1], u = false, l = [64, 1, 1], c = { x: n.map((x, $4) => $4) }, p = [Math.ceil(GE(c.x.map((x) => n[x])) / l[0]), 1, 1];
     we("verbose", () => `[conv3d_naive_webgpu] dispatch = ${p}`);
-    let h = u ? a && s % 4 !== 0 ? 3 : 4 : 1, m = k.size(n), g = [{ type: 12, data: m }, { type: 12, data: t2 }, { type: 12, data: o }, { type: 12, data: e.strides }, { type: 12, data: e.dilations }];
+    let h2 = u ? a && s % 4 !== 0 ? 3 : 4 : 1, m = k.size(n), g = [{ type: 12, data: m }, { type: 12, data: t2 }, { type: 12, data: o }, { type: 12, data: e.strides }, { type: 12, data: e.dilations }];
     Yt(e, g), g.push(...K(r[0].dims, r[1].dims));
     let _ = ["rank", "rank"], I = r.length === 3;
     I && (g.push(...K(r[2].dims)), _.push("rank")), g.push(...K(n));
     let w = (x) => {
       let $4 = [{ name: "output_size", type: "u32" }, { name: "filter_dims", type: "u32", length: t2.length }, { name: "pads", type: "u32", length: o.length }, { name: "strides", type: "u32", length: e.strides.length }, { name: "dilations", type: "u32", length: e.dilations.length }];
       Qt(e, $4);
-      let O = u ? 4 : 1, P = Fe(r[0].dataType), C = z("x", r[0].dataType, r[0].dims.length, h === 3 ? 1 : h), M = z("W", r[1].dataType, r[1].dims.length, O), T4 = [C, M], U = H("result", r[0].dataType, n.length, O), W = "";
+      let O = u ? 4 : 1, P = Fe(r[0].dataType), C = z("x", r[0].dataType, r[0].dims.length, h2 === 3 ? 1 : h2), M = z("W", r[1].dataType, r[1].dims.length, O), T4 = [C, M], U = H("result", r[0].dataType, n.length, O), W = "";
       if (I) {
         let V = z("bias", r[2].dataType, r[2].dims.length, O);
         T4.push(V), W += `
@@ -19795,7 +19795,7 @@ var Cv = N(() => {
           return bias[${a ? re("coords", 4, 5) : re("coords", 1, 5)}${u ? "/ 4" : ""}];
         }`;
       }
-      let B = st(h, P), te = Jt(e, B, P);
+      let B = st(h2, P), te = Jt(e, B, P);
       return `
             ${W}
             fn getX(d0 : u32, d1 : u32, d2 : u32, d3 : u32, d4 : u32) -> ${P} {
@@ -19903,7 +19903,7 @@ var Cv = N(() => {
               result[global_idx] = ${P}(value);
           }`;
     };
-    return { name: "Conv3DNaive", shaderCache: { hint: `${e.cacheKey};${a};${h};${I}`, inputDependencies: _ }, getRunData: () => ({ outputs: [{ dims: n, dataType: r[0].dataType }], dispatchGroup: { x: p[0], y: p[1], z: p[2] }, programUniforms: g }), getShaderSource: w };
+    return { name: "Conv3DNaive", shaderCache: { hint: `${e.cacheKey};${a};${h2};${I}`, inputDependencies: _ }, getRunData: () => ({ outputs: [{ dims: n, dataType: r[0].dataType }], dispatchGroup: { x: p[0], y: p[1], z: p[2] }, programUniforms: g }), getShaderSource: w };
   };
 });
 var Dv;
@@ -19915,7 +19915,7 @@ var Nv = N(() => {
   be();
   _r();
   Dv = (r, e, n, t2) => {
-    let o = r.length > 2, i = o ? "value += b[output_channel];" : "", a = r[0].dims, s = r[1].dims, u = e.format === "NHWC", l = u ? n[3] : n[1], c = l / e.group, p = u && c >= 4 ? Ce(l) : 1, h = k.size(n) / p, m = [{ type: 12, data: h }, { type: 12, data: e.dilations }, { type: 12, data: [e.strides[0], e.strides[1]] }, { type: 12, data: [e.pads[0], e.pads[1]] }, { type: 12, data: c }];
+    let o = r.length > 2, i = o ? "value += b[output_channel];" : "", a = r[0].dims, s = r[1].dims, u = e.format === "NHWC", l = u ? n[3] : n[1], c = l / e.group, p = u && c >= 4 ? Ce(l) : 1, h2 = k.size(n) / p, m = [{ type: 12, data: h2 }, { type: 12, data: e.dilations }, { type: 12, data: [e.strides[0], e.strides[1]] }, { type: 12, data: [e.pads[0], e.pads[1]] }, { type: 12, data: c }];
     Yt(e, m), m.push(...K(a, [s[0], s[1], s[2], s[3] / p]));
     let g = o ? ["rank", "rank", "rank"] : ["rank", "rank"];
     m.push(...K([n[0], n[1], n[2], n[3] / p]));
@@ -19989,11 +19989,11 @@ var Nv = N(() => {
     ${w.setByOffset("global_idx", "value")}
   }`;
     };
-    return { name: "GroupedConv", shaderCache: { hint: `${e.cacheKey}_${p}`, inputDependencies: g }, getRunData: () => ({ outputs: [{ dims: t2 ? t2(n) : n, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(h / 64) }, programUniforms: m }), getShaderSource: _ };
+    return { name: "GroupedConv", shaderCache: { hint: `${e.cacheKey}_${p}`, inputDependencies: g }, getRunData: () => ({ outputs: [{ dims: t2 ? t2(n) : n, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(h2 / 64) }, programUniforms: m }), getShaderSource: _ };
   }, kv = (r, e, n, t2) => {
     let o = r.length > 2, i = Ce(n[3]), a = Ce(n[2]), s = k.size(n) / i / a, u = [r[0].dims[0], r[0].dims[1], r[0].dims[2], r[0].dims[3] / i], l = [r[1].dims[0], r[1].dims[1], r[1].dims[2], r[1].dims[3] / i], c = [n[0], n[1], n[2], n[3] / i], p = [{ type: 12, data: s }, { type: 6, data: [e.strides[0], e.strides[1]] }, { type: 6, data: [e.pads[0], e.pads[1]] }];
     Yt(e, p), p.push(...K(u, l, c));
-    let h = (a - 1) * e.strides[1] + l[1], m = (g) => {
+    let h2 = (a - 1) * e.strides[1] + l[1], m = (g) => {
       let _ = H("output", r[0].dataType, c.length, i), I = Fe(_.type.tensor), w = Jt(e, _.type.value, I), x = z("x", r[0].dataType, u.length, i), $4 = z("w", r[1].dataType, l.length, i), O = [x, $4];
       o && O.push(z("b", r[2].dataType, r[2].dims, i));
       let P = o ? "value += b[output_channel];" : "", C = [{ name: "output_size", type: "u32" }, { name: "strides", type: "i32", length: 2 }, { name: "pads", type: "i32", length: 2 }];
@@ -20012,14 +20012,14 @@ var Nv = N(() => {
 
     let x_corner = vec2<i32>(i32(row), i32(col)) * uniforms.strides - uniforms.pads;
 
-    var x_vals: array<${x.type.value}, ${h}>;
+    var x_vals: array<${x.type.value}, ${h2}>;
     var values: array<${_.type.value}, ${a}>;
     let input_channel = output_channel;
     // Use constant instead of uniform can give better performance for w's height/width.
     for (var w_height: u32 = 0u; w_height < ${l[0]}; w_height++) {
       let x_height = x_corner.x + i32(w_height);
       if (x_height >= 0 && u32(x_height) < uniforms.x_shape[1]) {
-        for (var i = 0; i < ${h}; i++) {
+        for (var i = 0; i < ${h2}; i++) {
           let x_width = x_corner.y + i;
           if (x_width >= 0 && u32(x_width) < uniforms.x_shape[2]) {
             x_vals[i] = ${x.get("batch", "u32(x_height)", "u32(x_width)", "input_channel")};
@@ -20044,7 +20044,7 @@ var Nv = N(() => {
     }
   }`;
     };
-    return { name: "GroupedConv-Vectorize", shaderCache: { hint: `${e.cacheKey};${i};${a};${h};${l[0]};${l[1]}`, inputDependencies: o ? ["rank", "rank", "type"] : ["rank", "rank"] }, getRunData: () => ({ outputs: [{ dims: t2 ? t2(n) : n, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(s / 64) }, programUniforms: p }), getShaderSource: m };
+    return { name: "GroupedConv-Vectorize", shaderCache: { hint: `${e.cacheKey};${i};${a};${h2};${l[0]};${l[1]}`, inputDependencies: o ? ["rank", "rank", "type"] : ["rank", "rank"] }, getRunData: () => ({ outputs: [{ dims: t2 ? t2(n) : n, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(s / 64) }, programUniforms: p }), getShaderSource: m };
   };
 });
 var WE;
@@ -20103,7 +20103,7 @@ var Rv = N(() => {
       e.length === 3 && C.push(e[2]), !r.adapterInfo.isArchitecture("ampere") && o && e[1].dims[0] === n.group && e[1].dims[1] === 1 && n.dilations[0] === 1 && n.dilations[1] === 1 ? r.compute(kv(C, n, i, t2), { inputs: C }) : r.compute(Dv(C, n, i, t2), { inputs: C });
       return;
     }
-    let a = e.length === 3, s = e[0].dims[o ? 1 : 2], u = e[0].dims[o ? 2 : 3], l = e[0].dims[o ? 3 : 1], c = e[1].dims[2], p = e[1].dims[3], h = i[o ? 1 : 2], m = i[o ? 2 : 3], g = i[o ? 3 : 1], _ = o && c === s && p === u && n.pads[0] === 0 && n.pads[1] === 0;
+    let a = e.length === 3, s = e[0].dims[o ? 1 : 2], u = e[0].dims[o ? 2 : 3], l = e[0].dims[o ? 3 : 1], c = e[1].dims[2], p = e[1].dims[3], h2 = i[o ? 1 : 2], m = i[o ? 2 : 3], g = i[o ? 3 : 1], _ = o && c === s && p === u && n.pads[0] === 0 && n.pads[1] === 0;
     if (_ || c === 1 && p === 1 && n.dilations[0] === 1 && n.dilations[1] === 1 && n.strides[0] === 1 && n.strides[1] === 1 && n.pads[0] === 0 && n.pads[1] === 0) {
       let C = i[0], M, T4, U, W = [];
       if (o) {
@@ -20111,9 +20111,9 @@ var Rv = N(() => {
         if (n.wIsConst && !r.kernelCustomData.wT && (r.kernelCustomData.wT = V), _) {
           let v = s * u * l;
           M = e[0].reshape([1, C, v]), T4 = V.reshape([1, v, g]), U = [1, C, g];
-        } else M = e[0].reshape([C, s * u, l]), T4 = V.reshape([1, l, g]), U = [C, h * m, g];
+        } else M = e[0].reshape([C, s * u, l]), T4 = V.reshape([1, l, g]), U = [C, h2 * m, g];
         W.push(M), W.push(T4);
-      } else M = e[0].reshape([C, l, s * u]), T4 = e[1].reshape([1, g, l]), U = [C, g, h * m], W.push(T4), W.push(M);
+      } else M = e[0].reshape([C, l, s * u]), T4 = e[1].reshape([1, g, l]), U = [C, g, h2 * m], W.push(T4), W.push(M);
       a && W.push(e[2]);
       let B = U[2], te = W[0].dims[W[0].dims.length - 1];
       B < 8 && te < 8 ? r.compute(Ja(W, n, i, U, o, t2), { inputs: W }) : r.compute(Xo(W, n, i, U, o, t2), { inputs: W });
@@ -20123,7 +20123,7 @@ var Rv = N(() => {
     n.wIsConst && !r.kernelCustomData.wT && (r.kernelCustomData.wT = w);
     let x = [e[0], w];
     a && x.push(e[2]);
-    let $4 = o ? h * m : g, O = o ? g : h * m, P = c * p * l;
+    let $4 = o ? h2 * m : g, O = o ? g : h2 * m, P = c * p * l;
     r.compute(Sv(x, n, i, $4, O, P, a, I, t2), { inputs: x });
   }, qE = (r, e) => {
     let n = e.format === "NHWC", t2 = [r.inputs[0].reshape(n ? [r.inputs[0].dims[0], 1, r.inputs[0].dims[1], r.inputs[0].dims[2]] : [r.inputs[0].dims[0], r.inputs[0].dims[1], 1, r.inputs[0].dims[2]]), r.inputs[1].reshape([r.inputs[1].dims[0], r.inputs[1].dims[1], 1, r.inputs[1].dims[2]])];
@@ -20150,9 +20150,9 @@ var Mv = N(() => {
   me();
   be();
   zv = (r, e, n) => {
-    let t2 = r.length > 2, o = e.outputShape, i = e.format === "NHWC", a = e.group, s = r[1].dims, u = s[2] / a, l = s[3], c = i ? Ce(u) : 1, p = i && l === 1 && u >= 4, h = p ? Math.floor(u / 4) * 4 : Math.floor(u / c) * c, m = u - h, g = i ? Ce(l) : 1, _ = i ? l === 1 ? c : g : 1, I = k.size(o) / g, w = [Math.ceil(I / 64), 1, 1];
+    let t2 = r.length > 2, o = e.outputShape, i = e.format === "NHWC", a = e.group, s = r[1].dims, u = s[2] / a, l = s[3], c = i ? Ce(u) : 1, p = i && l === 1 && u >= 4, h2 = p ? Math.floor(u / 4) * 4 : Math.floor(u / c) * c, m = u - h2, g = i ? Ce(l) : 1, _ = i ? l === 1 ? c : g : 1, I = k.size(o) / g, w = [Math.ceil(I / 64), 1, 1];
     we("verbose", () => `[conv2d_backprop_webgpu] dispatch = ${w}`);
-    let x = ["rank", "rank"], $4 = [e.strides[0], e.strides[1]], O = [e.kernelShape[i ? 1 : 2], e.kernelShape[i ? 2 : 3]], P = [e.dilations[0], e.dilations[1]], C = [O[0] + (e.dilations[0] <= 1 ? 0 : (e.kernelShape[i ? 1 : 2] - 1) * (e.dilations[0] - 1)), O[1] + (e.dilations[1] <= 1 ? 0 : (e.kernelShape[i ? 2 : 3] - 1) * (e.dilations[1] - 1))], M = [C[0] - 1 - Math.floor((e.pads[0] + e.pads[2]) / 2), C[1] - 1 - Math.floor((e.pads[1] + e.pads[3]) / 2)], T4 = [{ type: 12, data: I }, { type: 12, data: $4 }, { type: 12, data: O }, { type: 12, data: P }, { type: 12, data: C }, { type: 6, data: M }, { type: 12, data: h }, { type: 12, data: u }, { type: 12, data: l }, ...K(r[0].dims, r[1].dims)];
+    let x = ["rank", "rank"], $4 = [e.strides[0], e.strides[1]], O = [e.kernelShape[i ? 1 : 2], e.kernelShape[i ? 2 : 3]], P = [e.dilations[0], e.dilations[1]], C = [O[0] + (e.dilations[0] <= 1 ? 0 : (e.kernelShape[i ? 1 : 2] - 1) * (e.dilations[0] - 1)), O[1] + (e.dilations[1] <= 1 ? 0 : (e.kernelShape[i ? 2 : 3] - 1) * (e.dilations[1] - 1))], M = [C[0] - 1 - Math.floor((e.pads[0] + e.pads[2]) / 2), C[1] - 1 - Math.floor((e.pads[1] + e.pads[3]) / 2)], T4 = [{ type: 12, data: I }, { type: 12, data: $4 }, { type: 12, data: O }, { type: 12, data: P }, { type: 12, data: C }, { type: 6, data: M }, { type: 12, data: h2 }, { type: 12, data: u }, { type: 12, data: l }, ...K(r[0].dims, r[1].dims)];
     t2 && (T4.push(...K(r[2].dims)), x.push("rank")), T4.push(...K(o));
     let U = (W) => {
       let B = [{ name: "output_size", type: "u32" }, { name: "strides", type: "u32", length: $4.length }, { name: "filter_dims", type: "u32", length: O.length }, { name: "dilations", type: "u32", length: O.length }, { name: "effective_filter_dims", type: "u32", length: C.length }, { name: "pads", type: "i32", length: M.length }, { name: "input_channels_per_group_int", type: "u32" }, { name: "input_channels_per_group", type: "u32" }, { name: "output_channels_per_group", type: "u32" }], te = Fe(r[0].dataType), V = i ? 1 : 2, v = i ? 2 : 3, R = i ? 3 : 1, j = z("W", r[1].dataType, r[1].dims.length, _), J = z("Dy", r[0].dataType, r[0].dims.length, c), Z = [J, j];
@@ -20290,27 +20290,27 @@ var Uv = N(() => {
   }, ZE = (r, e, n, t2, o, i, a, s, u, l) => {
     let c = r.length - 2, p = l.length === 0;
     u.length < c && u.push(...Array(c - u.length).fill(0));
-    let h = r[0], m = e[s ? 3 : 1] * o;
+    let h2 = r[0], m = e[s ? 3 : 1] * o;
     for (let g = 0, _ = r.length - c - (s ? 1 : 0); g < c; ++g, ++_) {
       let I = r[_], w = p ? I * a[g] : l[g], x = KE(I, a[g], i[g], e[_], n[g], w);
       XE(x, t2, i, g, g + c), p && l.push(a[g] * (I - 1) + u[g] + (e[_] - 1) * n[g] + 1 - i[g] - i[g + c]);
     }
-    l.splice(0, 0, h), l.splice(s ? 3 : 1, 0, m);
+    l.splice(0, 0, h2), l.splice(s ? 3 : 1, 0, m);
   }, Bv = (r, e) => {
     let n = r.kernelShape.slice();
-    if (r.kernelShape.length === 0 || r.kernelShape.reduce((p, h) => p * h, 1) === 0) {
+    if (r.kernelShape.length === 0 || r.kernelShape.reduce((p, h2) => p * h2, 1) === 0) {
       n.length = 0;
       for (let p = 2; p < e[1].dims.length; ++p) n.push(e[1].dims[p]);
     }
     let t2 = r.format === "NHWC";
     n.splice(0, 0, e[1].dims[0]), n.splice(t2 ? 3 : 1, 0, e[1].dims[1]);
     let o = r.pads.slice(), i = r.outputShape.slice(), a = r.outputPadding.slice(), s = e[0].dims, u = r.dilations.slice();
-    if (u.reduce((p, h) => p + h, 0) === 0) {
+    if (u.reduce((p, h2) => p + h2, 0) === 0) {
       let p = e[0].dims.length - 2;
       u = new Array(p).fill(1);
     }
     let l = r.strides.slice();
-    if (l.reduce((p, h) => p + h, 0) === 0) {
+    if (l.reduce((p, h2) => p + h2, 0) === 0) {
       let p = e[0].dims.length - 2;
       l = new Array(p).fill(1);
     }
@@ -20374,7 +20374,7 @@ var qv = N(() => {
   be();
   QE = (r, e, n, t2) => {
     let o = k.size(e), i = e.length, a = z("input", r, i), s = H("output", r, i), u = n.dataType === 6 ? n.getInt32Array()[0] : Number(n.getBigInt64Array()[0]), l = k.normalizeAxis(u, i), c = (p) => {
-      let h = ` i32(${a.indicesGet("inputIndices", "uniforms.axis")}) `, m = re("uniforms.input_shape", "uniforms.axis", i), g = t2.reverse ? h + (t2.exclusive ? " + 1" : "") : "0", _ = t2.reverse ? m : h + (t2.exclusive ? "" : " + 1");
+      let h2 = ` i32(${a.indicesGet("inputIndices", "uniforms.axis")}) `, m = re("uniforms.input_shape", "uniforms.axis", i), g = t2.reverse ? h2 + (t2.exclusive ? " + 1" : "") : "0", _ = t2.reverse ? m : h2 + (t2.exclusive ? "" : " + 1");
       return `
                 ${p.registerUniform("outputSize", "u32").registerUniform("axis", "u32").declareVariables(a, s)}
                 ${p.mainStart()}
@@ -20423,10 +20423,10 @@ var Xv = N(() => {
   }, nC = (r, e) => {
     let n, t2, o, i, a, s, u = e.format === "NHWC", l = e.blocksize, c = e.mode === "DCR";
     u ? ([n, t2, o, i] = r.dims, a = c ? [n, t2, o, l, l, i / l ** 2] : [n, t2, o, i / l ** 2, l, l], s = c ? [0, 1, 3, 2, 4, 5] : [0, 1, 4, 2, 5, 3]) : ([n, t2, o, i] = [r.dims[0], r.dims[2], r.dims[3], r.dims[1]], a = c ? [n, l, l, i / l ** 2, t2, o] : [n, i / l ** 2, l, l, t2, o], s = c ? [0, 3, 4, 1, 5, 2] : [0, 1, 4, 2, 5, 3]);
-    let p = r.reshape(a), h = p.dims.length, m = r.dataType, g = z("a", m, h), _ = H("output", m, h), I = (w) => `
+    let p = r.reshape(a), h2 = p.dims.length, m = r.dataType, g = z("a", m, h2), _ = H("output", m, h2), I = (w) => `
   ${w.registerUniform("output_size", "u32").declareVariables(g, _)}
 
-  ${tC(s, h, g, _)}
+  ${tC(s, h2, g, _)}
 
   ${w.mainStart()}
     ${w.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
@@ -20508,7 +20508,7 @@ var rw = N(() => {
     } else for (let l = 0; l < r; l++) {
       let c = ["leg[0]"];
       for (let p = 1; p < r; p++) {
-        let h = o * Vc * (p * l) / r, m = Wr(Math.cos(h)), g = Wr(Math.sin(h));
+        let h2 = o * Vc * (p * l) / r, m = Wr(Math.cos(h2)), g = Wr(Math.sin(h2));
         c.push(`vec2<f32>(leg[${p}].x*${m} - leg[${p}].y*${g}, leg[${p}].x*${g} + leg[${p}].y*${m})`);
       }
       u += `    ${s(l)} = ${c.join(" + ")};
@@ -20524,14 +20524,14 @@ var rw = N(() => {
   }, iC = (r, e, n, t2, o) => {
     let i = r.dims, a = i.length, s = i[a - 1], u = i[e], l = n && t2 ? (u - 1) * 2 : u;
     o !== void 0 && (l = o);
-    let c = n && t2 ? 1 : 2, p = t2 && !n ? Math.floor(l / 2) + 1 : l, h = i.slice();
-    h[e] = p, h[a - 1] = c;
+    let c = n && t2 ? 1 : 2, p = t2 && !n ? Math.floor(l / 2) + 1 : l, h2 = i.slice();
+    h2[e] = p, h2[a - 1] = c;
     let m = 1;
     for (let _ = e + 1; _ < a - 1; _++) m *= i[_];
     let g = k.size(i) / s / u;
-    return { dataType: r.dataType, outputDims: h, length: l, signalLength: u, inner: m, batch: g, inputComponents: s, outputComponents: c, outputLength: p, inverse: n, onesided: t2 };
+    return { dataType: r.dataType, outputDims: h2, length: l, signalLength: u, inner: m, batch: g, inputComponents: s, outputComponents: c, outputLength: p, inverse: n, onesided: t2 };
   }, Yv = (r, e) => [e, r.length, r.inputComponents, r.outputComponents, r.inverse, r.onesided].join(";"), Qv = (r) => [{ type: 12, data: r.batch }, { type: 12, data: r.signalLength }, { type: 12, data: r.inner }, { type: 12, data: r.outputLength }], ew = (r, e, n) => r.registerUniform("batch", "u32").registerUniform("signalLength", "u32").registerUniform("inner", "u32").registerUniform("outputLength", "u32").declareVariables(e, n), aC = (r) => {
-    let { dataType: e, length: n, inputComponents: t2, outputComponents: o, inverse: i, onesided: a } = r, s = nt(e), u = i ? 1 : -1, l = i ? 1 / n : 1, c = Jv(n), p = (h) => {
+    let { dataType: e, length: n, inputComponents: t2, outputComponents: o, inverse: i, onesided: a } = r, s = nt(e), u = i ? 1 : -1, l = i ? 1 / n : 1, c = Jv(n), p = (h2) => {
       let m = z("x", e, [1]), g = H("y", e, [1]), _ = (P) => {
         let C = `inBase + (${P}) * uniforms.inner * ${t2}u`, M = `f32(${m.getByOffset(C)})`, T4 = t2 === 2 ? `f32(${m.getByOffset(`${C} + 1u`)})` : "0.0";
         return `vec2<f32>(${M}, ${T4})`;
@@ -20557,12 +20557,12 @@ var rw = N(() => {
     workgroupBarrier();`;
       let { code: w, resultOffset: x } = oC(c, n, u), $4 = l === 1 ? `smem[${x}u + i]` : `smem[${x}u + i] * ${Wr(l)}`, O = o === 2 ? g.setByOffset("off + 1u", `${s}(v.y)`) : "";
       return `
-  ${ew(h, m, g)}
+  ${ew(h2, m, g)}
   var<workgroup> smem: array<vec2<f32>, ${2 * ts}>;
   fn cmul(a: vec2<f32>, b: vec2<f32>) -> vec2<f32> {
     return vec2<f32>(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
   }
-  ${h.mainStart(vr)}
+  ${h2.mainStart(vr)}
     let row = workgroup_index;
     if (row >= uniforms.batch) { return; }
     let outer = row / uniforms.inner;
@@ -20581,8 +20581,8 @@ ${w}    for (var i = local_idx; i < uniforms.outputLength; i += ${vr}u) {
     return { name: "DFT", shaderCache: { hint: Yv(r, "fft"), inputDependencies: ["type"] }, getShaderSource: p, getRunData: () => ({ outputs: [{ dims: r.outputDims, dataType: e }], programUniforms: Qv(r), dispatchGroup: { x: r.batch } }) };
   }, sC = (r) => {
     let { dataType: e, length: n, inputComponents: t2, outputComponents: o, inverse: i, onesided: a } = r, s = nt(e), u = i ? 1 : -1, l = i ? 1 / n : 1, c = (p) => {
-      let h = z("x", e, [1]), m = H("y", e, [1]), g = ($4) => {
-        let O = `inBase + (${$4}) * uniforms.inner * ${t2}u`, P = `f32(${h.getByOffset(O)})`, C = t2 === 2 ? `f32(${h.getByOffset(`${O} + 1u`)})` : "0.0";
+      let h2 = z("x", e, [1]), m = H("y", e, [1]), g = ($4) => {
+        let O = `inBase + (${$4}) * uniforms.inner * ${t2}u`, P = `f32(${h2.getByOffset(O)})`, C = t2 === 2 ? `f32(${h2.getByOffset(`${O} + 1u`)})` : "0.0";
         return `vec2<f32>(${P}, ${C})`;
       }, _ = i && a ? `fn spectrum(inBase: u32, k: u32) -> vec2<f32> {
     let provided = min(uniforms.signalLength, ${Math.floor(n / 2) + 1}u);
@@ -20602,7 +20602,7 @@ ${w}    for (var i = local_idx; i < uniforms.outputLength; i += ${vr}u) {
       knMod += k;
       if (knMod >= ${n}u) { knMod -= ${n}u; }`, w = o === 2 ? m.setByOffset("off + 1u", `${s}(v.y)`) : "", x = l === 1 ? "acc" : `acc * ${Wr(l)}`;
       return `
-  ${ew(p, h, m)}
+  ${ew(p, h2, m)}
   fn cmul(a: vec2<f32>, b: vec2<f32>) -> vec2<f32> {
     return vec2<f32>(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
   }
@@ -20712,7 +20712,7 @@ var uw = N(() => {
       let i = t2.length, a = false, s = [], u = 0;
       if (!e.match(RegExp(ow)) && !n && e !== "") throw new Error("Invalid LHS term");
       let l = e.match(RegExp(Gc, "g")), c = new Fc(o);
-      return l?.forEach((p, h) => {
+      return l?.forEach((p, h2) => {
         if (p === "...") {
           if (a) throw new Error("Only one ellipsis is allowed per input term");
           a = true;
@@ -20724,14 +20724,14 @@ var uw = N(() => {
           else throw new Error("Ellipsis must be specified in the LHS");
           for (let g = 0; g < s.length; g++) {
             let _ = String.fromCharCode(48 + g);
-            c.addSymbol(_, h + g), this.addSymbol(_, t2[u++], o);
+            c.addSymbol(_, h2 + g), this.addSymbol(_, t2[u++], o);
           }
-        } else c.addSymbol(p, h + (this.hasEllipsis ? this.ellipsisDims.length - 1 : 0)), this.addSymbol(p, t2[u++], o);
+        } else c.addSymbol(p, h2 + (this.hasEllipsis ? this.ellipsisDims.length - 1 : 0)), this.addSymbol(p, t2[u++], o);
       }), c;
     }
   }, iw = (r) => r + "_max", dC = (r, e, n, t2) => {
     let i = r.map((c) => c.length).map((c, p) => z(`input${p}`, e, c)), a = k.size(t2), s = H("output", e, t2.length), u = [...n.symbolToInfo.keys()].filter((c) => !n.rhs.symbolToIndices.has(c)), l = (c) => {
-      let p = [], h = "var prod = 1.0;", m = "var sum = 0.0;", g = "sum += prod;", _ = [], I = [], w = [], x = [], $4 = n.symbolToInfo.size === n.rhs.symbolToIndices.size;
+      let p = [], h2 = "var prod = 1.0;", m = "var sum = 0.0;", g = "sum += prod;", _ = [], I = [], w = [], x = [], $4 = n.symbolToInfo.size === n.rhs.symbolToIndices.size;
       n.symbolToInfo.forEach((P, C) => {
         if (n.rhs.symbolToIndices.has(C)) {
           let M = n.rhs.symbolToIndices.get(C)?.[0];
@@ -20754,7 +20754,7 @@ var uw = N(() => {
           }
         }), I.push(`for(var ${C}: u32 = 0; ${C} < uniforms.${iw(C)}; ${C}++) {`), w.push("}");
       });
-      let O = $4 ? [...p, `let sum = ${i.map((P, C) => P.getByIndices(`input${C}Indices`)).join(" * ")};`] : [...p, m, ...I, ..._, h, ...x, g, ...w];
+      let O = $4 ? [...p, `let sum = ${i.map((P, C) => P.getByIndices(`input${C}Indices`)).join(" * ")};`] : [...p, m, ...I, ..._, h2, ...x, g, ...w];
       return `
             ${c.registerUniforms(u.map((P) => ({ name: `${iw(P)}`, type: "u32" }))).registerUniform("outputSize", "u32").declareVariables(...i, s)}
 
@@ -20769,9 +20769,9 @@ var uw = N(() => {
           }`;
     };
     return { name: "Einsum", shaderCache: { hint: n.equation, inputDependencies: r.map(() => "rank") }, getRunData: () => {
-      let c = u.filter((h) => n.symbolToInfo.has(h)).map((h) => ({ type: 12, data: n.symbolToInfo.get(h)?.dimValue || 0 }));
+      let c = u.filter((h2) => n.symbolToInfo.has(h2)).map((h2) => ({ type: 12, data: n.symbolToInfo.get(h2)?.dimValue || 0 }));
       c.push({ type: 12, data: a });
-      let p = r.map((h, m) => [...K(h)]).reduce((h, m) => h.concat(m), c);
+      let p = r.map((h2, m) => [...K(h2)]).reduce((h2, m) => h2.concat(m), c);
       return p.push(...K(t2)), { outputs: [{ dims: t2, dataType: e }], dispatchGroup: { x: Math.ceil(a / 64) }, programUniforms: p };
     }, getShaderSource: l };
   }, aw = (r, e) => {
@@ -20803,14 +20803,14 @@ var dw = N(() => {
     return t2;
   }, fC = (r, e) => r.length > e.length ? lw(r, e) : lw(e, r), hC = (r) => {
     let e = r[0].dims, n = Array.from(r[1].getBigInt64Array(), Number), t2 = fC(e, n), o = r[0].dataType, i = o === 9 || k.size(e) === 1, a = o === 9 || e.length > 0 && e[e.length - 1] % 4 === 0 ? 4 : 1, s = i || t2.length > 0 && t2[t2.length - 1] % 4 === 0 ? 4 : 1, u = Math.ceil(k.size(t2) / s), l = (p) => {
-      let h = z("input", o, e.length, a), m = H("output", o, t2.length, s), g;
+      let h2 = z("input", o, e.length, a), m = H("output", o, t2.length, s), g;
       if (o === 9) {
         let _ = (I, w, x = "") => `
           let outputIndices${w} = ${m.offsetToIndices(`outputOffset + ${w}u`)};
-          let offset${w} = ${h.broadcastedIndicesToOffset(`outputIndices${w}`, m)};
+          let offset${w} = ${h2.broadcastedIndicesToOffset(`outputIndices${w}`, m)};
           let index${w} = offset${w} / 4u;
           let component${w} = offset${w} % 4u;
-          ${I}[${w}] = ${x}(${h.getByOffset(`index${w}`)}[component${w}]);
+          ${I}[${w}] = ${x}(${h2.getByOffset(`index${w}`)}[component${w}]);
         `;
         g = `
         let outputOffset = global_idx * ${s};
@@ -20823,12 +20823,12 @@ var dw = N(() => {
       }`;
       } else g = `
         let outputIndices = ${m.offsetToIndices(`global_idx * ${s}`)};
-        let inputOffset = ${h.broadcastedIndicesToOffset("outputIndices", m)};
-        let data = ${m.type.value}(${h.getByOffset(`inputOffset / ${a}`)});
+        let inputOffset = ${h2.broadcastedIndicesToOffset("outputIndices", m)};
+        let data = ${m.type.value}(${h2.getByOffset(`inputOffset / ${a}`)});
         ${m.setByOffset("global_idx", "data")}
       }`;
       return `
-    ${p.registerUniform("vec_size", "u32").declareVariables(h, m)}
+    ${p.registerUniform("vec_size", "u32").declareVariables(h2, m)}
     ${p.mainStart()}
     ${p.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.vec_size")}
     ${g}`;
@@ -20850,7 +20850,7 @@ var fw = N(() => {
     let e = r[0].dataType, n = k.size(r[0].dims), t2 = k.size(r[1].dims), o = t2 % 4 === 0, i = (a) => {
       let s = z("x", e, [1], 4), u = z("bias", e, [1], 4), l = H("y", e, [1], 4), c = [{ name: "output_vec_size", type: "u32" }, { name: "bias_size", type: "u32" }], p = (m) => `
       let bias${m}_offset: u32 = (global_idx * 4 + ${m}) % uniforms.bias_size;
-      let bias${m} = ${u.getByOffset(`bias${m}_offset / 4`)}[bias${m}_offset % 4];`, h = o ? `
+      let bias${m} = ${u.getByOffset(`bias${m}_offset / 4`)}[bias${m}_offset % 4];`, h2 = o ? `
       let bias = ${u.getByOffset("global_idx % (uniforms.bias_size / 4)")};` : `${p(0)}${p(1)}${p(2)}${p(3)}
       let bias = ${s.type.value}(bias0, bias1, bias2, bias3);`;
       return `${a.registerUniforms(c).declareVariables(s, u, l)}
@@ -20861,7 +20861,7 @@ var fw = N(() => {
       ${a.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_vec_size")}
 
       let x = ${s.getByOffset("global_idx")};
-      ${h}
+      ${h2}
       let x_in = x + bias;
       ${l.setByOffset("global_idx", kc("x_in"))}
     }`;
@@ -20886,7 +20886,7 @@ var gw = N(() => {
   }, bC = (r, e) => {
     let n = r[0].dims, t2 = r[1].dims, o = n.length, i = k.normalizeAxis(e.axis, o), a = n.slice(0);
     a.splice(i, 1, ...t2);
-    let s = n[i], u = r[0].dataType === 9 ? 4 : 1, l = Math.ceil(k.size(a) / u), c = [{ type: 12, data: l }, { type: 6, data: s }, { type: 12, data: i }, ...K(r[0].dims, r[1].dims, a)], p = (h) => {
+    let s = n[i], u = r[0].dataType === 9 ? 4 : 1, l = Math.ceil(k.size(a) / u), c = [{ type: 12, data: l }, { type: 6, data: s }, { type: 12, data: i }, ...K(r[0].dims, r[1].dims, a)], p = (h2) => {
       let m = z("data", r[0].dataType, r[0].dims.length, u), g = z("inputIndices", r[1].dataType, r[1].dims.length), _ = H("output", r[0].dataType, a.length, u), I = (x) => {
         let $4 = t2.length, O = `var indicesIndices${x}  = ${g.type.indices}(0);`;
         for (let P = 0; P < $4; P++) O += `${$4 > 1 ? `indicesIndices${x}[${P}]` : `indicesIndices${x}`} = ${a.length > 1 ? `outputIndices${x}[uniforms.axis + ${P}]` : `outputIndices${x}`};`;
@@ -20925,9 +20925,9 @@ var gw = N(() => {
       ${_.setByOffset("global_idx", "value")};
       `;
       return `
-      ${h.registerUniform("outputSize", "u32").registerUniform("axisDimLimit", "i32").registerUniform("axis", "u32").declareVariables(m, g, _)}
-      ${h.mainStart()}
-        ${h.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.outputSize")}
+      ${h2.registerUniform("outputSize", "u32").registerUniform("axisDimLimit", "i32").registerUniform("axis", "u32").declareVariables(m, g, _)}
+      ${h2.mainStart()}
+        ${h2.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.outputSize")}
         ${w}
       }`;
     };
@@ -20948,12 +20948,12 @@ var _w = N(() => {
   yC = (r, e, n, t2, o, i, a, s, u) => {
     let l = [{ type: 12, data: i }, { type: 12, data: t2 }, { type: 12, data: o }, { type: 12, data: n }, { type: 12, data: a }, { type: 12, data: s }, { type: 12, data: u }], c = [i];
     l.push(...K(e.dims, c));
-    let p = (h) => {
+    let p = (h2) => {
       let m = z("indices_data", e.dataType, e.dims.length), g = H("input_slice_offsets_data", 12, 1, 1), _ = [m, g], I = [{ name: "output_size", type: "u32" }, { name: "batch_dims", type: "u32" }, { name: "input_dims", type: "u32", length: o.length }, { name: "sizes_from_slice_dims_data", type: "u32", length: n.length }, { name: "num_slices_per_batch", type: "u32" }, { name: "input_batch_stride", type: "u32" }, { name: "num_slice_dims", type: "u32" }];
       return `
-  ${h.registerUniforms(I).declareVariables(..._)}
-  ${h.mainStart()}
-    ${h.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
+  ${h2.registerUniforms(I).declareVariables(..._)}
+  ${h2.mainStart()}
+    ${h2.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
     let batch_idx = global_idx / uniforms.num_slices_per_batch;
     let base_offset = batch_idx * uniforms.input_batch_stride;
 
@@ -20973,9 +20973,9 @@ var _w = N(() => {
     };
     return r.compute({ name: "computeSliceOffsets", shaderCache: { hint: `${o.length}_${n.length}`, inputDependencies: ["rank"] }, getRunData: () => ({ outputs: [{ dims: c, dataType: r.inputs[1].dataType }], dispatchGroup: { x: Math.ceil(i / 64) }, programUniforms: l }), getShaderSource: p }, { inputs: [e], outputs: [-1] })[0];
   }, bw = (r, e) => {
-    let n = r.inputs, t2 = n[0].dims, o = n[0].dataType, i = n[1].dims, a = i[i.length - 1], s = k.sizeToDimension(i, i.length - 1), u = k.sizeFromDimension(t2, e.batchDims + a), l = k.sizeToDimension(t2, e.batchDims), c = k.sizeFromDimension(t2, e.batchDims), p = s / l, h = new Array(a), m = u;
-    for (let O = 0; O < a; ++O) h[a - 1 - O] = m, m *= t2[e.batchDims + a - 1 - O];
-    let g = yC(r, n[1], h, e.batchDims, t2, s, p, c, a), _ = e.batchDims + a;
+    let n = r.inputs, t2 = n[0].dims, o = n[0].dataType, i = n[1].dims, a = i[i.length - 1], s = k.sizeToDimension(i, i.length - 1), u = k.sizeFromDimension(t2, e.batchDims + a), l = k.sizeToDimension(t2, e.batchDims), c = k.sizeFromDimension(t2, e.batchDims), p = s / l, h2 = new Array(a), m = u;
+    for (let O = 0; O < a; ++O) h2[a - 1 - O] = m, m *= t2[e.batchDims + a - 1 - O];
+    let g = yC(r, n[1], h2, e.batchDims, t2, s, p, c, a), _ = e.batchDims + a;
     if (_ > t2.length) throw new Error("last dimension of indices must not be larger than rank of input tensor");
     let I = i.slice(0, -1).concat(t2.slice(_)), w = k.size(I), x = [{ type: 12, data: w }, { type: 12, data: u }, ...K(n[0].dims, g.dims, I)], $4 = (O) => {
       let P = z("data", n[0].dataType, n[0].dims.length), C = z("slice_offsets", 12, g.dims.length), M = H("output", n[0].dataType, I.length);
@@ -21011,7 +21011,7 @@ var xw = N(() => {
   }, vC = (r, e) => {
     let n = r[0].dims, t2 = r[1].dims, o = n.length, i = k.normalizeAxis(e.gatherAxis, o), a = k.normalizeAxis(e.quantizeAxis, o), s = n.slice(0);
     s.splice(i, 1, ...t2);
-    let u = k.size(s), l = r[2].dataType, p = r[0].dataType === 22, h = [{ type: 12, data: u }, { type: 12, data: a }, { type: 12, data: i }, { type: 12, data: e.blockSize }, ...K(...r.map((g, _) => g.dims), s)], m = (g) => {
+    let u = k.size(s), l = r[2].dataType, p = r[0].dataType === 22, h2 = [{ type: 12, data: u }, { type: 12, data: a }, { type: 12, data: i }, { type: 12, data: e.blockSize }, ...K(...r.map((g, _) => g.dims), s)], m = (g) => {
       let _ = z("data", r[0].dataType, r[0].dims.length), I = z("inputIndices", r[1].dataType, r[1].dims.length), w = z("scales", r[2].dataType, r[2].dims.length), x = r.length > 3 ? z("zeroPoint", r[3].dataType, r[3].dims.length) : void 0, $4 = H("output", l, s.length), O = [_, I, w];
       x && O.push(x);
       let P = [{ name: "output_size", type: "u32" }, { name: "quantize_axis", type: "u32" }, { name: "gather_axis", type: "u32" }, { name: "block_size", type: "u32" }];
@@ -21062,7 +21062,7 @@ var xw = N(() => {
         ${$4.setByOffset("global_idx", "dequantized_data")};
     }`;
     };
-    return { name: "GatherBlockQuantized", shaderCache: { hint: `${e.cacheKey};${r.filter((g, _) => _ !== 1).map((g) => g.dims.join("_")).join(";")}`, inputDependencies: Array.from({ length: r.length }, (g, _) => "rank") }, getRunData: () => ({ outputs: [{ dims: s, dataType: l }], dispatchGroup: { x: Math.ceil(u / 64) }, programUniforms: h }), getShaderSource: m };
+    return { name: "GatherBlockQuantized", shaderCache: { hint: `${e.cacheKey};${r.filter((g, _) => _ !== 1).map((g) => g.dims.join("_")).join(";")}`, inputDependencies: Array.from({ length: r.length }, (g, _) => "rank") }, getRunData: () => ({ outputs: [{ dims: s, dataType: l }], dispatchGroup: { x: Math.ceil(u / 64) }, programUniforms: h2 }), getShaderSource: m };
   }, vw = (r, e) => {
     let n = r.inputs;
     _C(n, e), r.compute(vC(r.inputs, e));
@@ -21084,15 +21084,15 @@ var Sw = N(() => {
     if (r[0].dims.length !== r[1].dims.length) throw new Error(`GatherElements requires that the data input and
                      indices input tensors be of same rank.`);
   }, xC = (r, e) => {
-    let n = r[0].dims, t2 = r[0].dataType, o = n.length, i = r[1].dims, a = r[1].dataType, s = k.normalizeAxis(e.axis, o), u = n[s], l = i.slice(0), c = k.size(l), p = z("input", t2, o), h = z("indicesInput", a, i.length), m = H("output", t2, l.length), g = [{ type: 12, data: c }, { type: 6, data: u }, { type: 12, data: s }];
+    let n = r[0].dims, t2 = r[0].dataType, o = n.length, i = r[1].dims, a = r[1].dataType, s = k.normalizeAxis(e.axis, o), u = n[s], l = i.slice(0), c = k.size(l), p = z("input", t2, o), h2 = z("indicesInput", a, i.length), m = H("output", t2, l.length), g = [{ type: 12, data: c }, { type: 6, data: u }, { type: 12, data: s }];
     return g.push(...K(n, i, l)), { name: "GatherElements", shaderCache: { inputDependencies: ["rank", "rank"] }, getRunData: () => ({ outputs: [{ dims: l, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(c / 64) }, programUniforms: g }), getShaderSource: (w) => `
-      ${w.registerUniform("outputSize", "u32").registerUniform("axisDimLimit", "i32").registerUniform("axis", "u32").declareVariables(p, h, m)}
+      ${w.registerUniform("outputSize", "u32").registerUniform("axisDimLimit", "i32").registerUniform("axis", "u32").declareVariables(p, h2, m)}
       ${w.mainStart()}
       ${w.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.outputSize")}
 
       let outputIndices = ${m.offsetToIndices("global_idx")};
 
-      var idx = ${h.getByOffset("global_idx")};
+      var idx = ${h2.getByOffset("global_idx")};
       if (idx < 0) {
         idx = idx + uniforms.axisDimLimit;
       }
@@ -21124,7 +21124,7 @@ var Ow = N(() => {
   }, IC = (r, e) => {
     let n = r[0].dims.slice(), t2 = r[1].dims.slice(), [o, i, a] = La.getShapeOfGemmResult(n, e.transA, t2, e.transB, r.length === 3 ? r[2].dims : void 0), s = [o, i];
     if (!s) throw new Error("Can't use gemm on the given tensors");
-    let u = 16, l = Math.ceil(i / u), c = Math.ceil(o / u), p = true, h = k.size(s), m = [{ type: 12, data: p ? l : h }, { type: 12, data: o }, { type: 12, data: i }, { type: 12, data: a }, { type: 1, data: e.alpha }, { type: 1, data: e.beta }], g = ["type", "type"];
+    let u = 16, l = Math.ceil(i / u), c = Math.ceil(o / u), p = true, h2 = k.size(s), m = [{ type: 12, data: p ? l : h2 }, { type: 12, data: o }, { type: 12, data: i }, { type: 12, data: a }, { type: 1, data: e.alpha }, { type: 1, data: e.beta }], g = ["type", "type"];
     r.length === 3 && (m.push(...K(r[2].dims)), g.push("rank")), m.push(...K(s));
     let _ = (w) => {
       let x = "";
@@ -21254,7 +21254,7 @@ var Ow = N(() => {
     }
   }`;
     };
-    return p ? { name: "GemmShared", shaderCache: { hint: `${e.cacheKey}`, inputDependencies: g }, getRunData: () => ({ outputs: [{ dims: s, dataType: r[0].dataType }], dispatchGroup: { x: l * c }, programUniforms: m }), getShaderSource: I } : { name: "Gemm", shaderCache: { hint: `${e.cacheKey}`, inputDependencies: g }, getRunData: () => ({ outputs: [{ dims: s, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(h / 64) }, programUniforms: m }), getShaderSource: _ };
+    return p ? { name: "GemmShared", shaderCache: { hint: `${e.cacheKey}`, inputDependencies: g }, getRunData: () => ({ outputs: [{ dims: s, dataType: r[0].dataType }], dispatchGroup: { x: l * c }, programUniforms: m }), getShaderSource: I } : { name: "Gemm", shaderCache: { hint: `${e.cacheKey}`, inputDependencies: g }, getRunData: () => ({ outputs: [{ dims: s, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(h2 / 64) }, programUniforms: m }), getShaderSource: _ };
   }, $w = (r) => {
     let e = r.transA, n = r.transB, t2 = r.alpha, o = r.beta;
     return { transA: e, transB: n, alpha: t2, beta: o, cacheKey: `${r.transA};${r.transB};${r.alpha === 1}` };
@@ -21458,8 +21458,8 @@ var Cw = N(() => {
       ${CC(a, s, e)}
   }`;
     return { name: "GridSample", shaderCache: { hint: `${e.cacheKey}`, inputDependencies: ["type", "type"] }, getRunData: (p) => {
-      let h = k.size(i);
-      return { outputs: [{ dims: i, dataType: p[0].dataType }], dispatchGroup: { x: Math.ceil(h / 64) }, programUniforms: l };
+      let h2 = k.size(i);
+      return { outputs: [{ dims: i, dataType: p[0].dataType }], dispatchGroup: { x: Math.ceil(h2 / 64) }, programUniforms: l };
     }, getShaderSource: c };
   }, Pw = (r, e) => {
     SC(r.inputs), r.compute(DC(r.inputs, e));
@@ -21484,7 +21484,7 @@ var Wc = N(() => {
   It = (r, e) => r.length > e && r[e].dims.length > 0 ? r[e] : void 0, LC = (r, e) => {
     let n = r[0], t2 = It(r, 1), o = It(r, 2), i = It(r, 3), a = It(r, 4), s = It(r, 5), u = It(r, 6), l = It(r, 7);
     if (n.dims.length !== 3 && n.dims.length !== 5) throw new Error("Input query is expected to have 3 or 5 dimensions");
-    let c = n.dims[0], p = n.dims[1], h = n.dims.length === 3 ? n.dims[2] : e.numHeads * n.dims[4], m = p, g = 0, _ = 0, I = Math.floor(h / e.numHeads);
+    let c = n.dims[0], p = n.dims[1], h2 = n.dims.length === 3 ? n.dims[2] : e.numHeads * n.dims[4], m = p, g = 0, _ = 0, I = Math.floor(h2 / e.numHeads);
     if (u && l && k.size(u.dims) && k.size(l.dims)) {
       if (u.dims.length !== 4) throw new Error('Input "past_key" is expected to have 4 dimensions');
       if (u.dims[0] !== c || u.dims[1] !== e.numHeads || u.dims[3] !== I) throw new Error('Input "past_key" shape (batch_size, num_heads, past_sequence_length, head_size)');
@@ -21524,7 +21524,7 @@ var Wc = N(() => {
       let M = a.dims;
       throw M.length === 1 ? M[0] === c ? $4 = 1 : M[0] === 3 * c + 2 && ($4 = 3) : M.length === 2 && M[0] === c && M[1] === x && ($4 = 5), $4 === 8 ? new Error('Input "key_padding_mask" shape shall be (batch_size) or (batch_size, total_sequence_length)') : new Error("Mask not supported");
     }
-    let O = false, P = h;
+    let O = false, P = h2;
     if (o && k.size(o.dims) > 0) {
       if (o.dims.length !== 3 && o.dims.length !== 4) throw new Error('Input "value" is expected to have 3 or 4 dimensions');
       if (n.dims[0] !== o.dims[0]) throw new Error('Input "query" and "value" shall have same dim 0 (batch_size)');
@@ -21542,12 +21542,12 @@ var Wc = N(() => {
       if (s.dims.length !== 4) throw new Error('Input "attention_bias" is expected to have 4 dimensions');
       if (s.dims[0] !== c || s.dims[1] !== e.numHeads || s.dims[2] !== p || s.dims[3] !== x) throw new Error('Expect "attention_bias" shape (batch_size, num_heads, sequence_length, total_sequence_length)');
     }
-    return { batchSize: c, sequenceLength: p, pastSequenceLength: g, kvSequenceLength: m, totalSequenceLength: x, maxSequenceLength: _, inputHiddenSize: 0, hiddenSize: h, vHiddenSize: P, headSize: I, vHeadSize: Math.floor(P / e.numHeads), numHeads: e.numHeads, isUnidirectional: false, pastPresentShareBuffer: false, maskFilterValue: e.maskFilterValue, maskType: $4, scale: e.scale, broadcastResPosBias: C, passPastInKv: O, qkvFormat: w };
+    return { batchSize: c, sequenceLength: p, pastSequenceLength: g, kvSequenceLength: m, totalSequenceLength: x, maxSequenceLength: _, inputHiddenSize: 0, hiddenSize: h2, vHiddenSize: P, headSize: I, vHeadSize: Math.floor(P / e.numHeads), numHeads: e.numHeads, isUnidirectional: false, pastPresentShareBuffer: false, maskFilterValue: e.maskFilterValue, maskType: $4, scale: e.scale, broadcastResPosBias: C, passPastInKv: O, qkvFormat: w };
   }, kw = (r) => le({ ...r }), Dw = le({ perm: [0, 2, 1, 3] }), RC = (r, e, n, t2, o, i, a) => {
     let s = [t2, o, i], u = k.size(s), l = [{ type: 12, data: u }, { type: 12, data: a }, { type: 12, data: i }], c = (p) => {
-      let h = H("qkv_with_bias", e.dataType, s), m = z("qkv", e.dataType, s), g = z("bias", n.dataType, s), _ = [{ name: "output_size", type: "u32" }, { name: "bias_offset", type: "u32" }, { name: "hidden_size", type: "u32" }];
+      let h2 = H("qkv_with_bias", e.dataType, s), m = z("qkv", e.dataType, s), g = z("bias", n.dataType, s), _ = [{ name: "output_size", type: "u32" }, { name: "bias_offset", type: "u32" }, { name: "hidden_size", type: "u32" }];
       return `
-  ${p.registerUniforms(_).declareVariables(m, g, h)}
+  ${p.registerUniforms(_).declareVariables(m, g, h2)}
   ${p.mainStart()}
     ${p.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
     let bias_offset_idx = (global_idx % uniforms.hidden_size) + uniforms.bias_offset;
@@ -21566,11 +21566,11 @@ var Wc = N(() => {
     let n = LC(r.inputs, e), t2 = r.inputs[0], o = It(r.inputs, 1), i = It(r.inputs, 2), a = It(r.inputs, 3), s = It(r.inputs, 4), u = It(r.inputs, 5), l = It(r.inputs, 6), c = It(r.inputs, 7);
     if (t2.dims.length === 5) throw new Error("Packed QKV is not implemented");
     if (o?.dims.length === 5) throw new Error("Packed KV is not implemented");
-    let p = o && i && o.dims.length === 4 && i.dims.length === 4, h = Zo(r, n.batchSize, n.numHeads, n.sequenceLength, n.headSize, t2, a, 0);
-    if (p) return fo(r, h, o, i, s, void 0, l, c, u, n);
+    let p = o && i && o.dims.length === 4 && i.dims.length === 4, h2 = Zo(r, n.batchSize, n.numHeads, n.sequenceLength, n.headSize, t2, a, 0);
+    if (p) return fo(r, h2, o, i, s, void 0, l, c, u, n);
     if (!o || !i) throw new Error("key and value must be provided");
     let m = Zo(r, n.batchSize, n.numHeads, n.kvSequenceLength, n.headSize, o, a, n.hiddenSize), g = Zo(r, n.batchSize, n.numHeads, n.kvSequenceLength, n.vHeadSize, i, a, 2 * n.hiddenSize);
-    fo(r, h, m, g, s, void 0, l, c, u, n);
+    fo(r, h2, m, g, s, void 0, l, c, u, n);
   };
 });
 var zC;
@@ -21611,13 +21611,13 @@ fn calculateOutputIndex(index: u32) -> u32 {
 `)}
       }`;
   }, Hc = (r, e) => {
-    let n = r[0].dims, t2 = k.size(n), o = r[0].dataType, i = k.normalizeAxis(e.axis, n.length), a = new Array(e.numOutputs), s = z("input", o, n.length), u = new Array(e.numOutputs), l = [], c = [], p = 0, h = [{ type: 12, data: t2 }];
+    let n = r[0].dims, t2 = k.size(n), o = r[0].dataType, i = k.normalizeAxis(e.axis, n.length), a = new Array(e.numOutputs), s = z("input", o, n.length), u = new Array(e.numOutputs), l = [], c = [], p = 0, h2 = [{ type: 12, data: t2 }];
     for (let g = 0; g < e.numOutputs; g++) {
       p += e.splitSizes[g], u[g] = p;
       let _ = n.slice();
       _[i] = e.splitSizes[g], c.push(_), a[g] = H(`output${g}`, o, _.length), l.push({ dims: c[g], dataType: r[0].dataType });
     }
-    h.push({ type: 12, data: u }, ...K(n, ...c));
+    h2.push({ type: 12, data: u }, ...K(n, ...c));
     let m = (g) => `
   ${g.registerUniform("input_size", "u32").registerUniform("size_in_split_axis", "u32", u.length).declareVariables(s, ...a)}
   ${BC(u.length)}
@@ -21635,7 +21635,7 @@ fn calculateOutputIndex(index: u32) -> u32 {
     }
     writeBufferData(output_number, indices, global_idx);
   }`;
-    return { name: "Split", shaderCache: { hint: e.cacheKey, inputDependencies: ["rank"] }, getShaderSource: m, getRunData: () => ({ outputs: l, dispatchGroup: { x: Math.ceil(t2 / 64) }, programUniforms: h }) };
+    return { name: "Split", shaderCache: { hint: e.cacheKey, inputDependencies: ["rank"] }, getShaderSource: m, getRunData: () => ({ outputs: l, dispatchGroup: { x: Math.ceil(t2 / 64) }, programUniforms: h2 }) };
   }, Lw = (r, e) => {
     zC(r.inputs);
     let n = r.inputs.length === 1 ? e : MC(r.inputs, e);
@@ -21663,18 +21663,18 @@ var jc = N(() => {
     if (i.dims.length !== 2) throw new Error(`Input 'sin_cache' is expected to have 2 dimensions, got ${i.dims.length}`);
     if (!k.areEqual(o.dims, i.dims)) throw new Error("Inputs 'cos_cache' and 'sin_cache' are expected to have the same shape");
     if (s > 0 && a === 0) throw new Error("num_heads must be provided if rotary_embedding_dim is specified");
-    let u = n.dims[0], l = n.dims[n.dims.length - 2], c = o.dims[0], p = k.sizeFromDimension(n.dims, 1) / l, h = s === 0 ? o.dims[1] * 2 : p / a;
-    if (s > h) throw new Error("rotary_embedding_dim must be less than or equal to head_size");
+    let u = n.dims[0], l = n.dims[n.dims.length - 2], c = o.dims[0], p = k.sizeFromDimension(n.dims, 1) / l, h2 = s === 0 ? o.dims[1] * 2 : p / a;
+    if (s > h2) throw new Error("rotary_embedding_dim must be less than or equal to head_size");
     if (t2.dims.length === 2) {
       if (u !== t2.dims[0]) throw new Error(`Input 'position_ids' dimension 0 should be of size batch_size, got ${t2.dims[0]}`);
       if (l !== t2.dims[1]) throw new Error(`Input 'position_ids' dimension 1 should be of size sequence_length, got ${t2.dims[1]}`);
     }
     if (l > c) throw new Error("Updating cos_cache and sin_cache in RotaryEmbedding is not currently supported");
-    if (h / 2 !== o.dims[1] && s / 2 !== o.dims[1]) throw new Error(`Input 'cos_cache' dimension 1 should be same as head_size / 2 or rotary_embedding_dim / 2, got ${o.dims[1]}`);
+    if (h2 / 2 !== o.dims[1] && s / 2 !== o.dims[1]) throw new Error(`Input 'cos_cache' dimension 1 should be same as head_size / 2 or rotary_embedding_dim / 2, got ${o.dims[1]}`);
   }, rs = (r, e) => {
-    let { interleaved: n, numHeads: t2, rotaryEmbeddingDim: o, scale: i } = e, a = r[0].dims[0], s = k.sizeFromDimension(r[0].dims, 1), u = r[0].dims[r[0].dims.length - 2], l = s / u, c = r[2].dims[1], p = o === 0 ? c * 2 : l / t2, h = new Array(a, u, l / p, p - c), m = k.computeStrides(h), g = [{ type: 1, data: i }, { type: 12, data: h }, { type: 12, data: m }, ...r[0].dims.length === 3 ? new Array({ type: 12, data: [s, l, p, 1] }) : [], ...r[0].dims.length === 4 ? new Array({ type: 12, data: [s, p, u * p, 1] }) : [], ...K(r[0].dims, r[1].dims, r[2].dims, r[3].dims, r[0].dims)], _ = (I) => {
+    let { interleaved: n, numHeads: t2, rotaryEmbeddingDim: o, scale: i } = e, a = r[0].dims[0], s = k.sizeFromDimension(r[0].dims, 1), u = r[0].dims[r[0].dims.length - 2], l = s / u, c = r[2].dims[1], p = o === 0 ? c * 2 : l / t2, h2 = new Array(a, u, l / p, p - c), m = k.computeStrides(h2), g = [{ type: 1, data: i }, { type: 12, data: h2 }, { type: 12, data: m }, ...r[0].dims.length === 3 ? new Array({ type: 12, data: [s, l, p, 1] }) : [], ...r[0].dims.length === 4 ? new Array({ type: 12, data: [s, p, u * p, 1] }) : [], ...K(r[0].dims, r[1].dims, r[2].dims, r[3].dims, r[0].dims)], _ = (I) => {
       let w = z("input", r[0].dataType, r[0].dims.length), x = z("position_ids", r[1].dataType, r[1].dims.length), $4 = z("cos_cache", r[2].dataType, r[2].dims.length), O = z("sin_cache", r[3].dataType, r[3].dims.length), P = H("output", r[0].dataType, r[0].dims.length);
-      return I.registerUniforms([{ name: "scale", type: "f32" }, { name: "global_shape", type: "u32", length: h.length }, { name: "global_strides", type: "u32", length: m.length }, { name: "input_output_strides", type: "u32", length: m.length }]), `
+      return I.registerUniforms([{ name: "scale", type: "f32" }, { name: "global_shape", type: "u32", length: h2.length }, { name: "global_strides", type: "u32", length: m.length }, { name: "input_output_strides", type: "u32", length: m.length }]), `
         ${I.declareVariables(w, x, $4, O, P)}
 
         ${I.mainStart(Fr)}
@@ -21702,7 +21702,7 @@ var jc = N(() => {
           }
         }`;
     };
-    return { name: "RotaryEmbedding", shaderCache: { hint: le({ interleaved: n }).cacheKey, inputDependencies: ["rank", "rank", "rank", "rank"] }, getShaderSource: _, getRunData: () => ({ outputs: [{ dims: r[0].dims, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(k.size(h) / Fr) }, programUniforms: g }) };
+    return { name: "RotaryEmbedding", shaderCache: { hint: le({ interleaved: n }).cacheKey, inputDependencies: ["rank", "rank", "rank", "rank"] }, getShaderSource: _, getRunData: () => ({ outputs: [{ dims: r[0].dims, dataType: r[0].dataType }], dispatchGroup: { x: Math.ceil(k.size(h2) / Fr) }, programUniforms: g }) };
   }, zw = (r, e) => {
     GC(r.inputs, e), r.compute(rs(r.inputs, e));
   };
@@ -21731,14 +21731,14 @@ var Vw = N(() => {
     if (e.rotaryInterleaved !== 0) throw new Error("Rotary interleaved is not supported");
     if (e.smoothSoftmax) throw new Error("Smooth softmax is not supported");
     if (n.dims.length !== 3 && n.dims.length !== 5) throw new Error("Input query is expected to have 3 or 5 dimensions");
-    let s = false, u = n.dims[0], l = n.dims[1], c = n.dims.length === 3 ? s ? n.dims[2] / 3 : n.dims[2] : e.numHeads * n.dims[4], p = l, h = 0, m = !t2 || t2.dims.length === 0, g = Math.floor(m ? c / (e.numHeads + 2 * e.kvNumHeads) : c / e.numHeads);
+    let s = false, u = n.dims[0], l = n.dims[1], c = n.dims.length === 3 ? s ? n.dims[2] / 3 : n.dims[2] : e.numHeads * n.dims[4], p = l, h2 = 0, m = !t2 || t2.dims.length === 0, g = Math.floor(m ? c / (e.numHeads + 2 * e.kvNumHeads) : c / e.numHeads);
     m && (c = g * e.numHeads);
     let _ = i && i.dims.length !== 0, I = a && a.dims.length !== 0;
     if (_ && i.dims.length === 4 && i.dims[0] === u && i.dims[1] !== e.kvNumHeads && i.dims[2] === e.kvNumHeads && i.dims[3] === g) throw new Error("BSNH pastKey/pastValue is not supported");
     if (_ && I) {
       if (i.dims.length !== 4) throw new Error('Input "past_key" is expected to have 4 dimensions');
       if (a.dims.length !== 4) throw new Error('Input "past_value" is expected to have 4 dimensions');
-      h = i.dims[2];
+      h2 = i.dims[2];
     } else if (_ || I) throw new Error('Input "past_key" and "past_value" shall be both present or both absent');
     let x = 1;
     if (t2 && t2.dims.length > 0) {
@@ -21780,18 +21780,18 @@ var Vw = N(() => {
       if (W !== u) throw new Error(`seqlens_k must have batch_size (${u}) elements, got ${W}.`);
       for (let B = 0; B < C.dims.length; B++) if (C.dims[B] !== 1 && C.dims[B] !== u) throw new Error(`seqlens_k has unexpected shape. Each dimension must be 1 or batch_size (${u}), got dims[${B}] = ${C.dims[B]}.`);
     }
-    return { batchSize: u, sequenceLength: l, pastSequenceLength: h, kvSequenceLength: p, totalSequenceLength: -1, maxSequenceLength: -1, inputHiddenSize: 0, hiddenSize: c, vHiddenSize: P, headSize: g, vHeadSize: Math.floor(P / e.kvNumHeads), numHeads: e.numHeads, kvNumHeads: e.kvNumHeads, nReps: e.numHeads / e.kvNumHeads, pastPresentShareBuffer: false, maskType: $4, scale: e.scale, broadcastResPosBias: false, passPastInKv: O, qkvFormat: x };
+    return { batchSize: u, sequenceLength: l, pastSequenceLength: h2, kvSequenceLength: p, totalSequenceLength: -1, maxSequenceLength: -1, inputHiddenSize: 0, hiddenSize: c, vHiddenSize: P, headSize: g, vHeadSize: Math.floor(P / e.kvNumHeads), numHeads: e.numHeads, kvNumHeads: e.kvNumHeads, nReps: e.numHeads / e.kvNumHeads, pastPresentShareBuffer: false, maskType: $4, scale: e.scale, broadcastResPosBias: false, passPastInKv: O, qkvFormat: x };
   }, UC = le({ perm: [0, 2, 1, 3] }), Mw = (r, e, n) => {
     let t2 = e, o = n.kvNumHeads;
     return e.dims.length === 3 && n.kvSequenceLength !== 0 && (t2 = e.reshape([n.batchSize, n.kvSequenceLength, o, n.headSize]), t2 = r.compute(ct(t2, UC.perm), { inputs: [t2], outputs: [-1] })[0]), t2;
   }, WC = (r, e, n, t2) => {
     let o = 7, i = ["type", "type"], a = [r * e], s = r * e, u = [{ type: 12, data: s }, { type: 12, data: e }, { type: 12, data: r }], l = (c) => {
-      let p = z("seq_lens", n.dataType, n.dims), h = z("total_seq_lens", t2.dataType, t2.dims), m = H("pos_ids", o, a), g = [{ name: "output_size", type: "u32" }, { name: "sequence_length", type: "u32" }, { name: "batch_size", type: "u32" }];
+      let p = z("seq_lens", n.dataType, n.dims), h2 = z("total_seq_lens", t2.dataType, t2.dims), m = H("pos_ids", o, a), g = [{ name: "output_size", type: "u32" }, { name: "sequence_length", type: "u32" }, { name: "batch_size", type: "u32" }];
       return `
-  ${c.registerUniforms(g).declareVariables(p, h, m)}
+  ${c.registerUniforms(g).declareVariables(p, h2, m)}
   ${c.mainStart()}
     ${c.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
-    let total_sequence_length = u32(${h.getByOffset("0")});
+    let total_sequence_length = u32(${h2.getByOffset("0")});
     let is_subsequent_prompt = uniforms.sequence_length > 1 && uniforms.sequence_length != total_sequence_length;
     let is_first_prompt = !is_subsequent_prompt && uniforms.sequence_length == total_sequence_length;
     let batch_idx = global_idx / uniforms.sequence_length;
@@ -21826,14 +21826,14 @@ var Vw = N(() => {
     let n = FC(r.inputs, e);
     if (r.inputs[0].dims.length === 5) throw new Error("Packed QKV is not implemented");
     if (r.inputs[1]?.dims.length === 5) throw new Error("Packed KV is not implemented");
-    let t2 = r.inputs[0], o = r.inputs[1] && r.inputs[1].dims.length > 0 ? r.inputs[1] : void 0, i = r.inputs[2] && r.inputs[2].dims.length > 0 ? r.inputs[2] : void 0, a = r.inputs[3] && r.inputs[3].dims.length !== 0 ? r.inputs[3] : void 0, s = r.inputs[4] && r.inputs[4].dims.length !== 0 ? r.inputs[4] : void 0, u = r.inputs.length > 4 ? r.inputs[5] : void 0, l = r.inputs.length > 5 ? r.inputs[6] : void 0, c = n.kvNumHeads ? n.kvNumHeads : n.numHeads, p = le({ axis: 2, numOutputs: 3, splitSizes: [n.numHeads * n.headSize, c * n.headSize, c * n.headSize] }), [h, m, g] = !o && !i ? r.compute(Hc([t2], p), { inputs: [t2], outputs: [-1, -1, -1] }) : [t2, o, i], _, I;
+    let t2 = r.inputs[0], o = r.inputs[1] && r.inputs[1].dims.length > 0 ? r.inputs[1] : void 0, i = r.inputs[2] && r.inputs[2].dims.length > 0 ? r.inputs[2] : void 0, a = r.inputs[3] && r.inputs[3].dims.length !== 0 ? r.inputs[3] : void 0, s = r.inputs[4] && r.inputs[4].dims.length !== 0 ? r.inputs[4] : void 0, u = r.inputs.length > 4 ? r.inputs[5] : void 0, l = r.inputs.length > 5 ? r.inputs[6] : void 0, c = n.kvNumHeads ? n.kvNumHeads : n.numHeads, p = le({ axis: 2, numOutputs: 3, splitSizes: [n.numHeads * n.headSize, c * n.headSize, c * n.headSize] }), [h2, m, g] = !o && !i ? r.compute(Hc([t2], p), { inputs: [t2], outputs: [-1, -1, -1] }) : [t2, o, i], _, I;
     if (e.doRotary) {
-      let O = r.compute(WC(n.batchSize, n.sequenceLength, u, l), { inputs: [u, l], outputs: [-1] })[0], P = r.inputs[7], C = r.inputs[8], M = le({ interleaved: e.rotaryInterleaved !== 0, numHeads: n.numHeads, rotaryEmbeddingDim: 0, scale: e.scale }), T4 = [h, O, P, C], U = [-1];
+      let O = r.compute(WC(n.batchSize, n.sequenceLength, u, l), { inputs: [u, l], outputs: [-1] })[0], P = r.inputs[7], C = r.inputs[8], M = le({ interleaved: e.rotaryInterleaved !== 0, numHeads: n.numHeads, rotaryEmbeddingDim: 0, scale: e.scale }), T4 = [h2, O, P, C], U = [-1];
       _ = r.compute(rs(T4, M), { inputs: T4, outputs: U })[0], T4.splice(0, 1, m);
       let W = le({ interleaved: e.rotaryInterleaved !== 0, numHeads: n.kvNumHeads, rotaryEmbeddingDim: 0, scale: e.scale });
       I = r.compute(rs(T4, W), { inputs: T4, outputs: U })[0];
     }
-    let w = Zo(r, n.batchSize, n.numHeads, n.sequenceLength, n.headSize, e.doRotary ? _ : h, void 0, 0), x = Mw(r, e.doRotary ? I : m, n), $4 = Mw(r, g, n);
+    let w = Zo(r, n.batchSize, n.numHeads, n.sequenceLength, n.headSize, e.doRotary ? _ : h2, void 0, 0), x = Mw(r, e.doRotary ? I : m, n), $4 = Mw(r, g, n);
     fo(r, w, x, $4, void 0, void 0, a, s, void 0, n, u, l);
   };
 });
@@ -21848,17 +21848,17 @@ var Uw = N(() => {
   Qn();
   be();
   Gw = (r, e, n, t2, o, i, a, s) => {
-    let u = Ce(i), l = u === 1 ? "f32" : `vec${u}f`, c = u === 1 ? "vec2f" : `mat2x${u}f`, p = o * a, h = 64;
-    p === 1 && (h = 256);
+    let u = Ce(i), l = u === 1 ? "f32" : `vec${u}f`, c = u === 1 ? "vec2f" : `mat2x${u}f`, p = o * a, h2 = 64;
+    p === 1 && (h2 = 256);
     let m = [o, a, i / u], g = [o, a, 2], _ = ["rank", "type", "type"], I = [];
     I.push(...K(m, g));
     let w = (x) => {
       let $4 = z("x", e.dataType, 3, u), O = z("scale", n.dataType, n.dims), P = z("bias", t2.dataType, t2.dims), C = H("output", 1, 3, 2), M = [$4, O, P, C];
       return `
-  var<workgroup> workgroup_shared : array<${c}, ${h}>;
-  const workgroup_size = ${h}u;
+  var<workgroup> workgroup_shared : array<${c}, ${h2}>;
+  const workgroup_size = ${h2}u;
   ${x.declareVariables(...M)}
-  ${x.mainStart(h)}
+  ${x.mainStart(h2)}
     let batch = workgroup_index / uniforms.x_shape[1];
     let channel = workgroup_index % uniforms.x_shape[1];
     let hight = uniforms.x_shape[2];
@@ -21890,10 +21890,10 @@ var Uw = N(() => {
     }
   }`;
     };
-    return r.compute({ name: "InstanceNormComputeChannelScaleShift", shaderCache: { hint: `${u};${s};${h}`, inputDependencies: _ }, getRunData: () => ({ outputs: [{ dims: g, dataType: 1 }], dispatchGroup: { x: p }, programUniforms: I }), getShaderSource: w }, { inputs: [e, n, t2], outputs: [-1] })[0];
+    return r.compute({ name: "InstanceNormComputeChannelScaleShift", shaderCache: { hint: `${u};${s};${h2}`, inputDependencies: _ }, getRunData: () => ({ outputs: [{ dims: g, dataType: 1 }], dispatchGroup: { x: p }, programUniforms: I }), getShaderSource: w }, { inputs: [e, n, t2], outputs: [-1] })[0];
   }, HC = (r, e, n) => {
-    let t2 = e[0].dims, o = t2, i = 2, a = t2[0], s = t2[1], u = k.sizeFromDimension(t2, i), l = Ce(u), c = k.size(o) / l, p = Gw(r, e[0], e[1], e[2], a, u, s, n.epsilon), h = [a, s, u / l], m = [a, s], g = ["type", "none"], _ = (I) => {
-      let w = z("x", e[0].dataType, h.length, l), x = z("scale_shift", 1, m.length, 2), $4 = H("output", e[0].dataType, h.length, l), O = [w, x, $4];
+    let t2 = e[0].dims, o = t2, i = 2, a = t2[0], s = t2[1], u = k.sizeFromDimension(t2, i), l = Ce(u), c = k.size(o) / l, p = Gw(r, e[0], e[1], e[2], a, u, s, n.epsilon), h2 = [a, s, u / l], m = [a, s], g = ["type", "none"], _ = (I) => {
+      let w = z("x", e[0].dataType, h2.length, l), x = z("scale_shift", 1, m.length, 2), $4 = H("output", e[0].dataType, h2.length, l), O = [w, x, $4];
       return `
   ${I.registerUniform("output_size", "u32").declareVariables(...O)}
   ${I.mainStart()}
@@ -21906,12 +21906,12 @@ var Uw = N(() => {
       ${$4.setByOffset("global_idx", "value")};
   }`;
     };
-    r.compute({ name: "InstanceNormalization", shaderCache: { hint: `${l}`, inputDependencies: g }, getRunData: () => ({ outputs: [{ dims: o, dataType: e[0].dataType }], dispatchGroup: { x: Math.ceil(c / 64) }, programUniforms: [{ type: 12, data: c }, ...K(h, m, h)] }), getShaderSource: _ }, { inputs: [e[0], p] });
+    r.compute({ name: "InstanceNormalization", shaderCache: { hint: `${l}`, inputDependencies: g }, getRunData: () => ({ outputs: [{ dims: o, dataType: e[0].dataType }], dispatchGroup: { x: Math.ceil(c / 64) }, programUniforms: [{ type: 12, data: c }, ...K(h2, m, h2)] }), getShaderSource: _ }, { inputs: [e[0], p] });
   }, qC = (r, e, n) => {
-    let t2 = e[0].dims, o = t2, i = t2[0], a = t2[t2.length - 1], s = k.sizeFromDimension(t2, 1) / a, u = Ce(a), l = k.size(o) / u, c = [{ type: 12, data: s }, { type: 12, data: Math.floor(a / u) }], p = ["type", "type"], h = false, m = [0, t2.length - 1];
-    for (let w = 0; w < t2.length - 2; w++) h = h || t2[w + 1] !== 1, m.push(w + 1);
-    h = h && t2[t2.length - 1] !== 1;
-    let g = h ? r.compute(ct(r.inputs[0], m), { inputs: [r.inputs[0]], outputs: [-1] })[0] : r.inputs[0].reshape(Array.from({ length: t2.length }, (w, x) => t2[m[x]])), _ = Gw(r, g, e[1], e[2], i, s, a, n.epsilon), I = (w) => {
+    let t2 = e[0].dims, o = t2, i = t2[0], a = t2[t2.length - 1], s = k.sizeFromDimension(t2, 1) / a, u = Ce(a), l = k.size(o) / u, c = [{ type: 12, data: s }, { type: 12, data: Math.floor(a / u) }], p = ["type", "type"], h2 = false, m = [0, t2.length - 1];
+    for (let w = 0; w < t2.length - 2; w++) h2 = h2 || t2[w + 1] !== 1, m.push(w + 1);
+    h2 = h2 && t2[t2.length - 1] !== 1;
+    let g = h2 ? r.compute(ct(r.inputs[0], m), { inputs: [r.inputs[0]], outputs: [-1] })[0] : r.inputs[0].reshape(Array.from({ length: t2.length }, (w, x) => t2[m[x]])), _ = Gw(r, g, e[1], e[2], i, s, a, n.epsilon), I = (w) => {
       let x = Fe(e[0].dataType), $4 = u === 1 ? "vec2f" : `mat${u}x2f`, O = (M) => {
         let T4 = M === 0 ? "x" : "y", U = u === 1 ? "f32" : `vec${u}f`;
         switch (u) {
@@ -21957,10 +21957,10 @@ var Hw = N(() => {
   jC = (r) => {
     if (!r || r.length < 2) throw new Error("layerNorm requires at least 2 inputs.");
   }, KC = (r, e, n) => {
-    let t2 = e.simplified, o = r[0].dims, i = r[1], a = !t2 && r[2], s = o, u = k.normalizeAxis(e.axis, o.length), l = k.sizeToDimension(o, u), c = k.sizeFromDimension(o, u), p = k.size(i.dims), h = a ? k.size(a.dims) : 0;
-    if (p !== c || a && h !== c) throw new Error(`Size of X.shape()[axis:] == ${c}.
+    let t2 = e.simplified, o = r[0].dims, i = r[1], a = !t2 && r[2], s = o, u = k.normalizeAxis(e.axis, o.length), l = k.sizeToDimension(o, u), c = k.sizeFromDimension(o, u), p = k.size(i.dims), h2 = a ? k.size(a.dims) : 0;
+    if (p !== c || a && h2 !== c) throw new Error(`Size of X.shape()[axis:] == ${c}.
        Size of scale and bias (if provided) must match this.
-       Got scale size of ${p} and bias size of ${h}`);
+       Got scale size of ${p} and bias size of ${h2}`);
     let m = [];
     for (let P = 0; P < o.length; ++P) P < u ? m.push(o[P]) : m.push(1);
     let g = Ce(c), _ = ["type", "type"], I = [{ type: 12, data: l }, { type: 1, data: c }, { type: 12, data: Math.floor(c / g) }, { type: 1, data: e.epsilon }];
@@ -22051,15 +22051,15 @@ var Zw = N(() => {
       if (k.size(c) !== p) throw new Error("zeroPoints input size error.");
     }
   }, JC = (r, e) => {
-    let n = r[0].dims, t2 = n.length, o = n[t2 - 2], i = e.k, a = e.n, s = n.slice(0, t2 - 2), u = k.size(s), c = r[1].dims[2] / 4, p = r[0].dataType, h = Ce(e.k), m = Ce(c), g = Ce(a), _ = s.concat([o, a]), I = o > 1 && a / g % 2 === 0 ? 2 : 1, w = k.size(_) / g / I, x = 64, $4 = [], O = [u, o, i / h], P = k.convertShape(r[1].dims).slice();
+    let n = r[0].dims, t2 = n.length, o = n[t2 - 2], i = e.k, a = e.n, s = n.slice(0, t2 - 2), u = k.size(s), c = r[1].dims[2] / 4, p = r[0].dataType, h2 = Ce(e.k), m = Ce(c), g = Ce(a), _ = s.concat([o, a]), I = o > 1 && a / g % 2 === 0 ? 2 : 1, w = k.size(_) / g / I, x = 64, $4 = [], O = [u, o, i / h2], P = k.convertShape(r[1].dims).slice();
     P.splice(-1, 1, c / m), $4.push(...K(O)), $4.push(...K(P)), $4.push(...K(r[2].dims)), r.length === 4 && $4.push(...K(k.convertShape(r[3].dims)));
     let C = [u, o, a / g];
     $4.push(...K(C));
     let M = (T4) => {
-      let U = O.length, W = z("a", r[0].dataType, U, h), B = z("b", 12, P.length, m), te = z("scales", r[2].dataType, r[2].dims.length), V = [W, B, te], v = r.length === 4 ? z("zero_points", 12, r[3].dims.length) : void 0;
+      let U = O.length, W = z("a", r[0].dataType, U, h2), B = z("b", 12, P.length, m), te = z("scales", r[2].dataType, r[2].dims.length), V = [W, B, te], v = r.length === 4 ? z("zero_points", 12, r[3].dims.length) : void 0;
       v && V.push(v);
       let R = C.length, j = H("output", r[0].dataType, R, g), J = Fe(r[0].dataType), Z = (() => {
-        switch (h) {
+        switch (h2) {
           case 1:
             return `array<${J}, 8>`;
           case 2:
@@ -22067,7 +22067,7 @@ var Zw = N(() => {
           case 4:
             return `mat2x4<${J}>`;
           default:
-            throw new Error(`${h}-component is not supported.`);
+            throw new Error(`${h2}-component is not supported.`);
         }
       })(), oe = Math.floor(32 / e.bits), ue = Math.floor(oe / 8), pe = () => {
         let G = "";
@@ -22077,7 +22077,7 @@ var Zw = N(() => {
           // reuse a data (pass ${q})
             var input_offset${q > 0 ? q : ""} = ${q === 0 ? W.indicesToOffset(`${W.type.indices}(batch, row, word_offset)`) : "input_offset"};
             var a_data${q > 0 ? q : ""}: ${Z};
-            for (var j${q > 0 ? q : ""}: u32 = 0; j${q > 0 ? q : ""} < ${8 / h}; j${q > 0 ? q : ""}++) {
+            for (var j${q > 0 ? q : ""}: u32 = 0; j${q > 0 ? q : ""} < ${8 / h2}; j${q > 0 ? q : ""}++) {
               a_data${q > 0 ? q : ""}[j${q > 0 ? q : ""}] = ${W.getByOffset(`input_offset${q > 0 ? q : ""}`)};
               input_offset${q > 0 ? q : ""}++;
             }
@@ -22094,8 +22094,8 @@ var Zw = N(() => {
             }` : `b_value_lower = unpack4xU8((b_value >> ${ye}u) & b_mask);
             b_value_upper = unpack4xU8((b_value >> ${Je}u) & b_mask);`}
             b_quantized_values = ${Z}(${Array.from({ length: 4 }, (ut, Ne) => `${J}(b_value_lower[${Ne}]), ${J}(b_value_upper[${Ne}])`).join(", ")});
-            b_dequantized_values = ${h === 1 ? `${Z}(${Array.from({ length: 8 }, (ut, Ne) => `(b_quantized_values[${Ne}] - ${v ? `zero_point${Ue}` : "zero_point"}) * scale${Ue}`).join(", ")});` : `(b_quantized_values - ${Z}(${Array(8).fill(`${v ? `zero_point${Ue}` : "zero_point"}`).join(",")})) * scale${Ue};`};
-            workgroup_shared[local_id.x * ${I} + ${Math.floor(Ue / g)}]${g > 1 ? `[${Ue % g}]` : ""} += ${Array.from({ length: 8 / h }, (ut, Ne) => `${h === 1 ? `a_data${q > 0 ? q : ""}[${Ne}] * b_dequantized_values[${Ne}]` : `dot(a_data${q > 0 ? q : ""}[${Ne}], b_dequantized_values[${Ne}])`}`).join(" + ")};
+            b_dequantized_values = ${h2 === 1 ? `${Z}(${Array.from({ length: 8 }, (ut, Ne) => `(b_quantized_values[${Ne}] - ${v ? `zero_point${Ue}` : "zero_point"}) * scale${Ue}`).join(", ")});` : `(b_quantized_values - ${Z}(${Array(8).fill(`${v ? `zero_point${Ue}` : "zero_point"}`).join(",")})) * scale${Ue};`};
+            workgroup_shared[local_id.x * ${I} + ${Math.floor(Ue / g)}]${g > 1 ? `[${Ue % g}]` : ""} += ${Array.from({ length: 8 / h2 }, (ut, Ne) => `${h2 === 1 ? `a_data${q > 0 ? q : ""}[${Ne}] * b_dequantized_values[${Ne}]` : `dot(a_data${q > 0 ? q : ""}[${Ne}], b_dequantized_values[${Ne}])`}`).join(" + ")};
           `;
         }
         return G;
@@ -22150,13 +22150,13 @@ var Zw = N(() => {
 
           for (var block = local_id.x; block < nBlocksPerCol; block += ${x}) {
             //process one block
-            var word_offset: u32 = block * ${e.blockSize / h};
+            var word_offset: u32 = block * ${e.blockSize / h2};
             ${ke()}
             for (var word: u32 = 0; word < ${c}; word += ${m}) {
               ${fe()}
               for (var i: u32 = 0; i < ${m}; i++) {
                 ${pe()}
-                word_offset += ${oe / h};
+                word_offset += ${oe / h2};
               }
             }
           }
@@ -22173,17 +22173,17 @@ var Zw = N(() => {
           }
         }`;
     };
-    return { name: "MatMulNBits", shaderCache: { hint: `${e.blockSize};${e.bits};${h};${m};${g};${I};${x}`, inputDependencies: Array(r.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: _, dataType: p }], dispatchGroup: { x: w }, programUniforms: $4 }), getShaderSource: M };
+    return { name: "MatMulNBits", shaderCache: { hint: `${e.blockSize};${e.bits};${h2};${m};${g};${I};${x}`, inputDependencies: Array(r.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: _, dataType: p }], dispatchGroup: { x: w }, programUniforms: $4 }), getShaderSource: M };
   }, YC = (r, e) => {
-    let n = r[0].dims, t2 = n.length, o = n[t2 - 2], i = e.k, a = e.n, s = n.slice(0, t2 - 2), u = k.size(s), c = r[1].dims[2] / 4, p = r[0].dataType, h = Ce(e.k), m = Ce(c), g = s.concat([o, a]), _ = 128, I = a % 8 === 0 ? 8 : a % 4 === 0 ? 4 : 1, w = _ / I, x = Math.floor(32 / e.bits), $4 = w * m * x, O = $4 / h, P = $4 / e.blockSize, C = k.size(g) / I, M = [], T4 = [u, o, i / h], U = k.convertShape(r[1].dims).slice();
+    let n = r[0].dims, t2 = n.length, o = n[t2 - 2], i = e.k, a = e.n, s = n.slice(0, t2 - 2), u = k.size(s), c = r[1].dims[2] / 4, p = r[0].dataType, h2 = Ce(e.k), m = Ce(c), g = s.concat([o, a]), _ = 128, I = a % 8 === 0 ? 8 : a % 4 === 0 ? 4 : 1, w = _ / I, x = Math.floor(32 / e.bits), $4 = w * m * x, O = $4 / h2, P = $4 / e.blockSize, C = k.size(g) / I, M = [], T4 = [u, o, i / h2], U = k.convertShape(r[1].dims).slice();
     U.splice(-1, 1, c / m), M.push(...K(T4)), M.push(...K(U)), M.push(...K(r[2].dims)), r.length === 4 && M.push(...K(k.convertShape(r[3].dims)));
     let W = [u, o, a];
     M.push(...K(W));
     let B = (te) => {
-      let V = T4.length, v = z("a", r[0].dataType, V, h), R = z("b", 12, U.length, m), j = z("scales", r[2].dataType, r[2].dims.length), J = [v, R, j], Z = r.length === 4 ? z("zero_points", 12, r[3].dims.length) : void 0;
+      let V = T4.length, v = z("a", r[0].dataType, V, h2), R = z("b", 12, U.length, m), j = z("scales", r[2].dataType, r[2].dims.length), J = [v, R, j], Z = r.length === 4 ? z("zero_points", 12, r[3].dims.length) : void 0;
       Z && J.push(Z);
       let oe = W.length, ue = H("output", r[0].dataType, oe), pe = Fe(r[0].dataType), ke = () => {
-        switch (h) {
+        switch (h2) {
           case 1:
             return `
           let a_data0 = vec4<${pe}>(sub_a[word_offset], sub_a[word_offset + 1], sub_a[word_offset + 2], sub_a[word_offset + 3]);
@@ -22197,7 +22197,7 @@ var Zw = N(() => {
           let a_data0 = sub_a[word_offset];
           let a_data1 = sub_a[word_offset + 1];`;
           default:
-            throw new Error(`${h}-component is not supported.`);
+            throw new Error(`${h2}-component is not supported.`);
         }
       };
       return `
@@ -22245,7 +22245,7 @@ var Zw = N(() => {
             let zero_point = ${pe}(${Math.pow(2, e.bits - 1).toFixed(1)});`}
             let scale = ${j.getByOffset("b_row * n_blocks_per_col + block")};
             let b_data = ${R.getByIndices(`${R.type.indices}(b_row, block, 0)`)};
-            var word_offset = local_id.x * ${e.blockSize / h};
+            var word_offset = local_id.x * ${e.blockSize / h2};
             for (var i: u32 = 0; i < ${m}; i++) {
               let b_value = ${m === 1 ? "b_data" : "b_data[i]"};
               ${(() => {
@@ -22267,7 +22267,7 @@ var Zw = N(() => {
                 let b_dequantized_values = (b_quantized_values - mat2x4<${pe}>(${Array(8).fill("zero_point").join(",")})) * scale;
                 inter_results[local_id.y][local_id.x] += ${Array.from({ length: 2 }, (Ue, ut) => `${`dot(a_data${ut}, b_dequantized_values[${ut}])`}`).join(" + ")};
               }
-              word_offset += ${8 / h};`;
+              word_offset += ${8 / h2};`;
         }
         return G;
       })()}
@@ -22287,7 +22287,7 @@ var Zw = N(() => {
           }
         }`;
     };
-    return { name: "BlockwiseMatMulNBits32", shaderCache: { hint: `${e.blockSize};${h};${m};${w};${I}`, inputDependencies: Array(r.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: g, dataType: p }], dispatchGroup: { x: C }, programUniforms: M }), getShaderSource: B };
+    return { name: "BlockwiseMatMulNBits32", shaderCache: { hint: `${e.blockSize};${h2};${m};${w};${I}`, inputDependencies: Array(r.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: g, dataType: p }], dispatchGroup: { x: C }, programUniforms: M }), getShaderSource: B };
   }, Kw = (r, e) => {
     ZC(r.inputs, e), e.blockSize === 32 && r.adapterInfo.isVendor("intel") && r.adapterInfo.isArchitecture("gen-12lp") ? r.compute(YC(r.inputs, e)) : r.compute(JC(r.inputs, e));
   }, Xw = (r) => le(r);
@@ -22409,15 +22409,15 @@ var Yw = N(() => {
     let n = k.padShape(r[0].dims.slice(), e.pads), t2 = r[0].dims, o = k.size(n), i = [{ type: 12, data: o }, { type: 6, data: e.pads }], a = r.length >= 3 && r[2].data;
     e.mode === 0 && i.push({ type: a ? r[2].dataType : 1, data: e.value }), i.push(...K(r[0].dims, n));
     let s = ["rank"], u = (l) => {
-      let c = H("output", r[0].dataType, n.length), p = z("x", r[0].dataType, t2.length), h = p.type.value, m = oD(c, t2.length, e), g = [{ name: "output_size", type: "u32" }, { name: "pads", type: "i32", length: e.pads.length }];
-      return e.mode === 0 && g.push({ name: "constant_value", type: a ? h : "f32" }), `
+      let c = H("output", r[0].dataType, n.length), p = z("x", r[0].dataType, t2.length), h2 = p.type.value, m = oD(c, t2.length, e), g = [{ name: "output_size", type: "u32" }, { name: "pads", type: "i32", length: e.pads.length }];
+      return e.mode === 0 && g.push({ name: "constant_value", type: a ? h2 : "f32" }), `
             ${l.registerUniforms(g).declareVariables(p, c)}
             ${l.mainStart()}
             ${l.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
 
             let indices = ${c.offsetToIndices("global_idx")};
 
-            var value = ${h}(0);
+            var value = ${h2}(0);
             ${m}
             output[global_idx] = value;
         }`;
@@ -22473,19 +22473,19 @@ var mx = N(() => {
     Gr.adjustPoolAttributes(n, o, a, s, u, l);
     let c = Gr.computePoolOutputShape(n, o, s, u, a, l, e.autoPad, e.ceilMode), p = Object.assign({}, e);
     i ? Object.assign(p, { kernelShape: a, strides: s, pads: l, dilations: u, cacheKey: e.cacheKey }) : Object.assign(p, { kernelShape: a, strides: s, pads: l, cacheKey: e.cacheKey });
-    let h = c.slice();
-    return h.push(h.splice(1, 1)[0]), [p, t2 ? h : c];
+    let h2 = c.slice();
+    return h2.push(h2.splice(1, 1)[0]), [p, t2 ? h2 : c];
   }, ex = (r, e) => {
     let n = e.format === "NHWC", t2 = k.size(r), o = k.size(e.kernelShape), i = [{ type: 12, data: t2 }, { type: 12, data: o }], a = [{ name: "outputSize", type: "u32" }, { name: "kernelSize", type: "u32" }];
     if (e.kernelShape.length <= 2) {
       let s = e.kernelShape[e.kernelShape.length - 1], u = e.strides[e.strides.length - 1], l = e.pads[e.pads.length / 2 - 1], c = e.pads[e.pads.length - 1], p = !!(l + c);
       i.push({ type: 12, data: s }, { type: 12, data: u }, { type: 12, data: l }, { type: 12, data: c }), a.push({ name: "kw", type: "u32" }, { name: "sw", type: "u32" }, { name: "pwStart", type: "u32" }, { name: "pwEnd", type: "u32" });
-      let h = false;
+      let h2 = false;
       if (e.kernelShape.length === 2) {
         let m = e.kernelShape[e.kernelShape.length - 2], g = e.strides[e.strides.length - 2], _ = e.pads[e.pads.length / 2 - 2], I = e.pads[e.pads.length - 2];
-        h = !!(_ + I), i.push({ type: 12, data: m }, { type: 12, data: g }, { type: 12, data: _ }, { type: 12, data: I }), a.push({ name: "kh", type: "u32" }, { name: "sh", type: "u32" }, { name: "phStart", type: "u32" }, { name: "phEnd", type: "u32" });
+        h2 = !!(_ + I), i.push({ type: 12, data: m }, { type: 12, data: g }, { type: 12, data: _ }, { type: 12, data: I }), a.push({ name: "kh", type: "u32" }, { name: "sh", type: "u32" }, { name: "phStart", type: "u32" }, { name: "phEnd", type: "u32" });
       }
-      return [i, a, true, p, h];
+      return [i, a, true, p, h2];
     } else {
       if (n) throw new Error("Pooling with kernelShape.length > 2 is not supported for NHWC format.");
       let s = k.computeStrides(e.kernelShape);
@@ -22494,9 +22494,9 @@ var mx = N(() => {
       return [i, a, !!u, false, false];
     }
   }, tx = (r, e, n, t2, o, i, a, s, u, l, c, p) => {
-    let h = o.format === "NHWC", m = e.type.value, g = H("output", e.type.tensor, t2);
+    let h2 = o.format === "NHWC", m = e.type.value, g = H("output", e.type.tensor, t2);
     if (o.kernelShape.length <= 2) {
-      let _ = "", I = "", w = "", x = n - (h ? 2 : 1);
+      let _ = "", I = "", w = "", x = n - (h2 ? 2 : 1);
       if (c ? _ = `
                 for (var i: u32 = 0u; i < uniforms.kw; i++) {
                   xIndices[${x}] = indices[${x}] * uniforms.sw - uniforms.pwStart + i;
@@ -22513,7 +22513,7 @@ var mx = N(() => {
                   let x_val = x[${e.indicesToOffset("xIndices")}];
                   ${i}
                 }`, o.kernelShape.length === 2) {
-        let O = n - (h ? 3 : 2);
+        let O = n - (h2 ? 3 : 2);
         p ? I = `
                 for (var j: u32 = 0u; j < uniforms.kh; j++) {
                   xIndices[${O}] = indices[${O}] * uniforms.sh - uniforms.phStart + j;
@@ -22547,7 +22547,7 @@ var mx = N(() => {
               output[global_idx] = value;
             }`;
     } else {
-      if (h) throw new Error("Pooling with kernelShape.length > 2 is not supported for NHWC format.");
+      if (h2) throw new Error("Pooling with kernelShape.length > 2 is not supported for NHWC format.");
       let _ = o.kernelShape.length, I = o.pads.length, w = "";
       return l ? w = `
                 if (xIndices[j] >= uniforms.x_shape[j]) {
@@ -22599,10 +22599,10 @@ var mx = N(() => {
   }, nx = (r) => `${r.format};${r.ceilMode};${r.autoPad};${r.kernelShape.length}`, sD = (r) => `${nx(r)};${r.countIncludePad}`, uD = (r) => `${nx(r)};${r.storageOrder};${r.dilations}`, rx = (r) => ({ format: r.format, autoPad: ["NOTSET", "VALID", "SAME_UPPER", "SAME_LOWER"][r.auto_pad], ceilMode: r.ceil_mode, kernelShape: r.kernel_shape, strides: r.strides, pads: r.pads }), ox = (r, e, n, t2) => {
     let [o, i] = Qw(e, t2, n), a = z("x", e.dataType, e.dims.length), s = a.type.value, u = "value += x_val;", l = "";
     o.countIncludePad ? l += `value /= ${s}(uniforms.kernelSize);` : l += `value /= ${s}(i32(uniforms.kernelSize) - pad);`;
-    let [c, p, h, m, g] = ex(i, o);
+    let [c, p, h2, m, g] = ex(i, o);
     c.push(...K(e.dims, i));
     let _ = ["rank"];
-    return { name: r, shaderCache: { hint: `${t2.cacheKey};${h};${m};${g}`, inputDependencies: _ }, getRunData: () => ({ outputs: [{ dims: i, dataType: e.dataType }], dispatchGroup: { x: Math.ceil(k.size(i) / 64) }, programUniforms: c }), getShaderSource: (I) => tx(I, a, e.dims.length, i.length, o, u, l, 0, p, h, m, g) };
+    return { name: r, shaderCache: { hint: `${t2.cacheKey};${h2};${m};${g}`, inputDependencies: _ }, getRunData: () => ({ outputs: [{ dims: i, dataType: e.dataType }], dispatchGroup: { x: Math.ceil(k.size(i) / 64) }, programUniforms: c }), getShaderSource: (I) => tx(I, a, e.dims.length, i.length, o, u, l, 0, p, h2, m, g) };
   }, ix = (r) => {
     let e = r.count_include_pad !== 0, n = rx(r);
     if (n.ceilMode !== 0) throw new Error("ceil_mode output-shape is computed, but ceil_mode kernel execution (padding/divisor) is not yet implemented in the WebGPU AveragePool kernel");
@@ -22618,8 +22618,8 @@ var mx = N(() => {
   }, cx = (r, e, n, t2) => {
     let [o, i] = Qw(e, t2, n), a = `
       value = max(x_val, value);
-    `, s = "", u = z("x", e.dataType, e.dims.length), l = ["rank"], [c, p, h, m, g] = ex(i, o);
-    return c.push(...K(e.dims, i)), { name: r, shaderCache: { hint: `${t2.cacheKey};${h};${m};${g}`, inputDependencies: l }, getRunData: () => ({ outputs: [{ dims: i, dataType: e.dataType }], dispatchGroup: { x: Math.ceil(k.size(i) / 64) }, programUniforms: c }), getShaderSource: (_) => tx(_, u, e.dims.length, i.length, o, a, s, e.dataType === 10 ? -65504 : -1e5, p, h, m, g) };
+    `, s = "", u = z("x", e.dataType, e.dims.length), l = ["rank"], [c, p, h2, m, g] = ex(i, o);
+    return c.push(...K(e.dims, i)), { name: r, shaderCache: { hint: `${t2.cacheKey};${h2};${m};${g}`, inputDependencies: l }, getRunData: () => ({ outputs: [{ dims: i, dataType: e.dataType }], dispatchGroup: { x: Math.ceil(k.size(i) / 64) }, programUniforms: c }), getShaderSource: (_) => tx(_, u, e.dims.length, i.length, o, a, s, e.dataType === 10 ? -65504 : -1e5, p, h2, m, g) };
   }, dx = (r, e) => {
     os(r.inputs), r.compute(cx("MaxPool", r.inputs[0], false, e));
   }, px = (r) => {
@@ -22663,10 +22663,10 @@ var yx = N(() => {
       if (e.blockSize < Math.ceil(n / t2) || e.blockSize > Math.ceil(n / (t2 - 1) - 1)) throw new Error("blockSize must be with in the range [ceil(dI / Si), ceil(dI / (Si - 1) - 1)].");
     }
   }, dD = (r, e) => {
-    let n = k.normalizeAxis(e.axis, r[0].dims.length), t2 = r[0].dataType, o = t2 === 3, i = r[0].dims, a = r[1].dataType, s = k.size(i), u = t2 === 3 || t2 === 2, l = u ? [Math.ceil(k.size(r[0].dims) / 4)] : r[0].dims, c = r[1].dims, p = r.length > 2 ? r[2] : void 0, h = p ? u ? [Math.ceil(k.size(p.dims) / 4)] : p.dims : void 0, m = c.length === 0 || c.length === 1 && c[0] === 1, g = m === false && c.length === 1, _ = Ce(s), I = m && (!u || _ === 4), w = I ? _ : 1, x = I && !u ? _ : 1, $4 = z("input", u ? 12 : t2, l.length, x), O = z("scale", a, c.length), P = p ? z("zero_point", u ? 12 : t2, h.length) : void 0, C = H("output", a, i.length, w), M = [$4, O];
+    let n = k.normalizeAxis(e.axis, r[0].dims.length), t2 = r[0].dataType, o = t2 === 3, i = r[0].dims, a = r[1].dataType, s = k.size(i), u = t2 === 3 || t2 === 2, l = u ? [Math.ceil(k.size(r[0].dims) / 4)] : r[0].dims, c = r[1].dims, p = r.length > 2 ? r[2] : void 0, h2 = p ? u ? [Math.ceil(k.size(p.dims) / 4)] : p.dims : void 0, m = c.length === 0 || c.length === 1 && c[0] === 1, g = m === false && c.length === 1, _ = Ce(s), I = m && (!u || _ === 4), w = I ? _ : 1, x = I && !u ? _ : 1, $4 = z("input", u ? 12 : t2, l.length, x), O = z("scale", a, c.length), P = p ? z("zero_point", u ? 12 : t2, h2.length) : void 0, C = H("output", a, i.length, w), M = [$4, O];
     P && M.push(P);
     let T4 = [l, c];
-    p && T4.push(h);
+    p && T4.push(h2);
     let U = [{ type: 12, data: s / w }, { type: 12, data: n }, { type: 12, data: e.blockSize }, ...K(...T4, i)], W = (B) => {
       let te = [{ name: "output_size", type: "u32" }, { name: "axis", type: "u32" }, { name: "block_size", type: "u32" }];
       return `
@@ -22727,9 +22727,9 @@ var vx = N(() => {
     if (t2 || o || i) throw new Error("Range these inputs' contents are invalid.");
   }, fD = (r, e, n, t2) => {
     let o = Math.abs(Math.ceil((e - r) / n)), i = [o], a = o, s = [{ type: 12, data: a }, { type: t2, data: r }, { type: t2, data: n }, ...K(i)], u = (l) => {
-      let c = H("output", t2, i.length), p = c.type.value, h = [{ name: "outputSize", type: "u32" }, { name: "start", type: p }, { name: "delta", type: p }];
+      let c = H("output", t2, i.length), p = c.type.value, h2 = [{ name: "outputSize", type: "u32" }, { name: "start", type: p }, { name: "delta", type: p }];
       return `
-        ${l.registerUniforms(h).declareVariables(c)}
+        ${l.registerUniforms(h2).declareVariables(c)}
         ${l.mainStart()}
         ${l.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.outputSize")}
         output[global_idx] = uniforms.start + ${p}(global_idx) * uniforms.delta;
@@ -22783,9 +22783,9 @@ var Tx = N(() => {
     }
   }, mD = (r, e) => {
     let n = r[0].dims, t2 = r[1].dims, o = n, i = 1, a = Math.ceil(k.sizeToDimension(t2, t2.length - 1) / i), s = t2[t2.length - 1], u = k.sizeFromDimension(n, s), l = [{ type: 12, data: a }, { type: 12, data: s }, { type: 12, data: u }, ...K(r[1].dims, r[2].dims, o)], c = (p) => {
-      let h = z("indices", r[1].dataType, r[1].dims.length), m = z("updates", r[2].dataType, r[2].dims.length, i), g = e.reduction !== "none" && e.reduction !== "" ? V_("output", r[0].dataType, o.length) : H("output", r[0].dataType, o.length, i);
+      let h2 = z("indices", r[1].dataType, r[1].dims.length), m = z("updates", r[2].dataType, r[2].dims.length, i), g = e.reduction !== "none" && e.reduction !== "" ? V_("output", r[0].dataType, o.length) : H("output", r[0].dataType, o.length, i);
       return `
-      ${p.registerUniform("output_size", "u32").registerUniform("last_index_dimension", "u32").registerUniform("num_updates_elements", "u32").declareVariables(h, m, g)}
+      ${p.registerUniform("output_size", "u32").registerUniform("last_index_dimension", "u32").registerUniform("num_updates_elements", "u32").declareVariables(h2, m, g)}
       ${p.mainStart()}
         ${p.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
   var data_offset = 0u;
@@ -23081,8 +23081,8 @@ var Ox = N(() => {
       return (x11 * dx2 * dy2 + x12 * dx2 * dy1 + x21 * dx1 * dy2 + x22 * dx1 * dy1);
     }`;
   }, OD = (r, e, n, t2, o, i, a, s, u, l) => {
-    let c = n.length === 2, p = true, [h, m] = c ? [0, 1] : p ? [2, 3] : [1, 2], g = r.type.value, _ = (I) => {
-      let w = I === h ? "row" : "col";
+    let c = n.length === 2, p = true, [h2, m] = c ? [0, 1] : p ? [2, 3] : [1, 2], g = r.type.value, _ = (I) => {
+      let w = I === h2 ? "row" : "col";
       return `
       fn ${w}CubicInterpolation(input_indices: ${r.type.indices}, output_indices: ${e.type.indices}) -> ${g} {
         var output_index = ${e.indicesGet("output_indices", I)};
@@ -23103,13 +23103,13 @@ var Ox = N(() => {
           }
         var input_indices_copy: ${r.type.indices} = input_indices;
           ${r.indicesSet("input_indices_copy", I, `u32(${w})`)};
-          data[i + 1] = ${I === h ? r.getByIndices("input_indices_copy") : "rowCubicInterpolation(input_indices_copy, output_indices)"};
+          data[i + 1] = ${I === h2 ? r.getByIndices("input_indices_copy") : "rowCubicInterpolation(input_indices_copy, output_indices)"};
         }
         return cubicInterpolation1D(data, coefs);
       }`;
     };
     return `
-    ${_(h)};
+    ${_(h2)};
     ${_(m)};
   fn getCubicInterpolationCoefs(s: ${g}) -> array<${g}, 4> {
     var absS = abs(s);
@@ -23199,7 +23199,7 @@ var Ox = N(() => {
   }, ED = (r, e, n, t2, o, i) => {
     let a = r.dims, s = wD(i, e.axes, a.length), u = xD(a, t2, o, e.axes), l = t2.slice();
     t2.length === 0 && (l = a.map((x, $4) => x === 0 ? 1 : u[$4] / x), e.keepAspectRatioPolicy !== "stretch" && (u = TD(a, l, e)));
-    let c = H("output", r.dataType, u.length), p = z("input", r.dataType, a.length), h = k.size(u), m = a.length === u.length && a.every((x, $4) => x === u[$4]), g = e.coordinateTransformMode === "tf_crop_and_resize", _ = e.extrapolationValue, I = p.type.value, w = (x) => `
+    let c = H("output", r.dataType, u.length), p = z("input", r.dataType, a.length), h2 = k.size(u), m = a.length === u.length && a.every((x, $4) => x === u[$4]), g = e.coordinateTransformMode === "tf_crop_and_resize", _ = e.extrapolationValue, I = p.type.value, w = (x) => `
       ${m ? "" : `
       ${_D(e.coordinateTransformMode, I)};
       ${(() => {
@@ -23256,7 +23256,7 @@ var Ox = N(() => {
     })()};
 `}
       }`;
-    return { name: "Resize", shaderCache: { hint: `${e.cacheKey}|${n}|${l.length > 0 ? e.mode === "cubic" ? l : l.length : ""}|${o.length > 0 ? o : ""}|${s.length > 0 ? s : ""}|${m}|${e.mode === "nearest" ? a.length : a}`, inputDependencies: ["rank"] }, getShaderSource: w, getRunData: () => ({ outputs: [{ dims: u, dataType: r.dataType }], dispatchGroup: { x: Math.ceil(h / 64) }, programUniforms: [{ type: 12, data: h }, { type: 1, data: l }, { type: 1, data: s }, ...K(a, u)] }) };
+    return { name: "Resize", shaderCache: { hint: `${e.cacheKey}|${n}|${l.length > 0 ? e.mode === "cubic" ? l : l.length : ""}|${o.length > 0 ? o : ""}|${s.length > 0 ? s : ""}|${m}|${e.mode === "nearest" ? a.length : a}`, inputDependencies: ["rank"] }, getShaderSource: w, getRunData: () => ({ outputs: [{ dims: u, dataType: r.dataType }], dispatchGroup: { x: Math.ceil(h2 / 64) }, programUniforms: [{ type: 12, data: h2 }, { type: 1, data: l }, { type: 1, data: s }, ...K(a, u)] }) };
   }, CD = (r) => {
     let e = r.customDataBuffer;
     return new Uint32Array(e.buffer, e.byteOffset, 1)[0];
@@ -23299,9 +23299,9 @@ var Ex = N(() => {
       if (a.dims[a.dims.length - 1] !== o) throw new Error("Bias must have the same hidden size as input");
     }
   }, kD = (r, e, n, t2) => {
-    let o = e.simplified, i = r[0].dims, a = k.size(i), s = i, u = a, l = i.slice(-1)[0], c = t2 ? i.slice(0, -1).concat(1) : [], p = !o && r.length > 3, h = r.length > 4, m = t2 && n > 1, g = t2 && n > 2, _ = n > 3, I = 64, w = Ce(l), x = [{ type: 12, data: u }, { type: 12, data: w }, { type: 12, data: l }, { type: 1, data: e.epsilon }], $4 = (P) => {
+    let o = e.simplified, i = r[0].dims, a = k.size(i), s = i, u = a, l = i.slice(-1)[0], c = t2 ? i.slice(0, -1).concat(1) : [], p = !o && r.length > 3, h2 = r.length > 4, m = t2 && n > 1, g = t2 && n > 2, _ = n > 3, I = 64, w = Ce(l), x = [{ type: 12, data: u }, { type: 12, data: w }, { type: 12, data: l }, { type: 1, data: e.epsilon }], $4 = (P) => {
       let C = [{ name: "output_size", type: "u32" }, { name: "components", type: "u32" }, { name: "hidden_size", type: "u32" }, { name: "epsilon", type: "f32" }], M = [z("x", r[0].dataType, r[0].dims, w), z("skip", r[1].dataType, r[1].dims, w), z("gamma", r[2].dataType, r[2].dims, w)];
-      p && M.push(z("beta", r[3].dataType, r[3].dims, w)), h && M.push(z("bias", r[4].dataType, r[4].dims, w)), M.push(H("output", r[0].dataType, s, w)), m && M.push(H("mean_output", 1, c)), g && M.push(H("inv_std_output", 1, c)), _ && M.push(H("input_skip_bias_sum", r[0].dataType, s, w));
+      p && M.push(z("beta", r[3].dataType, r[3].dims, w)), h2 && M.push(z("bias", r[4].dataType, r[4].dims, w)), M.push(H("output", r[0].dataType, s, w)), m && M.push(H("mean_output", 1, c)), g && M.push(H("inv_std_output", 1, c)), _ && M.push(H("input_skip_bias_sum", r[0].dataType, s, w));
       let T4 = Fe(r[0].dataType), U = Fe(1, w);
       return `
 
@@ -23322,7 +23322,7 @@ var Ex = N(() => {
         }
         for (var i: u32 = 0; i < stride; i++) {
           let skip_value = skip[offset + i];
-          let bias_value = ${h ? "bias[offset1d + i]" : T4 + "(0.0)"};
+          let bias_value = ${h2 ? "bias[offset1d + i]" : T4 + "(0.0)"};
           let input_value = x[offset + i];
           let value = input_value + skip_value + bias_value;
           ${_ ? "input_skip_bias_sum[offset + i] = value;" : ""}
@@ -23437,14 +23437,14 @@ var Nx = N(() => {
     o.forEach((w, x) => {
       l[w] = Math.ceil((s[w] - a[w]) / i[w]);
     });
-    let c = { dims: l, dataType: r[0].dataType }, p = H("output", r[0].dataType, l.length), h = z("input", r[0].dataType, r[0].dims.length), m = k.size(l), g = [{ name: "outputSize", type: "u32" }, { name: "starts", type: "u32", length: a.length }, { name: "signs", type: "i32", length: u.length }, { name: "steps", type: "u32", length: i.length }], _ = [{ type: 12, data: m }, { type: 12, data: a }, { type: 6, data: u }, { type: 12, data: i }, ...K(r[0].dims, l)], I = (w) => `
-      ${w.registerUniforms(g).declareVariables(h, p)}
-        ${RD(h, p, n)}
+    let c = { dims: l, dataType: r[0].dataType }, p = H("output", r[0].dataType, l.length), h2 = z("input", r[0].dataType, r[0].dims.length), m = k.size(l), g = [{ name: "outputSize", type: "u32" }, { name: "starts", type: "u32", length: a.length }, { name: "signs", type: "i32", length: u.length }, { name: "steps", type: "u32", length: i.length }], _ = [{ type: 12, data: m }, { type: 12, data: a }, { type: 6, data: u }, { type: 12, data: i }, ...K(r[0].dims, l)], I = (w) => `
+      ${w.registerUniforms(g).declareVariables(h2, p)}
+        ${RD(h2, p, n)}
         ${w.mainStart()}
           ${w.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.outputSize")}
           let output_indices = ${p.offsetToIndices("global_idx")};
           let input_indices = calculateInputIndices(output_indices);
-          ${p.setByOffset("global_idx", h.getByIndices("input_indices"))}
+          ${p.setByOffset("global_idx", h2.getByIndices("input_indices"))}
       }`;
     return { name: "Slice", shaderCache: { hint: `${u.length}_${a.length}_${i.length}`, inputDependencies: ["rank"] }, getShaderSource: I, getRunData: () => ({ outputs: [c], dispatchGroup: { x: Math.ceil(t2 / 64) }, programUniforms: _ }) };
   }, Dx = (r, e) => {
@@ -23472,8 +23472,8 @@ var zx = N(() => {
   }, BD = (r, e) => {
     let n = r.inputs[0], t2 = n.dims, o = k.size(t2), i = t2.length, a = k.normalizeAxis(e.axis, i), s = a < t2.length - 1, u, l = [];
     s ? (l = Array.from({ length: i }, (M, T4) => T4), l[a] = i - 1, l[i - 1] = a, u = r.compute(ct(n, l), { inputs: [n], outputs: [-1] })[0]) : u = n;
-    let c = u.dims, p = c[i - 1], h = o / p, m = Ce(p), g = p / m, _ = 64;
-    h === 1 && (_ = 256);
+    let c = u.dims, p = c[i - 1], h2 = o / p, m = Ce(p), g = p / m, _ = 64;
+    h2 === 1 && (_ = 256);
     let I = (M, T4) => T4 === 4 ? `max(max(${M}.x, ${M}.y), max(${M}.z, ${M}.w))` : T4 === 2 ? `max(${M}.x, ${M}.y)` : T4 === 3 ? `max(max(${M}.x, ${M}.y), ${M}.z)` : M, w = z("x", u.dataType, u.dims, m), x = H("result", u.dataType, u.dims, m), $4 = w.type.value, O = Fe(u.dataType) === "f32" ? `var threadMax = ${$4}(-3.4028234663852886e+38f);` : `var threadMax = ${$4}(-65504.0h);`, P = (M) => `
       var<workgroup> rowMaxShared : ${$4};
       var<workgroup> rowSumShared : ${$4};
@@ -23548,7 +23548,7 @@ var zx = N(() => {
           value = max(value, ${$4}(0.0));
           setValue(row, col, row_stride, value);
         }
-      }`, C = r.compute({ name: "Softmax", shaderCache: { hint: `${m};${_}`, inputDependencies: ["type"] }, getRunData: () => ({ outputs: [{ dims: c, dataType: u.dataType }], dispatchGroup: { x: h }, programUniforms: [{ type: 6, data: g }] }), getShaderSource: P }, { inputs: [u], outputs: [s ? -1 : 0] })[0];
+      }`, C = r.compute({ name: "Softmax", shaderCache: { hint: `${m};${_}`, inputDependencies: ["type"] }, getRunData: () => ({ outputs: [{ dims: c, dataType: u.dataType }], dispatchGroup: { x: h2 }, programUniforms: [{ type: 6, data: g }] }), getShaderSource: P }, { inputs: [u], outputs: [s ? -1 : 0] })[0];
     s && r.compute(ct(C, l), { inputs: [C] });
   }, Lx = (r, e) => {
     MD(r.inputs), BD(r, e);
@@ -23604,10 +23604,10 @@ var Fx = N(() => {
   me();
   be();
   UD = (r, e, n, t2, o) => {
-    let i = H("output_data", o, n.length, 4), a = z("a_data", e[1].dataType, e[1].dims.length, 4), s = z("b_data", e[2].dataType, e[2].dims.length, 4), u = z("c_data", e[0].dataType, e[0].dims.length, 4), l, c = (p, h, m) => `select(${h}, ${p}, ${m})`;
+    let i = H("output_data", o, n.length, 4), a = z("a_data", e[1].dataType, e[1].dims.length, 4), s = z("b_data", e[2].dataType, e[2].dims.length, 4), u = z("c_data", e[0].dataType, e[0].dims.length, 4), l, c = (p, h2, m) => `select(${h2}, ${p}, ${m})`;
     if (!t2) l = i.setByOffset("global_idx", c(a.getByOffset("global_idx"), s.getByOffset("global_idx"), u.getByOffset("global_idx")));
     else {
-      let p = (h, m, g = "") => {
+      let p = (h2, m, g = "") => {
         let _ = `a_data[index_a${m}][component_a${m}]`, I = `b_data[index_b${m}][component_b${m}]`, w = `bool(c_data[index_c${m}] & (0xffu << (component_c${m} * 8)))`;
         return `
             let output_indices${m} = ${i.offsetToIndices(`global_idx * 4u + ${m}u`)};
@@ -23620,7 +23620,7 @@ var Fx = N(() => {
             let component_a${m} = offset_a${m} % 4u;
             let component_b${m} = offset_b${m} % 4u;
             let component_c${m} = offset_c${m} % 4u;
-            ${h}[${m}] = ${g}(${c(_, I, w)});
+            ${h2}[${m}] = ${g}(${c(_, I, w)});
           `;
       };
       o === 9 ? l = `
@@ -23873,18 +23873,18 @@ var jx = N(() => {
       this.queryType !== "none" && (this.commandEncoder.resolveQuerySet(this.querySet, 0, this.pendingDispatchNumber * 2, this.queryResolveBuffer, 0), e = this.device.createBuffer({ size: this.pendingDispatchNumber * 2 * 8, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }), this.pendingQueries.set(e, this.pendingKernels), this.pendingKernels = [], this.commandEncoder.copyBufferToBuffer(this.queryResolveBuffer, 0, e, 0, this.pendingDispatchNumber * 2 * 8)), this.device.queue.submit([this.commandEncoder.finish()]), this.gpuDataManager.refreshPendingBuffers(), this.commandEncoder = null, this.pendingDispatchNumber = 0, this.queryType !== "none" && e.mapAsync(GPUMapMode.READ).then(() => {
         let n = new BigUint64Array(e.getMappedRange()), t2 = this.pendingQueries.get(e);
         for (let o = 0; o < n.length / 2; o++) {
-          let i = t2[o], a = i.kernelId, s = this.kernels.get(a), u = s.kernelType, l = s.kernelName, c = i.programName, p = i.inputTensorViews, h = i.outputTensorViews, m = n[o * 2], g = n[o * 2 + 1];
+          let i = t2[o], a = i.kernelId, s = this.kernels.get(a), u = s.kernelType, l = s.kernelName, c = i.programName, p = i.inputTensorViews, h2 = i.outputTensorViews, m = n[o * 2], g = n[o * 2 + 1];
           typeof this.queryTimeBase > "u" && (this.queryTimeBase = m);
           let _ = Number(m - this.queryTimeBase), I = Number(g - this.queryTimeBase);
           if (!Number.isSafeInteger(_) || !Number.isSafeInteger(I)) throw new RangeError("incorrect timestamp range");
-          if (this.env.webgpu.profiling?.ondata) this.env.webgpu.profiling.ondata({ version: 1, inputsMetadata: p.map((w) => ({ dims: w.dims, dataType: Gn(w.dataType) })), outputsMetadata: h.map((w) => ({ dims: w.dims, dataType: Gn(w.dataType) })), kernelId: a, kernelType: u, kernelName: l, programName: c, startTime: _, endTime: I });
+          if (this.env.webgpu.profiling?.ondata) this.env.webgpu.profiling.ondata({ version: 1, inputsMetadata: p.map((w) => ({ dims: w.dims, dataType: Gn(w.dataType) })), outputsMetadata: h2.map((w) => ({ dims: w.dims, dataType: Gn(w.dataType) })), kernelId: a, kernelType: u, kernelName: l, programName: c, startTime: _, endTime: I });
           else {
             let w = "";
             p.forEach(($4, O) => {
               w += `input[${O}]: [${$4.dims}] | ${Gn($4.dataType)}, `;
             });
             let x = "";
-            h.forEach(($4, O) => {
+            h2.forEach(($4, O) => {
               x += `output[${O}]: [${$4.dims}] | ${Gn($4.dataType)}, `;
             }), console.log(`[profiling] kernel "${a}|${u}|${l}|${c}" ${w}${x}start time: ${_} ns, execution time: ${I - _} ns`);
           }
@@ -23905,12 +23905,12 @@ var jx = N(() => {
       }
       let { outputs: u, dispatchGroup: l, programUniforms: c } = e.getRunData(n), p = t2.length === 0 ? u.map(($4, O) => O) : t2;
       if (p.length !== u.length) throw new Error(`Output size ${p.length} must be equal to ${u.length}.`);
-      let h = [], m = [];
+      let h2 = [], m = [];
       for (let $4 = 0; $4 < u.length; ++$4) {
         if (!Number.isInteger(p[$4]) || p[$4] < -3 || p[$4] >= a) throw new Error(`Invalid output index: ${p[$4]}`);
         if (p[$4] === -3) continue;
         let O = p[$4] === -1, P = p[$4] === -2, C = O || P ? i(u[$4].dataType, u[$4].dims) : o(p[$4], u[$4].dataType, u[$4].dims);
-        if (h.push(C), C.data === 0) continue;
+        if (h2.push(C), C.data === 0) continue;
         let M = this.gpuDataManager.get(C.data);
         if (!M) throw new Error(`no GPU data for output: ${C.data}`);
         if (O && this.temporaryData.push(M), P) {
@@ -23919,8 +23919,8 @@ var jx = N(() => {
         }
         m.push(M);
       }
-      if (s.length !== n.length || m.length !== h.length) {
-        if (m.length === 0) return _t(e.name), h;
+      if (s.length !== n.length || m.length !== h2.length) {
+        if (m.length === 0) return _t(e.name), h2;
         throw new Error(`Program ${e.name} has zero-sized tensor(s) in inputs or outputs. This is not supported now.`);
       }
       let g;
@@ -23957,10 +23957,10 @@ var jx = N(() => {
         }
       }
       if (we("info", () => `[ProgramManager] run "${e.name}" (key=${w}) with ${_[0]}x${_[1]}x${_[2]}`), this.queryType !== "none" || this.sessionStatus === "capturing") {
-        let $4 = { kernelId: this.currentKernelId, programName: x.programInfo.name, inputTensorViews: n, outputTensorViews: h };
+        let $4 = { kernelId: this.currentKernelId, programName: x.programInfo.name, inputTensorViews: n, outputTensorViews: h2 };
         this.pendingKernels.push($4), this.sessionStatus === "capturing" && this.capturedPendingKernels.get(this.currentSessionId).push($4);
       }
-      return this.programManager.run(x, s, m, _, g), _t(e.name), h;
+      return this.programManager.run(x, s, m, _, g), _t(e.name), h2;
     }
     upload(e, n) {
       this.gpuDataManager.upload(e, n);
@@ -24118,8 +24118,8 @@ var Xx = N(() => {
       this.outputCount = Number(e.getValue(o * i++, a)), this.customDataOffset = Number(e.getValue(o * i++, "*")), this.customDataSize = Number(e.getValue(o * i++, a));
       let u = [];
       for (let l = 0; l < s; l++) {
-        let c = Number(e.getValue(o * i++, a)), p = Number(e.getValue(o * i++, "*")), h = Number(e.getValue(o * i++, a)), m = [];
-        for (let g = 0; g < h; g++) m.push(Number(e.getValue(o * i++, a)));
+        let c = Number(e.getValue(o * i++, a)), p = Number(e.getValue(o * i++, "*")), h2 = Number(e.getValue(o * i++, a)), m = [];
+        for (let g = 0; g < h2; g++) m.push(Number(e.getValue(o * i++, a)));
         u.push(new Jo(e, c, p, m));
       }
       this.inputs = u;
@@ -24245,9 +24245,9 @@ var dc = N(() => {
       let l = n.HEAP32[o / 4];
       if (l === 0) return [u, 0];
       let c = n.HEAPU32[o / 4 + 1], p = [];
-      for (let h = 0; h < c; h++) {
-        let m = Number(n.getValue(o + 8 + h * i, "*"));
-        p.push(m !== 0 ? n.UTF8ToString(m) : Number(n.getValue(o + 8 + (h + c) * i, "*")));
+      for (let h2 = 0; h2 < c; h2++) {
+        let m = Number(n.getValue(o + 8 + h2 * i, "*"));
+        p.push(m !== 0 ? n.UTF8ToString(m) : Number(n.getValue(o + 8 + (h2 + c) * i, "*")));
       }
       return [u, l, p];
     } finally {
@@ -24280,14 +24280,14 @@ var dc = N(() => {
         break;
       }
       i = await o._OrtCreateSession(n, t2, a), o.webgpuOnCreateSession?.(i), i === 0 && Ee("Can't create a session."), o.jsepOnCreateSession?.(), o.currentContext && (o.webnnRegisterMLContext(i, o.currentContext), o.currentContext = void 0, o.shouldTransferToMLTensor = true);
-      let [p, h] = XD(i), m = !!e?.enableGraphCapture, g = [], _ = [], I = [], w = [], x = [];
+      let [p, h2] = XD(i), m = !!e?.enableGraphCapture, g = [], _ = [], I = [], w = [], x = [];
       for (let O = 0; O < p; O++) {
         let [P, C, M] = Zx(i, O);
         P === 0 && Ee("Can't get an input name."), l.push(P);
         let T4 = o.UTF8ToString(P);
         g.push(T4), I.push(C === 0 ? { name: T4, isTensor: false } : { name: T4, isTensor: true, type: Gn(C), shape: M });
       }
-      for (let O = 0; O < h; O++) {
+      for (let O = 0; O < h2; O++) {
         let [P, C, M] = Zx(i, O + p);
         P === 0 && Ee("Can't get an output name."), c.push(P);
         let T4 = o.UTF8ToString(P);
@@ -24310,7 +24310,7 @@ var dc = N(() => {
       let $4 = null;
       return x.some((O) => O === "gpu-buffer" || O === "ml-tensor" || O === "ml-tensor-cpu-output") && (s = o._OrtCreateBinding(i), s === 0 && Ee("Can't create IO binding."), $4 = { handle: s, outputPreferredLocations: x, outputPreferredLocationsEncoded: x.map((O) => O === "ml-tensor-cpu-output" ? "ml-tensor" : O).map((O) => gc(O)) }), Hr.set(i, [i, l, c, $4, m, false]), [i, g, _, I, w];
     } catch (p) {
-      throw l.forEach((h) => o._OrtFree(h)), c.forEach((h) => o._OrtFree(h)), s !== 0 && o._OrtReleaseBinding(s) !== 0 && Ee("Can't release IO binding."), i !== 0 && o._OrtReleaseSession(i) !== 0 && Ee("Can't release session."), p;
+      throw l.forEach((h2) => o._OrtFree(h2)), c.forEach((h2) => o._OrtFree(h2)), s !== 0 && o._OrtReleaseBinding(s) !== 0 && Ee("Can't release IO binding."), i !== 0 && o._OrtReleaseSession(i) !== 0 && Ee("Can't release session."), p;
     } finally {
       o._free(n), a !== 0 && o._OrtReleaseSessionOptions(a) !== 0 && Ee("Can't release session options."), u.forEach((p) => o._free(p)), o.unmountExternalData?.();
     }
@@ -24324,7 +24324,7 @@ var dc = N(() => {
       e.push(0);
       return;
     }
-    let s = Ve(), u = s.PTR_SIZE, l = r[0], c = r[1], p = r[3], h = p, m, g;
+    let s = Ve(), u = s.PTR_SIZE, l = r[0], c = r[1], p = r[3], h2 = p, m, g;
     if (l === "string" && (p === "gpu-buffer" || p === "ml-tensor")) throw new Error("String tensor is not supported on GPU.");
     if (a && p !== "gpu-buffer") throw new Error(`External buffer must be provided for input/output index ${i} when enableGraphCapture is true.`);
     if (p === "gpu-buffer") {
@@ -24355,7 +24355,7 @@ var dc = N(() => {
           let O = s.UTF8ToString(o);
           if (x(t2, O) || $4(t2, O)) {
             let P = br(l);
-            g = yr(P, c), h = "ml-tensor";
+            g = yr(P, c), h2 = "ml-tensor";
             let C = s.webnnCreateTemporaryTensor, M = s.webnnUploadTensor;
             if (!C || !M) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
             let T4 = await C(t2, P, c);
@@ -24367,7 +24367,7 @@ var dc = N(() => {
     let _ = s.stackSave(), I = s.stackAlloc(4 * c.length);
     try {
       c.forEach((x, $4) => s.setValue(I + $4 * u, x, u === 4 ? "i32" : "i64"));
-      let w = s._OrtCreateTensor(br(l), m, g, I, c.length, gc(h));
+      let w = s._OrtCreateTensor(br(l), m, g, I, c.length, gc(h2));
       w === 0 && Ee(`Can't create tensor for input/output. session=${t2}, index=${i}.`), e.push(w);
     } finally {
       s.stackRestore(_);
@@ -24375,7 +24375,7 @@ var dc = N(() => {
   }, Aa = async (r, e, n, t2, o, i) => {
     let a = Ve(), s = a.PTR_SIZE, u = Hr.get(r);
     if (!u) throw new Error(`cannot run inference. invalid session id: ${r}`);
-    let l = u[0], c = u[1], p = u[2], h = u[3], m = u[4], g = u[5], _ = e.length, I = t2.length, w = 0, x = [], $4 = [], O = [], P = [], C = [], M = a.stackSave(), T4 = a.stackAlloc(_ * s), U = a.stackAlloc(_ * s), W = a.stackAlloc(I * s), B = a.stackAlloc(I * s);
+    let l = u[0], c = u[1], p = u[2], h2 = u[3], m = u[4], g = u[5], _ = e.length, I = t2.length, w = 0, x = [], $4 = [], O = [], P = [], C = [], M = a.stackSave(), T4 = a.stackAlloc(_ * s), U = a.stackAlloc(_ * s), W = a.stackAlloc(I * s), B = a.stackAlloc(I * s);
     try {
       [w, x] = v_(i), sr("wasm prepareInputOutputTensor");
       for (let R = 0; R < _; R++) await Jx(n[R], $4, P, r, c[e[R]], e[R], m);
@@ -24383,8 +24383,8 @@ var dc = N(() => {
       ur("wasm prepareInputOutputTensor");
       for (let R = 0; R < _; R++) a.setValue(T4 + R * s, $4[R], "*"), a.setValue(U + R * s, c[e[R]], "*");
       for (let R = 0; R < I; R++) a.setValue(W + R * s, O[R], "*"), a.setValue(B + R * s, p[t2[R]], "*");
-      if (h && !g) {
-        let { handle: R, outputPreferredLocations: j, outputPreferredLocationsEncoded: J } = h;
+      if (h2 && !g) {
+        let { handle: R, outputPreferredLocations: j, outputPreferredLocationsEncoded: J } = h2;
         if (c.length !== _) throw new Error(`input count from feeds (${_}) is expected to be always equal to model's input count (${c.length}).`);
         sr("wasm bindInputsOutputs");
         for (let Z = 0; Z < _; Z++) {
@@ -24395,11 +24395,11 @@ var dc = N(() => {
           let oe = t2[Z];
           o[Z]?.[3] ? (C.push(O[Z]), a._OrtBindOutput(R, p[oe], O[Z], 0) !== 0 && Ee(`Can't bind pre-allocated output[${Z}] for session=${r}.`)) : a._OrtBindOutput(R, p[oe], 0, J[oe]) !== 0 && Ee(`Can't bind output[${Z}] to ${j[Z]} for session=${r}.`);
         }
-        ur("wasm bindInputsOutputs"), Hr.set(r, [l, c, p, h, m, true]);
+        ur("wasm bindInputsOutputs"), Hr.set(r, [l, c, p, h2, m, true]);
       }
       a.jsepOnRunStart?.(l), a.webnnOnRunStart?.(l);
       let te;
-      h ? te = await a._OrtRunWithBinding(l, h.handle, I, W, w) : te = await a._OrtRun(l, U, T4, _, B, I, W, w), te !== 0 && Ee("failed to call OrtRun().");
+      h2 ? te = await a._OrtRunWithBinding(l, h2.handle, I, W, w) : te = await a._OrtRun(l, U, T4, _, B, I, W, w), te !== 0 && Ee("failed to call OrtRun().");
       let V = [], v = [];
       sr("wasm ProcessOutputTensor");
       for (let R = 0; R < I; R++) {
@@ -24418,7 +24418,7 @@ var dc = N(() => {
           a._OrtFree(q) !== 0 && Ee("Can't free memory for tensor dims.");
           let Ue = Je.reduce((Ne, je) => Ne * je, 1);
           ue = Gn(G);
-          let ut = h?.outputPreferredLocations[t2[R]];
+          let ut = h2?.outputPreferredLocations[t2[R]];
           if (ue === "string") {
             if (ut === "gpu-buffer" || ut === "ml-tensor") throw new Error("String tensor is not supported on GPU.");
             let Ne = [];
@@ -24458,7 +24458,7 @@ var dc = N(() => {
           a.stackRestore(J), ue === "string" && pe && a._free(pe), oe || a._OrtReleaseTensor(j);
         }
       }
-      h && !m && (a._OrtClearBoundOutputs(h.handle) !== 0 && Ee("Can't clear bound outputs."), Hr.set(r, [l, c, p, h, m, false]));
+      h2 && !m && (a._OrtClearBoundOutputs(h2.handle) !== 0 && Ee("Can't clear bound outputs."), Hr.set(r, [l, c, p, h2, m, false]));
       for (let [R, j] of await Promise.all(v)) V[R][2] = j;
       return ur("wasm ProcessOutputTensor"), V;
     } finally {
@@ -24648,19 +24648,19 @@ var aT = N(() => {
     async run(e, n, t2) {
       At();
       let o = [], i = [];
-      Object.entries(e).forEach((h) => {
-        let m = h[0], g = h[1], _ = this.inputNames.indexOf(m);
+      Object.entries(e).forEach((h2) => {
+        let m = h2[0], g = h2[1], _ = this.inputNames.indexOf(m);
         if (_ === -1) throw new Error(`invalid input '${m}'`);
         o.push(g), i.push(_);
       });
       let a = [], s = [];
-      Object.entries(n).forEach((h) => {
-        let m = h[0], g = h[1], _ = this.outputNames.indexOf(m);
+      Object.entries(n).forEach((h2) => {
+        let m = h2[0], g = h2[1], _ = this.outputNames.indexOf(m);
         if (_ === -1) throw new Error(`invalid output '${m}'`);
         a.push(g), s.push(_);
       });
-      let u = o.map((h, m) => iT(h, () => `input "${this.inputNames[i[m]]}"`)), l = a.map((h, m) => h ? iT(h, () => `output "${this.outputNames[s[m]]}"`) : null), c = await rT(this.sessionId, i, u, s, l, t2), p = {};
-      for (let h = 0; h < c.length; h++) p[this.outputNames[s[h]]] = a[h] ?? YD(c[h]);
+      let u = o.map((h2, m) => iT(h2, () => `input "${this.inputNames[i[m]]}"`)), l = a.map((h2, m) => h2 ? iT(h2, () => `output "${this.outputNames[s[m]]}"`) : null), c = await rT(this.sessionId, i, u, s, l, t2), p = {};
+      for (let h2 = 0; h2 < c.length; h2++) p[this.outputNames[s[h2]]] = a[h2] ?? YD(c[h2]);
       return _t(), p;
     }
     startProfiling() {
@@ -25366,19 +25366,19 @@ function channelFromCounts(c) {
   for (let w = 0; w < n; w++) {
     let total = c.del[w] ?? 0;
     const rowCounts = c.sub[w] ?? [];
-    for (let h = 0; h < n; h++)
-      total += rowCounts[h] ?? 0;
+    for (let h2 = 0; h2 < n; h2++)
+      total += rowCounts[h2] ?? 0;
     const z2 = total + ALPHA * (n + 1);
     const row = new Float64Array(n);
-    for (let h = 0; h < n; h++)
-      row[h] = Math.log(((rowCounts[h] ?? 0) + ALPHA) / z2);
+    for (let h2 = 0; h2 < n; h2++)
+      row[h2] = Math.log(((rowCounts[h2] ?? 0) + ALPHA) / z2);
     logDel[w] = Math.log(((c.del[w] ?? 0) + ALPHA) / z2);
     logSub.push(row);
   }
   const logIns = new Float64Array(n);
   const zIns = Math.max(1, c.nWritten) + ALPHA * n;
-  for (let h = 0; h < n; h++)
-    logIns[h] = Math.log(((c.ins[h] ?? 0) + ALPHA) / zIns);
+  for (let h2 = 0; h2 < n; h2++)
+    logIns[h2] = Math.log(((c.ins[h2] ?? 0) + ALPHA) / zIns);
   return { phones: c.phones, index, logSub, logDel, logIns, cut: c.cut };
 }
 var NEG = -1e9;
@@ -25397,8 +25397,8 @@ function spanLogP(heard, written, ch2) {
       if (cur <= NEG / 2)
         continue;
       if (i < n) {
-        const h = hi2[i];
-        const add2 = h < 0 ? Math.log(ALPHA / (ALPHA * ch2.phones.length)) : ch2.logIns[h];
+        const h2 = hi2[i];
+        const add2 = h2 < 0 ? Math.log(ALPHA / (ALPHA * ch2.phones.length)) : ch2.logIns[h2];
         const to2 = at2(i + 1, j);
         if (cur + add2 > dp[to2])
           dp[to2] = cur + add2;
@@ -25411,9 +25411,9 @@ function spanLogP(heard, written, ch2) {
           dp[to2] = cur + add2;
       }
       if (i < n && j < m) {
-        const h = hi2[i];
+        const h2 = hi2[i];
         const wr2 = wi2[j];
-        const add2 = h < 0 || wr2 < 0 ? Math.log(ALPHA / (ALPHA * (ch2.phones.length + 1))) : ch2.logSub[wr2][h];
+        const add2 = h2 < 0 || wr2 < 0 ? Math.log(ALPHA / (ALPHA * (ch2.phones.length + 1))) : ch2.logSub[wr2][h2];
         const to2 = at2(i + 1, j + 1);
         if (cur + add2 > dp[to2])
           dp[to2] = cur + add2;
@@ -26071,8 +26071,8 @@ function gramLookup(index) {
     for (; ; ) {
       const cur = keys[slot];
       if (cur === k2) {
-        const h = heads[slot];
-        return offsets.subarray(h, h + counts[slot]);
+        const h2 = heads[slot];
+        return offsets.subarray(h2, h2 + counts[slot]);
       }
       if (cur === 0)
         return void 0;
@@ -26525,10 +26525,10 @@ function wordSubstringCost(word, heard, tail = false) {
       const cur = new Float64Array(len + 1).fill(Infinity);
       cur[0] = prev[0] + deletionCost(word, i - 1);
       for (let j = 1; j <= len; j++) {
-        const h = heard[s + j - 1];
-        const sub = prev[j - 1] + subCost(word[i - 1], h);
+        const h2 = heard[s + j - 1];
+        const sub = prev[j - 1] + subCost(word[i - 1], h2);
         const del = prev[j] + deletionCost(word, i - 1);
-        const ins = cur[j - 1] + insertionCost(word, i, h, n);
+        const ins = cur[j - 1] + insertionCost(word, i, h2, n);
         cur[j] = Math.min(sub, del, ins);
       }
       prev = cur;
@@ -26597,31 +26597,31 @@ var Hypotheses = class {
     const top = pool.slice(0, this.k);
     const seen = /* @__PURE__ */ new Set();
     for (const c of top) {
-      const h = this.list.find((x) => !seen.has(x) && x.firstWord <= c.lastWord && c.firstWord <= x.lastWord);
-      if (h) {
-        h.extended = c.lastWord > h.lastWord;
-        h.firstWord = c.firstWord;
-        h.lastWord = c.lastWord;
-        h.score = c.score;
-        h.missed = 0;
-        seen.add(h);
+      const h2 = this.list.find((x) => !seen.has(x) && x.firstWord <= c.lastWord && c.firstWord <= x.lastWord);
+      if (h2) {
+        h2.extended = c.lastWord > h2.lastWord;
+        h2.firstWord = c.firstWord;
+        h2.lastWord = c.lastWord;
+        h2.score = c.score;
+        h2.missed = 0;
+        seen.add(h2);
       } else {
         const n = { ...c, led: 0, leads: [], missed: 0, extended: true };
         this.list.push(n);
         seen.add(n);
       }
     }
-    for (const h of this.list)
-      if (!seen.has(h))
-        h.missed++, h.extended = false;
-    this.list = this.list.filter((h) => h.missed < this.dropAfter).sort((a, b) => Number(a.missed > 0) - Number(b.missed > 0) || a.score - b.score).slice(0, this.k);
+    for (const h2 of this.list)
+      if (!seen.has(h2))
+        h2.missed++, h2.extended = false;
+    this.list = this.list.filter((h2) => h2.missed < this.dropAfter).sort((a, b) => Number(a.missed > 0) - Number(b.missed > 0) || a.score - b.score).slice(0, this.k);
     const [leader, runner] = this.list;
     if (!leader || leader.missed)
       return { resolved: false };
     const lead = runner && !runner.missed ? runner.score - leader.score : Infinity;
-    for (const h of this.list)
-      if (h !== leader)
-        h.led = 0, h.leads = [];
+    for (const h2 of this.list)
+      if (h2 !== leader)
+        h2.led = 0, h2.leads = [];
     if (lead > 0) {
       leader.led++;
       leader.leads.push(lead);
@@ -26649,13 +26649,13 @@ function mergeBoundaryIntoBlank(row, boundaryId) {
   return out;
 }
 function rowEntropy(row) {
-  let h = 0;
+  let h2 = 0;
   for (let i = 0; i < row.length; i++) {
     const lp = row[i];
     if (lp > -Infinity)
-      h -= Math.exp(lp) * lp;
+      h2 -= Math.exp(lp) * lp;
   }
-  return h;
+  return h2;
 }
 function splitBoundaries(evidence, boundary) {
   if (!boundary || !evidence.phonemes.some((p) => p.p === boundary))
@@ -26708,42 +26708,42 @@ var HeadFrames = class {
   get hasAny() {
     return Object.values(this.seen).some(Boolean);
   }
-  append(h) {
-    if (this.vocab && h.vocab !== this.vocab)
-      throw new EvidenceError(`Head vocab changed from ${this.vocab} to ${h.vocab} within a session`);
-    this.vocab = h.vocab;
-    const V = h.vocab;
-    if (h.inter1?.length)
+  append(h2) {
+    if (this.vocab && h2.vocab !== this.vocab)
+      throw new EvidenceError(`Head vocab changed from ${this.vocab} to ${h2.vocab} within a session`);
+    this.vocab = h2.vocab;
+    const V = h2.vocab;
+    if (h2.inter1?.length)
       this.seen.inter1 = true;
-    if (h.snr?.length)
+    if (h2.snr?.length)
       this.seen.snr = true;
-    if (h.aux?.conf?.length)
+    if (h2.aux?.conf?.length)
       this.seen.conf = true;
-    if (h.aux?.timing?.length)
+    if (h2.aux?.timing?.length)
       this.seen.timing = true;
-    if (h.aux?.gem?.length)
+    if (h2.aux?.gem?.length)
       this.seen.gem = true;
-    if (h.aux?.speechState?.length)
+    if (h2.aux?.speechState?.length)
       this.seen.speechState = true;
-    if (h.aux?.tafkheem?.length || h.aux?.ghunna?.length || h.aux?.qalqalah?.length)
+    if (h2.aux?.tafkheem?.length || h2.aux?.ghunna?.length || h2.aux?.qalqalah?.length)
       this.seen.articulatory = true;
-    if (h.inter1 && h.inter1.length !== h.nFrames * V)
-      throw new EvidenceError(`inter1 holds ${h.inter1.length} values, expected nFrames x vocab = ${h.nFrames * V}`);
-    for (let t2 = 0; t2 < h.nFrames; t2++) {
-      const f = h.startFrame + t2;
-      if (h.inter1) {
+    if (h2.inter1 && h2.inter1.length !== h2.nFrames * V)
+      throw new EvidenceError(`inter1 holds ${h2.inter1.length} values, expected nFrames x vocab = ${h2.nFrames * V}`);
+    for (let t2 = 0; t2 < h2.nFrames; t2++) {
+      const f = h2.startFrame + t2;
+      if (h2.inter1) {
         if (this.inter1.has(f))
           this.inter1Chains.clear();
         const row = new Float64Array(V);
         for (let i = 0; i < V; i++)
-          row[i] = h.inter1[t2 * V + i];
+          row[i] = h2.inter1[t2 * V + i];
         this.inter1.set(f, this.boundaryId === void 0 ? row : mergeBoundaryIntoBlank(row, this.boundaryId));
       }
-      if (h.snr && t2 < h.snr.length)
-        this.snr.set(f, h.snr[t2]);
+      if (h2.snr && t2 < h2.snr.length)
+        this.snr.set(f, h2.snr[t2]);
     }
-    this.end = Math.max(this.end, h.startFrame + h.nFrames);
-    const a = h.aux;
+    this.end = Math.max(this.end, h2.startFrame + h2.nFrames);
+    const a = h2.aux;
     if (!a)
       return;
     for (let t2 = 0; t2 < a.nFrames; t2++) {
@@ -26896,22 +26896,22 @@ var HeadsBuffer = class {
   get length() {
     return this.frames;
   }
-  add(h) {
+  add(h2) {
     var _a2;
     if (this.startFrame < 0)
-      this.startFrame = h.startFrame;
-    this.vocab = h.vocab;
-    if (h.inter1)
-      (this.inter1 ?? (this.inter1 = [])).push(...Array.from(h.inter1));
-    if (h.snr)
-      (this.snr ?? (this.snr = [])).push(...Array.from(h.snr));
-    if (h.aux)
+      this.startFrame = h2.startFrame;
+    this.vocab = h2.vocab;
+    if (h2.inter1)
+      (this.inter1 ?? (this.inter1 = [])).push(...Array.from(h2.inter1));
+    if (h2.snr)
+      (this.snr ?? (this.snr = [])).push(...Array.from(h2.snr));
+    if (h2.aux)
       for (const k2 of Object.keys(AUX_WIDTH)) {
-        const v = h.aux[k2];
+        const v = h2.aux[k2];
         if (v)
           ((_a2 = this.aux)[k2] ?? (_a2[k2] = [])).push(...Array.from(v));
       }
-    this.frames += h.nFrames;
+    this.frames += h2.nFrames;
   }
   /** The first `n` 40 ms frames (fewer if not held), removed from the buffer; null when nothing is held. */
   take(n) {
@@ -27030,7 +27030,7 @@ function insertionDropFit(reference, heard, kept, maxCost = MISFIT_MAX_COST, min
   return { n, unedited, edited: editedPer, gain, margin, explains: gain >= margin && editedPer < maxCost };
 }
 function relocationSupport(anchorWords, heard, minSeparation = COMMIT_MIN_SEPARATION, separationScale = COMMIT_SEPARATION_SCALE) {
-  const words2 = heard.filter((h) => h.heard.length > 0 && h.destination.length > 0);
+  const words2 = heard.filter((h2) => h2.heard.length > 0 && h2.destination.length > 0);
   if (!words2.length || !anchorWords.length)
     return null;
   let best = null;
@@ -27040,16 +27040,16 @@ function relocationSupport(anchorWords, heard, minSeparation = COMMIT_MIN_SEPARA
     let count = 0;
     let placed = true;
     for (let i = 0; i < words2.length; i++) {
-      const h = words2[i];
-      const dest = anchorFitCost(h.destination, h.heard);
+      const h2 = words2[i];
+      const dest = anchorFitCost(h2.destination, h2.heard);
       let hyp = null;
       if (i === ins) {
         let c = 0;
-        for (const ch2 of h.heard)
+        for (const ch2 of h2.heard)
           c += insertionCost("", 0, ch2);
         hyp = c;
       } else if (ai < anchorWords.length) {
-        hyp = anchorFitCost(anchorWords[ai], h.heard);
+        hyp = anchorFitCost(anchorWords[ai], h2.heard);
         ai++;
       }
       if (dest === null || hyp === null) {
@@ -27057,7 +27057,7 @@ function relocationSupport(anchorWords, heard, minSeparation = COMMIT_MIN_SEPARA
         break;
       }
       const gain = (hyp - dest) / UNIT;
-      const margin = commitMargin(h.heard.length, minSeparation, separationScale);
+      const margin = commitMargin(h2.heard.length, minSeparation, separationScale);
       if (gain >= margin || dest === 0 && gain >= minSeparation)
         count++;
       total += hyp;
@@ -27214,8 +27214,8 @@ function createTracker(index, options = {}) {
       const hits = lookup(query.slice(q, q + index.gramSize));
       if (!hits || hits.length > maxGramOccurrences)
         continue;
-      for (let h = 0; h < hits.length; h++) {
-        const diagonal = Math.max(0, hits[h] - q);
+      for (let h2 = 0; h2 < hits.length; h2++) {
+        const diagonal = Math.max(0, hits[h2] - q);
         votes.set(diagonal, (votes.get(diagonal) ?? 0) + 1);
       }
     }
@@ -29022,10 +29022,10 @@ function hardConsonantEdits(expected, observed) {
           const keepO = activeO && nj < o.length && o[nj].run === o[j]?.run;
           const finished = joined ? Number(!keepR && !keepO) : Number(activeR && !keepR) + Number(activeO && !keepO);
           const next = keepR && keepO ? joined ? 4 : 3 : keepR ? 1 : keepO ? 2 : 0;
-          const to2 = cell(ni, nj, next), c = cost[from] + charge, h = closed[from] + finished;
-          if (c < cost[to2] || c === cost[to2] && h < closed[to2]) {
+          const to2 = cell(ni, nj, next), c = cost[from] + charge, h2 = closed[from] + finished;
+          if (c < cost[to2] || c === cost[to2] && h2 < closed[to2]) {
             cost[to2] = c;
-            closed[to2] = h;
+            closed[to2] = h2;
           }
         };
         if (i < r.length && j < o.length)
@@ -29801,8 +29801,8 @@ function excisedNeighbourMargins(frames, idOf, forms, from, to2, cut) {
           paths.push([...path, form2]);
     }
     for (const path of paths) {
-      const h = hypothesis(path.map((p) => [p]), idOf);
-      nll = Math.min(nll, frames.nll(h.ids, from, to2, h.repeats, cut));
+      const h2 = hypothesis(path.map((p) => [p]), idOf);
+      nll = Math.min(nll, frames.nll(h2.ids, from, to2, h2.repeats, cut));
     }
     return nll;
   };
@@ -30946,10 +30946,10 @@ function createChecker(index, options = {}) {
   const meanEntropy = (f02, f1) => {
     if (!frames || f1 <= f02)
       return void 0;
-    let h = 0;
+    let h2 = 0;
     for (let f = f02; f < f1; f++)
-      h += rowEntropy(frames.row(f));
-    return h / (f1 - f02);
+      h2 += rowEntropy(frames.row(f));
+    return h2 / (f1 - f02);
   };
   const clears = (issue, written, decoded, f02, f1, llr, need) => {
     if (!gatingOn())
@@ -31237,14 +31237,14 @@ function createChecker(index, options = {}) {
     ledgerIssues.clear();
   };
   const growSpan = (map, ayah, word, frameFrom, frameTo) => {
-    const h = map.get(ayah);
-    if (!h)
+    const h2 = map.get(ayah);
+    if (!h2)
       map.set(ayah, { wordFrom: word, wordTo: word, frameFrom, frameTo });
     else {
-      h.wordFrom = Math.min(h.wordFrom, word);
-      h.wordTo = Math.max(h.wordTo, word);
-      h.frameFrom = Math.min(h.frameFrom, frameFrom);
-      h.frameTo = Math.max(h.frameTo, frameTo);
+      h2.wordFrom = Math.min(h2.wordFrom, word);
+      h2.wordTo = Math.max(h2.wordTo, word);
+      h2.frameFrom = Math.min(h2.frameFrom, frameFrom);
+      h2.frameTo = Math.max(h2.frameTo, frameTo);
     }
   };
   const ayahText = (ayah) => {
@@ -31434,8 +31434,8 @@ function createChecker(index, options = {}) {
     }
     let kept = Math.min(dp.rows, m);
     for (let j2 = 0; j2 < kept; j2++) {
-      const h = obs[j2];
-      if (dp.heard[j2] !== h || dp.junk[j2] !== !!h.junk) {
+      const h2 = obs[j2];
+      if (dp.heard[j2] !== h2 || dp.junk[j2] !== !!h2.junk) {
         kept = j2;
         break;
       }
@@ -33578,14 +33578,14 @@ function createChecker(index, options = {}) {
         continue;
       if (heard !== expected && !lexical.isExactForm(wi2, heard)) {
         report(wi2, `w${wi2}`, () => {
-          const e = heads.inter1Nll(ids(expected), f02, f1), h = heads.inter1Nll(ids(heard), f02, f1);
+          const e = heads.inter1Nll(ids(expected), f02, f1), h2 = heads.inter1Nll(ids(heard), f02, f1);
           const conf = heads.stats(f02, f1).confMean ?? at2.reduce((a, k2) => a + alignedObs[k2].conf, 0) / at2.length;
           return scorePhonemeSlip({
             expected,
             heard,
             conf,
             llrFinal: frames.nll(ids(expected), f02, f1) - frames.nll(ids(heard), f02, f1),
-            llrInter1: e !== null && h !== null ? e - h : null
+            llrInter1: e !== null && h2 !== null ? e - h2 : null
           }, cfg);
         });
       } else if (heads.hasInter1 && (!allowedPronunciation || allowedPronunciation.has("short_vowel"))) {
@@ -34292,10 +34292,10 @@ var _Resampler = class _Resampler {
       for (let k2 = c - taps + 1; k2 <= c + taps; k2++) {
         const x = (k2 - this.pos) * this.cutoff;
         const w = 0.5 + 0.5 * Math.cos(Math.PI * (k2 - this.pos) / (taps + 1));
-        const h = (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)) * w;
-        norm5 += h;
+        const h2 = (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)) * w;
+        norm5 += h2;
         if (k2 >= 0)
-          s += buf[k2] * h;
+          s += buf[k2] * h2;
       }
       out.push(s / norm5);
     }
@@ -36294,7 +36294,7 @@ var SnrEstimator = class {
 
 // node_modules/@tilawa/core/dist/runtime/listener.js
 var V2_HEADS = ["inter1_log_probs", "timing_log_probs", "gem", "boundary", "conf", "speech_state", "tafkheem", "ghunna", "qalqalah"];
-var isMultiHead = (outputs) => V2_HEADS.some((h) => h in outputs);
+var isMultiHead = (outputs) => V2_HEADS.some((h2) => h2 in outputs);
 var sigmoid2 = (x) => 1 / (1 + Math.exp(-x));
 var round4 = (x) => Math.round(x * 1e4) / 1e4;
 function createListener(model2, options = {}) {
@@ -36340,7 +36340,7 @@ function createListener(model2, options = {}) {
   let snrFrames = [];
   let snrFrom = 0;
   function collectHeads(out, n, at2) {
-    const h = { startFrame: at2, nFrames: n, vocab };
+    const h2 = { startFrame: at2, nFrames: n, vocab };
     const rows = (name2, w, frames, map) => {
       const t2 = out[name2];
       if (!t2)
@@ -36348,8 +36348,8 @@ function createListener(model2, options = {}) {
       const d = t2.data.subarray(0, frames * w);
       return map ? map(d) : Array.from(d);
     };
-    h.inter1 = rows("inter1_log_probs", vocab, n);
-    h.snr = Array.from({ length: n }, (_, t2) => {
+    h2.inter1 = rows("inter1_log_probs", vocab, n);
+    h2.snr = Array.from({ length: n }, (_, t2) => {
       const a = 4 * (at2 + t2) - snrFrom;
       const xs = snrFrames.slice(Math.max(0, a), Math.max(0, a + 4));
       return xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : 0;
@@ -36386,10 +36386,10 @@ function createListener(model2, options = {}) {
       if (aux[k4] === void 0)
         delete aux[k4];
     if (Object.keys(aux).length > 2)
-      h.aux = aux;
-    if (!h.inter1)
-      delete h.inter1;
-    heads.add(h);
+      h2.aux = aux;
+    if (!h2.inter1)
+      delete h2.inter1;
+    heads.add(h2);
   }
   async function step(window2, keep) {
     const x = new Float32Array(m.window * m.fbank.mels);
@@ -36447,9 +36447,9 @@ function createListener(model2, options = {}) {
       probs = probs.slice(n * k2);
     }
     if (multi && wantHeads) {
-      const h = heads.take(until - emitted);
-      if (h)
-        e.heads = h;
+      const h2 = heads.take(until - emitted);
+      if (h2)
+        e.heads = h2;
     }
     done = [];
     emitted = until;
@@ -36514,10 +36514,10 @@ function createListener(model2, options = {}) {
             snrFrames.push(snr.push(x));
       }
       const total = outputsFor(fbankFrames);
-      const pad2 = new Float32Array(m.fbank.mels).fill(m.fbank.padValue);
+      const pad3 = new Float32Array(m.fbank.mels).fill(m.fbank.padValue);
       while (outFrames < total) {
         while (feats.length - consumed < m.window)
-          feats.push(pad2);
+          feats.push(pad3);
         await step(feats.slice(consumed, consumed + m.window), total - outFrames);
         consumed += m.shift;
       }
@@ -37022,9 +37022,9 @@ function evidenceGrid(ms) {
       e.posteriors = { k: post.k, startFrame: post.startFrame, nFrames: take, ids: post.ids.splice(0, take * post.k), probs: post.probs.splice(0, take * post.k) };
       post.startFrame += take;
       if (heads.length) {
-        const h = heads.take(take);
-        if (h)
-          e.heads = h;
+        const h2 = heads.take(take);
+        if (h2)
+          e.heads = h2;
       }
     }
     return e;
@@ -41442,8 +41442,8 @@ function uuid() {
       b[i] = Math.floor(Math.random() * 256);
   b[6] = b[6] & 15 | 64;
   b[8] = b[8] & 63 | 128;
-  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  const h2 = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h2.slice(0, 8)}-${h2.slice(8, 12)}-${h2.slice(12, 16)}-${h2.slice(16, 20)}-${h2.slice(20)}`;
 }
 async function sha256Hex(bytes) {
   const subtle = globalThis.crypto?.subtle;
@@ -42286,6 +42286,97 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    tabHifz: "Hifz",
+    hzTitle: "My hifz",
+    hzMemNone: "Nothing marked as memorized yet. Set up a daily plan, or mark surahs you know on the progress map.",
+    hzMemSum0: (n) => `${n} ${n === 1 ? "ayah" : "ayahs"} memorized. A good start!`,
+    hzMemSum: (n, j) => `${n} ayahs memorized, about ${j} juz of 30.`,
+    hzStreak: (n) => `${n} days in a row of your full plan`,
+    hzTools: "Memorization tools",
+    hzT1: "Daily plan",
+    hzT1s: "New, recent and older review",
+    hzT2: "Repeat loop",
+    hzT2s: "Each ayah, then joined",
+    hzT3: "Word hints",
+    hzT3s: "Fade the ayah step by step",
+    hzT4: "Mistake notebook",
+    hzT4s: "Words you missed",
+    hzT5: "Progress map",
+    hzT5s: "All 114 surahs",
+    hzTodayTitle: "Today's plan",
+    hzNoPlan: "Choose where to start and how much to memorize a day. Each day the app gives you your new portion and your review.",
+    hzMakePlan: "Set up my daily plan",
+    hzEditPlan: "Change plan",
+    hzPlanFinished: "Nothing left in your plan. MashaAllah! Change the plan to go on.",
+    hz_sabaq: "New (sabaq)",
+    hz_sabaqSub: "memorize today",
+    hz_sabqi: "Recent review (sabqi)",
+    hz_sabqiSub: "the last 7 days",
+    hz_manzil: "Older review (manzil)",
+    hz_manzilSub: "a little each day",
+    hzSabaq: "New (sabaq)",
+    hzSabaqDone: "You've reached the end of your plan's surahs.",
+    hzMarkDone: "Mark as done",
+    hzPractise: "Recite",
+    hzLoopShort: "Loop",
+    hzHintsShort: "Hints",
+    hzRange: (s, a, b) => `${s} ${a}\u2013${b}`,
+    hzOne: (s, a) => `${s} ${a}`,
+    hzOf: (k2, n) => `${k2} of ${n}`,
+    hzPlanTitle: "Your daily plan",
+    hzPlanIntro: "Each day you get a new portion to memorize, the last 7 days to review, and a little of everything older, so nothing is forgotten. A practice that covers a part ticks it off by itself.",
+    hzPlanFrom: "Start memorizing from",
+    hzPlanDaily: "New ayahs a day",
+    hzPlanDir: "After this surah, go to",
+    hzDirFwd: "The next surah",
+    hzDirBack: "The surah before",
+    hzDirHint: "Many students start from Juz Amma: choose An-Naba and The next surah, or An-Nas and The surah before.",
+    hzPlanManzil: "Older ayahs to review a day",
+    hzManzilHint: "Mark the surahs you already know on the progress map, and they join your review.",
+    hzPlanSave: "Save my plan",
+    hzLoopN: "Repeat each ayah",
+    hzLoopRate: "Speed",
+    hzLoopJoin: "Then join them: from the first ayah to this one",
+    hzLoopJ: "Times to join",
+    hzLoopStart: "Start the loop",
+    hzLoopStop: "Stop the loop",
+    hzLoopDone: "Loop finished. MashaAllah!",
+    hzAudioFail: "The recitation couldn't play. Check your internet.",
+    hzRep: (a, r, n) => `Ayah ${a} \xB7 ${r} of ${n}`,
+    hzJoin: (a, b, r, n) => `Joining ayahs ${a}\u2013${b} \xB7 ${r} of ${n}`,
+    hzLvl0: "Full text",
+    hzLvl1: "Some words hidden",
+    hzLvl2: "Half the words hidden",
+    hzLvl3: "First letters only",
+    hzLvl4: "All hidden: from memory",
+    hzTapReveal: "Tap a hidden word to peek at it.",
+    hzEasier: "Easier",
+    hzHarder: "Harder",
+    hzRecite: "Recite it",
+    hzNotesIntro: "Every word you miss in Quran practice is kept here. When you later say it right, it turns green.",
+    hzNfOpen: (n) => `To fix (${n})`,
+    hzNfFixed: (n) => `Fixed (${n})`,
+    hzNotesNone: "No mistakes yet. Words you miss in Quran practice will appear here.",
+    hzNotesNoneHere: "Nothing in this list.",
+    hzMissedN: (n) => `missed ${n}\xD7`,
+    hzFixed: "fixed",
+    hzAyahN: (a) => `Ayah ${a}`,
+    hzLast: (d) => d,
+    hzRemove: "Remove",
+    hzMapSum: (n, p, k2) => `${n} of 6,236 ayahs memorized (${p}%). ${k2} surahs complete.`,
+    hzMapHint: "Tap a surah to mark it memorized, review it or recite it.",
+    hzLgNone: "Not yet",
+    hzLgPart: "Learning",
+    hzLgFresh: "Fresh",
+    hzLgDue: "Review soon",
+    hzLgOld: "Overdue",
+    hzDet: (m, c, last, no2) => `${m} of ${c} ayahs memorized. Last reviewed: ${last}.${no2 ? ` ${no2} ${no2 === 1 ? "word" : "words"} to fix.` : ""}`,
+    hzDaysAgo: (d) => d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`,
+    hzNever: "not yet",
+    hzMarkMem: "Mark all memorized",
+    hzMarkReviewed: "Reviewed today",
+    hzClear: "Clear",
+    hzClearQ: (s) => `Clear what's marked memorized in ${s}?`,
     tabAsbab: "Reasons",
     abTitle: "Reasons of revelation (asbab al-nuzul)",
     abIntro: "Why and when an ayah was revealed, from al-Wahidi's book Asbab al-Nuzul. Only some ayahs have a recorded reason.",
@@ -42345,7 +42436,7 @@ var T = {
     azTtsNote: "With sound, your phone's Arabic voice says it, since there's no recording of a single tasbih.",
     azTtsFail: "Your phone's voice couldn't speak Arabic. In Android settings, add Arabic to the text-to-speech voices.",
     azAudioSome: (f, n) => f ? `Recordings were found for ${f} of the ${n} here. The others can be counted by tapping, by voice or automatically.` : "No recordings were found for this list. You can count by tapping, by voice or automatically.",
-    tabSimilar: "Similar verses",
+    tabSimilar: "Similar",
     simTitle: "Similar verses (mutashabihat)",
     simIntro: "Ayahs that share words but begin or end differently, where memorizers often mix them up.",
     simScope: "Where",
@@ -42409,8 +42500,8 @@ var T = {
     azAudioLoading: "Looking for recordings\u2026",
     azAudioFail: "The recordings couldn't load from hisnmuslim.com, so you can count by tapping or by voice.",
     azPlayFail: "This recording couldn't play. Check your internet.",
-    tabQuran: "Quran practice",
-    tabAdhkar: "Adhkar and dua",
+    tabQuran: "Practice",
+    tabAdhkar: "Adhkar",
     azTitle: "Adhkar and dua",
     azMorning: "Morning adhkar",
     azEvening: "Evening adhkar",
@@ -42552,9 +42643,100 @@ var T = {
       ghunna: ["Ghunna", "Check the nasal sound (ghunna)."],
       qalqalah: ["Qalqalah", "Check the bounce (qalqalah) on this letter."]
     },
-    heldCounts: (h, e) => ` You held about ${h}, expected ${e} counts.`
+    heldCounts: (h2, e) => ` You held about ${h2}, expected ${e} counts.`
   },
   so: {
+    tabHifz: "Xifdi",
+    hzTitle: "Xifdigayga",
+    hzMemNone: "Weli waxba looma calaamadin xifdi. Samee qorshe maalinle ah, ama khariidadda horumarka ku calaamadee suuradaha aad taqaan.",
+    hzMemSum0: (n) => `${n} aayadood ayaad xifdisay. Bilow wanaagsan!`,
+    hzMemSum: (n, j) => `${n} aayadood ayaad xifdisay, qiyaastii ${j} juz oo ka mid ah 30.`,
+    hzStreak: (n) => `${n} maalmood oo isku xiga ayaad dhammaysay qorshahaaga`,
+    hzTools: "Qalabka xifdiga",
+    hzT1: "Qorshe maalinle",
+    hzT1s: "Cusub, dib u eegis dhow iyo mid hore",
+    hzT2: "Ku celin",
+    hzT2s: "Aayad kasta, kadib isku xir",
+    hzT3: "Tilmaamo erey",
+    hzT3s: "Aayadda tallaabo tallaabo u qari",
+    hzT4: "Buugga khaladaadka",
+    hzT4s: "Ereyada aad khaldantay",
+    hzT5: "Khariidadda horumarka",
+    hzT5s: "Dhammaan 114 suuradood",
+    hzTodayTitle: "Qorshaha maanta",
+    hzNoPlan: "Dooro meesha aad ka bilaabayso iyo inta aad maalintii xifdinayso. Maalin kasta barnaamijku wuxuu ku siinayaa qaybtaada cusub iyo dib u eegistaada.",
+    hzMakePlan: "Samee qorshahayga maalinlaha",
+    hzEditPlan: "Beddel qorshaha",
+    hzPlanFinished: "Qorshahaaga waxba kama harin. MaashaAllah! Beddel qorshaha si aad u sii wadato.",
+    hz_sabaq: "Cusub (sabaq)",
+    hz_sabaqSub: "xifdi maanta",
+    hz_sabqi: "Dib u eegis dhow (sabqi)",
+    hz_sabqiSub: "7-dii maalmood ee la soo dhaafay",
+    hz_manzil: "Dib u eegis hore (manzil)",
+    hz_manzilSub: "wax yar maalin kasta",
+    hzSabaq: "Cusub (sabaq)",
+    hzSabaqDone: "Waxaad gaartay dhammaadka suuradaha qorshahaaga.",
+    hzMarkDone: "Calaamadee dhammaaday",
+    hzPractise: "Akhri",
+    hzLoopShort: "Ku celi",
+    hzHintsShort: "Tilmaamo",
+    hzRange: (s, a, b) => `${s} ${a}\u2013${b}`,
+    hzOne: (s, a) => `${s} ${a}`,
+    hzOf: (k2, n) => `${k2} ka mid ah ${n}`,
+    hzPlanTitle: "Qorshahaaga maalinlaha",
+    hzPlanIntro: "Maalin kasta waxaad helaysaa qayb cusub oo aad xifdiso, 7-dii maalmood ee hore oo aad dib u eegto, iyo wax yar oo ka mid ah wixii hore, si aanad waxba u ilaawin. Tababar daboolay qayb ayaa iskiis u calaamadeeya.",
+    hzPlanFrom: "Ka bilow xifdiga",
+    hzPlanDaily: "Aayadaha cusub maalintii",
+    hzPlanDir: "Suuradan kadib, u gudub",
+    hzDirFwd: "Suuradda xigta",
+    hzDirBack: "Suuradda ka horreysa",
+    hzDirHint: "Arday badan waxay ka bilaabaan Juz Camma: dooro An-Naba iyo Suuradda xigta, ama An-Naas iyo Suuradda ka horreysa.",
+    hzPlanManzil: "Aayadaha hore ee maalintii dib loo eegayo",
+    hzManzilHint: "Khariidadda horumarka ku calaamadee suuradaha aad horay u taqaan, waxayna ku biiri doonaan dib u eegistaada.",
+    hzPlanSave: "Keydi qorshahayga",
+    hzLoopN: "Ku celi aayad kasta",
+    hzLoopRate: "Xawaaraha",
+    hzLoopJoin: "Kadib isku xir: aayadda koowaad ilaa tan",
+    hzLoopJ: "Inta jeer ee la isku xirayo",
+    hzLoopStart: "Bilow ku celinta",
+    hzLoopStop: "Jooji ku celinta",
+    hzLoopDone: "Ku celintii way dhammaatay. MaashaAllah!",
+    hzAudioFail: "Akhriska lama shidin karin. Hubi internetkaaga.",
+    hzRep: (a, r, n) => `Aayadda ${a} \xB7 ${r} ka mid ah ${n}`,
+    hzJoin: (a, b, r, n) => `Isku xirka aayadaha ${a}\u2013${b} \xB7 ${r} ka mid ah ${n}`,
+    hzLvl0: "Qoraalka oo dhan",
+    hzLvl1: "Ereyo qaar ayaa qarsoon",
+    hzLvl2: "Ereyada badhkood ayaa qarsoon",
+    hzLvl3: "Xarafka koowaad oo keliya",
+    hzLvl4: "Dhammaan waa qarsoon: xifdi",
+    hzTapReveal: "Taabo erey qarsoon si aad u jalleecdo.",
+    hzEasier: "Ka fudud",
+    hzHarder: "Ka adag",
+    hzRecite: "Akhri",
+    hzNotesIntro: "Eray kasta oo aad ku khaldanto tababarka Quraanka halkan ayaa lagu hayaa. Markaad mar dambe si sax ah u tiraahdo, wuxuu noqonayaa cagaar.",
+    hzNfOpen: (n) => `In la saxo (${n})`,
+    hzNfFixed: (n) => `La saxay (${n})`,
+    hzNotesNone: "Weli khalad ma jiro. Ereyada aad ku khaldanto tababarka halkan ayay ka muuqan doonaan.",
+    hzNotesNoneHere: "Liiskan waxba kuma jiraan.",
+    hzMissedN: (n) => `${n}\xD7 khalad`,
+    hzFixed: "la saxay",
+    hzAyahN: (a) => `Aayadda ${a}`,
+    hzLast: (d) => d,
+    hzRemove: "Ka saar",
+    hzMapSum: (n, p, k2) => `${n} ka mid ah 6,236 aayadood ayaad xifdisay (${p}%). ${k2} suuradood ayaa dhammaystiran.`,
+    hzMapHint: "Taabo suurad si aad u calaamadeyso xifdi, dib ugu eegto ama u akhrido.",
+    hzLgNone: "Weli",
+    hzLgPart: "Barasho",
+    hzLgFresh: "Cusub",
+    hzLgDue: "Dhowaan dib u eeg",
+    hzLgOld: "Dib u dhacay",
+    hzDet: (m, c, last, no2) => `${m} ka mid ah ${c} aayadood ayaa la xifdiyay. Dib u eegistii u dambeysay: ${last}.${no2 ? ` ${no2} erey ayaa u baahan sixid.` : ""}`,
+    hzDaysAgo: (d) => d === 0 ? "maanta" : d === 1 ? "shalay" : `${d} maalmood ka hor`,
+    hzNever: "weli",
+    hzMarkMem: "Calaamadee dhammaan xifdi",
+    hzMarkReviewed: "Maanta ayaa la eegay",
+    hzClear: "Tirtir",
+    hzClearQ: (s) => `Ma tirtiraysaa calaamadda xifdiga ee ${s}?`,
     tabAsbab: "Sababaha",
     abTitle: "Sababaha soo degitaanka (asbaab an-nuzuul)",
     abIntro: "Sababta iyo goorta aayad u soo degtay, laga soo qaatay kitaabka Al-Waaxidi ee Asbaab an-Nuzuul. Aayadaha qaar keliya ayaa sabab loo qoray.",
@@ -42614,7 +42796,7 @@ var T = {
     azTtsNote: "Codka, taleefankaaga codkiisa Carabiga ayaa yidhaahda, maadaama tasbiix keligiis duubis loo hayn.",
     azTtsFail: "Codka taleefankaagu Carabi kuma hadli karo. Dejinta Android, ku dar Carabi codadka qoraal-ilaa-hadal.",
     azAudioSome: (f, n) => f ? `Duubisyo ayaa loo helay ${f} ka mid ah ${n}-da halkan. Kuwa kale taabasho, cod ama si toos ah ayaa lagu tirin karaa.` : "Liiskan duubis looma helin. Taabasho, cod ama si toos ah ayaad ku tirin kartaa.",
-    tabSimilar: "Aayadaha isku eg",
+    tabSimilar: "Isku eg",
     simTitle: "Aayadaha isku eg (mutashaabihaat)",
     simIntro: "Aayado ereyo wadaaga laakiin si kale u bilaabma ama u dhammaada, oo xaafidiintu inta badan isku qasaan.",
     simScope: "Meesha",
@@ -42678,8 +42860,8 @@ var T = {
     azAudioLoading: "Duubisyada ayaa la raadinayaa\u2026",
     azAudioFail: "Duubisyada lagama soo dejin karin hisnmuslim.com, sidaas darteed taabasho ama cod ku tiri.",
     azPlayFail: "Duubistan lama shidin karin. Hubi internetkaaga.",
-    tabQuran: "Tababarka Quraanka",
-    tabAdhkar: "Adkaar iyo ducooyin",
+    tabQuran: "Tababar",
+    tabAdhkar: "Adkaar",
     azTitle: "Adkaar iyo ducooyin",
     azMorning: "Adkaarta subaxa",
     azEvening: "Adkaarta fiidka",
@@ -42821,10 +43003,101 @@ var T = {
       ghunna: ["Ghunna", "Hubi codka sanka (ghunna)."],
       qalqalah: ["Qalqala", "Hubi boodka (qalqala) ee xarafkan."]
     },
-    heldCounts: (h, e) => ` Waxaad dheereysay ku dhowaad ${h}, waxaa la filayay ${e} xarako.`
+    heldCounts: (h2, e) => ` Waxaad dheereysay ku dhowaad ${h2}, waxaa la filayay ${e} xarako.`
   },
   ar: {
-    tabAsbab: "\u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0646\u0632\u0648\u0644",
+    tabHifz: "\u0627\u0644\u062D\u0641\u0638",
+    hzTitle: "\u062D\u0641\u0638\u064A",
+    hzMemNone: "\u0644\u0645 \u064A\u064F\u0639\u0644\u064E\u0651\u0645 \u0634\u064A\u0621 \u0645\u062D\u0641\u0648\u0638\u064B\u0627 \u0628\u0639\u062F. \u0636\u0639 \u062E\u0637\u0629 \u064A\u0648\u0645\u064A\u0629\u060C \u0623\u0648 \u0639\u0644\u0651\u0645 \u0627\u0644\u0633\u0648\u0631 \u0627\u0644\u062A\u064A \u062A\u062D\u0641\u0638\u0647\u0627 \u0641\u064A \u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u062A\u0642\u062F\u0645.",
+    hzMemSum0: (n) => `\u062D\u0641\u0638\u062A ${n} \u0622\u064A\u0629. \u0628\u062F\u0627\u064A\u0629 \u0637\u064A\u0628\u0629!`,
+    hzMemSum: (n, j) => `\u062D\u0641\u0638\u062A ${n} \u0622\u064A\u0629\u060C \u0646\u062D\u0648 ${j} \u062C\u0632\u0621 \u0645\u0646 30.`,
+    hzStreak: (n) => `${n} \u0623\u064A\u0627\u0645 \u0645\u062A\u062A\u0627\u0644\u064A\u0629 \u0623\u062A\u0645\u0645\u062A \u0641\u064A\u0647\u0627 \u062E\u0637\u062A\u0643`,
+    hzTools: "\u0623\u062F\u0648\u0627\u062A \u0627\u0644\u062D\u0641\u0638",
+    hzT1: "\u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629",
+    hzT1s: "\u062C\u062F\u064A\u062F \u0648\u0645\u0631\u0627\u062C\u0639\u0629 \u0642\u0631\u064A\u0628\u0629 \u0648\u0628\u0639\u064A\u062F\u0629",
+    hzT2: "\u0627\u0644\u062A\u0643\u0631\u0627\u0631",
+    hzT2s: "\u0643\u0644 \u0622\u064A\u0629 \u062B\u0645 \u0627\u0644\u0631\u0628\u0637",
+    hzT3: "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0643\u0644\u0645\u0627\u062A",
+    hzT3s: "\u0623\u062E\u0641\u0650 \u0627\u0644\u0622\u064A\u0629 \u062E\u0637\u0648\u0629 \u0628\u062E\u0637\u0648\u0629",
+    hzT4: "\u062F\u0641\u062A\u0631 \u0627\u0644\u0623\u062E\u0637\u0627\u0621",
+    hzT4s: "\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u062A\u064A \u0623\u062E\u0637\u0623\u062A \u0641\u064A\u0647\u0627",
+    hzT5: "\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u062A\u0642\u062F\u0645",
+    hzT5s: "\u0627\u0644\u0633\u0648\u0631 \u0627\u0644\u0640114 \u0643\u0644\u0647\u0627",
+    hzTodayTitle: "\u062E\u0637\u0629 \u0627\u0644\u064A\u0648\u0645",
+    hzNoPlan: "\u0627\u062E\u062A\u0631 \u0645\u0646 \u0623\u064A\u0646 \u062A\u0628\u062F\u0623 \u0648\u0643\u0645 \u062A\u062D\u0641\u0638 \u0641\u064A \u0627\u0644\u064A\u0648\u0645\u060C \u0648\u064A\u0639\u0637\u064A\u0643 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0643\u0644 \u064A\u0648\u0645 \u062D\u0641\u0638\u0643 \u0627\u0644\u062C\u062F\u064A\u062F \u0648\u0645\u0631\u0627\u062C\u0639\u062A\u0643.",
+    hzMakePlan: "\u0636\u0639 \u062E\u0637\u062A\u064A \u0627\u0644\u064A\u0648\u0645\u064A\u0629",
+    hzEditPlan: "\u063A\u064A\u0651\u0631 \u0627\u0644\u062E\u0637\u0629",
+    hzPlanFinished: "\u0644\u0645 \u064A\u0628\u0642 \u0634\u064A\u0621 \u0641\u064A \u062E\u0637\u062A\u0643\u060C \u0645\u0627 \u0634\u0627\u0621 \u0627\u0644\u0644\u0647! \u063A\u064A\u0651\u0631 \u0627\u0644\u062E\u0637\u0629 \u0644\u062A\u0648\u0627\u0635\u0644.",
+    hz_sabaq: "\u0627\u0644\u062C\u062F\u064A\u062F (\u0627\u0644\u0633\u0628\u0642)",
+    hz_sabaqSub: "\u0627\u062D\u0641\u0638\u0647 \u0627\u0644\u064A\u0648\u0645",
+    hz_sabqi: "\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0642\u0631\u064A\u0628\u0629 (\u0627\u0644\u0633\u0628\u0642\u064A)",
+    hz_sabqiSub: "\u0622\u062E\u0631 7 \u0623\u064A\u0627\u0645",
+    hz_manzil: "\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0628\u0639\u064A\u062F\u0629 (\u0627\u0644\u0645\u0646\u0632\u0644)",
+    hz_manzilSub: "\u0642\u0644\u064A\u0644\u064B\u0627 \u0643\u0644 \u064A\u0648\u0645",
+    hzSabaq: "\u0627\u0644\u062C\u062F\u064A\u062F (\u0627\u0644\u0633\u0628\u0642)",
+    hzSabaqDone: "\u0648\u0635\u0644\u062A \u0625\u0644\u0649 \u0622\u062E\u0631 \u0633\u0648\u0631 \u062E\u0637\u062A\u0643.",
+    hzMarkDone: "\u0639\u0644\u0651\u0645 \u0623\u0646\u0647 \u062A\u0645",
+    hzPractise: "\u0633\u0645\u0651\u0639",
+    hzLoopShort: "\u0643\u0631\u0651\u0631",
+    hzHintsShort: "\u0625\u062E\u0641\u0627\u0621",
+    hzRange: (s, a, b) => `${s} ${a}\u2013${b}`,
+    hzOne: (s, a) => `${s} ${a}`,
+    hzOf: (k2, n) => `${k2} \u0645\u0646 ${n}`,
+    hzPlanTitle: "\u062E\u0637\u062A\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629",
+    hzPlanIntro: "\u0643\u0644 \u064A\u0648\u0645 \u062A\u0623\u062E\u0630 \u0645\u0642\u062F\u0627\u0631\u064B\u0627 \u062C\u062F\u064A\u062F\u064B\u0627 \u062A\u062D\u0641\u0638\u0647\u060C \u0648\u062A\u0631\u0627\u062C\u0639 \u0622\u062E\u0631 7 \u0623\u064A\u0627\u0645\u060C \u0648\u0642\u0644\u064A\u0644\u064B\u0627 \u0645\u0646 \u0643\u0644 \u0645\u0627 \u062D\u0641\u0638\u062A\u0647 \u0642\u0628\u0644 \u0630\u0644\u0643 \u062D\u062A\u0649 \u0644\u0627 \u062A\u0646\u0633\u0649. \u0627\u0644\u062A\u0633\u0645\u064A\u0639 \u0627\u0644\u0630\u064A \u064A\u063A\u0637\u064A \u062C\u0632\u0621\u064B\u0627 \u064A\u0639\u0644\u0651\u0645\u0647 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627.",
+    hzPlanFrom: "\u0627\u0628\u062F\u0623 \u0627\u0644\u062D\u0641\u0638 \u0645\u0646",
+    hzPlanDaily: "\u0622\u064A\u0627\u062A \u062C\u062F\u064A\u062F\u0629 \u0643\u0644 \u064A\u0648\u0645",
+    hzPlanDir: "\u0628\u0639\u062F \u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0646\u062A\u0642\u0644 \u0625\u0644\u0649",
+    hzDirFwd: "\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629",
+    hzDirBack: "\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629",
+    hzDirHint: "\u064A\u0628\u062F\u0623 \u0643\u062B\u064A\u0631 \u0645\u0646 \u0627\u0644\u0637\u0644\u0627\u0628 \u0628\u062C\u0632\u0621 \u0639\u0645\u0651: \u0627\u062E\u062A\u0631 \u0627\u0644\u0646\u0628\u0623 \u0648\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629\u060C \u0623\u0648 \u0627\u0644\u0646\u0627\u0633 \u0648\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629.",
+    hzPlanManzil: "\u0622\u064A\u0627\u062A \u0642\u062F\u064A\u0645\u0629 \u062A\u0631\u0627\u062C\u0639\u0647\u0627 \u0643\u0644 \u064A\u0648\u0645",
+    hzManzilHint: "\u0639\u0644\u0651\u0645 \u0627\u0644\u0633\u0648\u0631 \u0627\u0644\u062A\u064A \u062A\u062D\u0641\u0638\u0647\u0627 \u0645\u0646 \u0642\u0628\u0644 \u0641\u064A \u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u062A\u0642\u062F\u0645 \u0644\u062A\u062F\u062E\u0644 \u0641\u064A \u0645\u0631\u0627\u062C\u0639\u062A\u0643.",
+    hzPlanSave: "\u0627\u062D\u0641\u0638 \u062E\u0637\u062A\u064A",
+    hzLoopN: "\u0643\u0631\u0651\u0631 \u0643\u0644 \u0622\u064A\u0629",
+    hzLoopRate: "\u0627\u0644\u0633\u0631\u0639\u0629",
+    hzLoopJoin: "\u062B\u0645 \u0627\u0631\u0628\u0637\u0647\u0627: \u0645\u0646 \u0627\u0644\u0622\u064A\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0625\u0644\u0649 \u0647\u0630\u0647 \u0627\u0644\u0622\u064A\u0629",
+    hzLoopJ: "\u0645\u0631\u0627\u062A \u0627\u0644\u0631\u0628\u0637",
+    hzLoopStart: "\u0627\u0628\u062F\u0623 \u0627\u0644\u062A\u0643\u0631\u0627\u0631",
+    hzLoopStop: "\u0623\u0648\u0642\u0641 \u0627\u0644\u062A\u0643\u0631\u0627\u0631",
+    hzLoopDone: "\u0627\u0646\u062A\u0647\u0649 \u0627\u0644\u062A\u0643\u0631\u0627\u0631\u060C \u0645\u0627 \u0634\u0627\u0621 \u0627\u0644\u0644\u0647!",
+    hzAudioFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u062A\u0644\u0627\u0648\u0629. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.",
+    hzRep: (a, r, n) => `\u0627\u0644\u0622\u064A\u0629 ${a} \xB7 ${r} \u0645\u0646 ${n}`,
+    hzJoin: (a, b, r, n) => `\u0631\u0628\u0637 \u0627\u0644\u0622\u064A\u0627\u062A ${a}\u2013${b} \xB7 ${r} \u0645\u0646 ${n}`,
+    hzLvl0: "\u0627\u0644\u0646\u0635 \u0643\u0627\u0645\u0644\u064B\u0627",
+    hzLvl1: "\u0625\u062E\u0641\u0627\u0621 \u0628\u0639\u0636 \u0627\u0644\u0643\u0644\u0645\u0627\u062A",
+    hzLvl2: "\u0625\u062E\u0641\u0627\u0621 \u0646\u0635\u0641 \u0627\u0644\u0643\u0644\u0645\u0627\u062A",
+    hzLvl3: "\u0627\u0644\u062D\u0631\u0641 \u0627\u0644\u0623\u0648\u0644 \u0641\u0642\u0637",
+    hzLvl4: "\u0627\u0644\u0643\u0644 \u0645\u062E\u0641\u064A: \u0645\u0646 \u0627\u0644\u062D\u0641\u0638",
+    hzTapReveal: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0643\u0644\u0645\u0629 \u0645\u062E\u0641\u064A\u0629 \u0644\u062A\u0644\u0645\u062D\u0647\u0627.",
+    hzEasier: "\u0623\u0633\u0647\u0644",
+    hzHarder: "\u0623\u0635\u0639\u0628",
+    hzRecite: "\u0633\u0645\u0651\u0639\u0647\u0627",
+    hzNotesIntro: "\u0643\u0644 \u0643\u0644\u0645\u0629 \u062A\u062E\u0637\u0626 \u0641\u064A\u0647\u0627 \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u062A\u0633\u0645\u064A\u0639 \u062A\u064F\u062D\u0641\u0638 \u0647\u0646\u0627\u060C \u0648\u0625\u0630\u0627 \u0642\u0644\u062A\u0647\u0627 \u0635\u062D\u064A\u062D\u0629 \u0644\u0627\u062D\u0642\u064B\u0627 \u0635\u0627\u0631\u062A \u062E\u0636\u0631\u0627\u0621.",
+    hzNfOpen: (n) => `\u0644\u0644\u062A\u0635\u062D\u064A\u062D (${n})`,
+    hzNfFixed: (n) => `\u0635\u064F\u062D\u0651\u062D\u062A (${n})`,
+    hzNotesNone: "\u0644\u0627 \u0623\u062E\u0637\u0627\u0621 \u0628\u0639\u062F. \u0633\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u062E\u0637\u0626 \u0641\u064A\u0647\u0627 \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u062A\u0633\u0645\u064A\u0639.",
+    hzNotesNoneHere: "\u0644\u0627 \u0634\u064A\u0621 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629.",
+    hzMissedN: (n) => `\u0623\u062E\u0637\u0623\u062A ${n}\xD7`,
+    hzFixed: "\u0635\u064F\u062D\u0651\u062D\u062A",
+    hzAyahN: (a) => `\u0627\u0644\u0622\u064A\u0629 ${a}`,
+    hzLast: (d) => d,
+    hzRemove: "\u0627\u062D\u0630\u0641",
+    hzMapSum: (n, p, k2) => `\u062D\u0641\u0638\u062A ${n} \u0645\u0646 6236 \u0622\u064A\u0629 (${p}%). ${k2} \u0633\u0648\u0631\u0629 \u0645\u0643\u062A\u0645\u0644\u0629.`,
+    hzMapHint: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0633\u0648\u0631\u0629 \u0644\u062A\u0639\u0644\u0651\u0645\u0647\u0627 \u0645\u062D\u0641\u0648\u0638\u0629 \u0623\u0648 \u062A\u0631\u0627\u062C\u0639\u0647\u0627 \u0623\u0648 \u062A\u0633\u0645\u0651\u0639\u0647\u0627.",
+    hzLgNone: "\u0644\u0645 \u062A\u0628\u062F\u0623",
+    hzLgPart: "\u0642\u064A\u062F \u0627\u0644\u062D\u0641\u0638",
+    hzLgFresh: "\u062D\u062F\u064A\u062B\u0629",
+    hzLgDue: "\u0631\u0627\u062C\u0639\u0647\u0627 \u0642\u0631\u064A\u0628\u064B\u0627",
+    hzLgOld: "\u0645\u062A\u0623\u062E\u0631\u0629",
+    hzDet: (m, c, last, no2) => `\u0645\u062D\u0641\u0648\u0638 ${m} \u0645\u0646 ${c} \u0622\u064A\u0629. \u0622\u062E\u0631 \u0645\u0631\u0627\u062C\u0639\u0629: ${last}.${no2 ? ` ${no2} \u0643\u0644\u0645\u0629 \u062A\u062D\u062A\u0627\u062C \u062A\u0635\u062D\u064A\u062D\u064B\u0627.` : ""}`,
+    hzDaysAgo: (d) => d === 0 ? "\u0627\u0644\u064A\u0648\u0645" : d === 1 ? "\u0623\u0645\u0633" : `\u0642\u0628\u0644 ${d} \u0623\u064A\u0627\u0645`,
+    hzNever: "\u0644\u0645 \u062A\u0631\u0627\u062C\u0639 \u0628\u0639\u062F",
+    hzMarkMem: "\u0639\u0644\u0651\u0645\u0647\u0627 \u0643\u0644\u0647\u0627 \u0645\u062D\u0641\u0648\u0638\u0629",
+    hzMarkReviewed: "\u0631\u0648\u062C\u0639\u062A \u0627\u0644\u064A\u0648\u0645",
+    hzClear: "\u0627\u0645\u0633\u062D",
+    hzClearQ: (s) => `\u0647\u0644 \u062A\u0645\u0633\u062D \u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062D\u0641\u0638 \u0641\u064A ${s}\u061F`,
+    tabAsbab: "\u0627\u0644\u0646\u0632\u0648\u0644",
     abTitle: "\u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0646\u0632\u0648\u0644",
     abIntro: "\u0633\u0628\u0628 \u0646\u0632\u0648\u0644 \u0627\u0644\u0622\u064A\u0629 \u0648\u0648\u0642\u062A\u0647\u060C \u0645\u0646 \u0643\u062A\u0627\u0628 \u0623\u0633\u0628\u0627\u0628 \u0646\u0632\u0648\u0644 \u0627\u0644\u0642\u0631\u0622\u0646 \u0644\u0644\u0648\u0627\u062D\u062F\u064A. \u0648\u0644\u0628\u0639\u0636 \u0627\u0644\u0622\u064A\u0627\u062A \u0641\u0642\u0637 \u0633\u0628\u0628 \u0645\u0630\u0643\u0648\u0631.",
     abScanBtn: "\u0627\u0628\u062D\u062B \u0639\u0646 \u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0646\u0632\u0648\u0644 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629",
@@ -42947,8 +43220,8 @@ var T = {
     azAudioLoading: "\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A\u2026",
     azAudioFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0645\u0646 hisnmuslim.com\u060C \u0641\u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0639\u062F\u0651 \u0628\u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0628\u0627\u0644\u0635\u0648\u062A.",
     azPlayFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u0634\u063A\u064A\u0644 \u0647\u0630\u0627 \u0627\u0644\u062A\u0633\u062C\u064A\u0644. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.",
-    tabQuran: "\u062A\u062F\u0631\u064A\u0628 \u0627\u0644\u0642\u0631\u0622\u0646",
-    tabAdhkar: "\u0627\u0644\u0623\u0630\u0643\u0627\u0631 \u0648\u0627\u0644\u0623\u062F\u0639\u064A\u0629",
+    tabQuran: "\u0627\u0644\u062A\u0633\u0645\u064A\u0639",
+    tabAdhkar: "\u0627\u0644\u0623\u0630\u0643\u0627\u0631",
     azTitle: "\u0627\u0644\u0623\u0630\u0643\u0627\u0631 \u0648\u0627\u0644\u0623\u062F\u0639\u064A\u0629",
     azMorning: "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062D",
     azEvening: "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621",
@@ -43090,7 +43363,7 @@ var T = {
       ghunna: ["\u0627\u0644\u063A\u0646\u0629", "\u0631\u0627\u062C\u0639 \u0635\u0648\u062A \u0627\u0644\u063A\u0646\u0629."],
       qalqalah: ["\u0627\u0644\u0642\u0644\u0642\u0644\u0629", "\u0631\u0627\u062C\u0639 \u0627\u0644\u0642\u0644\u0642\u0644\u0629 \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u062D\u0631\u0641."]
     },
-    heldCounts: (h, e) => ` \u0645\u062F\u062F\u062A \u0646\u062D\u0648 ${h}\u060C \u0648\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ${e} \u062D\u0631\u0643\u0627\u062A.`
+    heldCounts: (h2, e) => ` \u0645\u062F\u062F\u062A \u0646\u062D\u0648 ${h2}\u060C \u0648\u0627\u0644\u0645\u0637\u0644\u0648\u0628 ${e} \u062D\u0631\u0643\u0627\u062A.`
   }
 };
 var LETTERS = {
@@ -43305,7 +43578,7 @@ function judge({ heads, ref, words: words2, cal, context, tokens, strict }) {
   if (gem && gOk.on && typeof gTau === "number") for (const [i, sp] of unitSpan) {
     if (!flags.get(i)?.geminate) continue;
     const f02 = Math.floor(sp.s / gem.frameMs), f1 = Math.max(f02 + 1, Math.ceil(sp.e / gem.frameMs));
-    const p = meanOver(gem, f02, f1, (h, f) => prob(h, f, 1));
+    const p = meanOver(gem, f02, f1, (h2, f) => prob(h2, f, 1));
     if (p != null && p < gTau) out.push({ word: ref.words[i] + 1, cls: "missing_shadda", exp: gOk.exp });
   }
   const qh = heads.get("attr_qalqalah"), qOk = allowed("qalqalah.status");
@@ -43316,7 +43589,7 @@ function judge({ heads, ref, words: words2, cal, context, tokens, strict }) {
     if (next !== void 0 && VOWELS.has(next)) continue;
     const e = Math.ceil(sp.e / qh.frameMs) - 1, f02 = e + 2;
     if (f02 >= qh.frames) continue;
-    const p = meanOver(qh, f02, f02 + 12, (h, f) => h.classes >= 3 ? h.values[f * h.classes + 1] + h.values[f * h.classes + 2] : prob(h, f, 1));
+    const p = meanOver(qh, f02, f02 + 12, (h2, f) => h2.classes >= 3 ? h2.values[f * h2.classes + 1] + h2.values[f * h2.classes + 2] : prob(h2, f, 1));
     if (p != null && p < qTau) out.push({ word: ref.words[i] + 1, cls: "qalqalah", exp: qOk.exp });
   }
   const mOk = allowed("madd.status");
@@ -43532,16 +43805,16 @@ function chaptersFor(name2, chapters) {
   return out;
 }
 function matchAudio(items, hisnItems, strict = false) {
-  const theirs = hisnItems.map((h) => ({ w: wordsOf(h.ARABIC_TEXT || ""), a: https(h.AUDIO) })).filter((h) => h.a);
+  const theirs = hisnItems.map((h2) => ({ w: wordsOf(h2.ARABIC_TEXT || ""), a: https(h2.AUDIO) })).filter((h2) => h2.a);
   const out = {}, claimed = /* @__PURE__ */ new Set(), loose = [];
   for (const it2 of items) {
     const w = wordsOf(it2.t);
     let best = 0, url = null;
-    for (const h of theirs) {
-      const s = matchScore(w, h.w);
+    for (const h2 of theirs) {
+      const s = matchScore(w, h2.w);
       if (s > best) {
         best = s;
-        url = h.a;
+        url = h2.a;
       }
     }
     if (best > 1) {
@@ -43551,12 +43824,12 @@ function matchAudio(items, hisnItems, strict = false) {
   }
   for (const [it2, w] of loose) {
     let best = 0, url = null;
-    for (const h of theirs) {
-      if (claimed.has(h.a)) continue;
-      const s = matchScore(w, h.w);
+    for (const h2 of theirs) {
+      if (claimed.has(h2.a)) continue;
+      const s = matchScore(w, h2.w);
       if (s > best) {
         best = s;
-        url = h.a;
+        url = h2.a;
       }
     }
     if (best > (strict ? 0.85 * 0.9 : 0)) out[it2.id] = url;
@@ -43663,10 +43936,10 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       if (group !== "all" && g[0] !== group) continue;
       if (q && !norm2(c.name).includes(q) && !c.items.some((it2) => norm2(it2.t).includes(q))) continue;
       if (group === "all" && !q && g[0] !== lastG) {
-        const h = document.createElement("div");
-        h.className = "azSec";
-        h.textContent = t2("azG_" + g[0]);
-        out.push(h);
+        const h2 = document.createElement("div");
+        h2.className = "azSec";
+        h2.textContent = t2("azG_" + g[0]);
+        out.push(h2);
         lastG = g[0];
       }
       const done = c.items.filter((it2) => (d.counts[it2.id] || 0) >= target(it2)).length;
@@ -43769,7 +44042,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       const r = await fetch(HISN + x.ID + ".json");
       j = Object.values(await r.json() || {})[0];
       if (!Array.isArray(j)) throw new Error("unexpected chapter");
-      j = j.map((h) => ({ ARABIC_TEXT: h.ARABIC_TEXT, AUDIO: h.AUDIO }));
+      j = j.map((h2) => ({ ARABIC_TEXT: h2.ARABIC_TEXT, AUDIO: h2.AUDIO }));
       store2.set("hisn:" + x.ID, j);
     }
     return j;
@@ -43864,7 +44137,7 @@ function initAdhkar({ $: $4, t: t2, store: store2, show: show2 }) {
       $4("azAudioNote").textContent = t2("azAudioLoading");
       const want = wordsOf(c.items[0].t).join(" ");
       const all = await allItems();
-      const hit = all.find((h) => h.AUDIO && wordsOf(h.ARABIC_TEXT || "").join(" ") === want);
+      const hit = all.find((h2) => h2.AUDIO && wordsOf(h2.ARABIC_TEXT || "").join(" ") === want);
       url = hit ? https(hit.AUDIO) : "";
       if (all.length) {
         known[id] = url;
@@ -44595,8 +44868,8 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
   function memberCard([s, a, i, n]) {
     const c = document.createElement("article");
     c.className = "simCard";
-    const h = document.createElement("div");
-    h.className = "simHead";
+    const h2 = document.createElement("div");
+    h2.className = "simHead";
     const r = document.createElement("b");
     r.textContent = ref(s, a);
     const listen3 = document.createElement("button");
@@ -44611,8 +44884,8 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
       const c2 = getSurahs()[s - 1].c;
       practice(s, Math.max(1, a - 1), Math.min(c2, a + 1));
     });
-    h.append(r, listen3, recite);
-    c.append(h, ayahLine(s, a, i, n));
+    h2.append(r, listen3, recite);
+    c.append(h2, ayahLine(s, a, i, n));
     return c;
   }
   function openStudy(ids) {
@@ -44833,8 +45106,8 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
       for (const o of Qz.q.opts) {
         if (o === t2("simEnd") || o === t2("simStart")) continue;
         const ow2 = o.split(" ").map(norm3);
-        for (const h of heard) {
-          const sc2 = ow2.filter((w) => h.includes(w)).length / ow2.length;
+        for (const h2 of heard) {
+          const sc2 = ow2.filter((w) => h2.includes(w)).length / ow2.length;
           if (sc2 > score) {
             score = sc2;
             best = o;
@@ -44948,10 +45221,10 @@ function initPicker({ $: $4, t: t2, getSurahs, getQuran, getLang: getLang2 }) {
   function surahFace(s, withMeta = true) {
     const f = el2("span", "pkFace");
     const names = el2("span", "pkNames");
-    const ar2 = el2("span", "pkAr", surahAr(s));
-    ar2.lang = "ar";
-    ar2.dir = "rtl";
-    names.append(ar2, el2("span", "pkEn", getLang2() === "ar" ? "" : surahEn(s)));
+    const ar3 = el2("span", "pkAr", surahAr(s));
+    ar3.lang = "ar";
+    ar3.dir = "rtl";
+    names.append(ar3, el2("span", "pkEn", getLang2() === "ar" ? "" : surahEn(s)));
     f.append(badge(s), names);
     if (withMeta) {
       const meta = el2("span", "pkMeta");
@@ -44963,11 +45236,11 @@ function initPicker({ $: $4, t: t2, getSurahs, getQuran, getLang: getLang2 }) {
   function juzFace(j) {
     const f = el2("span", "pkFace");
     const names = el2("span", "pkNames");
-    const ar2 = el2("span", "pkAr", juzWords(j));
-    ar2.lang = "ar";
-    ar2.dir = "rtl";
+    const ar3 = el2("span", "pkAr", juzWords(j));
+    ar3.lang = "ar";
+    ar3.dir = "rtl";
     const [s, a] = juz_default[j - 1];
-    names.append(el2("span", "pkTitle", t2("simJuz", j)), ar2);
+    names.append(el2("span", "pkTitle", t2("simJuz", j)), ar3);
     const meta = el2("span", "pkMeta");
     meta.append(el2("span", "pkCount", `${getLang2() === "ar" ? surahAr(s) : surahEn(s)} ${a}`));
     f.append(badge(j, "juz"), names, meta);
@@ -45190,9 +45463,9 @@ function initAsbab({ $: $4, t: t2, store: store2, show: show2, getQuran, getSura
     const s = surahVal();
     const box = document.createElement("article");
     box.className = "abCard";
-    const h = document.createElement("div");
-    h.className = "abRef";
-    h.textContent = `${surahName2(s)} \xB7 ${rangeLabel(e.r, e.a)}`;
+    const h2 = document.createElement("div");
+    h2.className = "abRef";
+    h2.textContent = `${surahName2(s)} \xB7 ${rangeLabel(e.r, e.a)}`;
     const ay2 = document.createElement("p");
     ay2.className = "abAyah";
     ay2.lang = "ar";
@@ -45203,7 +45476,7 @@ function initAsbab({ $: $4, t: t2, store: store2, show: show2, getQuran, getSura
     why.lang = "ar";
     why.dir = "rtl";
     why.textContent = e.t;
-    box.append(h, ay2, why);
+    box.append(h2, ay2, why);
     return box;
   }
   function rangeLabel(r, a) {
@@ -45312,7 +45585,674 @@ function initAsbab({ $: $4, t: t2, store: store2, show: show2, getQuran, getSura
   };
 }
 
+// src/hifz.js
+var AUDIO_BASE2 = "https://everyayah.com/data/";
+var pad = (n) => String(n).padStart(3, "0");
+var dayKey = (d = /* @__PURE__ */ new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+var daysSince = (k2) => k2 ? Math.round((/* @__PURE__ */ new Date(dayKey() + "T12:00") - /* @__PURE__ */ new Date(k2 + "T12:00")) / 864e5) : Infinity;
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k2, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k2 === "class") e.className = v;
+    else if (k2.startsWith("on")) e.addEventListener(k2.slice(2), v);
+    else if (k2 === "text") e.textContent = v;
+    else e.setAttribute(k2, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+  return e;
+}
+var ar2 = (text, cls = "") => h("span", { class: cls, lang: "ar", dir: "rtl", text });
+function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurahs, surahName: surahName2, practice, refreshPicker = () => {
+} }) {
+  const S4 = () => getSurahs();
+  const Q = () => getQuran();
+  const count = (s) => S4()[s - 1].c;
+  const words2 = (s, a) => Q()[s - 1][a - 1].split(" ");
+  const reciter = () => store2.get("settings", {}).reciter || "Alafasy_128kbps";
+  const url = (s, a) => `${AUDIO_BASE2}${reciter()}/${pad(s)}${pad(a)}.mp3`;
+  const refName = (s, a1, a2) => a2 && a2 !== a1 ? t2("hzRange", surahName2(s), a1, a2) : t2("hzOne", surahName2(s), a1);
+  const memAll = () => store2.get("hifzMem", {});
+  const memStr = (s) => {
+    const m = memAll()[s] || "";
+    return m.length === count(s) ? m : m.padEnd(count(s), "0").slice(0, count(s));
+  };
+  const isMem = (s, a) => memStr(s)[a - 1] === "1";
+  const memCount = (s) => {
+    let n = 0;
+    for (const ch2 of memStr(s)) if (ch2 === "1") n++;
+    return n;
+  };
+  function setMem(s, a1, a2, on = true) {
+    const all = memAll(), arr = memStr(s).split("");
+    for (let a = a1; a <= a2; a++) arr[a - 1] = on ? "1" : "0";
+    all[s] = arr.join("");
+    if (!all[s].includes("1")) delete all[s];
+    store2.set("hifzMem", all);
+  }
+  const totalMem = () => {
+    let n = 0;
+    for (let s = 1; s <= 114; s++) n += memCount(s);
+    return n;
+  };
+  const seenAll = () => store2.get("hifzSeen", {});
+  function touch(s) {
+    const all = seenAll();
+    const x = all[s] || { n: 0 };
+    x.last = dayKey();
+    x.n++;
+    all[s] = x;
+    store2.set("hifzSeen", all);
+  }
+  const notesAll = () => store2.get("hifzNotes", {});
+  const openNotes = (s) => Object.values(notesAll()).filter((x) => x.open > 0 && (!s || x.s === s)).length;
+  function noteAyah(s, a, missed, ws) {
+    const all = notesAll(), now = dayKey();
+    let changed = false;
+    for (const [k2, label2] of missed) {
+      const key = `${s}:${a}:${k2}`, x = all[key] || { s, a, w: k2, word: ws[k2 - 1], n: 0, open: 0 };
+      x.n++;
+      x.open = Math.min(x.open + 1, 5);
+      x.last = now;
+      x.label = label2;
+      all[key] = x;
+      changed = true;
+    }
+    for (let k2 = 1; k2 <= ws.length; k2++) {
+      const key = `${s}:${a}:${k2}`;
+      if (all[key] && !missed.has(k2) && all[key].open > 0) {
+        all[key].open--;
+        all[key].fixed = now;
+        changed = true;
+      }
+    }
+    if (changed) store2.set("hifzNotes", all);
+  }
+  const plan = () => store2.get("hifzPlan", null);
+  const logAll = () => store2.get("hifzLog", {});
+  function saveLog(all) {
+    const keys = Object.keys(all).sort();
+    while (keys.length > 90) delete all[keys.shift()];
+    store2.set("hifzLog", all);
+  }
+  function nextPos(p, s, a2) {
+    if (a2 < count(s)) return { s, a: a2 + 1 };
+    return p.dir === "back" ? { s: s - 1, a: 1 } : { s: s + 1, a: 1 };
+  }
+  function takeManzil(from, n, skip) {
+    const out = [];
+    let s = from.s || 1, a = from.a || 1, taken = 0, looked = 0;
+    const total = totalMem();
+    if (!total) return { ranges: [], next: from };
+    while (taken < Math.min(n, total) && looked < 6236 + 2) {
+      if (s > 114) {
+        s = 1;
+        a = 1;
+      }
+      if (a > count(s)) {
+        s++;
+        a = 1;
+        continue;
+      }
+      looked++;
+      if (isMem(s, a) && !skip.has(`${s}:${a}`)) {
+        const last = out[out.length - 1];
+        if (last && last[0] === s && last[2] === a - 1) last[2] = a;
+        else out.push([s, a, a]);
+        taken++;
+      }
+      a++;
+    }
+    return { ranges: out, next: { s, a } };
+  }
+  function today2() {
+    const p = plan();
+    if (!p) return null;
+    const all = logAll(), k2 = dayKey();
+    if (all[k2]) return all[k2];
+    let sabaq = null;
+    const { s, a } = p.pos;
+    if (s >= 1 && s <= 114 && a <= count(s)) sabaq = [s, a, Math.min(count(s), a + p.daily - 1)];
+    const sabqi = [];
+    for (const [d, x] of Object.entries(all)) if (d !== k2 && daysSince(d) <= 7 && x.sabaq && x.done?.["sabaq:0"]) sabqi.push(x.sabaq);
+    sabqi.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const skip = /* @__PURE__ */ new Set();
+    for (const [rs2, r1, r2] of [...sabqi, ...sabaq ? [sabaq] : []]) for (let i = r1; i <= r2; i++) skip.add(`${rs2}:${i}`);
+    const m = takeManzil(p.mpos || { s: 1, a: 1 }, p.manzil, skip);
+    all[k2] = { sabaq, sabqi, manzil: m.ranges, mnext: m.next, done: {} };
+    saveLog(all);
+    return all[k2];
+  }
+  const parts = (d) => [["sabaq", d.sabaq ? [d.sabaq] : []], ["sabqi", d.sabqi], ["manzil", d.manzil]];
+  const partDone = (d, part) => {
+    const list = part === "sabaq" ? d.sabaq ? [d.sabaq] : [] : d[part];
+    return list.length > 0 && list.every((_, i) => d.done?.[`${part}:${i}`]);
+  };
+  function markDone(part, i, on = true) {
+    const p = plan(), all = logAll(), k2 = dayKey(), d = all[k2];
+    if (!p || !d) return;
+    const id = `${part}:${i}`;
+    if (!!d.done[id] === on) return;
+    d.done[id] = on;
+    const r = part === "sabaq" ? d.sabaq : d[part][i];
+    if (on) touch(r[0]);
+    if (part === "sabaq" && on) {
+      setMem(r[0], r[1], r[2]);
+      p.pos = nextPos(p, r[0], r[2]);
+    }
+    if (part === "manzil" && partDone(d, "manzil")) p.mpos = d.mnext;
+    all[k2] = d;
+    saveLog(all);
+    store2.set("hifzPlan", p);
+    if (["sabaq", "sabqi", "manzil"].every((x) => {
+      const L = x === "sabaq" ? d.sabaq ? [d.sabaq] : [] : d[x];
+      return !L.length || partDone(d, x);
+    })) {
+      celebrate();
+    }
+  }
+  function planStreak() {
+    const all = logAll();
+    let n = 0;
+    for (let i = 0; i < 400; i++) {
+      const d = /* @__PURE__ */ new Date();
+      d.setDate(d.getDate() - i);
+      const x = all[dayKey(d)];
+      const full = x && ["sabaq", "sabqi", "manzil"].every((p) => {
+        const L = p === "sabaq" ? x.sabaq ? [x.sabaq] : [] : x[p];
+        return !L.length || partDone(x, p);
+      }) && (x.sabaq || x.sabqi.length || x.manzil.length);
+      if (full) n++;
+      else if (i > 0) break;
+    }
+    return n;
+  }
+  function onSession(set) {
+    const d = plan() && logAll()[dayKey()];
+    if (!d || !set) return;
+    touch(set.surah);
+    for (const [part, list] of parts(d)) list.forEach((r, i) => {
+      if (r[0] === set.surah && set.from <= r[1] && set.to >= r[2]) markDone(part, i);
+    });
+  }
+  const views = ["hzHome", "hzPlanView", "hzLoopView", "hzHintsView", "hzNotesView", "hzMapView"];
+  function view(id) {
+    stopLoop();
+    for (const v of views) $4(v).classList.toggle("hidden", v !== id);
+    show2("hifz");
+    window.scrollTo?.(0, 0);
+  }
+  function renderHome() {
+    view("hzHome");
+    const n = totalMem(), pct = n / 6236 * 100;
+    $4("hzRingVal").style.strokeDashoffset = String(251.3 * (1 - pct / 100));
+    $4("hzRingPct").textContent = pct < 10 && pct > 0 ? pct.toFixed(1) + "%" : Math.round(pct) + "%";
+    const juz = n / 6236 * 30;
+    $4("hzSummary").textContent = !n ? t2("hzMemNone") : juz < 0.1 ? t2("hzMemSum0", n) : t2("hzMemSum", n, juz.toFixed(1));
+    const st2 = planStreak();
+    $4("hzStreak").textContent = st2 > 1 ? t2("hzStreak", st2) : "";
+    renderToday($4("hzToday"));
+    const no2 = openNotes();
+    $4("hzNotesBadge").textContent = no2 ? String(no2) : "";
+    $4("hzNotesBadge").classList.toggle("hidden", !no2);
+  }
+  function renderToday(box) {
+    const p = plan();
+    box.replaceChildren();
+    if (!p) {
+      box.append(
+        h("h3", { text: t2("hzTodayTitle") }),
+        h("p", { class: "hint", text: t2("hzNoPlan") }),
+        h("button", { class: "big primary ic ic-calendar", text: t2("hzMakePlan"), onclick: openPlanSetup })
+      );
+      return;
+    }
+    const d = today2();
+    box.append(h("div", { class: "hzTodayHead" }, h("h3", { text: t2("hzTodayTitle") }), h("button", { class: "link", text: t2("hzEditPlan"), onclick: openPlanSetup })));
+    if (!d.sabaq && !d.sabqi.length && !d.manzil.length) box.append(h("p", { class: "hint", text: t2("hzPlanFinished") }));
+    for (const [part, list] of parts(d)) {
+      if (!list.length) {
+        if (part === "sabaq") box.append(h("div", { class: "hzPart sabaq" }, h("div", { class: "hzPartHead" }, h("span", { class: "hzDot" }), h("b", { text: t2("hzSabaq") })), h("p", { class: "hint small", text: t2("hzSabaqDone") })));
+        continue;
+      }
+      const done = partDone(d, part);
+      const card = h(
+        "div",
+        { class: `hzPart ${part}${done ? " done" : ""}` },
+        h("div", { class: "hzPartHead" }, h("span", { class: "hzDot" }), h("b", { text: t2("hz_" + part) }), h("span", { class: "hzPartSub", text: t2("hz_" + part + "Sub") }))
+      );
+      list.forEach((r, i) => {
+        const ok = !!d.done?.[`${part}:${i}`];
+        card.append(h(
+          "div",
+          { class: "hzRange" + (ok ? " ok" : "") },
+          h("button", { class: "hzCheck", "aria-label": t2("hzMarkDone"), onclick: () => {
+            markDone(part, i, !ok);
+            renderHome();
+          } }, ok ? "\u2713" : ""),
+          h("span", { class: "hzRangeTxt", text: refName(...r) }),
+          h(
+            "span",
+            { class: "hzRangeBtns" },
+            h("button", { class: "ic ic-mic", title: t2("hzPractise"), onclick: () => practice(r[0], r[1], r[2]) }, t2("hzPractise")),
+            part === "sabaq" ? h("button", { class: "ic ic-auto", onclick: () => openLoop(r) }, t2("hzLoopShort")) : null
+          )
+        ));
+      });
+      box.append(card);
+    }
+  }
+  function openPlanSetup() {
+    view("hzPlanView");
+    const p = plan() || { pos: { s: 78, a: 1 }, dir: "fwd", daily: 5, manzil: 20 };
+    fillSurahSelect($4("hzPlanSurah"), p.pos.s >= 1 && p.pos.s <= 114 ? p.pos.s : 1);
+    $4("hzPlanAyah").value = p.pos.a;
+    $4("hzPlanAyah").max = count(+$4("hzPlanSurah").value);
+    $4(p.dir === "back" ? "hzDirBack" : "hzDirFwd").checked = true;
+    $4("hzPlanDaily").value = p.daily;
+    $4("hzPlanManzil").value = p.manzil;
+  }
+  function savePlan() {
+    const s = +$4("hzPlanSurah").value, a = Math.min(count(s), Math.max(1, +$4("hzPlanAyah").value || 1));
+    const old = plan();
+    const p = { pos: { s, a }, dir: $4("hzDirBack").checked ? "back" : "fwd", daily: Math.min(100, Math.max(1, +$4("hzPlanDaily").value || 5)), manzil: Math.min(600, Math.max(0, +$4("hzPlanManzil").value || 0)), mpos: old?.mpos || { s: 1, a: 1 } };
+    store2.set("hifzPlan", p);
+    const all = logAll();
+    const k2 = dayKey();
+    if (all[k2] && !Object.values(all[k2].done || {}).some(Boolean)) {
+      delete all[k2];
+      saveLog(all);
+    }
+    renderHome();
+  }
+  const audio2 = typeof Audio !== "undefined" ? new Audio() : null;
+  let loop = null, wake = null;
+  function fillSurahSelect(sel, v) {
+    sel.replaceChildren(...S4().map((x, i) => h("option", { value: i + 1, text: `${i + 1}. ${surahName2(i + 1)}` })));
+    sel.value = v;
+    refreshPicker();
+  }
+  function syncRange2(sel, from, to2, a1 = 1, a2) {
+    const c = count(+sel.value);
+    for (const x of [from, to2]) x.max = c;
+    from.value = Math.min(c, Math.max(1, a1));
+    to2.value = Math.min(c, Math.max(+from.value, a2 ?? c));
+  }
+  function openLoop(r) {
+    view("hzLoopView");
+    const last = r || store2.get("hzLoopLast", null) || [1, 1, 7];
+    fillSurahSelect($4("hzLoopSurah"), last[0]);
+    syncRange2($4("hzLoopSurah"), $4("hzLoopFrom"), $4("hzLoopTo"), last[1], last[2]);
+    renderLoopIdle();
+  }
+  function renderLoopIdle() {
+    const s = +$4("hzLoopSurah").value, a = +$4("hzLoopFrom").value;
+    $4("hzLoopRef").textContent = refName(s, a, +$4("hzLoopTo").value);
+    $4("hzLoopText").textContent = words2(s, a).join(" ");
+    $4("hzLoopStep").textContent = "";
+    $4("hzLoopBar").style.width = "0%";
+    $4("hzLoopGo").textContent = t2("hzLoopStart");
+    $4("hzLoopGo").classList.remove("on");
+  }
+  function buildQueue(s, from, to2, n, join, j) {
+    const q = [];
+    for (let a = from; a <= to2; a++) {
+      for (let r = 1; r <= n; r++) q.push({ a, label: t2("hzRep", a, r, n) });
+      if (join && a > from) for (let r = 1; r <= j; r++) for (let b = from; b <= a; b++) q.push({ a: b, label: t2("hzJoin", from, a, r, j), join: true });
+    }
+    return q;
+  }
+  function keepAwake(on) {
+    if (on && !wake && navigator.wakeLock?.request) navigator.wakeLock.request("screen").then((w) => {
+      wake = w;
+      if (!loop) {
+        w.release?.();
+        wake = null;
+      }
+    }).catch(() => {
+    });
+    if (!on && wake) {
+      try {
+        wake.release?.();
+      } catch {
+      }
+      wake = null;
+    }
+  }
+  function startLoop() {
+    const s = +$4("hzLoopSurah").value, from = +$4("hzLoopFrom").value, to2 = Math.max(from, +$4("hzLoopTo").value);
+    const n = Math.min(20, Math.max(1, +$4("hzLoopN").value || 5)), j = Math.min(10, Math.max(1, +$4("hzLoopJ").value || 2));
+    store2.set("hzLoopLast", [s, from, to2]);
+    store2.set("hzLoopOpts", { n, j, join: $4("hzLoopJoin").checked, rate: $4("hzLoopRate").value });
+    loop = { s, q: buildQueue(s, from, to2, n, $4("hzLoopJoin").checked, j), i: 0 };
+    $4("hzLoopGo").textContent = t2("hzLoopStop");
+    $4("hzLoopGo").classList.add("on");
+    keepAwake(true);
+    playStep();
+  }
+  function playStep() {
+    if (!loop) return;
+    if (loop.i >= loop.q.length) {
+      const s = loop.s;
+      stopLoop();
+      touch(s);
+      $4("hzLoopStep").textContent = t2("hzLoopDone");
+      celebrate(14);
+      return;
+    }
+    const st2 = loop.q[loop.i];
+    $4("hzLoopRef").textContent = refName(loop.s, st2.a);
+    $4("hzLoopText").textContent = words2(loop.s, st2.a).join(" ");
+    $4("hzLoopStep").textContent = st2.label;
+    $4("hzLoopStep").classList.toggle("join", !!st2.join);
+    $4("hzLoopBar").style.width = (loop.i + 1) / loop.q.length * 100 + "%";
+    pop($4("hzLoopCard"), "glow2");
+    if (!audio2) return;
+    audio2.src = url(loop.s, st2.a);
+    audio2.playbackRate = +$4("hzLoopRate").value || 1;
+    audio2.play?.().catch(() => {
+      $4("hzLoopStep").textContent = t2("hzAudioFail");
+      stopLoop(false);
+    });
+  }
+  audio2?.addEventListener?.("ended", () => {
+    if (!loop) return;
+    loop.i++;
+    setTimeout(playStep, 350);
+  });
+  audio2?.addEventListener?.("error", () => {
+    if (loop) {
+      $4("hzLoopStep").textContent = t2("hzAudioFail");
+      stopLoop(false);
+    }
+  });
+  function stopLoop(reset = true) {
+    if (!loop) return;
+    loop = null;
+    try {
+      audio2?.pause();
+    } catch {
+    }
+    keepAwake(false);
+    $4("hzLoopGo").textContent = t2("hzLoopStart");
+    $4("hzLoopGo").classList.remove("on");
+    if (!reset) return;
+  }
+  let hint = null;
+  const firstLetter = (w) => {
+    const m = w.match(/^[\u0621-\u064A\u0671-\u06D3][\u064B-\u065F\u0670\u06D6-\u06ED]*/);
+    return (m ? m[0] : w.slice(0, 1)) + "\u2026";
+  };
+  function openHints(r) {
+    view("hzHintsView");
+    const last = r || store2.get("hzHintLast", null) || [1, 1, 7];
+    fillSurahSelect($4("hzHintSurah"), last[0]);
+    syncRange2($4("hzHintSurah"), $4("hzHintFrom"), $4("hzHintTo"), last[1], last[2]);
+    hint = { s: last[0], from: +$4("hzHintFrom").value, to: +$4("hzHintTo").value, a: +$4("hzHintFrom").value, lvl: store2.get("hzHintLvl", 1) };
+    renderHint();
+  }
+  function hintRange() {
+    hint.s = +$4("hzHintSurah").value;
+    hint.from = +$4("hzHintFrom").value;
+    hint.to = Math.max(hint.from, +$4("hzHintTo").value);
+    hint.a = hint.from;
+    store2.set("hzHintLast", [hint.s, hint.from, hint.to]);
+    renderHint();
+  }
+  function renderHint() {
+    const { s, a, lvl } = hint, ws = words2(s, a);
+    $4("hzHintRef").textContent = refName(s, a) + " \xB7 " + t2("hzOf", a - hint.from + 1, hint.to - hint.from + 1);
+    const box = $4("hzHintText");
+    box.replaceChildren();
+    ws.forEach((w, k2) => {
+      const hide = lvl === 4 || lvl === 1 && k2 % 3 === 2 || lvl === 2 && k2 % 2 === 1;
+      const sp = h("span", { class: "hw" + (hide ? " hid" : lvl === 3 ? " fl" : "") }, hide ? "\u200F" + "\u0640".repeat(Math.min(6, Math.max(2, w.length - 2))) : lvl === 3 ? firstLetter(w) : w);
+      if (hide || lvl === 3) sp.addEventListener("click", () => {
+        sp.textContent = w;
+        sp.classList.add("shown");
+        setTimeout(() => {
+          if (sp.isConnected) {
+            sp.textContent = hide ? "\u200F" + "\u0640".repeat(Math.min(6, Math.max(2, w.length - 2))) : firstLetter(w);
+            sp.classList.remove("shown");
+          }
+        }, 2200);
+      });
+      box.append(sp, " ");
+    });
+    for (let L = 0; L <= 4; L++) $4("hzLvl" + L).classList.toggle("on", L === lvl);
+    $4("hzHintPrev").disabled = a <= hint.from;
+    $4("hzHintNext").disabled = a >= hint.to;
+    $4("hzHintLvlName").textContent = t2("hzLvl" + lvl);
+  }
+  let noteFilter = "open";
+  function openNotesView() {
+    view("hzNotesView");
+    renderNotes();
+  }
+  function renderNotes() {
+    const all = Object.entries(notesAll()).map(([k2, x]) => ({ k: k2, ...x }));
+    const list = all.filter((x) => noteFilter === "open" ? x.open > 0 : noteFilter === "fixed" ? x.open === 0 : true).sort((x, y) => x.s - y.s || x.a - y.a || x.w - y.w);
+    for (const f of ["open", "fixed", "all"]) $4("hzNf_" + f).classList.toggle("on", f === noteFilter);
+    $4("hzNf_open").textContent = t2("hzNfOpen", all.filter((x) => x.open > 0).length);
+    $4("hzNf_fixed").textContent = t2("hzNfFixed", all.filter((x) => x.open === 0).length);
+    const box = $4("hzNotesList");
+    box.replaceChildren();
+    if (!list.length) {
+      box.append(h("p", { class: "azEmpty", text: t2(all.length ? "hzNotesNoneHere" : "hzNotesNone") }));
+      return;
+    }
+    const byAyah = /* @__PURE__ */ new Map();
+    for (const x of list) {
+      const k2 = `${x.s}:${x.a}`;
+      if (!byAyah.has(k2)) byAyah.set(k2, []);
+      byAyah.get(k2).push(x);
+    }
+    let lastS = 0;
+    for (const [, xs] of byAyah) {
+      const { s, a } = xs[0];
+      if (s !== lastS) {
+        box.append(h("div", { class: "azSec", text: `${s}. ${surahName2(s)}` }));
+        lastS = s;
+      }
+      const ws = words2(s, a), marks = new Map(xs.map((x) => [x.w, x]));
+      const text = h("p", { class: "hzNoteAyah", lang: "ar", dir: "rtl" });
+      ws.forEach((w, k2) => {
+        const m = marks.get(k2 + 1);
+        text.append(h("span", { class: m ? m.open > 0 ? "miss" : "fixedw" : "" }, w), " ");
+      });
+      const tags = h("div", { class: "hzNoteTags" }, xs.map((x) => h("span", { class: "hzTag" + (x.open > 0 ? "" : " ok") }, ar2(x.word, "w"), ` ${x.label || ""} \xB7 ${t2("hzMissedN", x.n)}${x.open === 0 ? " \xB7 " + t2("hzFixed") : ""}`)));
+      box.append(h(
+        "article",
+        { class: "hzNote" },
+        h("div", { class: "hzNoteHead" }, h("b", { text: t2("hzAyahN", a) }), h("span", { class: "hint small", text: t2("hzLast", xs.reduce((m, x) => x.last > m ? x.last : m, "")) })),
+        text,
+        tags,
+        h(
+          "div",
+          { class: "hzNoteBtns" },
+          h("button", { class: "primary ic ic-mic", onclick: () => practice(s, a, a) }, t2("hzPractise")),
+          h("button", { class: "ic ic-headphones", onclick: () => {
+            if (audio2) {
+              stopLoop();
+              audio2.src = url(s, a);
+              audio2.playbackRate = 1;
+              audio2.play?.().catch(() => {
+              });
+            }
+          } }, t2("simListen")),
+          h("button", { class: "ic ic-eye", onclick: () => openHints([s, a, a]) }, t2("hzHintsShort")),
+          h("button", { class: "ic ic-trash dangerLink", onclick: () => {
+            const all2 = notesAll();
+            for (const x of xs) delete all2[x.k];
+            store2.set("hifzNotes", all2);
+            renderNotes();
+          } }, t2("hzRemove"))
+        )
+      ));
+    }
+  }
+  let mapSel = null;
+  function status(s) {
+    const m = memCount(s), c = count(s), last = seenAll()[s]?.last, ds2 = daysSince(last);
+    if (!m) return "none";
+    if (m < c) return "part";
+    return ds2 <= 7 ? "fresh" : ds2 <= 30 ? "due" : "old";
+  }
+  function openMap() {
+    view("hzMapView");
+    renderMap();
+  }
+  function renderMap() {
+    const n = totalMem();
+    $4("hzMapSum").textContent = t2("hzMapSum", n, (n / 6236 * 100).toFixed(1), [...Array(114).keys()].filter((i) => memCount(i + 1) === count(i + 1)).length);
+    const grid = $4("hzMapGrid");
+    grid.replaceChildren();
+    for (let s2 = 1; s2 <= 114; s2++) {
+      const m2 = memCount(s2), c2 = count(s2), st2 = status(s2), no2 = openNotes(s2);
+      const tile = h(
+        "button",
+        { class: `hzTile ${st2}${mapSel === s2 ? " sel" : ""}`, title: surahName2(s2), onclick: () => {
+          mapSel = mapSel === s2 ? null : s2;
+          renderMap();
+        } },
+        h("span", { class: "hzTileN", text: String(s2) }),
+        ar2(S4()[s2 - 1].n, "hzTileAr"),
+        h("span", { class: "hzTileBar" }, h("span", { style: `width:${m2 / c2 * 100}%` })),
+        no2 ? h("span", { class: "hzTileDot", title: t2("hzNfOpen", no2) }) : null
+      );
+      grid.append(tile);
+    }
+    const det = $4("hzMapDetail");
+    det.replaceChildren();
+    det.classList.toggle("hidden", !mapSel);
+    if (!mapSel) return;
+    const s = mapSel, m = memCount(s), c = count(s), last = seenAll()[s]?.last;
+    det.append(
+      h("div", { class: "hzDetHead" }, ar2(S4()[s - 1].n, "pkAr"), h("b", { text: `${s}. ${surahName2(s)}` })),
+      h("p", { class: "hint", text: t2("hzDet", m, c, last ? t2("hzDaysAgo", daysSince(last)) : t2("hzNever"), openNotes(s)) }),
+      h(
+        "div",
+        { class: "hzNoteBtns" },
+        h("button", { class: "primary ic ic-mic", onclick: () => practice(s, 1, c) }, t2("hzPractise")),
+        m < c ? h("button", { class: "ic ic-check", onclick: () => {
+          setMem(s, 1, c, true);
+          renderMap();
+        } }, t2("hzMarkMem")) : null,
+        m ? h("button", { class: "ic ic-check", onclick: () => {
+          touch(s);
+          renderMap();
+        } }, t2("hzMarkReviewed")) : null,
+        m ? h("button", { class: "ic ic-trash dangerLink", onclick: () => {
+          if (window.confirm(t2("hzClearQ", surahName2(s)))) {
+            setMem(s, 1, c, false);
+            renderMap();
+          }
+        } }, t2("hzClear")) : null
+      )
+    );
+  }
+  $4("hzOpenPlan").addEventListener("click", openPlanSetup);
+  $4("hzOpenLoop").addEventListener("click", () => {
+    const d = plan() && today2();
+    openLoop(d?.sabaq || null);
+  });
+  $4("hzOpenHints").addEventListener("click", () => {
+    const d = plan() && today2();
+    openHints(d?.sabaq || null);
+  });
+  $4("hzOpenNotes").addEventListener("click", openNotesView);
+  $4("hzOpenMap").addEventListener("click", openMap);
+  for (const id of ["hzBack1", "hzBack2", "hzBack3", "hzBack4", "hzBack5"]) $4(id).addEventListener("click", renderHome);
+  $4("hzPlanSave").addEventListener("click", savePlan);
+  $4("hzPlanSurah").addEventListener("change", () => {
+    $4("hzPlanAyah").max = count(+$4("hzPlanSurah").value);
+    $4("hzPlanAyah").value = 1;
+  });
+  $4("hzLoopSurah").addEventListener("change", () => {
+    stopLoop();
+    syncRange2($4("hzLoopSurah"), $4("hzLoopFrom"), $4("hzLoopTo"));
+    renderLoopIdle();
+  });
+  for (const id of ["hzLoopFrom", "hzLoopTo"]) $4(id).addEventListener("change", () => {
+    stopLoop();
+    const c = count(+$4("hzLoopSurah").value);
+    $4("hzLoopFrom").value = Math.min(c, Math.max(1, +$4("hzLoopFrom").value || 1));
+    $4("hzLoopTo").value = Math.min(c, Math.max(+$4("hzLoopFrom").value, +$4("hzLoopTo").value || 1));
+    renderLoopIdle();
+  });
+  $4("hzLoopGo").addEventListener("click", () => loop ? (stopLoop(), renderLoopIdle()) : startLoop());
+  const lo2 = store2.get("hzLoopOpts", null);
+  if (lo2) {
+    $4("hzLoopN").value = lo2.n;
+    $4("hzLoopJ").value = lo2.j;
+    $4("hzLoopJoin").checked = lo2.join;
+    $4("hzLoopRate").value = lo2.rate;
+  }
+  $4("hzHintSurah").addEventListener("change", () => {
+    syncRange2($4("hzHintSurah"), $4("hzHintFrom"), $4("hzHintTo"));
+    hintRange();
+  });
+  for (const id of ["hzHintFrom", "hzHintTo"]) $4(id).addEventListener("change", () => {
+    const c = count(+$4("hzHintSurah").value);
+    $4("hzHintFrom").value = Math.min(c, Math.max(1, +$4("hzHintFrom").value || 1));
+    $4("hzHintTo").value = Math.min(c, Math.max(+$4("hzHintFrom").value, +$4("hzHintTo").value || 1));
+    hintRange();
+  });
+  for (let L = 0; L <= 4; L++) $4("hzLvl" + L).addEventListener("click", () => {
+    hint.lvl = L;
+    store2.set("hzHintLvl", L);
+    renderHint();
+  });
+  $4("hzHintPrev").addEventListener("click", () => {
+    if (hint.a > hint.from) {
+      hint.a--;
+      renderHint();
+    }
+  });
+  $4("hzHintNext").addEventListener("click", () => {
+    if (hint.a < hint.to) {
+      hint.a++;
+      renderHint();
+    }
+  });
+  $4("hzHintEasier").addEventListener("click", () => {
+    hint.lvl = Math.max(0, hint.lvl - 1);
+    store2.set("hzHintLvl", hint.lvl);
+    renderHint();
+  });
+  $4("hzHintHarder").addEventListener("click", () => {
+    hint.lvl = Math.min(4, hint.lvl + 1);
+    store2.set("hzHintLvl", hint.lvl);
+    renderHint();
+  });
+  $4("hzHintRecite").addEventListener("click", () => practice(hint.s, hint.a, hint.a));
+  for (const f of ["open", "fixed", "all"]) $4("hzNf_" + f).addEventListener("click", () => {
+    noteFilter = f;
+    renderNotes();
+  });
+  return {
+    open() {
+      renderHome();
+    },
+    close() {
+      stopLoop();
+    },
+    refresh() {
+      if ($4("hifz").classList.contains("hidden")) return;
+      if (!$4("hzHome").classList.contains("hidden")) renderHome();
+      else if (!$4("hzNotesView").classList.contains("hidden")) renderNotes();
+      else if (!$4("hzMapView").classList.contains("hidden")) renderMap();
+      else if (!$4("hzHintsView").classList.contains("hidden")) renderHint();
+      else if (!$4("hzLoopView").classList.contains("hidden") && !loop) renderLoopIdle();
+    },
+    noteAyah,
+    onSession,
+    _test: { today: today2, markDone, plan, memCount, totalMem, buildQueue, notesAll }
+  };
+}
+
 // src/app.js
+var hifz = null;
 var picker = null;
 var $ = (id) => document.getElementById(id);
 var RECITERS = [
@@ -45324,7 +46264,7 @@ var RECITERS = [
   ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahman as-Sudais", "\u0639\u0628\u062F \u0627\u0644\u0631\u062D\u0645\u0646 \u0627\u0644\u0633\u062F\u064A\u0633"],
   ["MaherAlMuaiqly128kbps", "Maher al-Muaiqly", "\u0645\u0627\u0647\u0631 \u0627\u0644\u0645\u0639\u064A\u0642\u0644\u064A"]
 ];
-var AUDIO_BASE2 = "https://everyayah.com/data/";
+var AUDIO_BASE3 = "https://everyayah.com/data/";
 var TEACHER = "Husary_Muallim_128kbps";
 var store = {
   get(k2, d) {
@@ -45373,16 +46313,20 @@ function applyLang(l) {
   if (SURAHS) fillLists();
   simRefresh();
   asbabRefresh();
+  hifzRefresh();
   picker?.refresh();
 }
 var simRefresh = () => {
 };
 var asbabRefresh = () => {
 };
+var hifzRefresh = () => {
+};
 var show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab"]) $(x).classList.toggle("hidden", x !== id);
-  $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab"].includes(id));
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz"]) $(x).classList.toggle("hidden", x !== id);
+  $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab", "hifz"].includes(id));
   $("tabAdhkar").classList.toggle("on", id === "adhkar");
+  $("tabHifz").classList.toggle("on", id === "hifz");
   $("tabSimilar").classList.toggle("on", id === "similar");
   $("tabAsbab").classList.toggle("on", id === "asbab");
   window.scrollTo(0, 0);
@@ -45429,7 +46373,7 @@ var opt = (value, text) => {
 function fillLists() {
   const sel = $("surah"), keep = sel.value, rk = $("reciter").value;
   sel.replaceChildren(...SURAHS.map((s, i) => opt(i + 1, getLang() === "ar" ? `${i + 1}. ${s.n} (${s.c})` : `${i + 1}. ${s.en} \xB7 ${s.n} (${s.c})`)));
-  $("reciter").replaceChildren(...RECITERS.map(([v, en, ar2]) => opt(v, getLang() === "ar" ? ar2 : en)));
+  $("reciter").replaceChildren(...RECITERS.map(([v, en, ar3]) => opt(v, getLang() === "ar" ? ar3 : en)));
   if (keep) sel.value = keep;
   if (rk) $("reciter").value = rk;
   const last = store.get("last", null);
@@ -45780,6 +46724,11 @@ function showResult(tr, list, maybes = [], tf2 = []) {
       counts.set(k2, c);
     } else delete S.wordFails[key(k2)];
   }
+  try {
+    hifz?.noteAyah(S.surah, tr.a, new Map([...per].map(([k2, arr]) => [k2, arr[0]?.label || ""])), ws);
+  } catch (e) {
+    console.warn(e);
+  }
   const ul2 = $("notes");
   ul2.replaceChildren();
   const all = new Map(per);
@@ -45787,14 +46736,14 @@ function showResult(tr, list, maybes = [], tf2 = []) {
   for (const [k2, arr] of [...all.entries()].sort((a, b) => a[0] - b[0])) for (const x of arr) {
     const li = document.createElement("li");
     li.className = x.kind === "bad" ? "bad" : x.kind === "maybe" ? "maybe" : "";
-    const ar2 = document.createElement("span");
-    ar2.className = "ar";
-    ar2.lang = "ar";
-    ar2.dir = "rtl";
-    ar2.textContent = ws[k2 - 1];
+    const ar3 = document.createElement("span");
+    ar3.className = "ar";
+    ar3.lang = "ar";
+    ar3.dir = "rtl";
+    ar3.textContent = ws[k2 - 1];
     const b = document.createElement("strong");
     b.textContent = ` ${x.label}${x.kind !== "maybe" && counts.get(k2) ? t("wordTries", Math.min(counts.get(k2), 3)) : ""}: `;
-    li.append(ar2, b, document.createTextNode(x.tip));
+    li.append(ar3, b, document.createTextNode(x.tip));
     ul2.append(li);
   }
   S.mine++;
@@ -45859,7 +46808,7 @@ function playCorrection(a, focus, after) {
     audio.pause();
     finish3();
   }]]);
-  audio.src = `${AUDIO_BASE2}${TEACHER}/${pad(S.surah)}${pad(a)}.mp3`;
+  audio.src = `${AUDIO_BASE3}${TEACHER}/${pad2(S.surah)}${pad2(a)}.mp3`;
   audio.onended = finish3;
   audio.onerror = () => {
     setStatus(t("teacherFail"));
@@ -45871,8 +46820,8 @@ function playCorrection(a, focus, after) {
 }
 var audio = new Audio();
 audio.preload = "auto";
-var pad = (n) => String(n).padStart(3, "0");
-var ayahUrl = (s, a) => `${AUDIO_BASE2}${S.reciter}/${pad(s)}${pad(a)}.mp3`;
+var pad2 = (n) => String(n).padStart(3, "0");
+var ayahUrl = (s, a) => `${AUDIO_BASE3}${S.reciter}/${pad2(s)}${pad2(a)}.mp3`;
 function appTurn(a) {
   renderAyah(a, false);
   setTurn("app");
@@ -45946,6 +46895,11 @@ async function finish2(early) {
   await stopAll();
   S = null;
   if (!s) return show("setup");
+  if (!early) try {
+    hifz?.onSession(s);
+  } catch (e) {
+    console.warn(e);
+  }
   const next = s.i > s.to ? Math.min(s.to + 1, SURAHS[s.surah - 1].c) : s.i;
   store.set("last", { surah: s.surah, ayah: next });
   const canSwap = !early && s.round === 1 && s.to > s.from;
@@ -45999,6 +46953,27 @@ async function finish2(early) {
   });
   simRefresh = () => similar.refresh();
   picker.attach($("simScope"), "scope");
+  const practiceRange = (s, from, to2) => {
+    adhkar.close();
+    similar.close();
+    asbab?.close?.();
+    hifz?.close();
+    fillSetup();
+    $("surah").value = s;
+    syncRange(from, to2);
+    picker?.refresh();
+    startPractice();
+  };
+  hifz = initHifz({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh() });
+  for (const id of ["hzPlanSurah", "hzLoopSurah", "hzHintSurah"]) picker.attach($(id), "surah");
+  hifzRefresh = () => hifz.refresh();
+  $("tabHifz").addEventListener("click", async () => {
+    if (S) await finish2(true);
+    adhkar.close();
+    similar.close();
+    asbab.close();
+    hifz.open();
+  });
   const asbab = initAsbab({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, refreshPicker: () => picker?.refresh() });
   picker.attach($("abSurah"), "surah");
   asbabRefresh = () => asbab.refresh();
@@ -46006,24 +46981,28 @@ async function finish2(early) {
     if (S) await finish2(true);
     similar.close();
     asbab.close();
+    hifz.close();
     adhkar.open();
   });
   $("tabSimilar").addEventListener("click", async () => {
     if (S) await finish2(true);
     adhkar.close();
     asbab.close();
+    hifz.close();
     similar.open();
   });
   $("tabAsbab").addEventListener("click", async () => {
     if (S) await finish2(true);
     adhkar.close();
     similar.close();
+    hifz.close();
     asbab.open();
   });
   $("tabQuran").addEventListener("click", () => {
     adhkar.close();
     similar.close();
     asbab.close();
+    hifz.close();
     if (!S) {
       fillSetup();
       show("setup");

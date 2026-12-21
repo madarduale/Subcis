@@ -9,6 +9,8 @@ import { initSimilar } from "./similar.js";
 import { celebrate } from "./ui.js";
 import { initPicker } from "./picker.js";
 import { initAsbab } from "./asbab.js";
+import { initHifz } from "./hifz.js";
+let hifz = null;
 let picker = null;
 
 const $ = (id) => document.getElementById(id);
@@ -52,15 +54,16 @@ function applyLang(l) {
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   renderStreak();
   if (SURAHS) fillLists();
-  simRefresh(); asbabRefresh();
+  simRefresh(); asbabRefresh(); hifzRefresh();
   picker?.refresh();
 }
-let simRefresh = () => {}, asbabRefresh = () => {};
+let simRefresh = () => {}, asbabRefresh = () => {}, hifzRefresh = () => {};
 
 // ---------- UI helpers ----------
 const show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab"]) $(x).classList.toggle("hidden", x !== id);
-  $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab"].includes(id)); $("tabAdhkar").classList.toggle("on", id === "adhkar");
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz"]) $(x).classList.toggle("hidden", x !== id);
+  $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab", "hifz"].includes(id)); $("tabAdhkar").classList.toggle("on", id === "adhkar");
+  $("tabHifz").classList.toggle("on", id === "hifz");
   $("tabSimilar").classList.toggle("on", id === "similar"); $("tabAsbab").classList.toggle("on", id === "asbab");
   window.scrollTo(0, 0);
 };
@@ -366,6 +369,7 @@ function showResult(tr, list, maybes = [], tf = []) {
     if (per.has(k)) { const c = (S.wordFails[key(k)] || 0) + 1; S.wordFails[key(k)] = c; counts.set(k, c); }
     else delete S.wordFails[key(k)];
   }
+  try { hifz?.noteAyah(S.surah, tr.a, new Map([...per].map(([k, arr]) => [k, arr[0]?.label || ""])), ws); } catch (e) { console.warn(e); }
   const ul = $("notes"); ul.replaceChildren();
   const all = new Map(per);
   for (const [k, arr] of maybe) all.set(k, [...(all.get(k) || []), ...arr]);
@@ -468,6 +472,7 @@ async function stopAll() {
 async function finish(early) {
   const s = S; await stopAll(); S = null;
   if (!s) return show("setup");
+  if (!early) try { hifz?.onSession(s); } catch (e) { console.warn(e); }
   const next = s.i > s.to ? Math.min(s.to + 1, SURAHS[s.surah - 1].c) : s.i;
   store.set("last", { surah: s.surah, ayah: next });
   const canSwap = !early && s.round === 1 && s.to > s.from;
@@ -501,13 +506,18 @@ async function finish(early) {
   });
   simRefresh = () => similar.refresh();
   picker.attach($("simScope"), "scope");
+  const practiceRange = (s, from, to) => { adhkar.close(); similar.close(); asbab?.close?.(); hifz?.close(); fillSetup(); $("surah").value = s; syncRange(from, to); picker?.refresh(); startPractice(); };
+  hifz = initHifz({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh() });
+  for (const id of ["hzPlanSurah", "hzLoopSurah", "hzHintSurah"]) picker.attach($(id), "surah");
+  hifzRefresh = () => hifz.refresh();
+  $("tabHifz").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); asbab.close(); hifz.open(); });
   const asbab = initAsbab({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, refreshPicker: () => picker?.refresh() });
   picker.attach($("abSurah"), "surah");
   asbabRefresh = () => asbab.refresh();
-  $("tabAdhkar").addEventListener("click", async () => { if (S) await finish(true); similar.close(); asbab.close(); adhkar.open(); });
-  $("tabSimilar").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); asbab.close(); similar.open(); });
-  $("tabAsbab").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); asbab.open(); });
-  $("tabQuran").addEventListener("click", () => { adhkar.close(); similar.close(); asbab.close(); if (!S) { fillSetup(); show("setup"); } });
+  $("tabAdhkar").addEventListener("click", async () => { if (S) await finish(true); similar.close(); asbab.close(); hifz.close(); adhkar.open(); });
+  $("tabSimilar").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); asbab.close(); hifz.close(); similar.open(); });
+  $("tabAsbab").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); hifz.close(); asbab.open(); });
+  $("tabQuran").addEventListener("click", () => { adhkar.close(); similar.close(); asbab.close(); hifz.close(); if (!S) { fillSetup(); show("setup"); } });
   $("startBtn").addEventListener("click", startPractice);
   $("stopBtn").addEventListener("click", () => finish(true));
   $("homeBtn").addEventListener("click", () => { fillSetup(); show("setup"); });
