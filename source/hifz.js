@@ -427,6 +427,11 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
   return {
     open() { renderHome(); },
     close() { stopLoop(); if (mapSel) closeSheet(); },
+    info() {
+      const p = plan(); if (!p) return null;
+      const d = today(); const all = parts(d).every(([part, list]) => !list.length || partDone(d, part));
+      return { sabaq: d.sabaq ? refName(...d.sabaq) : null, doneDate: all ? dayKey() : null };
+    },
     refresh() {
       if ($("hifz").classList.contains("hidden")) return;
       if (!$("hzHome").classList.contains("hidden")) renderHome();

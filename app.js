@@ -42286,6 +42286,25 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    rmTitle: "Daily reminders",
+    rmIntro: "A gentle nudge about once or twice a day. Your phone picks the exact time.",
+    rmKHifz: "My daily hifz plan",
+    rmKMorning: "Morning adhkar",
+    rmKEvening: "Evening adhkar",
+    rmOn: "Turn on reminders",
+    rmOff: "Turn off reminders",
+    rmTest: "Send a test",
+    rmTestBody: "Reminders are working. BarakAllahu feek!",
+    rmStOn: "Reminders are on.",
+    rmStOff: "",
+    rmStNoBg: "Notifications are allowed, but this browser can't send them in the background. Open Subcis from the app icon on your home screen and turn reminders on there.",
+    rmStDenied: "Notifications are blocked for Subcis. Allow them in your phone's settings for the Subcis app, then turn reminders on again.",
+    rmStNoNotif: "This browser can't show notifications.",
+    nTitle: "Subcis",
+    nHifz: (x) => `Today's hifz: ${x}`,
+    nHifzNoPlan: "Time for your Quran review",
+    nMorning: "Time for the morning adhkar",
+    nEvening: "Time for the evening adhkar",
     hzPause: "Pause",
     hzResume: "Resume",
     hzRestart: "Restart",
@@ -42652,6 +42671,25 @@ var T = {
     heldCounts: (h2, e) => ` You held about ${h2}, expected ${e} counts.`
   },
   so: {
+    rmTitle: "Xusuusin maalinle ah",
+    rmIntro: "Xusuusin yar maalintii hal ama laba jeer. Taleefankaagu ayaa doorta waqtiga saxda ah.",
+    rmKHifz: "Qorshahayga xifdiga maalinlaha",
+    rmKMorning: "Adkaarta subaxa",
+    rmKEvening: "Adkaarta fiidka",
+    rmOn: "Daar xusuusinta",
+    rmOff: "Dami xusuusinta",
+    rmTest: "Dir tijaabo",
+    rmTestBody: "Xusuusintu way shaqaynaysaa. Barakallaahu fiik!",
+    rmStOn: "Xusuusintu way daaran tahay.",
+    rmStOff: "",
+    rmStNoBg: "Ogeysiisyada waa la oggol yahay, laakiin browser-kan ma diri karo marka app-ku xiran yahay. Ka fur Subcis astaanta app-ka ee shaashaddaada, halkaasna ka daar xusuusinta.",
+    rmStDenied: "Ogeysiisyada Subcis waa la xannibay. Ka oggolow goobaha taleefankaaga ee app-ka Subcis, kadibna mar kale daar xusuusinta.",
+    rmStNoNotif: "Browser-kan ma muujin karo ogeysiisyo.",
+    nTitle: "Subcis",
+    nHifz: (x) => `Xifdiga maanta: ${x}`,
+    nHifzNoPlan: "Waa waqtigii dib u eegista Quraankaaga",
+    nMorning: "Waa waqtigii adkaarta subaxa",
+    nEvening: "Waa waqtigii adkaarta fiidka",
     hzPause: "Hakad",
     hzResume: "Sii wad",
     hzRestart: "Dib u bilow",
@@ -43018,6 +43056,25 @@ var T = {
     heldCounts: (h2, e) => ` Waxaad dheereysay ku dhowaad ${h2}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    rmTitle: "\u0627\u0644\u062A\u0630\u0643\u064A\u0631 \u0627\u0644\u064A\u0648\u0645\u064A",
+    rmIntro: "\u062A\u0630\u0643\u064A\u0631 \u0644\u0637\u064A\u0641 \u0645\u0631\u0629 \u0623\u0648 \u0645\u0631\u062A\u064A\u0646 \u0641\u064A \u0627\u0644\u064A\u0648\u0645\u060C \u0648\u064A\u062E\u062A\u0627\u0631 \u0647\u0627\u062A\u0641\u0643 \u0627\u0644\u0648\u0642\u062A \u0628\u0627\u0644\u0636\u0628\u0637.",
+    rmKHifz: "\u062E\u0637\u0629 \u062D\u0641\u0638\u064A \u0627\u0644\u064A\u0648\u0645\u064A\u0629",
+    rmKMorning: "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062D",
+    rmKEvening: "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621",
+    rmOn: "\u0641\u0639\u0651\u0644 \u0627\u0644\u062A\u0630\u0643\u064A\u0631",
+    rmOff: "\u0623\u0648\u0642\u0641 \u0627\u0644\u062A\u0630\u0643\u064A\u0631",
+    rmTest: "\u0623\u0631\u0633\u0644 \u062A\u0630\u0643\u064A\u0631\u064B\u0627 \u062A\u062C\u0631\u064A\u0628\u064A\u064B\u0627",
+    rmTestBody: "\u0627\u0644\u062A\u0630\u0643\u064A\u0631 \u064A\u0639\u0645\u0644\u060C \u0628\u0627\u0631\u0643 \u0627\u0644\u0644\u0647 \u0641\u064A\u0643!",
+    rmStOn: "\u0627\u0644\u062A\u0630\u0643\u064A\u0631 \u0645\u0641\u0639\u0651\u0644.",
+    rmStOff: "",
+    rmStNoBg: "\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0645\u0633\u0645\u0648\u062D\u0629\u060C \u0644\u0643\u0646 \u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0644\u0627 \u064A\u0631\u0633\u0644\u0647\u0627 \u0641\u064A \u0627\u0644\u062E\u0644\u0641\u064A\u0629. \u0627\u0641\u062A\u062D Subcis \u0645\u0646 \u0623\u064A\u0642\u0648\u0646\u0629 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629 \u0648\u0641\u0639\u0651\u0644 \u0627\u0644\u062A\u0630\u0643\u064A\u0631 \u0645\u0646 \u0647\u0646\u0627\u0643.",
+    rmStDenied: "\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0645\u062D\u0638\u0648\u0631\u0629 \u0644\u0640 Subcis. \u0627\u0633\u0645\u062D \u0628\u0647\u0627 \u0645\u0646 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0647\u0627\u062A\u0641 \u0644\u062A\u0637\u0628\u064A\u0642 Subcis\u060C \u062B\u0645 \u0641\u0639\u0651\u0644 \u0627\u0644\u062A\u0630\u0643\u064A\u0631 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.",
+    rmStNoNotif: "\u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0644\u0627 \u064A\u0639\u0631\u0636 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A.",
+    nTitle: "Subcis",
+    nHifz: (x) => `\u062D\u0641\u0638 \u0627\u0644\u064A\u0648\u0645: ${x}`,
+    nHifzNoPlan: "\u062D\u0627\u0646 \u0648\u0642\u062A \u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0642\u0631\u0622\u0646",
+    nMorning: "\u062D\u0627\u0646 \u0648\u0642\u062A \u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062D",
+    nEvening: "\u062D\u0627\u0646 \u0648\u0642\u062A \u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621",
     hzPause: "\u0625\u064A\u0642\u0627\u0641 \u0645\u0624\u0642\u062A",
     hzResume: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641",
     hzRestart: "\u0645\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629",
@@ -46350,6 +46407,13 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
       stopLoop();
       if (mapSel) closeSheet();
     },
+    info() {
+      const p = plan();
+      if (!p) return null;
+      const d = today2();
+      const all = parts(d).every(([part, list]) => !list.length || partDone(d, part));
+      return { sabaq: d.sabaq ? refName(...d.sabaq) : null, doneDate: all ? dayKey() : null };
+    },
     refresh() {
       if ($4("hifz").classList.contains("hidden")) return;
       if (!$4("hzHome").classList.contains("hidden")) renderHome();
@@ -46364,7 +46428,147 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
   };
 }
 
+// src/reminders.js
+var STATE_CACHE = "reminders-state";
+var STATE_URL = "./__reminders.json";
+var TAG = "subcis-remind";
+async function writeReminderState(obj) {
+  try {
+    const c = await caches.open(STATE_CACHE);
+    await c.put(STATE_URL, new Response(JSON.stringify(obj), { headers: { "content-type": "application/json" } }));
+  } catch {
+  }
+}
+function initReminders({ $: $4, t: t2, store: store2, hifzInfo }) {
+  const defaults = { on: false, hifz: true, morning: true, evening: true };
+  const cfg = () => ({ ...defaults, ...store2.get("reminders", {}) });
+  const canNotify = typeof Notification !== "undefined" && "serviceWorker" in navigator;
+  let bg2 = "unknown";
+  async function reg() {
+    try {
+      return await navigator.serviceWorker.ready;
+    } catch {
+      return null;
+    }
+  }
+  async function sync() {
+    const c = cfg(), info = hifzInfo() || {};
+    await writeReminderState({
+      on: c.on,
+      kinds: { hifz: c.hifz, morning: c.morning, evening: c.evening },
+      doneDate: info.doneDate || null,
+      title: t2("nTitle"),
+      hifz: info.sabaq ? t2("nHifz", info.sabaq) : t2("nHifzNoPlan"),
+      morning: t2("nMorning"),
+      evening: t2("nEvening"),
+      updated: Date.now()
+    });
+  }
+  async function enableBg() {
+    const r = await reg();
+    if (!r) return "nobg";
+    if (!("periodicSync" in r)) return "nobg";
+    try {
+      const st2 = await navigator.permissions.query({ name: "periodic-background-sync" });
+      if (st2.state !== "granted") return "nobg";
+      await r.periodicSync.register(TAG, { minInterval: 12 * 60 * 60 * 1e3 });
+      return "ok";
+    } catch {
+      return "nobg";
+    }
+  }
+  async function disableBg() {
+    const r = await reg();
+    try {
+      await r?.periodicSync?.unregister(TAG);
+    } catch {
+    }
+  }
+  function render() {
+    const c = cfg();
+    $4("rmToggle").textContent = t2(c.on ? "rmOff" : "rmOn");
+    $4("rmToggle").classList.toggle("primary", !c.on);
+    $4("rmToggle").classList.toggle("ic-bell", !c.on);
+    $4("rmToggle").classList.toggle("ic-belloff", c.on);
+    for (const k2 of ["hifz", "morning", "evening"]) {
+      $4("rm_" + k2).checked = c[k2];
+      $4("rm_" + k2).disabled = !c.on;
+    }
+    $4("rmKinds").classList.toggle("off", !c.on);
+    $4("rmTest").classList.toggle("hidden", !c.on);
+    const s = !canNotify ? "rmStNoNotif" : !c.on ? "rmStOff" : bg2 === "denied" ? "rmStDenied" : bg2 === "nobg" ? "rmStNoBg" : bg2 === "ok" ? "rmStOn" : "";
+    $4("rmStatus").textContent = s ? t2(s) : "";
+    $4("rmStatus").className = "rmStatus " + (bg2 === "ok" && c.on ? "good" : c.on && s ? "warn" : "");
+    $4("rmCard").classList.toggle("on", c.on);
+  }
+  async function turnOn() {
+    if (!canNotify) {
+      bg2 = "nonotif";
+      render();
+      return;
+    }
+    let p = Notification.permission;
+    if (p === "default") {
+      try {
+        p = await Notification.requestPermission();
+      } catch {
+        p = "denied";
+      }
+    }
+    if (p !== "granted") {
+      store2.set("reminders", { ...cfg(), on: false });
+      bg2 = "denied";
+      render();
+      $4("rmStatus").textContent = t2("rmStDenied");
+      $4("rmStatus").className = "rmStatus warn";
+      return;
+    }
+    store2.set("reminders", { ...cfg(), on: true });
+    await sync();
+    bg2 = await enableBg();
+    render();
+  }
+  async function turnOff() {
+    store2.set("reminders", { ...cfg(), on: false });
+    await disableBg();
+    await sync();
+    bg2 = "unknown";
+    render();
+  }
+  $4("rmToggle").addEventListener("click", () => cfg().on ? turnOff() : turnOn());
+  for (const k2 of ["hifz", "morning", "evening"]) $4("rm_" + k2).addEventListener("change", (e) => {
+    store2.set("reminders", { ...cfg(), [k2]: e.target.checked });
+    sync();
+  });
+  $4("rmTest").addEventListener("click", async () => {
+    const r = await reg();
+    const info = hifzInfo() || {};
+    try {
+      await r.showNotification(t2("nTitle"), { body: info.sabaq ? t2("nHifz", info.sabaq) : t2("rmTestBody"), icon: "icon-192.png", badge: "icon-192.png", tag: "subcis-test", data: { go: "hifz" } });
+    } catch {
+      $4("rmStatus").textContent = t2("rmStDenied");
+      $4("rmStatus").className = "rmStatus warn";
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") sync();
+  });
+  (async () => {
+    const c = cfg();
+    if (c.on && canNotify) {
+      bg2 = Notification.permission !== "granted" ? "denied" : await enableBg();
+    }
+    render();
+    sync();
+  })();
+  return { refresh() {
+    render();
+    sync();
+  } };
+}
+
 // src/app.js
+var reminders = null;
 var hifz = null;
 var picker = null;
 var $ = (id) => document.getElementById(id);
@@ -47079,7 +47283,11 @@ async function finish2(early) {
   };
   hifz = initHifz({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh() });
   for (const id of ["hzPlanSurah", "hzLoopSurah", "hzHintSurah"]) picker.attach($(id), "surah");
-  hifzRefresh = () => hifz.refresh();
+  reminders = initReminders({ $, t, store, hifzInfo: () => hifz.info() });
+  hifzRefresh = () => {
+    hifz.refresh();
+    reminders.refresh();
+  };
   $("tabHifz").addEventListener("click", async () => {
     if (S) await finish2(true);
     adhkar.close();
@@ -47168,8 +47376,18 @@ async function finish2(early) {
       }
     }
   });
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {
-  });
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {
+    });
+    navigator.serviceWorker.addEventListener?.("message", (e) => {
+      const g = e.data?.go;
+      if (g === "hifz") $("tabHifz").click();
+      else if (g === "adhkar") $("tabAdhkar").click();
+    });
+  }
+  const go2 = new URLSearchParams(window.location?.search || "").get("go");
+  if (go2 === "hifz") $("tabHifz").click();
+  else if (go2 === "adhkar") $("tabAdhkar").click();
   let installEvt = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();

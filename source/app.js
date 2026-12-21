@@ -10,6 +10,8 @@ import { celebrate } from "./ui.js";
 import { initPicker } from "./picker.js";
 import { initAsbab } from "./asbab.js";
 import { initHifz } from "./hifz.js";
+import { initReminders } from "./reminders.js";
+let reminders = null;
 let hifz = null;
 let picker = null;
 
@@ -509,7 +511,8 @@ async function finish(early) {
   const practiceRange = (s, from, to) => { adhkar.close(); similar.close(); asbab?.close?.(); hifz?.close(); fillSetup(); $("surah").value = s; syncRange(from, to); picker?.refresh(); startPractice(); };
   hifz = initHifz({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh() });
   for (const id of ["hzPlanSurah", "hzLoopSurah", "hzHintSurah"]) picker.attach($(id), "surah");
-  hifzRefresh = () => hifz.refresh();
+  reminders = initReminders({ $, t, store, hifzInfo: () => hifz.info() });
+  hifzRefresh = () => { hifz.refresh(); reminders.refresh(); };
   $("tabHifz").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); asbab.close(); hifz.open(); });
   const asbab = initAsbab({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, refreshPicker: () => picker?.refresh() });
   picker.attach($("abSurah"), "surah");
@@ -544,7 +547,13 @@ async function finish(early) {
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible" && S && !wakeLock) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {} }
   });
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // A tapped reminder opens the right tab.
+    navigator.serviceWorker.addEventListener?.("message", (e) => { const g = e.data?.go; if (g === "hifz") $("tabHifz").click(); else if (g === "adhkar") $("tabAdhkar").click(); });
+  }
+  const go = new URLSearchParams(window.location?.search || "").get("go");
+  if (go === "hifz") $("tabHifz").click(); else if (go === "adhkar") $("tabAdhkar").click();
   // Install button: Chrome offers to install the app (with its own icon, opening full screen).
   let installEvt = null;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("installBtn").classList.remove("hidden"); });

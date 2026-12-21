@@ -545,3 +545,23 @@ body.pkOpen{overflow:hidden}
 .hzMapDetail .hzDetHead .pkAr{font-size:30px}
 .hzMapDetail .hzNoteBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hzMapDetail .hzNoteBtns button{min-height:48px;display:flex;align-items:center;justify-content:center}
+
+/* ---- v21: daily reminders ---- */
+.ic-bell{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.9 1.9 0 0 0 3.4 0'/%3E%3C/svg%3E")}
+.ic-belloff{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.7 3.7A6 6 0 0 1 18 8c0 3.3.7 5.5 1.5 7'/%3E%3Cpath d='M17 17H3s3-2 3-9c0-.8.1-1.5.4-2.2'/%3E%3Cpath d='M10.3 21a1.9 1.9 0 0 0 3.4 0'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
+.rmCard{margin-top:16px;position:relative;overflow:hidden}
+.rmCard.on{border-color:color-mix(in srgb,var(--line) 50%,var(--gold) 50%)}
+.rmHead{display:flex;gap:12px;align-items:flex-start}
+.rmHead h3{margin:0 0 2px}
+.rmBell{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#f2c46d,#d9922e);color:#fff;box-shadow:0 6px 16px rgba(217,146,46,.35)}
+.rmBell::before{margin:0;width:22px;height:22px}
+.rmCard.on .rmBell{animation:rmRing 2.4s ease-in-out 1}
+@keyframes rmRing{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
+.rmKinds{display:flex;flex-direction:column;gap:2px;margin:10px 0 4px;transition:opacity .25s}
+.rmKinds.off{opacity:.5}
+.rmStatus{font-size:14px;margin:6px 0 10px;min-height:0}
+.rmStatus:empty{display:none}
+.rmStatus.good{color:var(--green)}
+.rmStatus.warn{color:var(--bad)}
+.rmBtns{display:flex;gap:8px;flex-wrap:wrap}
+.rmBtns button{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:700}

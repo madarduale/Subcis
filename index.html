@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <header class="top">
@@ -266,6 +266,16 @@
         <button id="hzOpenNotes" class="hzTool t4"><span class="ico ic-notebook"></span><b data-i18n="hzT4">Mistake notebook</b><small data-i18n="hzT4s">Words you missed</small><span class="hzBadge hidden" id="hzNotesBadge"></span></button>
         <button id="hzOpenMap" class="hzTool t5"><span class="ico ic-map"></span><b data-i18n="hzT5">Progress map</b><small data-i18n="hzT5s">All 114 surahs</small></button>
       </div>
+      <div class="panel rmCard" id="rmCard">
+        <div class="rmHead"><span class="rmBell ic ic-bell"></span><div><h3 data-i18n="rmTitle">Daily reminders</h3><p class="hint small" data-i18n="rmIntro">A gentle nudge about once or twice a day. Your phone picks the exact time.</p></div></div>
+        <div class="rmKinds" id="rmKinds">
+          <label class="tog"><input type="checkbox" id="rm_hifz" checked> <span data-i18n="rmKHifz">My daily hifz plan</span></label>
+          <label class="tog"><input type="checkbox" id="rm_morning" checked> <span data-i18n="rmKMorning">Morning adhkar</span></label>
+          <label class="tog"><input type="checkbox" id="rm_evening" checked> <span data-i18n="rmKEvening">Evening adhkar</span></label>
+        </div>
+        <p class="rmStatus" id="rmStatus" role="status"></p>
+        <div class="rmBtns"><button id="rmToggle" class="primary ic ic-bell" data-i18n="rmOn">Turn on reminders</button><button id="rmTest" class="ic ic-play hidden" data-i18n="rmTest">Send a test</button></div>
+      </div>
     </div>
 
     <div id="hzPlanView" class="hidden">
@@ -497,7 +507,7 @@
 
 <footer class="foot" data-i18n="foot"></footer>
 
-<script type="module" src="app.js?v=20"></script>
+<script type="module" src="app.js?v=21"></script>
 <div id="hzSheet" class="pkSheet hidden" role="dialog" aria-modal="true">
   <div class="pkBackdrop" id="hzSheetBg"></div>
   <div class="pkPanel hzSheetPanel">

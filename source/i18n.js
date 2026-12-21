@@ -3,6 +3,11 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    rmTitle: "Daily reminders", rmIntro: "A gentle nudge about once or twice a day. Your phone picks the exact time.", rmKHifz: "My daily hifz plan", rmKMorning: "Morning adhkar", rmKEvening: "Evening adhkar",
+    rmOn: "Turn on reminders", rmOff: "Turn off reminders", rmTest: "Send a test", rmTestBody: "Reminders are working. BarakAllahu feek!",
+    rmStOn: "Reminders are on.", rmStOff: "", rmStNoBg: "Notifications are allowed, but this browser can't send them in the background. Open Subcis from the app icon on your home screen and turn reminders on there.",
+    rmStDenied: "Notifications are blocked for Subcis. Allow them in your phone's settings for the Subcis app, then turn reminders on again.", rmStNoNotif: "This browser can't show notifications.",
+    nTitle: "Subcis", nHifz: (x) => `Today's hifz: ${x}`, nHifzNoPlan: "Time for your Quran review", nMorning: "Time for the morning adhkar", nEvening: "Time for the evening adhkar",
     hzPause: "Pause", hzResume: "Resume", hzRestart: "Restart", hzFinish: "Finish", hzPaused: (l) => `Paused · ${l}`, close: "Close",
     tabHifz: "Hifz", hzTitle: "My hifz", hzMemNone: "Nothing marked as memorized yet. Set up a daily plan, or mark surahs you know on the progress map.",
     hzMemSum0: (n) => `${n} ${n === 1 ? "ayah" : "ayahs"} memorized. A good start!`, hzMemSum: (n, j) => `${n} ayahs memorized, about ${j} juz of 30.`, hzStreak: (n) => `${n} days in a row of your full plan`,
@@ -156,6 +161,11 @@ const T = {
   },
 
   so: {
+    rmTitle: "Xusuusin maalinle ah", rmIntro: "Xusuusin yar maalintii hal ama laba jeer. Taleefankaagu ayaa doorta waqtiga saxda ah.", rmKHifz: "Qorshahayga xifdiga maalinlaha", rmKMorning: "Adkaarta subaxa", rmKEvening: "Adkaarta fiidka",
+    rmOn: "Daar xusuusinta", rmOff: "Dami xusuusinta", rmTest: "Dir tijaabo", rmTestBody: "Xusuusintu way shaqaynaysaa. Barakallaahu fiik!",
+    rmStOn: "Xusuusintu way daaran tahay.", rmStOff: "", rmStNoBg: "Ogeysiisyada waa la oggol yahay, laakiin browser-kan ma diri karo marka app-ku xiran yahay. Ka fur Subcis astaanta app-ka ee shaashaddaada, halkaasna ka daar xusuusinta.",
+    rmStDenied: "Ogeysiisyada Subcis waa la xannibay. Ka oggolow goobaha taleefankaaga ee app-ka Subcis, kadibna mar kale daar xusuusinta.", rmStNoNotif: "Browser-kan ma muujin karo ogeysiisyo.",
+    nTitle: "Subcis", nHifz: (x) => `Xifdiga maanta: ${x}`, nHifzNoPlan: "Waa waqtigii dib u eegista Quraankaaga", nMorning: "Waa waqtigii adkaarta subaxa", nEvening: "Waa waqtigii adkaarta fiidka",
     hzPause: "Hakad", hzResume: "Sii wad", hzRestart: "Dib u bilow", hzFinish: "Dhammee", hzPaused: (l) => `Hakad · ${l}`, close: "Xir",
     tabHifz: "Xifdi", hzTitle: "Xifdigayga", hzMemNone: "Weli waxba looma calaamadin xifdi. Samee qorshe maalinle ah, ama khariidadda horumarka ku calaamadee suuradaha aad taqaan.",
     hzMemSum0: (n) => `${n} aayadood ayaad xifdisay. Bilow wanaagsan!`, hzMemSum: (n, j) => `${n} aayadood ayaad xifdisay, qiyaastii ${j} juz oo ka mid ah 30.`, hzStreak: (n) => `${n} maalmood oo isku xiga ayaad dhammaysay qorshahaaga`,
@@ -309,6 +319,11 @@ const T = {
   },
 
   ar: {
+    rmTitle: "التذكير اليومي", rmIntro: "تذكير لطيف مرة أو مرتين في اليوم، ويختار هاتفك الوقت بالضبط.", rmKHifz: "خطة حفظي اليومية", rmKMorning: "أذكار الصباح", rmKEvening: "أذكار المساء",
+    rmOn: "فعّل التذكير", rmOff: "أوقف التذكير", rmTest: "أرسل تذكيرًا تجريبيًا", rmTestBody: "التذكير يعمل، بارك الله فيك!",
+    rmStOn: "التذكير مفعّل.", rmStOff: "", rmStNoBg: "الإشعارات مسموحة، لكن هذا المتصفح لا يرسلها في الخلفية. افتح Subcis من أيقونة التطبيق على الشاشة الرئيسية وفعّل التذكير من هناك.",
+    rmStDenied: "الإشعارات محظورة لـ Subcis. اسمح بها من إعدادات الهاتف لتطبيق Subcis، ثم فعّل التذكير مرة أخرى.", rmStNoNotif: "هذا المتصفح لا يعرض الإشعارات.",
+    nTitle: "Subcis", nHifz: (x) => `حفظ اليوم: ${x}`, nHifzNoPlan: "حان وقت مراجعة القرآن", nMorning: "حان وقت أذكار الصباح", nEvening: "حان وقت أذكار المساء",
     hzPause: "إيقاف مؤقت", hzResume: "استئناف", hzRestart: "من البداية", hzFinish: "إنهاء", hzPaused: (l) => `متوقف مؤقتًا · ${l}`, close: "إغلاق",
     tabHifz: "الحفظ", hzTitle: "حفظي", hzMemNone: "لم يُعلَّم شيء محفوظًا بعد. ضع خطة يومية، أو علّم السور التي تحفظها في خريطة التقدم.",
     hzMemSum0: (n) => `حفظت ${n} آية. بداية طيبة!`, hzMemSum: (n, j) => `حفظت ${n} آية، نحو ${j} جزء من 30.`, hzStreak: (n) => `${n} أيام متتالية أتممت فيها خطتك`,
