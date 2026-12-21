@@ -747,3 +747,5 @@ body.pkOpen{overflow:hidden}
 .gmChoice{padding:8px 12px;min-height:56px}
 .gmChoices{gap:8px;margin-top:10px}
 .mcard{aspect-ratio:1/1}.gmMemGrid{gap:8px}
+input[type=text]{width:100%;font-size:16px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);min-height:48px;transition:border-color .2s,box-shadow .2s}
+.hqJoin input[type=text]{width:auto}
