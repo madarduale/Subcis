@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <header class="top">
@@ -34,6 +34,7 @@
 <nav class="tabs">
   <button id="tabQuran" class="tab on ic ic-book" data-i18n="tabQuran">Quran practice</button>
   <button id="tabHifz" class="tab ic ic-target" data-i18n="tabHifz">Hifz</button>
+  <button id="tabHalaqa" class="tab ic ic-users" data-i18n="tabHalaqa">Halaqa</button>
   <button id="tabSimilar" class="tab ic ic-layers" data-i18n="tabSimilar">Similar verses</button>
   <button id="tabAdhkar" class="tab ic ic-beads" data-i18n="tabAdhkar">Adhkar and dua</button>
   <button id="tabAsbab" class="tab ic ic-scroll" data-i18n="tabAsbab">Asbab al-Nuzul</button>
@@ -389,6 +390,98 @@
   </section>
 
   <!-- Similar verses -->
+  <section id="halaqa" class="hidden">
+    <div id="hqHome">
+      <div class="panel hqHeroCard">
+        <div class="hero" aria-hidden="true">
+        <svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="hqSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4d40"/><stop offset="1" stop-color="#1b7a63"/></linearGradient>
+          <radialGradient id="hqGlow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
+          <rect width="360" height="150" fill="url(#hqSky)"/>
+          <circle cx="180" cy="92" r="70" fill="url(#hqGlow)"/>
+          <g fill="#f6d27a" opacity=".85"><circle cx="40" cy="22" r="1.6"/><circle cx="96" cy="14" r="1.2"/><circle cx="300" cy="20" r="1.6"/><circle cx="330" cy="44" r="1.1"/><circle cx="250" cy="10" r="1.2"/></g>
+          <g class="hqLamps"><path d="M70 0v26" stroke="#f6d27a" stroke-width="1.2"/><path d="M62 26h16l-3 16h-10z" fill="#f2c46d"/><circle cx="70" cy="34" r="4" fill="#fff3c9"/>
+          <path d="M290 0v34" stroke="#f6d27a" stroke-width="1.2"/><path d="M282 34h16l-3 16h-10z" fill="#f2c46d"/><circle cx="290" cy="42" r="4" fill="#fff3c9"/></g>
+          <ellipse cx="180" cy="128" rx="150" ry="18" fill="#0a3a30" opacity=".55"/>
+          <g transform="translate(180 104)"><rect x="-16" y="-6" width="32" height="10" rx="2" fill="#c9893a"/><path d="M-14 -6l14 -10 14 10" fill="#f8efd9" stroke="#c9893a" stroke-width="1.5"/></g>
+          <g fill="#f8efd9"><circle cx="104" cy="98" r="9"/><path d="M90 128q14-26 28 0z"/><circle cx="256" cy="98" r="9"/><path d="M242 128q14-26 28 0z"/>
+          <circle cx="140" cy="86" r="8"/><path d="M128 116q12-22 24 0z"/><circle cx="220" cy="86" r="8"/><path d="M208 116q12-22 24 0z"/></g>
+          <g fill="#2ea383"><path d="M90 128q14-12 28 0z" opacity=".5"/><path d="M242 128q14-12 28 0z" opacity=".5"/></g>
+        </svg>
+        </div>
+        <h2 class="hqTitleH" data-i18n="hqTitle">Halaqa</h2><p class="hint" data-i18n="hqTagline">Play, compete and learn together</p>
+      </div>
+      <h3 class="hzToolsTitle" data-i18n="gmTitle">Games</h3>
+      <div class="gmTiles">
+        <button id="gmOpen_surah" class="gmTile g1"><span class="ico ic-book"></span><b data-i18n="gm_surah">Which surah?</b><small data-i18n="gm_surahS">Guess the surah of an ayah</small></button>
+        <button id="gmOpen_next" class="gmTile g2"><span class="ico ic-next"></span><b data-i18n="gm_next">Next ayah</b><small data-i18n="gm_nextS">Pick the ayah that follows</small></button>
+        <button id="gmOpen_finish" class="gmTile g3"><span class="ico ic-sparkle"></span><b data-i18n="gm_finish">Finish the ayah</b><small data-i18n="gm_finishS">Choose how it ends</small></button>
+        <button id="gmOpen_memory" class="gmTile g4"><span class="ico ic-layers"></span><b data-i18n="gm_memory">Memory cards</b><small data-i18n="gm_memoryS">Flip and match pairs</small></button>
+      </div>
+      <h3 class="hzToolsTitle" data-i18n="hqGroups">My halaqas</h3>
+      <div class="panel hqGroups" id="hqGroups"></div>
+    </div>
+
+    <div id="gmSetupView" class="hidden">
+      <div class="turnbar"><button id="gmBack1" class="link back" data-i18n="azBack">Back</button></div>
+      <div class="card gmSetup">
+        <div class="gmSetupHead"><span id="gmSetupIcon" class="gmBig"></span><div><h2 id="gmSetupTitle"></h2><p class="hint" id="gmSetupDesc"></p></div></div>
+        <label for="gmScope" data-i18n="gmScope">Part of the Quran</label>
+        <select id="gmScope"></select>
+        <fieldset>
+          <legend data-i18n="gmMode">Who is playing?</legend>
+          <div class="seg">
+            <input type="radio" name="gmMode" id="gmSolo" value="solo" checked><label for="gmSolo" data-i18n="gmSoloL">Just me</label>
+            <input type="radio" name="gmMode" id="gmPass" value="pass"><label for="gmPass" data-i18n="gmPassL">Pass the phone</label>
+          </div>
+        </fieldset>
+        <div id="gmPlayers" class="hidden">
+          <p class="hint small" data-i18n="gmPlayersHint">Each player gets 5 questions, then passes the phone on.</p>
+          <div id="gmPlayerList"></div>
+          <button id="gmAddPlayer" class="link ic ic-sparkle" data-i18n="gmAddPlayer">Add a player</button>
+        </div>
+        <p class="hint gmBest" id="gmBest"></p>
+        <button id="gmStart" class="big primary ic ic-play" data-i18n="gmStart">Start the game</button>
+      </div>
+    </div>
+
+    <div id="gmTurnView" class="hidden">
+      <div class="card gmTurn">
+        <div class="gmTurnAv" id="gmTurnAv"></div>
+        <h2 id="gmTurnName"></h2>
+        <p class="hint" data-i18n="gmTurnHint">Others, no peeking!</p>
+        <button id="gmReady" class="big primary ic ic-play" data-i18n="gmReady">I'm ready</button>
+      </div>
+    </div>
+
+    <div id="gmPlayView" class="hidden">
+      <div class="turnbar"><button id="gmQuit" class="link back" data-i18n="simQuit">Stop</button><span class="prog" id="gmProg"></span></div>
+      <div class="gmHud"><span id="gmWho"></span><span class="gmScore" id="gmScore"></span></div>
+      <div class="bar gmTimer"><div id="gmTimer"></div></div>
+      <article class="card gmQ" id="gmQCard"><p class="gmAsk" id="gmAsk"></p><p class="ayah" id="gmPrompt" lang="ar" dir="rtl"></p></article>
+      <div class="gmChoices" id="gmChoices"></div>
+    </div>
+
+    <div id="gmMemView" class="hidden">
+      <div class="turnbar"><button id="gmMemQuit" class="link back" data-i18n="simQuit">Stop</button><span class="prog" id="gmMemInfo"></span></div>
+      <div class="gmChips" id="gmMemScores"></div>
+      <div class="gmMemGrid" id="gmMemGrid"></div>
+    </div>
+
+    <div id="gmDoneView" class="hidden">
+      <div class="card gmDone">
+        <div class="gmTrophy" aria-hidden="true">🏆</div>
+        <h2 id="gmDoneTitle"></h2>
+        <p class="hint" id="gmDoneText"></p>
+        <ol class="gmRank" id="gmRank"></ol>
+        <div class="hzNoteBtns"><button id="gmAgain" class="primary ic ic-redo" data-i18n="gmAgain">Play again</button><button id="gmHome" class="ic ic-home" data-i18n="gmHome">Halaqa home</button></div>
+      </div>
+    </div>
+
+    <div id="hqRoomView" class="hidden"></div>
+    <div id="hqLiveView" class="hidden"></div>
+  </section>
+
   <section id="similar" class="hidden">
     <div id="simHome" class="panel">
       <div class="hero small" aria-hidden="true">
@@ -507,12 +600,19 @@
 
 <footer class="foot" data-i18n="foot"></footer>
 
-<script type="module" src="app.js?v=21"></script>
+<script type="module" src="app.js?v=22"></script>
 <div id="hzSheet" class="pkSheet hidden" role="dialog" aria-modal="true">
   <div class="pkBackdrop" id="hzSheetBg"></div>
   <div class="pkPanel hzSheetPanel">
     <div class="pkHead"><span></span><button id="hzSheetClose" class="pkClose ic ic-x" aria-label="Close"></button></div>
     <div id="hzMapDetail" class="hzMapDetail"></div>
+  </div>
+</div>
+<div id="hqSheet" class="pkSheet hidden" role="dialog" aria-modal="true">
+  <div class="pkBackdrop" id="hqSheetBg"></div>
+  <div class="pkPanel hzSheetPanel">
+    <div class="pkHead"><h3 class="pkTitleH" id="hqSheetTitle"></h3><button id="hqSheetClose" class="pkClose ic ic-x" aria-label="Close"></button></div>
+    <div id="hqSheetBody" class="hqSheetBody"></div>
   </div>
 </div>
 </body>

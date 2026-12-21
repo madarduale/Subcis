@@ -427,6 +427,7 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
   return {
     open() { renderHome(); },
     close() { stopLoop(); if (mapSel) closeSheet(); },
+    stats() { return { mem: totalMem(), open: openNotes() }; },
     info() {
       const p = plan(); if (!p) return null;
       const d = today(); const all = parts(d).every(([part, list]) => !list.length || partDone(d, part));

@@ -24,3 +24,20 @@ export function celebrate(count = 26) {
   document.body.append(box);
   setTimeout(() => box.remove(), 3600);
 }
+
+// h("div", { class: "x", onclick }, child, "text", ...): a small helper to build elements.
+export function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "text") e.textContent = v;
+    else if (k === "style") e.setAttribute("style", v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+  return e;
+}
+export const ar = (text, cls = "") => h("span", { class: cls, lang: "ar", dir: "rtl", text });
+export const AVATARS = ["🌙", "⭐", "🌴", "🕌", "📖", "🌸", "🦁", "🐪", "🌿", "🌊", "☀️", "🕊️"];

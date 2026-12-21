@@ -15,7 +15,7 @@ const sleep=(ms)=>new Promise(r=>realST(r,ms)); await sleep(60); const $=(id)=>w
 const vis = (id) => !$(id).classList.contains("hidden"); let fails = 0;
 const ok = (c, m) => { console.log((c ? "ok  " : "FAIL") + " " + m); if (!c) fails++; };
 const tabs = [...$("tabQuran").parentElement.children].map(b => b.textContent.trim());
-ok(tabs.join("|") === "Practice|Hifz|Similar|Adhkar|Reasons", "tabs: " + tabs.join(" | "));
+ok(tabs.join("|") === "Practice|Hifz|Halaqa|Similar|Adhkar|Reasons", "tabs: " + tabs.join(" | "));
 $("tabHifz").click(); await sleep(10);
 ok(vis("hifz") && vis("hzHome") && $("tabHifz").classList.contains("on") && !$("tabQuran").classList.contains("on"), "hifz home shows, tab on");
 ok($("hzSummary").textContent.startsWith("Nothing marked"), "empty summary: " + $("hzSummary").textContent);

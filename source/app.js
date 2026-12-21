@@ -11,6 +11,18 @@ import { initPicker } from "./picker.js";
 import { initAsbab } from "./asbab.js";
 import { initHifz } from "./hifz.js";
 import { initReminders } from "./reminders.js";
+import { initHalaqa, parseConfig } from "./halaqa.js";
+let halaqa = null;
+// Halaqa groups use the app owner's Firebase project. Its settings are in firebase-config.txt;
+// until they are there, the halaqa part says it isn't set up (the games still work).
+async function loadHalaqaBackend() {
+  const r = await fetch("firebase-config.txt", { cache: "no-store" }).catch(() => null);
+  const cfg = r && r.ok ? parseConfig(await r.text()) : null;
+  if (!cfg) return null;
+  const url = "./hq-firebase.js?v=" + (document.querySelector('script[src*="app.js"]')?.src.split("v=")[1] || "1");
+  const mod = await import(/* @vite-ignore */ url);
+  return mod.connect(cfg);
+}
 let reminders = null;
 let hifz = null;
 let picker = null;
@@ -63,9 +75,9 @@ let simRefresh = () => {}, asbabRefresh = () => {}, hifzRefresh = () => {};
 
 // ---------- UI helpers ----------
 const show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz"]) $(x).classList.toggle("hidden", x !== id);
-  $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab", "hifz"].includes(id)); $("tabAdhkar").classList.toggle("on", id === "adhkar");
-  $("tabHifz").classList.toggle("on", id === "hifz");
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa"]) $(x).classList.toggle("hidden", x !== id);
+  $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab", "hifz", "halaqa"].includes(id)); $("tabAdhkar").classList.toggle("on", id === "adhkar");
+  $("tabHifz").classList.toggle("on", id === "hifz"); $("tabHalaqa").classList.toggle("on", id === "halaqa");
   $("tabSimilar").classList.toggle("on", id === "similar"); $("tabAsbab").classList.toggle("on", id === "asbab");
   window.scrollTo(0, 0);
 };
@@ -474,7 +486,7 @@ async function stopAll() {
 async function finish(early) {
   const s = S; await stopAll(); S = null;
   if (!s) return show("setup");
-  if (!early) try { hifz?.onSession(s); } catch (e) { console.warn(e); }
+  if (!early) try { hifz?.onSession(s); halaqa?.onSession(s); } catch (e) { console.warn(e); }
   const next = s.i > s.to ? Math.min(s.to + 1, SURAHS[s.surah - 1].c) : s.i;
   store.set("last", { surah: s.surah, ayah: next });
   const canSwap = !early && s.round === 1 && s.to > s.from;
@@ -508,19 +520,24 @@ async function finish(early) {
   });
   simRefresh = () => similar.refresh();
   picker.attach($("simScope"), "scope");
-  const practiceRange = (s, from, to) => { adhkar.close(); similar.close(); asbab?.close?.(); hifz?.close(); fillSetup(); $("surah").value = s; syncRange(from, to); picker?.refresh(); startPractice(); };
+  const practiceRange = (s, from, to) => { adhkar.close(); similar.close(); asbab?.close?.(); hifz?.close(); halaqa?.close(); fillSetup(); $("surah").value = s; syncRange(from, to); picker?.refresh(); startPractice(); };
   hifz = initHifz({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh() });
   for (const id of ["hzPlanSurah", "hzLoopSurah", "hzHintSurah"]) picker.attach($(id), "surah");
+  halaqa = initHalaqa({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh(),
+    hifzStats: () => hifz.stats(), loadBackend: window.__hqBackend || loadHalaqaBackend });
+  picker.attach($("gmScope"), "scope");
+  window.__subcis = { halaqa, hifz };
+  $("tabHalaqa").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); asbab.close(); hifz.close(); halaqa.open(); });
   reminders = initReminders({ $, t, store, hifzInfo: () => hifz.info() });
-  hifzRefresh = () => { hifz.refresh(); reminders.refresh(); };
-  $("tabHifz").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); asbab.close(); hifz.open(); });
+  hifzRefresh = () => { hifz.refresh(); reminders.refresh(); halaqa.refresh(); };
+  $("tabHifz").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); asbab.close(); halaqa.close(); hifz.open(); });
   const asbab = initAsbab({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, refreshPicker: () => picker?.refresh() });
   picker.attach($("abSurah"), "surah");
   asbabRefresh = () => asbab.refresh();
-  $("tabAdhkar").addEventListener("click", async () => { if (S) await finish(true); similar.close(); asbab.close(); hifz.close(); adhkar.open(); });
-  $("tabSimilar").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); asbab.close(); hifz.close(); similar.open(); });
-  $("tabAsbab").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); hifz.close(); asbab.open(); });
-  $("tabQuran").addEventListener("click", () => { adhkar.close(); similar.close(); asbab.close(); hifz.close(); if (!S) { fillSetup(); show("setup"); } });
+  $("tabAdhkar").addEventListener("click", async () => { if (S) await finish(true); similar.close(); asbab.close(); hifz.close(); halaqa.close(); adhkar.open(); });
+  $("tabSimilar").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); asbab.close(); hifz.close(); halaqa.close(); similar.open(); });
+  $("tabAsbab").addEventListener("click", async () => { if (S) await finish(true); adhkar.close(); similar.close(); hifz.close(); halaqa.close(); asbab.open(); });
+  $("tabQuran").addEventListener("click", () => { adhkar.close(); similar.close(); asbab.close(); hifz.close(); halaqa.close(); if (!S) { fillSetup(); show("setup"); } });
   $("startBtn").addEventListener("click", startPractice);
   $("stopBtn").addEventListener("click", () => finish(true));
   $("homeBtn").addEventListener("click", () => { fillSetup(); show("setup"); });
@@ -553,7 +570,7 @@ async function finish(early) {
     navigator.serviceWorker.addEventListener?.("message", (e) => { const g = e.data?.go; if (g === "hifz") $("tabHifz").click(); else if (g === "adhkar") $("tabAdhkar").click(); });
   }
   const go = new URLSearchParams(window.location?.search || "").get("go");
-  if (go === "hifz") $("tabHifz").click(); else if (go === "adhkar") $("tabAdhkar").click();
+  if (go === "hifz") $("tabHifz").click(); else if (go === "halaqa") $("tabHalaqa").click(); else if (go === "adhkar") $("tabAdhkar").click();
   // Install button: Chrome offers to install the app (with its own icon, opening full screen).
   let installEvt = null;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("installBtn").classList.remove("hidden"); });
