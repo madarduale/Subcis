@@ -47401,7 +47401,7 @@ function initGames({ $: $4, t: t2, store: store2, show: show2, getQuran, getSura
       grid.append(h(
         "button",
         { class: `mcard${up ? " up" : ""}${c.done ? " done" : ""}`, "aria-label": up ? "" : t2("gmCard"), onclick: () => flip(i) },
-        h("span", { class: "mcIn" }, h("span", { class: "mcBack" }), h("span", { class: "mcFront" }, cardFace(c)))
+        h("span", { class: "mcIn" }, h("span", { class: "mcBack" }), h("span", { class: "mcFront" }, up ? cardFace(c) : null))
       ));
     });
   }

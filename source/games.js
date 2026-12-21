@@ -139,7 +139,7 @@ export function initGames({ $, t, store, show, getQuran, getSurahs, surahName, r
     m.cards.forEach((c, i) => {
       const up = c.done || m.open.includes(i);
       grid.append(h("button", { class: `mcard${up ? " up" : ""}${c.done ? " done" : ""}`, "aria-label": up ? "" : t("gmCard"), onclick: () => flip(i) },
-        h("span", { class: "mcIn" }, h("span", { class: "mcBack" }), h("span", { class: "mcFront" }, cardFace(c)))));
+        h("span", { class: "mcIn" }, h("span", { class: "mcBack" }), h("span", { class: "mcFront" }, up ? cardFace(c) : null))));
     });
   }
   function flip(i) {
