@@ -43,6 +43,22 @@ await A.answer(hid, gid, 0, { choice: 0, ms: 1200, name: "Amina" });
 ok(await denied(A.answer(hid, gid, 0, { choice: 1, ms: 900, name: "Amina" })), "an answer can't be changed");
 const ans = await new Promise((r) => { const u = B.watchAnswers(hid, gid, (a) => { if (a.length >= 3) { r(a); u?.(); } }); });
 ok(ans.length === 3, "host sees the answers");
+// voice room
+ok(await denied(B.setVoice(hid, { open: true, muted: {} })), "a student can't open the voice room");
+ok(await denied(B.setPeer(hid, { name: "Bilal", at: Date.now() })), "nobody joins a closed room");
+ok(!(await denied(A.setVoice(hid, { open: true, by: A.uid, byName: "Amina", at: Date.now(), muted: {} }))), "leader opens the voice room");
+ok(!(await denied(B.setPeer(hid, { name: "Bilal", at: Date.now(), muted: true }))), "member joins the voice room");
+ok(await denied(D.setPeer(hid, { name: "Dee", at: Date.now() })), "outsider can't join the voice room");
+ok(!(await denied(B.sendSignal(hid, A.uid, { type: "offer", sdp: "x" }))), "member sends a connection message");
+const sigs = await new Promise((r) => { const u = A.watchSignals(hid, (l) => { if (l.length) { r(l); u?.(); } }); });
+ok(sigs[0].from === B.uid && sigs[0].type === "offer", "the right person receives it");
+ok(!(await denied(A.deleteSignal(hid, sigs[0].id))), "receiver deletes it");
+await A.setVoice(hid, { muted: { [B.uid]: true } });
+await A.setVoice(hid, { muted: {} });
+const vr = await new Promise((r) => { const u = A.watchVoice(hid, (x) => { r(x); u?.(); }); });
+ok(vr && Object.keys(vr.muted || {}).length === 0, "unmuting removes the mute");
+ok(await denied(B.removePeer(hid, A.uid)), "a student can't remove others from voice");
+ok(!(await denied(A.removePeer(hid, B.uid))), "leader removes someone from voice");
 // owner deletes; others can't
 ok(await denied(B.deleteHalaqa(hid)), "only the owner can delete");
 await A.updateMember(hid, B.uid, { role: "leader" });

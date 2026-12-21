@@ -42286,6 +42286,37 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    hqTabVoice: "Voice",
+    vcTitle: "Voice room",
+    vcOpenShort: "Voice room open",
+    vcClosedLead: "Open the voice room when the halaqa meets. Everyone joins muted, and you can mute anyone.",
+    vcClosedHint: "A leader opens the voice room when the halaqa meets.",
+    vcOpen: "Open the voice room",
+    vcIsOpen: "The voice room is open",
+    vcOpenBy: (n, c) => `Opened by ${n} \xB7 ${c} inside`,
+    vcNoOne: "No one is inside yet.",
+    vcJoin: "Join the voice room",
+    vcJoinHint: "You join muted. Tap the microphone when you want to speak.",
+    vcLeave: "Leave",
+    vcTapSpeak: "Tap to speak",
+    vcMute: "Mute",
+    vcHand: "Raise hand",
+    vcHandDown: "Lower hand",
+    vcHandUp: "Hand raised",
+    vcForced: "A leader muted you. Raise your hand to ask to speak.",
+    vcMuteAll: "Mute everyone",
+    vcClose: "Close the voice room",
+    vcCloseQ: "Close the voice room for everyone?",
+    vcMuteUser: "Mute",
+    vcAllowUser: "Allow to speak",
+    vcRemoveUser: "Remove from the voice room",
+    vcConnecting: "connecting\u2026",
+    vcYou: "You",
+    vcIsMuted: "Muted",
+    vcIsTalking: "Can speak",
+    vcMicDenied: "The app needs your microphone. Allow it in your phone's settings for Subcis, then try again.",
+    vcRulesOld: "The voice room couldn't start. The Firebase rules may need the new update.",
+    fdVoice: (n) => `${n} opened the voice room`,
     hqLvSub: "Everyone answers on their own phone at the same time.",
     hqLvKind: "Game",
     hqLvN: "Questions",
@@ -42849,6 +42880,37 @@ var T = {
     heldCounts: (h4, e) => ` You held about ${h4}, expected ${e} counts.`
   },
   so: {
+    hqTabVoice: "Cod",
+    vcTitle: "Qolka codka",
+    vcOpenShort: "Qolka codka waa furan yahay",
+    vcClosedLead: "Fur qolka codka marka xalqaddu kulanto. Qof walba wuxuu ku soo galayaa isagoo aamusan, adiguna qof walba waad aamusin kartaa.",
+    vcClosedHint: "Hoggaamiye ayaa furaya qolka codka marka xalqaddu kulanto.",
+    vcOpen: "Fur qolka codka",
+    vcIsOpen: "Qolka codka waa furan yahay",
+    vcOpenBy: (n, c) => `Waxaa furay ${n} \xB7 ${c} gudaha ku jira`,
+    vcNoOne: "Weli qofna kuma jiro.",
+    vcJoin: "Gal qolka codka",
+    vcJoinHint: "Waxaad ku soo galaysaa adigoo aamusan. Taabo makarafoonka markaad rabto inaad hadasho.",
+    vcLeave: "Ka bax",
+    vcTapSpeak: "Taabo si aad u hadasho",
+    vcMute: "Aamus",
+    vcHand: "Gacan taag",
+    vcHandDown: "Gacanta dhig",
+    vcHandUp: "Gacan ayuu taagay",
+    vcForced: "Hoggaamiye ayaa ku aamusiyay. Gacan taag si aad u codsato inaad hadasho.",
+    vcMuteAll: "Aamusi qof walba",
+    vcClose: "Xir qolka codka",
+    vcCloseQ: "Ma u xiraysaa qolka codka qof walba?",
+    vcMuteUser: "Aamusi",
+    vcAllowUser: "U oggolow inuu hadlo",
+    vcRemoveUser: "Ka saar qolka codka",
+    vcConnecting: "waa la xiriirinayaa\u2026",
+    vcYou: "Adiga",
+    vcIsMuted: "Aamusan",
+    vcIsTalking: "Hadli kara",
+    vcMicDenied: "App-ku wuxuu u baahan yahay makarafoonkaaga. Ka oggolow goobaha taleefanka ee Subcis, kadib isku day mar kale.",
+    vcRulesOld: "Qolka codka ma bilaabmin. Xeerarka Firebase waxay u baahan karaan cusboonaysiinta cusub.",
+    fdVoice: (n) => `${n} ayaa furay qolka codka`,
     hqLvSub: "Qof walba isku mar ayuu ku jawaabayaa taleefankiisa.",
     hqLvKind: "Ciyaarta",
     hqLvN: "Su'aalaha",
@@ -43412,6 +43474,37 @@ var T = {
     heldCounts: (h4, e) => ` Waxaad dheereysay ku dhowaad ${h4}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    hqTabVoice: "\u0635\u0648\u062A",
+    vcTitle: "\u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A",
+    vcOpenShort: "\u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A \u0645\u0641\u062A\u0648\u062D\u0629",
+    vcClosedLead: "\u0627\u0641\u062A\u062D \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A \u0639\u0646\u062F \u0627\u062C\u062A\u0645\u0627\u0639 \u0627\u0644\u062D\u0644\u0642\u0629. \u064A\u062F\u062E\u0644 \u0627\u0644\u062C\u0645\u064A\u0639 \u0648\u0635\u0648\u062A\u0647\u0645 \u0645\u0643\u062A\u0648\u0645\u060C \u0648\u064A\u0645\u0643\u0646\u0643 \u0643\u062A\u0645 \u0623\u064A \u0623\u062D\u062F.",
+    vcClosedHint: "\u064A\u0641\u062A\u062D \u0627\u0644\u0645\u0634\u0631\u0641 \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A \u0639\u0646\u062F \u0627\u062C\u062A\u0645\u0627\u0639 \u0627\u0644\u062D\u0644\u0642\u0629.",
+    vcOpen: "\u0627\u0641\u062A\u062D \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A",
+    vcIsOpen: "\u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A \u0645\u0641\u062A\u0648\u062D\u0629",
+    vcOpenBy: (n, c) => `\u0641\u062A\u062D\u0647\u0627 ${n} \xB7 ${c} \u0641\u064A \u0627\u0644\u062F\u0627\u062E\u0644`,
+    vcNoOne: "\u0644\u0627 \u0623\u062D\u062F \u0641\u064A \u0627\u0644\u062F\u0627\u062E\u0644 \u0628\u0639\u062F.",
+    vcJoin: "\u0627\u062F\u062E\u0644 \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A",
+    vcJoinHint: "\u062A\u062F\u062E\u0644 \u0648\u0635\u0648\u062A\u0643 \u0645\u0643\u062A\u0648\u0645. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646 \u0639\u0646\u062F\u0645\u0627 \u062A\u0631\u064A\u062F \u0627\u0644\u0643\u0644\u0627\u0645.",
+    vcLeave: "\u063A\u0627\u062F\u0631",
+    vcTapSpeak: "\u0627\u0636\u063A\u0637 \u0644\u0644\u0643\u0644\u0627\u0645",
+    vcMute: "\u0627\u0643\u062A\u0645",
+    vcHand: "\u0627\u0631\u0641\u0639 \u064A\u062F\u0643",
+    vcHandDown: "\u0623\u0646\u0632\u0644 \u064A\u062F\u0643",
+    vcHandUp: "\u0631\u0641\u0639 \u064A\u062F\u0647",
+    vcForced: "\u0643\u062A\u0645\u0643 \u0627\u0644\u0645\u0634\u0631\u0641. \u0627\u0631\u0641\u0639 \u064A\u062F\u0643 \u0644\u062A\u0637\u0644\u0628 \u0627\u0644\u0643\u0644\u0627\u0645.",
+    vcMuteAll: "\u0627\u0643\u062A\u0645 \u0627\u0644\u062C\u0645\u064A\u0639",
+    vcClose: "\u0623\u063A\u0644\u0642 \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A",
+    vcCloseQ: "\u0647\u0644 \u062A\u063A\u0644\u0642 \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A \u0644\u0644\u062C\u0645\u064A\u0639\u061F",
+    vcMuteUser: "\u0627\u0643\u062A\u0645",
+    vcAllowUser: "\u0627\u0633\u0645\u062D \u0628\u0627\u0644\u0643\u0644\u0627\u0645",
+    vcRemoveUser: "\u0623\u062E\u0631\u062C\u0647 \u0645\u0646 \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A",
+    vcConnecting: "\u062C\u0627\u0631\u064D \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u2026",
+    vcYou: "\u0623\u0646\u062A",
+    vcIsMuted: "\u0645\u0643\u062A\u0648\u0645",
+    vcIsTalking: "\u064A\u0633\u062A\u0637\u064A\u0639 \u0627\u0644\u0643\u0644\u0627\u0645",
+    vcMicDenied: "\u064A\u062D\u062A\u0627\u062C \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0625\u0644\u0649 \u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646. \u0627\u0633\u0645\u062D \u0628\u0647 \u0645\u0646 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0647\u0627\u062A\u0641 \u0644\u062A\u0637\u0628\u064A\u0642 Subcis \u062B\u0645 \u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.",
+    vcRulesOld: "\u062A\u0639\u0630\u0651\u0631 \u062A\u0634\u063A\u064A\u0644 \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A. \u0642\u062F \u062A\u062D\u062A\u0627\u062C \u0642\u0648\u0627\u0639\u062F Firebase \u0625\u0644\u0649 \u0627\u0644\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u062C\u062F\u064A\u062F.",
+    fdVoice: (n) => `\u0641\u062A\u062D ${n} \u063A\u0631\u0641\u0629 \u0627\u0644\u0635\u0648\u062A`,
     hqLvSub: "\u064A\u062C\u064A\u0628 \u0627\u0644\u062C\u0645\u064A\u0639 \u0641\u064A \u0627\u0644\u0648\u0642\u062A \u0646\u0641\u0633\u0647 \u0643\u0644\u064C\u0651 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0647.",
     hqLvKind: "\u0627\u0644\u0644\u0639\u0628\u0629",
     hqLvN: "\u0639\u062F\u062F \u0627\u0644\u0623\u0633\u0626\u0644\u0629",
@@ -47541,6 +47634,257 @@ function initGames({ $: $4, t: t2, store: store2, show: show2, getQuran, getSura
   };
 }
 
+// src/voice.js
+var ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+var STALE = 6e4;
+var BEAT = 2e4;
+function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, getMedia, onChange = () => {
+}, onLevel = () => {
+} }) {
+  getMedia = getMedia || ((c) => navigator.mediaDevices.getUserMedia(c));
+  const conns = /* @__PURE__ */ new Map();
+  let local = null, room = null, peers = [], joined = false, joinedAt = 0, muted = true, hand = false, seenSelf = false;
+  let beat = null, meter = null, sigUnsub = null, audioCtx = null;
+  const done = /* @__PURE__ */ new Set();
+  const unsubs = [];
+  const fresh = (p) => Date.now() - (p.at || 0) < STALE;
+  const inRoom = () => peers.filter(fresh);
+  const forced = () => !!room?.muted?.[me2.uid];
+  const state2 = () => ({ joined, muted, hand, forced: forced(), room, peers: inRoom(), conns: [...conns].map(([uid, x]) => ({ uid, state: x.pc.connectionState || "new" })) });
+  const emit = () => onChange(state2());
+  unsubs.push(api.watchVoice(hid, (r) => {
+    room = r;
+    if (joined && (!r || !r.open)) leave();
+    else if (joined && forced() && !muted) setMuted(true);
+    emit();
+  }));
+  unsubs.push(api.watchPeers(hid, (ps) => {
+    peers = ps;
+    if (joined) {
+      const mine = ps.find((p) => p.uid === me2.uid);
+      if (mine) seenSelf = true;
+      else if (seenSelf) {
+        leave();
+        return;
+      }
+      sync();
+    }
+    emit();
+  }));
+  function makeConn(uid) {
+    const pc2 = new RTC({ iceServers: ICE });
+    const x = { pc: pc2, stream: null, audio: null, pending: [], level: 0 };
+    conns.set(uid, x);
+    local?.getTracks().forEach((t2) => pc2.addTrack(t2, local));
+    pc2.onicecandidate = (e) => {
+      if (e.candidate) api.sendSignal(hid, uid, { type: "ice", cand: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }).catch(() => {
+      });
+    };
+    pc2.ontrack = (e) => {
+      x.stream = e.streams?.[0] || x.stream;
+      play(uid, x);
+      emit();
+    };
+    pc2.onconnectionstatechange = () => {
+      if (pc2.connectionState === "failed") {
+        drop(uid);
+        if (me2.uid < uid) setTimeout(() => joined && !conns.has(uid) && call(uid), 1500);
+      }
+      emit();
+    };
+    return x;
+  }
+  function drop(uid) {
+    const x = conns.get(uid);
+    if (!x) return;
+    try {
+      x.pc.close();
+    } catch {
+    }
+    if (x.audio) {
+      x.audio.srcObject = null;
+      x.audio.remove?.();
+    }
+    conns.delete(uid);
+    emit();
+  }
+  async function call(uid) {
+    const x = makeConn(uid);
+    const offer = await x.pc.createOffer({ offerToReceiveAudio: true });
+    await x.pc.setLocalDescription(offer);
+    await api.sendSignal(hid, uid, { type: "offer", sdp: offer.sdp }).catch(() => {
+    });
+  }
+  function sync() {
+    const here = new Set(inRoom().map((p) => p.uid));
+    for (const uid of [...conns.keys()]) if (!here.has(uid)) drop(uid);
+    for (const p of inRoom()) if (p.uid !== me2.uid && !conns.has(p.uid) && me2.uid < p.uid) call(p.uid).catch((e) => console.warn(e));
+  }
+  async function onSignals(list) {
+    for (const s of list.sort((a, b) => (a.at || 0) - (b.at || 0))) {
+      if (done.has(s.id)) continue;
+      done.add(s.id);
+      api.deleteSignal(hid, s.id).catch(() => {
+      });
+      if (!joined || (s.at || 0) < joinedAt - 5e3) continue;
+      try {
+        if (s.type === "offer") {
+          if (conns.has(s.from)) drop(s.from);
+          const x = makeConn(s.from);
+          await x.pc.setRemoteDescription({ type: "offer", sdp: s.sdp });
+          for (const c of x.pending.splice(0)) await x.pc.addIceCandidate(c).catch(() => {
+          });
+          const ans = await x.pc.createAnswer();
+          await x.pc.setLocalDescription(ans);
+          await api.sendSignal(hid, s.from, { type: "answer", sdp: ans.sdp });
+        } else if (s.type === "answer") {
+          const x = conns.get(s.from);
+          if (x && x.pc.signalingState === "have-local-offer") {
+            await x.pc.setRemoteDescription({ type: "answer", sdp: s.sdp });
+            for (const c of x.pending.splice(0)) await x.pc.addIceCandidate(c).catch(() => {
+            });
+          }
+        } else if (s.type === "ice") {
+          const x = conns.get(s.from);
+          if (!x) continue;
+          if (x.pc.remoteDescription) await x.pc.addIceCandidate(s.cand).catch(() => {
+          });
+          else x.pending.push(s.cand);
+        }
+      } catch (e) {
+        console.warn("voice", e);
+      }
+    }
+  }
+  function play(uid, x) {
+    if (!x.stream || typeof document === "undefined") return;
+    if (!x.audio) {
+      x.audio = document.createElement("audio");
+      x.audio.autoplay = true;
+      x.audio.setAttribute("playsinline", "");
+      (document.getElementById("hqAudio") || document.body).append(x.audio);
+    }
+    x.audio.srcObject = x.stream;
+    x.audio.play?.().catch(() => {
+    });
+    watchLevel(uid, x.stream);
+  }
+  const analysers = /* @__PURE__ */ new Map();
+  function watchLevel(uid, stream) {
+    try {
+      const AC2 = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!AC2) return;
+      audioCtx = audioCtx || new AC2();
+      const an = audioCtx.createAnalyser();
+      an.fftSize = 512;
+      audioCtx.createMediaStreamSource(stream).connect(an);
+      analysers.set(uid, { an, buf: new Uint8Array(an.fftSize), on: false });
+      if (!meter) meter = setInterval(measure, 180);
+    } catch {
+    }
+  }
+  function measure() {
+    for (const [uid, a] of analysers) {
+      if (uid === me2.uid && muted) {
+        if (a.on) {
+          a.on = false;
+          onLevel(uid, false);
+        }
+        continue;
+      }
+      a.an.getByteTimeDomainData(a.buf);
+      let sum = 0;
+      for (const v of a.buf) sum += (v - 128) * (v - 128);
+      const on = Math.sqrt(sum / a.buf.length) > 6;
+      if (on !== a.on) {
+        a.on = on;
+        onLevel(uid, on);
+      }
+    }
+  }
+  async function join() {
+    if (joined || !room?.open) return;
+    local = await getMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    local.getAudioTracks().forEach((t2) => t2.enabled = false);
+    muted = true;
+    hand = false;
+    joined = true;
+    joinedAt = Date.now();
+    seenSelf = false;
+    try {
+      audioCtx?.resume?.();
+    } catch {
+    }
+    watchLevel(me2.uid, local);
+    sigUnsub = api.watchSignals(hid, onSignals);
+    await api.setPeer(hid, { name: me2.name, avatar: me2.avatar ?? 0, at: Date.now(), muted: true, hand: false });
+    beat = setInterval(() => api.setPeer(hid, { at: Date.now() }).catch(() => {
+    }), BEAT);
+    sync();
+    emit();
+  }
+  async function leave() {
+    if (!joined) return;
+    joined = false;
+    clearInterval(beat);
+    beat = null;
+    sigUnsub?.();
+    sigUnsub = null;
+    for (const uid of [...conns.keys()]) drop(uid);
+    local?.getTracks().forEach((t2) => t2.stop());
+    local = null;
+    analysers.clear();
+    clearInterval(meter);
+    meter = null;
+    await api.removePeer(hid, me2.uid).catch(() => {
+    });
+    emit();
+  }
+  function setMuted(m) {
+    if (!joined) return;
+    if (!m && forced()) return;
+    muted = m;
+    local?.getAudioTracks().forEach((t2) => t2.enabled = !m);
+    if (!m && hand) hand = false;
+    api.setPeer(hid, { muted: m, hand, at: Date.now() }).catch(() => {
+    });
+    emit();
+  }
+  function raiseHand(on = !hand) {
+    if (!joined) return;
+    hand = on;
+    api.setPeer(hid, { hand, at: Date.now() }).catch(() => {
+    });
+    emit();
+  }
+  const openRoom = (name2) => api.setVoice(hid, { open: true, by: me2.uid, byName: name2, at: Date.now(), muted: {} });
+  async function closeRoom() {
+    await api.setVoice(hid, { open: false, at: Date.now(), muted: {} });
+    for (const p of peers) api.removePeer(hid, p.uid).catch(() => {
+    });
+  }
+  const muteUser = (uid, on) => {
+    const m = { ...room?.muted || {} };
+    if (on) m[uid] = true;
+    else delete m[uid];
+    return api.setVoice(hid, { muted: m });
+  };
+  const muteAll = () => {
+    const m = {};
+    for (const p of inRoom()) if (p.uid !== me2.uid) m[p.uid] = true;
+    return api.setVoice(hid, { muted: m });
+  };
+  const removeUser = (uid) => api.removePeer(hid, uid);
+  function destroy() {
+    leave();
+    unsubs.forEach((u) => u?.());
+    unsubs.length = 0;
+  }
+  return { join, leave, setMuted, raiseHand, openRoom, closeRoom, muteUser, muteAll, removeUser, destroy, get state() {
+    return state2();
+  }, _conns: conns };
+}
+
 // src/halaqa.js
 var qTime = (g) => (g?.secs || 20) * 1e3;
 var dayKey2 = (d = /* @__PURE__ */ new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -47847,6 +48191,8 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
   function leaveRoom() {
     if (room) {
       room.unsubs.forEach((u) => u?.());
+      room.voice?.destroy();
+      voiceAwake(false);
       room = null;
     }
     closeSheet();
@@ -47855,6 +48201,22 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
     leaveRoom();
     stopLive();
     room = { id, h: null, members: [], feed: [], games: [], tab, unsubs: [] };
+    const r02 = room;
+    room.voice = createVoice({
+      api,
+      hid: id,
+      me: { uid: user.uid, name: profile.name, avatar: profile.avatar ?? 0 },
+      onChange: (vs) => {
+        if (room !== r02) return;
+        const was = r02.vs;
+        r02.vs = vs;
+        voiceAwake(vs.joined);
+        if (room.tab === "voice" || !was || !!was.room?.open !== !!vs.room?.open) renderRoom();
+      },
+      onLevel: (uid, on) => {
+        for (const el3 of document.querySelectorAll(`[data-vuid="${uid}"]`)) el3.classList.toggle("speaking", on);
+      }
+    });
     view("hqRoomView");
     renderRoom();
     room.unsubs.push(api.watchHalaqa(id, (x) => {
@@ -47906,14 +48268,20 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         h("button", { class: "ic ic-open", text: t2("hqShare"), onclick: () => share(x) })
       )
     ));
-    const tabs = [["board", "ic-list", "hqTabBoard"], ["rank", "ic-trophy", "hqTabRank"], ["live", "ic-bolt", "hqTabLive"], ["feed", "ic-heart", "hqTabFeed"]];
-    box.append(h("div", { class: "hqTabs", role: "tablist" }, tabs.map(([k2, ic2, lab]) => h("button", { role: "tab", class: `ic ${ic2}${room.tab === k2 ? " on" : ""}`, "aria-selected": room.tab === k2 ? "true" : "false", text: t2(lab), onclick: () => {
-      room.tab = k2;
-      renderRoom();
-    } }))));
+    const tabs = [["board", "ic-list", "hqTabBoard"], ["rank", "ic-trophy", "hqTabRank"], ["live", "ic-bolt", "hqTabLive"], ["voice", "ic-mic", "hqTabVoice"], ["feed", "ic-heart", "hqTabFeed"]];
+    const vOpen = !!room.vs?.room?.open;
+    box.append(h("div", { class: "hqTabs", role: "tablist" }, tabs.map(([k2, ic2, lab]) => h(
+      "button",
+      { role: "tab", class: `ic ${ic2}${room.tab === k2 ? " on" : ""}`, "aria-selected": room.tab === k2 ? "true" : "false", onclick: () => {
+        room.tab = k2;
+        renderRoom();
+      } },
+      t2(lab),
+      k2 === "voice" && vOpen ? h("span", { class: "hqTabDot", "aria-label": t2("vcOpenShort") }) : null
+    ))));
     const body = h("div", { class: "hqBody" });
     box.append(body);
-    ({ board: renderBoard, rank: renderRank, live: renderLiveList, feed: renderFeed })[room.tab](body);
+    ({ board: renderBoard, rank: renderRank, live: renderLiveList, voice: renderVoice, feed: renderFeed })[room.tab](body);
     const leader = isLeader();
     box.append(h(
       "div",
@@ -48109,6 +48477,8 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         return `${n}: ${t2(f.key) || ""}`;
       case "note":
         return `\u{1F4E3} ${n}: ${f.text || ""}`;
+      case "voice":
+        return t2("fdVoice", n);
       default:
         return n;
     }
@@ -48117,6 +48487,120 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
     const m = Math.round((Date.now() - (ms || 0)) / 6e4);
     return m < 1 ? t2("hqNow") : m < 60 ? t2("hqMinAgo", m) : m < 1440 ? t2("hqHrAgo", Math.round(m / 60)) : t2("hzDaysAgo", Math.round(m / 1440));
   };
+  let wake = null;
+  function voiceAwake(on) {
+    if (on && !wake && navigator.wakeLock?.request) navigator.wakeLock.request("screen").then((w) => {
+      if (room?.vs?.joined) wake = w;
+      else w.release?.();
+    }).catch(() => {
+    });
+    if (!on && wake) {
+      try {
+        wake.release?.();
+      } catch {
+      }
+      wake = null;
+    }
+  }
+  function renderVoice(body) {
+    const v = room.voice, vs = room.vs || v.state, leader = isLeader();
+    const art = h("div", { class: "vcArt", "aria-hidden": "true" }, h("span", { class: "vcRing r1" }), h("span", { class: "vcRing r2" }), h("span", { class: "vcMic ic ic-mic" }));
+    if (!vs.room?.open) {
+      body.append(h(
+        "div",
+        { class: "card vcClosed" },
+        art,
+        h("h3", { text: t2("vcTitle") }),
+        h("p", { class: "hint", text: leader ? t2("vcClosedLead") : t2("vcClosedHint") }),
+        leader ? h("button", { class: "big primary ic ic-mic", text: t2("vcOpen"), onclick: async (e) => {
+          e.currentTarget.disabled = true;
+          try {
+            await v.openRoom(profile.name);
+            api.post(room.id, { kind: "voice", name: profile.name, avatar: profile.avatar ?? 0 }).catch(() => {
+            });
+          } catch (err) {
+            console.warn(err);
+            toast(t2("vcRulesOld"));
+            e.currentTarget.disabled = false;
+          }
+        } }) : null
+      ));
+      return;
+    }
+    const ps = vs.peers.slice().sort((a, b) => a.uid === user.uid ? -1 : b.uid === user.uid ? 1 : (a.name || "").localeCompare(b.name || ""));
+    const conn = Object.fromEntries(vs.conns.map((c) => [c.uid, c.state]));
+    body.append(h(
+      "div",
+      { class: "panel vcHead" },
+      h("span", { class: "hqLiveDot" }),
+      h("div", { class: "hqCardTx" }, h("b", { text: t2("vcIsOpen") }), h("small", { text: t2("vcOpenBy", vs.room.byName || "", ps.length) }))
+    ));
+    const grid = h("div", { class: "vcGrid" });
+    if (!ps.length) grid.append(h("p", { class: "hint vcEmpty", text: t2("vcNoOne") }));
+    for (const p of ps) {
+      const self2 = p.uid === user.uid, forcedP = !!vs.room.muted?.[p.uid];
+      const waiting = vs.joined && !self2 && conn[p.uid] !== "connected";
+      grid.append(h(
+        "button",
+        { class: `vcTile${self2 ? " me" : ""}${p.muted ? " muted" : ""}`, "data-vuid": p.uid, disabled: !leader || self2 ? true : null, onclick: () => voiceSheet(p) },
+        h(
+          "span",
+          { class: "vcAv" },
+          AVATARS[p.avatar ?? 0],
+          p.hand ? h("span", { class: "vcHand", text: "\u270B" }) : null,
+          h("span", { class: "vcState " + (forcedP ? "lock" : p.muted ? "off" : "on"), text: forcedP ? "\u{1F512}" : p.muted ? "\u{1F507}" : "\u{1F399}\uFE0F" })
+        ),
+        h("b", { text: self2 ? t2("vcYou") : p.name }),
+        h("small", { text: waiting ? t2("vcConnecting") : p.hand ? t2("vcHandUp") : "" })
+      ));
+    }
+    body.append(grid);
+    if (!vs.joined) {
+      body.append(h("button", { class: "big primary ic ic-headphones vcJoin", text: t2("vcJoin"), onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try {
+          await v.join();
+        } catch (err) {
+          console.warn(err);
+          toast(/NotAllowed|Permission/i.test(err?.name || err?.message || "") ? t2("vcMicDenied") : t2("vcRulesOld"));
+          e.currentTarget.disabled = false;
+        }
+      } }), h("p", { class: "hint small center", text: t2("vcJoinHint") }));
+    } else {
+      body.append(h(
+        "div",
+        { class: "vcBar" },
+        h("button", { class: `vcBtn mic ic ${vs.muted ? "ic-micoff" : "ic-mic"}${vs.muted ? "" : " live"}`, disabled: vs.muted && vs.forced ? true : null, onclick: () => v.setMuted(!vs.muted) }, vs.muted ? t2("vcTapSpeak") : t2("vcMute")),
+        h("button", { class: "vcBtn ic ic-hand" + (vs.hand ? " on" : ""), onclick: () => v.raiseHand() }, vs.hand ? t2("vcHandDown") : t2("vcHand")),
+        h("button", { class: "vcBtn leave ic ic-x", onclick: () => v.leave() }, t2("vcLeave"))
+      ));
+      if (vs.forced) body.append(h("p", { class: "hint small center warn", text: t2("vcForced") }));
+    }
+    if (leader) body.append(h(
+      "div",
+      { class: "hqFoot" },
+      h("button", { class: "link ic ic-micoff", text: t2("vcMuteAll"), onclick: () => v.muteAll().catch(() => toast(t2("hqFail"))) }),
+      h("button", { class: "link dangerLink ic ic-x", text: t2("vcClose"), onclick: async () => {
+        if (!window.confirm(t2("vcCloseQ"))) return;
+        await v.leave();
+        await v.closeRoom().catch(() => toast(t2("hqFail")));
+      } })
+    ));
+  }
+  function voiceSheet(p) {
+    const v = room.voice, forcedP = !!room.vs?.room?.muted?.[p.uid];
+    openSheet(p.name, [
+      h("div", { class: "hqSheetWho" }, h("span", { class: "hqAv big", text: AVATARS[p.avatar ?? 0] }), h("div", {}, h("b", { text: p.name }), h("small", { text: p.hand ? t2("vcHandUp") : p.muted ? t2("vcIsMuted") : t2("vcIsTalking") }))),
+      h("button", { class: "big primary ic " + (forcedP ? "ic-mic" : "ic-micoff"), text: forcedP ? t2("vcAllowUser") : t2("vcMuteUser"), onclick: async () => {
+        await v.muteUser(p.uid, !forcedP).catch(() => toast(t2("hqFail")));
+        closeSheet();
+      } }),
+      h("button", { class: "dangerLink ic ic-x", text: t2("vcRemoveUser"), onclick: async () => {
+        await v.removeUser(p.uid).catch(() => toast(t2("hqFail")));
+        closeSheet();
+      } })
+    ]);
+  }
   function openSheet(title, kids) {
     $4("hqSheetTitle").textContent = title;
     $4("hqSheetBody").replaceChildren(...kids);

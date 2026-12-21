@@ -4,6 +4,7 @@
 import { celebrate, pop, h, ar, AVATARS } from "./ui.js";
 import { initGames, GAMES } from "./games.js";
 import { makeQuestions, pointsFor } from "./quizgen.js";
+import { createVoice } from "./voice.js";
 
 const Q_TIME = 20000, LIVE_N = 10;
 const qTime = (g) => (g?.secs || 20) * 1000;
@@ -173,10 +174,14 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
   }
 
   // ---------- a halaqa ----------
-  function leaveRoom() { if (room) { room.unsubs.forEach((u) => u?.()); room = null; } closeSheet(); }
+  function leaveRoom() { if (room) { room.unsubs.forEach((u) => u?.()); room.voice?.destroy(); voiceAwake(false); room = null; } closeSheet(); }
   function openRoom(id, tab = "board") {
     leaveRoom(); stopLive();
     room = { id, h: null, members: [], feed: [], games: [], tab, unsubs: [] };
+    const r0 = room;
+    room.voice = createVoice({ api, hid: id, me: { uid: user.uid, name: profile.name, avatar: profile.avatar ?? 0 },
+      onChange: (vs) => { if (room !== r0) return; const was = r0.vs; r0.vs = vs; voiceAwake(vs.joined); if (room.tab === "voice" || !was || !!was.room?.open !== !!vs.room?.open) renderRoom(); },
+      onLevel: (uid, on) => { for (const el of document.querySelectorAll(`[data-vuid="${uid}"]`)) el.classList.toggle("speaking", on); } });
     view("hqRoomView"); renderRoom();
     room.unsubs.push(api.watchHalaqa(id, (x) => { if (!room || room.id !== id) return; if (!x) { openHome(); return; } room.h = x; renderRoom(); }));
     room.unsubs.push(api.watchMembers(id, (ms) => { if (!room) return; room.members = ms; renderRoom(); }));
@@ -196,10 +201,12 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
       h("h2", { text: x.name }), x.desc ? h("p", { class: "hint", text: x.desc }) : null,
       h("div", { class: "hqCodeRow" }, h("span", { class: "hint small", text: t("hqCodeLabel") }), h("b", { class: "hqCode big", text: x.code }),
         h("button", { class: "ic ic-open", text: t("hqShare"), onclick: () => share(x) }))));
-    const tabs = [["board", "ic-list", "hqTabBoard"], ["rank", "ic-trophy", "hqTabRank"], ["live", "ic-bolt", "hqTabLive"], ["feed", "ic-heart", "hqTabFeed"]];
-    box.append(h("div", { class: "hqTabs", role: "tablist" }, tabs.map(([k, ic, lab]) => h("button", { role: "tab", class: `ic ${ic}${room.tab === k ? " on" : ""}`, "aria-selected": room.tab === k ? "true" : "false", text: t(lab), onclick: () => { room.tab = k; renderRoom(); } }))));
+    const tabs = [["board", "ic-list", "hqTabBoard"], ["rank", "ic-trophy", "hqTabRank"], ["live", "ic-bolt", "hqTabLive"], ["voice", "ic-mic", "hqTabVoice"], ["feed", "ic-heart", "hqTabFeed"]];
+    const vOpen = !!room.vs?.room?.open;
+    box.append(h("div", { class: "hqTabs", role: "tablist" }, tabs.map(([k, ic, lab]) => h("button", { role: "tab", class: `ic ${ic}${room.tab === k ? " on" : ""}`, "aria-selected": room.tab === k ? "true" : "false", onclick: () => { room.tab = k; renderRoom(); } },
+      t(lab), k === "voice" && vOpen ? h("span", { class: "hqTabDot", "aria-label": t("vcOpenShort") }) : null))));
     const body = h("div", { class: "hqBody" }); box.append(body);
-    ({ board: renderBoard, rank: renderRank, live: renderLiveList, feed: renderFeed })[room.tab](body);
+    ({ board: renderBoard, rank: renderRank, live: renderLiveList, voice: renderVoice, feed: renderFeed })[room.tab](body);
     const leader = isLeader();
     box.append(h("div", { class: "hqFoot" },
       h("button", { class: "dangerLink link ic ic-trash", text: t(x.ownerUid === user?.uid ? "hqDelete" : "hqLeave"), onclick: async () => {
@@ -304,10 +311,71 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
       case "game": return t("fdGame", n, t("gm_" + (f.game || "mix")), f.score || 0);
       case "cheer": return `${n}: ${t(f.key) || ""}`;
       case "note": return `📣 ${n}: ${f.text || ""}`;
+      case "voice": return t("fdVoice", n);
       default: return n;
     }
   }
   const timeAgo = (ms) => { const m = Math.round((Date.now() - (ms || 0)) / 6e4); return m < 1 ? t("hqNow") : m < 60 ? t("hqMinAgo", m) : m < 1440 ? t("hqHrAgo", Math.round(m / 60)) : t("hzDaysAgo", Math.round(m / 1440)); };
+
+  // ---------- voice room ----------
+  let wake = null;
+  function voiceAwake(on) {
+    if (on && !wake && navigator.wakeLock?.request) navigator.wakeLock.request("screen").then((w) => { if (room?.vs?.joined) wake = w; else w.release?.(); }).catch(() => {});
+    if (!on && wake) { try { wake.release?.(); } catch {} wake = null; }
+  }
+  function renderVoice(body) {
+    const v = room.voice, vs = room.vs || v.state, leader = isLeader();
+    const art = h("div", { class: "vcArt", "aria-hidden": "true" }, h("span", { class: "vcRing r1" }), h("span", { class: "vcRing r2" }), h("span", { class: "vcMic ic ic-mic" }));
+    if (!vs.room?.open) {
+      body.append(h("div", { class: "card vcClosed" }, art, h("h3", { text: t("vcTitle") }),
+        h("p", { class: "hint", text: leader ? t("vcClosedLead") : t("vcClosedHint") }),
+        leader ? h("button", { class: "big primary ic ic-mic", text: t("vcOpen"), onclick: async (e) => {
+          e.currentTarget.disabled = true;
+          try { await v.openRoom(profile.name); api.post(room.id, { kind: "voice", name: profile.name, avatar: profile.avatar ?? 0 }).catch(() => {}); }
+          catch (err) { console.warn(err); toast(t("vcRulesOld")); e.currentTarget.disabled = false; }
+        } }) : null));
+      return;
+    }
+    const ps = vs.peers.slice().sort((a, b) => (a.uid === user.uid ? -1 : b.uid === user.uid ? 1 : (a.name || "").localeCompare(b.name || "")));
+    const conn = Object.fromEntries(vs.conns.map((c) => [c.uid, c.state]));
+    body.append(h("div", { class: "panel vcHead" }, h("span", { class: "hqLiveDot" }),
+      h("div", { class: "hqCardTx" }, h("b", { text: t("vcIsOpen") }), h("small", { text: t("vcOpenBy", vs.room.byName || "", ps.length) }))));
+    const grid = h("div", { class: "vcGrid" });
+    if (!ps.length) grid.append(h("p", { class: "hint vcEmpty", text: t("vcNoOne") }));
+    for (const p of ps) {
+      const self = p.uid === user.uid, forcedP = !!vs.room.muted?.[p.uid];
+      const waiting = vs.joined && !self && conn[p.uid] !== "connected";
+      grid.append(h("button", { class: `vcTile${self ? " me" : ""}${p.muted ? " muted" : ""}`, "data-vuid": p.uid, disabled: !leader || self ? true : null, onclick: () => voiceSheet(p) },
+        h("span", { class: "vcAv" }, AVATARS[p.avatar ?? 0], p.hand ? h("span", { class: "vcHand", text: "✋" }) : null,
+          h("span", { class: "vcState " + (forcedP ? "lock" : p.muted ? "off" : "on"), text: forcedP ? "🔒" : p.muted ? "🔇" : "🎙️" })),
+        h("b", { text: self ? t("vcYou") : p.name }),
+        h("small", { text: waiting ? t("vcConnecting") : p.hand ? t("vcHandUp") : "" })));
+    }
+    body.append(grid);
+    if (!vs.joined) {
+      body.append(h("button", { class: "big primary ic ic-headphones vcJoin", text: t("vcJoin"), onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try { await v.join(); } catch (err) { console.warn(err); toast(/NotAllowed|Permission/i.test(err?.name || err?.message || "") ? t("vcMicDenied") : t("vcRulesOld")); e.currentTarget.disabled = false; }
+      } }), h("p", { class: "hint small center", text: t("vcJoinHint") }));
+    } else {
+      body.append(h("div", { class: "vcBar" },
+        h("button", { class: `vcBtn mic ic ${vs.muted ? "ic-micoff" : "ic-mic"}${vs.muted ? "" : " live"}`, disabled: vs.muted && vs.forced ? true : null, onclick: () => v.setMuted(!vs.muted) }, vs.muted ? t("vcTapSpeak") : t("vcMute")),
+        h("button", { class: "vcBtn ic ic-hand" + (vs.hand ? " on" : ""), onclick: () => v.raiseHand() }, vs.hand ? t("vcHandDown") : t("vcHand")),
+        h("button", { class: "vcBtn leave ic ic-x", onclick: () => v.leave() }, t("vcLeave"))));
+      if (vs.forced) body.append(h("p", { class: "hint small center warn", text: t("vcForced") }));
+    }
+    if (leader) body.append(h("div", { class: "hqFoot" },
+      h("button", { class: "link ic ic-micoff", text: t("vcMuteAll"), onclick: () => v.muteAll().catch(() => toast(t("hqFail"))) }),
+      h("button", { class: "link dangerLink ic ic-x", text: t("vcClose"), onclick: async () => { if (!window.confirm(t("vcCloseQ"))) return; await v.leave(); await v.closeRoom().catch(() => toast(t("hqFail"))); } })));
+  }
+  function voiceSheet(p) {
+    const v = room.voice, forcedP = !!room.vs?.room?.muted?.[p.uid];
+    openSheet(p.name, [
+      h("div", { class: "hqSheetWho" }, h("span", { class: "hqAv big", text: AVATARS[p.avatar ?? 0] }), h("div", {}, h("b", { text: p.name }), h("small", { text: p.hand ? t("vcHandUp") : p.muted ? t("vcIsMuted") : t("vcIsTalking") }))),
+      h("button", { class: "big primary ic " + (forcedP ? "ic-mic" : "ic-micoff"), text: forcedP ? t("vcAllowUser") : t("vcMuteUser"), onclick: async () => { await v.muteUser(p.uid, !forcedP).catch(() => toast(t("hqFail"))); closeSheet(); } }),
+      h("button", { class: "dangerLink ic ic-x", text: t("vcRemoveUser"), onclick: async () => { await v.removeUser(p.uid).catch(() => toast(t("hqFail"))); closeSheet(); } }),
+    ]);
+  }
 
   // ---------- sheets (member actions, set task, rename) ----------
   function openSheet(title, kids) {

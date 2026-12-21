@@ -103,6 +103,15 @@ export async function connect(config, opts = {}) {
     async updateGame(id, gid, patch) { await updateDoc(doc(db, "halaqas", id, "games", gid), patch); },
     async deleteGame(id, gid) { await deleteDoc(doc(db, "halaqas", id, "games", gid)); },
     async answer(id, gid, qi, data) { await setDoc(doc(db, "halaqas", id, "games", gid, "answers", `${auth.currentUser.uid}_${qi}`), { ...data, qi, uid: auth.currentUser.uid, at: Date.now() }); },
+    // voice room: halaqas/{id}/voice/room, with peers (who is in) and signals (connection messages)
+    watchVoice(id, cb) { return onSnapshot(doc(db, "halaqas", id, "voice", "room"), (x) => cb(x.exists() ? x.data() : null), () => cb(null)); },
+    async setVoice(id, data) { await setDoc(doc(db, "halaqas", id, "voice", "room"), data, { mergeFields: Object.keys(data) }); },
+    watchPeers(id, cb) { return onSnapshot(collection(db, "halaqas", id, "voice", "room", "peers"), (qs) => cb(qs.docs.map((d) => ({ ...d.data(), uid: d.id }))), () => cb([])); },
+    async setPeer(id, data) { await setDoc(doc(db, "halaqas", id, "voice", "room", "peers", auth.currentUser.uid), { ...data, uid: auth.currentUser.uid }, { merge: true }); },
+    async removePeer(id, uid) { await deleteDoc(doc(db, "halaqas", id, "voice", "room", "peers", uid)); },
+    async sendSignal(id, to, data) { await addDoc(collection(db, "halaqas", id, "voice", "room", "signals"), { ...data, from: auth.currentUser.uid, to, at: Date.now() }); },
+    watchSignals(id, cb) { return onSnapshot(query(collection(db, "halaqas", id, "voice", "room", "signals"), where("to", "==", auth.currentUser.uid)), (qs) => cb(snapList(qs)), () => cb([])); },
+    async deleteSignal(id, sid) { await deleteDoc(doc(db, "halaqas", id, "voice", "room", "signals", sid)); },
     watchAnswers(id, gid, cb) { return onSnapshot(collection(db, "halaqas", id, "games", gid, "answers"), (qs) => cb(snapList(qs)), () => cb([])); },
   };
   return api;

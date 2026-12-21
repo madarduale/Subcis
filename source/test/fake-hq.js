@@ -40,6 +40,14 @@ export function makeWorld() {
       async updateGame(id, gid, patch) { const g = H(id).games[gid]; if (g.hostUid !== uid && !lead(id)) deny(); Object.assign(g, clone(patch)); emit(); },
       async deleteGame(id, gid) { delete H(id).games[gid]; emit(); },
       async answer(id, gid, qi, data) { const g = H(id).games[gid]; const k = uid + "_" + qi; if (g.answers[k]) deny(); g.answers[k] = { id: k, ...clone(data), qi, uid, at: Date.now() }; emit(); },
+      watchVoice(id, cb) { return watch(() => (H(id)?.voice ? clone(H(id).voice) : null), cb); },
+      async setVoice(id, data) { if (!lead(id)) deny(); H(id).voice = { ...(H(id).voice || {}), ...clone(data) }; emit(); },
+      watchPeers(id, cb) { return watch(() => clone(Object.values(H(id)?.peers || {})), cb); },
+      async setPeer(id, data) { if (!mem(id) || !H(id).voice?.open) deny(); H(id).peers ||= {}; H(id).peers[uid] = { ...(H(id).peers[uid] || {}), ...clone(data), uid }; emit(); },
+      async removePeer(id, u) { if (u !== uid && !lead(id)) deny(); delete (H(id).peers || {})[u]; emit(); },
+      async sendSignal(id, to, data) { if (!mem(id)) deny(); (H(id).signals ||= []).push({ id: "s" + ++n, ...clone(data), from: uid, to, at: Date.now() }); emit(); },
+      watchSignals(id, cb) { return watch(() => clone((H(id)?.signals || []).filter((x) => x.to === uid)), cb); },
+      async deleteSignal(id, sid) { H(id).signals = (H(id).signals || []).filter((x) => x.id !== sid); emit(); },
       watchAnswers(id, gid, cb) { return watch(() => Object.values(H(id)?.games[gid]?.answers || {}).map(clone), cb); },
     };
     return api;

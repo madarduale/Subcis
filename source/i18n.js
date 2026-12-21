@@ -3,6 +3,12 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    hqTabVoice: "Voice", vcTitle: "Voice room", vcOpenShort: "Voice room open", vcClosedLead: "Open the voice room when the halaqa meets. Everyone joins muted, and you can mute anyone.", vcClosedHint: "A leader opens the voice room when the halaqa meets.",
+    vcOpen: "Open the voice room", vcIsOpen: "The voice room is open", vcOpenBy: (n, c) => `Opened by ${n} · ${c} inside`, vcNoOne: "No one is inside yet.", vcJoin: "Join the voice room", vcJoinHint: "You join muted. Tap the microphone when you want to speak.",
+    vcLeave: "Leave", vcTapSpeak: "Tap to speak", vcMute: "Mute", vcHand: "Raise hand", vcHandDown: "Lower hand", vcHandUp: "Hand raised", vcForced: "A leader muted you. Raise your hand to ask to speak.",
+    vcMuteAll: "Mute everyone", vcClose: "Close the voice room", vcCloseQ: "Close the voice room for everyone?", vcMuteUser: "Mute", vcAllowUser: "Allow to speak", vcRemoveUser: "Remove from the voice room",
+    vcConnecting: "connecting…", vcYou: "You", vcIsMuted: "Muted", vcIsTalking: "Can speak", vcMicDenied: "The app needs your microphone. Allow it in your phone's settings for Subcis, then try again.",
+    vcRulesOld: "The voice room couldn't start. The Firebase rules may need the new update.", fdVoice: (n) => `${n} opened the voice room`,
     hqLvSub: "Everyone answers on their own phone at the same time.", hqLvKind: "Game", hqLvN: "Questions", hqLvSecs: "Time per question", hqLvSec: (n) => `${n} s`,
     hqKeepGoogle: "Keep my account with Google", hqKeepGoogleD: "A name-only account lives on this phone. Add Google to keep it if the app's data is cleared or on another phone.",
     hqSignOutAnonQ: "This account has only a name, so signing out loses it and its halaqas. Sign out anyway?",
@@ -211,6 +217,12 @@ const T = {
   },
 
   so: {
+    hqTabVoice: "Cod", vcTitle: "Qolka codka", vcOpenShort: "Qolka codka waa furan yahay", vcClosedLead: "Fur qolka codka marka xalqaddu kulanto. Qof walba wuxuu ku soo galayaa isagoo aamusan, adiguna qof walba waad aamusin kartaa.", vcClosedHint: "Hoggaamiye ayaa furaya qolka codka marka xalqaddu kulanto.",
+    vcOpen: "Fur qolka codka", vcIsOpen: "Qolka codka waa furan yahay", vcOpenBy: (n, c) => `Waxaa furay ${n} · ${c} gudaha ku jira`, vcNoOne: "Weli qofna kuma jiro.", vcJoin: "Gal qolka codka", vcJoinHint: "Waxaad ku soo galaysaa adigoo aamusan. Taabo makarafoonka markaad rabto inaad hadasho.",
+    vcLeave: "Ka bax", vcTapSpeak: "Taabo si aad u hadasho", vcMute: "Aamus", vcHand: "Gacan taag", vcHandDown: "Gacanta dhig", vcHandUp: "Gacan ayuu taagay", vcForced: "Hoggaamiye ayaa ku aamusiyay. Gacan taag si aad u codsato inaad hadasho.",
+    vcMuteAll: "Aamusi qof walba", vcClose: "Xir qolka codka", vcCloseQ: "Ma u xiraysaa qolka codka qof walba?", vcMuteUser: "Aamusi", vcAllowUser: "U oggolow inuu hadlo", vcRemoveUser: "Ka saar qolka codka",
+    vcConnecting: "waa la xiriirinayaa…", vcYou: "Adiga", vcIsMuted: "Aamusan", vcIsTalking: "Hadli kara", vcMicDenied: "App-ku wuxuu u baahan yahay makarafoonkaaga. Ka oggolow goobaha taleefanka ee Subcis, kadib isku day mar kale.",
+    vcRulesOld: "Qolka codka ma bilaabmin. Xeerarka Firebase waxay u baahan karaan cusboonaysiinta cusub.", fdVoice: (n) => `${n} ayaa furay qolka codka`,
     hqLvSub: "Qof walba isku mar ayuu ku jawaabayaa taleefankiisa.", hqLvKind: "Ciyaarta", hqLvN: "Su'aalaha", hqLvSecs: "Waqtiga su'aal kasta", hqLvSec: (n) => `${n} il.`,
     hqKeepGoogle: "Akoonkayga ku keydi Google", hqKeepGoogleD: "Akoon magac keliya ah wuxuu ku jiraa taleefankan. Ku dar Google si uu kuu haro haddii xogta app-ka la tirtiro ama taleefan kale.",
     hqSignOutAnonQ: "Akoonkani magac keliya ayuu leeyahay, markaa ka bixitaanku wuu lumiyaa isaga iyo xalqadihiisa. Ma ka baxaysaa?",
@@ -419,6 +431,12 @@ const T = {
   },
 
   ar: {
+    hqTabVoice: "صوت", vcTitle: "غرفة الصوت", vcOpenShort: "غرفة الصوت مفتوحة", vcClosedLead: "افتح غرفة الصوت عند اجتماع الحلقة. يدخل الجميع وصوتهم مكتوم، ويمكنك كتم أي أحد.", vcClosedHint: "يفتح المشرف غرفة الصوت عند اجتماع الحلقة.",
+    vcOpen: "افتح غرفة الصوت", vcIsOpen: "غرفة الصوت مفتوحة", vcOpenBy: (n, c) => `فتحها ${n} · ${c} في الداخل`, vcNoOne: "لا أحد في الداخل بعد.", vcJoin: "ادخل غرفة الصوت", vcJoinHint: "تدخل وصوتك مكتوم. اضغط على الميكروفون عندما تريد الكلام.",
+    vcLeave: "غادر", vcTapSpeak: "اضغط للكلام", vcMute: "اكتم", vcHand: "ارفع يدك", vcHandDown: "أنزل يدك", vcHandUp: "رفع يده", vcForced: "كتمك المشرف. ارفع يدك لتطلب الكلام.",
+    vcMuteAll: "اكتم الجميع", vcClose: "أغلق غرفة الصوت", vcCloseQ: "هل تغلق غرفة الصوت للجميع؟", vcMuteUser: "اكتم", vcAllowUser: "اسمح بالكلام", vcRemoveUser: "أخرجه من غرفة الصوت",
+    vcConnecting: "جارٍ الاتصال…", vcYou: "أنت", vcIsMuted: "مكتوم", vcIsTalking: "يستطيع الكلام", vcMicDenied: "يحتاج التطبيق إلى الميكروفون. اسمح به من إعدادات الهاتف لتطبيق Subcis ثم حاول مرة أخرى.",
+    vcRulesOld: "تعذّر تشغيل غرفة الصوت. قد تحتاج قواعد Firebase إلى التحديث الجديد.", fdVoice: (n) => `فتح ${n} غرفة الصوت`,
     hqLvSub: "يجيب الجميع في الوقت نفسه كلٌّ على هاتفه.", hqLvKind: "اللعبة", hqLvN: "عدد الأسئلة", hqLvSecs: "وقت كل سؤال", hqLvSec: (n) => `${n} ث`,
     hqKeepGoogle: "احفظ حسابي بحساب Google", hqKeepGoogleD: "الحساب بالاسم فقط محفوظ على هذا الهاتف. أضف Google لتحتفظ به إذا مُسحت بيانات التطبيق أو على هاتف آخر.",
     hqSignOutAnonQ: "هذا الحساب بالاسم فقط، فالخروج يفقده ويفقد حلقاته. هل تخرج؟",

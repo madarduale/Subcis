@@ -37,6 +37,22 @@ service cloud.firestore {
         allow delete: if isLeader(h) || (signedIn() && resource.data.uid == me());
       }
 
+      match /voice/{v} {
+        allow read: if isMember(h);
+        allow write: if isLeader(h);
+        match /peers/{uid} {
+          allow read: if isMember(h);
+          allow create, update: if isMember(h) && me() == uid
+            && get(/databases/$(database)/documents/halaqas/$(h)/voice/$(v)).data.open == true;
+          allow delete: if signedIn() && (me() == uid || isLeader(h));
+        }
+        match /signals/{s} {
+          allow read: if isMember(h) && (resource.data.to == me() || resource.data.from == me());
+          allow create: if isMember(h) && request.resource.data.from == me() && request.resource.data.to is string;
+          allow delete: if signedIn() && (resource.data.to == me() || resource.data.from == me());
+        }
+      }
+
       match /games/{g} {
         allow read: if isMember(h);
         allow create: if isMember(h) && request.resource.data.hostUid == me();
