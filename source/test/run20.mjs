@@ -60,6 +60,7 @@ await sleep(60); ok(vis("gmDoneView") && /in 7 moves/.test(txt("gmDoneText")), "
 backendOn = true; $("gmHome").click(); await sleep(60);
 ok(txt("hqGroups").includes("Join the halaqas"), "sign-in shows");
 $("hqGroups").querySelector("input").value = "Amina"; btn($("hqGroups"), "Continue with my name").click(); await sleep(80);
+ok(!/null/.test(txt("hqGroups")), "no stray null: " + txt("hqGroups").slice(-60));
 ok(txt("hqGroups").includes("Amina") && txt("hqGroups").includes("not in a halaqa"), "signed in: " + txt("hqGroups").slice(0, 60));
 btn($("hqGroups"), "Create a halaqa").click(); await sleep(5);
 $("hqGroups").querySelector("input").value = "Juz Amma circle"; btn($("hqGroups"), "Create the halaqa").click(); await sleep(100);
@@ -93,7 +94,9 @@ H.onSession({ surah: 78, from: 1, to: 5 }); await sleep(60);
 ok(world.db.halaqas[hid].feed[0].kind === "recited" && world.db.halaqas[hid].members.A.stats.points > pts1, "practice adds points and a post");
 // ---- live round ----
 btn($("hqRoomView"), "Live").click(); await sleep(30);
-btn($("hqRoomView"), "Which surah?").click(); const sc = $("hqRoomView").querySelector(".hqNewLive select"); sc.value = "j30";
+btn($("hqRoomView"), "Which surah?").click(); const sc = $("hqRoomView").querySelector(".lvForm select"); sc.value = "j30"; sc.dispatchEvent(new w.Event("change"));
+ok(!!$("hqRoomView").querySelector(".lvKind.g1.on .lvTick"), "kind card shows its tick");
+[...$("hqRoomView").querySelectorAll(".lvChip")].find((b) => b.textContent === "5").click(); [...$("hqRoomView").querySelectorAll(".lvChip")].find((b) => b.textContent === "10 s").click();
 btn($("hqRoomView"), "Open the round").click(); await sleep(80);
 ok(vis("hqLiveView") && txt("hqLiveView").includes("Players appear here"), "host lobby");
 const gid = Object.keys(world.db.halaqas[hid].games)[0];
@@ -101,14 +104,15 @@ await B.answer(hid, gid, -1, { name: "Bilal", avatar: 6 }); await sleep(40);
 ok(txt("hqLiveView").includes("Start with 2 players"), "B joined: " + txt("hqLiveView").slice(-40));
 btn($("hqLiveView"), "Start with").click(); await sleep(40);
 const game = () => world.db.halaqas[hid].games[gid];
-for (let qi = 0; qi < 10; qi++) {
+ok(game().qs.length === 5 && game().secs === 10, "5 questions, 10 seconds each");
+for (let qi = 0; qi < 5; qi++) {
   for (let k = 0; k < 50 && !(game().state === "q" && game().qi === qi); k++) await sleep(10);
   const q = game().qs[qi];
   await B.answer(hid, gid, qi, { choice: q.answer, ms: 3000, name: "Bilal", avatar: 6 });
   const ch = $("hqLiveView").querySelectorAll(".gmChoice"); ch[(q.answer + 1) % ch.length].click(); await sleep(30);
 }
 for (let k = 0; k < 80 && game().state !== "end"; k++) await sleep(10); await sleep(40);
-ok(game().state === "end" && game().scores.B.pts > game().scores.A.pts && game().scores.B.right === 10, "live round ends, Bilal leads: " + JSON.stringify({ A: game().scores.A.pts, B: game().scores.B.pts }));
+ok(game().state === "end" && game().scores.B.pts > game().scores.A.pts && game().scores.B.right === 5, "live round ends, Bilal leads: " + JSON.stringify({ A: game().scores.A.pts, B: game().scores.B.pts }));
 ok(txt("hqLiveView").includes("Bilal wins!"), "winner shown");
 ok(world.db.halaqas[hid].feed.some((f) => f.kind === "won" && f.name === "Bilal"), "win posted");
 btn($("hqLiveView"), "Back to the halaqa").click(); await sleep(30); ok(vis("hqRoomView"), "back to room");

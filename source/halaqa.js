@@ -6,6 +6,7 @@ import { initGames, GAMES } from "./games.js";
 import { makeQuestions, pointsFor } from "./quizgen.js";
 
 const Q_TIME = 20000, LIVE_N = 10;
+const qTime = (g) => (g?.secs || 20) * 1000;
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export function weekKey(d = new Date()) {
   const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = x.getUTCDay() || 7;
@@ -19,7 +20,7 @@ export function parseConfig(text) {
 }
 const CHEERS = ["cheer1", "cheer2", "cheer3", "cheer4"];
 
-export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, practice, refreshPicker = () => {}, hifzStats = () => ({}), loadBackend }) {
+export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, practice, refreshPicker = () => {}, attachPicker = () => {}, hifzStats = () => ({}), loadBackend }) {
   let api = null, user = null, profile = null, state = "idle"; // idle | loading | nosetup | out | in | error
   let room = null; // { id, h, members, feed, games, tab, unsubs }
   let live = null; // { id(halaqa), gid, game, answers, unsubs, host }
@@ -92,7 +93,7 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
     const codeIn = h("input", { type: "text", maxlength: "6", autocapitalize: "characters", autocomplete: "off", placeholder: "ABC234", "aria-label": t("hqCode") });
     const msg = h("p", { class: "hqMsg" });
     join.append(codeIn, h("button", { type: "submit", class: "primary ic ic-check", text: t("hqJoinBtn") }));
-    box.append(pr, list,
+    box.append(...[pr, list,
       h("div", { class: "hqActions" },
         h("button", { class: "big primary ic ic-sparkle", text: t("hqCreate"), onclick: () => renderCreate(box) })),
       h("h4", { class: "hqSub", text: t("hqJoinTitle") }), join, msg,
@@ -100,7 +101,7 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
       h("button", { class: "link", text: t("hqSignOut"), onclick: async () => {
         if (api.anon && !window.confirm(t("hqSignOutAnonQ"))) return;
         await api.signOut(); store.set("hqMine", []);
-      } }));
+      } })].filter(Boolean)); // never add a missing button as the word "null"
     const mine = await api.myHalaqas().catch(() => []);
     store.set("hqMine", mine.map((x) => x.id));
     list.replaceChildren(...(mine.length ? mine.map((x) => h("button", { class: "hqCard", onclick: () => openRoom(x.id) },
@@ -358,25 +359,38 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
   function renderLiveList(body) {
     body.append(h("p", { class: "hint", text: t("hqLiveIntro") }));
     const act = activeGames();
-    for (const g of act) body.append(h("div", { class: "panel hqLiveCard" },
+    for (const g of act) body.append(h("div", { class: "panel hqLiveCard lv" + (g.state === "lobby" ? " lobby" : "") },
       h("span", { class: "hqLiveDot" }), h("div", { class: "hqCardTx" }, h("b", { text: t("hqLiveBy", g.hostName || "?", t("gm_" + g.kind)) }), h("small", { text: g.state === "lobby" ? t("hqLobbyOpen") : t("hqLiveOn") })),
       h("button", { class: "primary ic ic-play", text: g.hostUid === user?.uid ? t("hqOpenRound") : t("hqJoinRound"), onclick: () => openLive(room.id, g.id) })));
-    const kinds = ["surah", "next", "finish", "mix"];
-    let kind = "mix";
-    const ks = h("div", { class: "hqKinds" }, kinds.map((k) => h("button", { class: "hqKind" + (k === kind ? " on" : ""), text: t("gm_" + k), onclick: (e) => { kind = k; for (const b of ks.children) b.classList.remove("on"); e.currentTarget.classList.add("on"); } })));
+    const kinds = [["mix", "ic-sparkle", "g4"], ["surah", "ic-book", "g1"], ["next", "ic-next", "g2"], ["finish", "ic-layers", "g3"]];
+    const pref = { kind: "mix", n: 10, secs: 20, ...store.get("hqLivePref", {}) };
+    const savePref = () => store.set("hqLivePref", pref);
+    const kindBox = h("div", { class: "lvKinds", role: "radiogroup", "aria-label": t("hqLvKind") });
+    const drawKinds = () => kindBox.replaceChildren(...kinds.map(([k, ic, cls]) => h("button", { type: "button", role: "radio", "aria-checked": pref.kind === k ? "true" : "false", class: `lvKind ${cls}${pref.kind === k ? " on" : ""}`, onclick: () => { pref.kind = k; savePref(); drawKinds(); } },
+      h("span", { class: `lvKindIc ic ${ic}` }), h("b", { text: t("gm_" + k) }), h("small", { text: t("gm_" + k + "S") }), pref.kind === k ? h("span", { class: "lvTick", "aria-hidden": "true", text: "✓" }) : null)));
+    drawKinds();
     const sc = h("select", { "aria-label": t("gmScope") }, h("option", { value: "all", text: t("simAll") }),
       h("optgroup", { label: t("simJuzs") }, Array.from({ length: 30 }, (_, i) => h("option", { value: "j" + (i + 1), text: t("simJuz", i + 1) }))),
       h("optgroup", { label: t("simSurahs") }, getSurahs().map((_, i) => h("option", { value: "s" + (i + 1), text: `${i + 1}. ${surahName(i + 1)}` }))));
     sc.value = store.get("hqLiveScope", "j30");
-    body.append(h("div", { class: "panel hqNewLive" }, h("h4", { class: "hqSub", text: t("hqNewRound") }), ks, h("label", { text: t("gmScope") }), sc,
+    sc.addEventListener("change", () => store.set("hqLiveScope", sc.value));
+    const chips = (key, vals, fmt) => { const box = h("div", { class: "lvChips", role: "radiogroup" }); const draw = () => box.replaceChildren(...vals.map((v) => h("button", { type: "button", role: "radio", "aria-checked": pref[key] === v ? "true" : "false", class: "lvChip" + (pref[key] === v ? " on" : ""), text: fmt(v), onclick: () => { pref[key] = v; savePref(); draw(); } }))); draw(); return box; };
+    const form = h("div", { class: "card lvForm" },
+      h("div", { class: "lvHead" }, h("span", { class: "lvHeadIc ic ic-bolt" }), h("div", {}, h("h3", { text: t("hqNewRound") }), h("p", { class: "hint small", text: t("hqLvSub") }))),
+      h("p", { class: "lvLabel", text: t("hqLvKind") }), kindBox,
+      h("p", { class: "lvLabel", text: t("gmScope") }), sc,
+      h("div", { class: "lvRow" },
+        h("div", {}, h("p", { class: "lvLabel", text: t("hqLvN") }), chips("n", [5, 10, 15], (v) => String(v))),
+        h("div", {}, h("p", { class: "lvLabel", text: t("hqLvSecs") }), chips("secs", [10, 20, 30], (v) => t("hqLvSec", v)))),
       h("button", { class: "big primary ic ic-bolt", text: t("hqStartRound"), onclick: async (e) => {
-        store.set("hqLiveScope", sc.value);
-        const qs = makeQuestions(kind, sc.value, LIVE_N, getQuran(), getSurahs());
+        const qs = makeQuestions(pref.kind, sc.value, pref.n, getQuran(), getSurahs());
         if (!qs.length) { toast(t("gmTooSmall")); return; }
         e.currentTarget.disabled = true;
-        try { const gid = await api.createGame(room.id, { kind, scope: sc.value, state: "lobby", qi: -1, qs, hostName: profile.name, scores: {} }); openLive(room.id, gid); }
+        try { const gid = await api.createGame(room.id, { kind: pref.kind, scope: sc.value, secs: pref.secs, state: "lobby", qi: -1, qs, hostName: profile.name, scores: {} }); openLive(room.id, gid); }
         catch (err) { console.warn(err); toast(t("hqFail")); e.currentTarget.disabled = false; }
-      } })));
+      } }));
+    body.append(form);
+    attachPicker(sc);
   }
   function stopLive() { clearInterval(liveTimer); liveTimer = null; if (live) { live.unsubs.forEach((u) => u?.()); live = null; } }
   function openLive(hid, gid) {
@@ -403,7 +417,7 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
   function hostCheck() {
     const g = live.game; if (!g || g.state !== "q") return;
     const n = players().length, got = live.answers.filter((a) => a.qi === g.qi).length;
-    if (got >= n || Date.now() - (g.qAt || 0) > Q_TIME + 1500) reveal();
+    if (got >= n || Date.now() - (g.qAt || 0) > qTime(g) + 1500) reveal();
   }
   async function reveal() {
     const g = live.game; if (live.revealing === g.qi) return; live.revealing = g.qi;
@@ -412,7 +426,7 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
     for (const a of live.answers.filter((x) => x.qi === g.qi)) {
       const s = scores[a.uid] || (scores[a.uid] = { name: a.name, avatar: a.avatar ?? 0, pts: 0, right: 0, streak: 0 });
       const right = a.choice === q.answer; s.streak = right ? (s.streak || 0) + 1 : 0;
-      s.pts += pointsFor(right, Q_TIME - (a.ms || Q_TIME), Q_TIME, s.streak); if (right) s.right++;
+      s.pts += pointsFor(right, qTime(g) - (a.ms ?? qTime(g)), qTime(g), s.streak); if (right) s.right++;
     }
     await api.updateGame(live.hid, live.gid, { state: "reveal", scores }).catch(() => {});
     setTimeout(async () => {
@@ -463,7 +477,12 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
       const top = Object.values(g.scores || {}).sort((a, b) => b.pts - a.pts).slice(0, 5);
       box.append(h("div", { class: "panel hqMiniRank" }, top.map((p, i) => h("div", { class: "hqRankRow" }, h("span", { class: "hqRankN", text: String(i + 1) }), h("span", { class: "hqAv", text: AVATARS[p.avatar ?? 0] }), h("b", { text: p.name }), h("span", { class: "hqPts", text: String(p.pts) })))));
     } else {
-      const tick = () => { const left = Q_TIME - (Date.now() - (live?.shownAt || Date.now())); timerBar.style.width = Math.max(0, (left / Q_TIME) * 100) + "%"; timerBar.className = left < 5000 ? "low" : ""; if (host) hostCheck(); };
+      const tick = () => {
+        const left = qTime(g) - (Date.now() - (live?.shownAt || Date.now()));
+        timerBar.style.width = Math.max(0, (left / qTime(g)) * 100) + "%"; timerBar.className = left < 5000 ? "low" : "";
+        if (left <= 0) for (const b of cbox.children) b.disabled = true;
+        if (host) hostCheck();
+      };
       tick(); liveTimer = setInterval(tick, 250);
     }
   }

@@ -3,6 +3,7 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    hqLvSub: "Everyone answers on their own phone at the same time.", hqLvKind: "Game", hqLvN: "Questions", hqLvSecs: "Time per question", hqLvSec: (n) => `${n} s`,
     hqKeepGoogle: "Keep my account with Google", hqKeepGoogleD: "A name-only account lives on this phone. Add Google to keep it if the app's data is cleared or on another phone.",
     hqSignOutAnonQ: "This account has only a name, so signing out loses it and its halaqas. Sign out anyway?",
     hqErrDomain: "Google sign-in isn't allowed for this site yet. In Firebase, add madarduale.github.io under Authentication, Settings, Authorized domains.",
@@ -210,6 +211,7 @@ const T = {
   },
 
   so: {
+    hqLvSub: "Qof walba isku mar ayuu ku jawaabayaa taleefankiisa.", hqLvKind: "Ciyaarta", hqLvN: "Su'aalaha", hqLvSecs: "Waqtiga su'aal kasta", hqLvSec: (n) => `${n} il.`,
     hqKeepGoogle: "Akoonkayga ku keydi Google", hqKeepGoogleD: "Akoon magac keliya ah wuxuu ku jiraa taleefankan. Ku dar Google si uu kuu haro haddii xogta app-ka la tirtiro ama taleefan kale.",
     hqSignOutAnonQ: "Akoonkani magac keliya ayuu leeyahay, markaa ka bixitaanku wuu lumiyaa isaga iyo xalqadihiisa. Ma ka baxaysaa?",
     hqErrDomain: "Gelitaanka Google weli looma oggola boggan. Firebase-ka, ku dar madarduale.github.io qaybta Authentication, Settings, Authorized domains.",
@@ -417,6 +419,7 @@ const T = {
   },
 
   ar: {
+    hqLvSub: "يجيب الجميع في الوقت نفسه كلٌّ على هاتفه.", hqLvKind: "اللعبة", hqLvN: "عدد الأسئلة", hqLvSecs: "وقت كل سؤال", hqLvSec: (n) => `${n} ث`,
     hqKeepGoogle: "احفظ حسابي بحساب Google", hqKeepGoogleD: "الحساب بالاسم فقط محفوظ على هذا الهاتف. أضف Google لتحتفظ به إذا مُسحت بيانات التطبيق أو على هاتف آخر.",
     hqSignOutAnonQ: "هذا الحساب بالاسم فقط، فالخروج يفقده ويفقد حلقاته. هل تخرج؟",
     hqErrDomain: "الدخول بـ Google غير مسموح لهذا الموقع بعد. في Firebase أضف madarduale.github.io في Authentication ثم Settings ثم Authorized domains.",

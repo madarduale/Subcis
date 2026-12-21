@@ -523,7 +523,7 @@ async function finish(early) {
   const practiceRange = (s, from, to) => { adhkar.close(); similar.close(); asbab?.close?.(); hifz?.close(); halaqa?.close(); fillSetup(); $("surah").value = s; syncRange(from, to); picker?.refresh(); startPractice(); };
   hifz = initHifz({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh() });
   for (const id of ["hzPlanSurah", "hzLoopSurah", "hzHintSurah"]) picker.attach($(id), "surah");
-  halaqa = initHalaqa({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh(),
+  halaqa = initHalaqa({ $, t, store, show, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, practice: practiceRange, refreshPicker: () => picker?.refresh(), attachPicker: (sel) => { picker.attach(sel, "scope"); picker.refresh(); },
     hifzStats: () => hifz.stats(), loadBackend: window.__hqBackend || loadHalaqaBackend });
   picker.attach($("gmScope"), "scope");
   window.__subcis = { halaqa, hifz };

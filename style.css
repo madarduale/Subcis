@@ -749,3 +749,24 @@ body.pkOpen{overflow:hidden}
 .mcard{aspect-ratio:1/1}.gmMemGrid{gap:8px}
 input[type=text]{width:100%;font-size:16px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);min-height:48px;transition:border-color .2s,box-shadow .2s}
 .hqJoin input[type=text]{width:auto}
+/* ---- v27: live round form ---- */
+.lvForm{min-height:auto;margin-top:4px;gap:4px}
+.lvHead{display:flex;gap:12px;align-items:center;margin-bottom:4px}
+.lvHead h3{margin:0}
+.lvHeadIc{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#e74c3c,#c0392b);box-shadow:0 6px 16px rgba(192,57,43,.3)}
+.lvHeadIc::before{margin:0;width:24px;height:24px}
+.lvLabel{font-weight:700;margin:10px 0 6px;font-size:15px}
+.lvKinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lvKind{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:10px 12px;min-height:84px;border-radius:16px;border:2px solid transparent;color:#fff;opacity:.62;filter:saturate(.75);transition:opacity .2s,filter .2s,transform .15s,border-color .2s}
+.lvKind.on{opacity:1;filter:none;border-color:#f6d27a;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translateY(-2px)}
+.lvKind b{font-size:15px}.lvKind small{font-size:11.5px;opacity:.92;line-height:1.3}
+.lvKindIc{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.2)}
+.lvKindIc::before{margin:0;width:18px;height:18px;background:#fff}
+.lvTick{position:absolute;top:8px;inset-inline-end:8px;width:22px;height:22px;border-radius:50%;background:#f6d27a;color:#5a3d07;display:grid;place-items:center;font-size:13px;font-weight:800;animation:pop .3s var(--ease)}
+.lvRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lvChips{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.lvChip{flex:1;min-height:40px;padding:4px;border:0;border-radius:11px;background:transparent;font-weight:700;color:var(--muted)}
+.lvChip.on{background:var(--grad);color:#fff;box-shadow:0 3px 10px rgba(13,92,75,.3)}
+.lvForm>.big{margin-top:14px;width:100%}
+.hqLiveCard.lv{border-inline-start:4px solid #e74c3c}
+.hqLiveCard.lv.lobby{border-inline-start-color:var(--gold)}

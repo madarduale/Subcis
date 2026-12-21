@@ -42286,6 +42286,11 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    hqLvSub: "Everyone answers on their own phone at the same time.",
+    hqLvKind: "Game",
+    hqLvN: "Questions",
+    hqLvSecs: "Time per question",
+    hqLvSec: (n) => `${n} s`,
     hqKeepGoogle: "Keep my account with Google",
     hqKeepGoogleD: "A name-only account lives on this phone. Add Google to keep it if the app's data is cleared or on another phone.",
     hqSignOutAnonQ: "This account has only a name, so signing out loses it and its halaqas. Sign out anyway?",
@@ -42844,6 +42849,11 @@ var T = {
     heldCounts: (h4, e) => ` You held about ${h4}, expected ${e} counts.`
   },
   so: {
+    hqLvSub: "Qof walba isku mar ayuu ku jawaabayaa taleefankiisa.",
+    hqLvKind: "Ciyaarta",
+    hqLvN: "Su'aalaha",
+    hqLvSecs: "Waqtiga su'aal kasta",
+    hqLvSec: (n) => `${n} il.`,
     hqKeepGoogle: "Akoonkayga ku keydi Google",
     hqKeepGoogleD: "Akoon magac keliya ah wuxuu ku jiraa taleefankan. Ku dar Google si uu kuu haro haddii xogta app-ka la tirtiro ama taleefan kale.",
     hqSignOutAnonQ: "Akoonkani magac keliya ayuu leeyahay, markaa ka bixitaanku wuu lumiyaa isaga iyo xalqadihiisa. Ma ka baxaysaa?",
@@ -43402,6 +43412,11 @@ var T = {
     heldCounts: (h4, e) => ` Waxaad dheereysay ku dhowaad ${h4}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    hqLvSub: "\u064A\u062C\u064A\u0628 \u0627\u0644\u062C\u0645\u064A\u0639 \u0641\u064A \u0627\u0644\u0648\u0642\u062A \u0646\u0641\u0633\u0647 \u0643\u0644\u064C\u0651 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0647.",
+    hqLvKind: "\u0627\u0644\u0644\u0639\u0628\u0629",
+    hqLvN: "\u0639\u062F\u062F \u0627\u0644\u0623\u0633\u0626\u0644\u0629",
+    hqLvSecs: "\u0648\u0642\u062A \u0643\u0644 \u0633\u0624\u0627\u0644",
+    hqLvSec: (n) => `${n} \u062B`,
     hqKeepGoogle: "\u0627\u062D\u0641\u0638 \u062D\u0633\u0627\u0628\u064A \u0628\u062D\u0633\u0627\u0628 Google",
     hqKeepGoogleD: "\u0627\u0644\u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0627\u0633\u0645 \u0641\u0642\u0637 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0647\u0627\u062A\u0641. \u0623\u0636\u0641 Google \u0644\u062A\u062D\u062A\u0641\u0638 \u0628\u0647 \u0625\u0630\u0627 \u0645\u064F\u0633\u062D\u062A \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0623\u0648 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641 \u0622\u062E\u0631.",
     hqSignOutAnonQ: "\u0647\u0630\u0627 \u0627\u0644\u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0627\u0633\u0645 \u0641\u0642\u0637\u060C \u0641\u0627\u0644\u062E\u0631\u0648\u062C \u064A\u0641\u0642\u062F\u0647 \u0648\u064A\u0641\u0642\u062F \u062D\u0644\u0642\u0627\u062A\u0647. \u0647\u0644 \u062A\u062E\u0631\u062C\u061F",
@@ -47527,8 +47542,7 @@ function initGames({ $: $4, t: t2, store: store2, show: show2, getQuran, getSura
 }
 
 // src/halaqa.js
-var Q_TIME2 = 2e4;
-var LIVE_N = 10;
+var qTime = (g) => (g?.secs || 20) * 1e3;
 var dayKey2 = (d = /* @__PURE__ */ new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function weekKey(d = /* @__PURE__ */ new Date()) {
   const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -47544,6 +47558,7 @@ function parseConfig(text) {
 }
 var CHEERS = ["cheer1", "cheer2", "cheer3", "cheer4"];
 function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurahs, surahName: surahName2, practice, refreshPicker = () => {
+}, attachPicker = () => {
 }, hifzStats = () => ({}), loadBackend }) {
   let api = null, user = null, profile = null, state2 = "idle";
   let room = null;
@@ -47673,7 +47688,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
     const codeIn = h("input", { type: "text", maxlength: "6", autocapitalize: "characters", autocomplete: "off", placeholder: "ABC234", "aria-label": t2("hqCode") });
     const msg = h("p", { class: "hqMsg" });
     join.append(codeIn, h("button", { type: "submit", class: "primary ic ic-check", text: t2("hqJoinBtn") }));
-    box.append(
+    box.append(...[
       pr2,
       list,
       h(
@@ -47690,7 +47705,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         await api.signOut();
         store2.set("hqMine", []);
       } })
-    );
+    ].filter(Boolean));
     const mine = await api.myHalaqas().catch(() => []);
     store2.set("hqMine", mine.map((x) => x.id));
     list.replaceChildren(...mine.length ? mine.map((x) => h(
@@ -48194,18 +48209,28 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
     const act = activeGames();
     for (const g of act) body.append(h(
       "div",
-      { class: "panel hqLiveCard" },
+      { class: "panel hqLiveCard lv" + (g.state === "lobby" ? " lobby" : "") },
       h("span", { class: "hqLiveDot" }),
       h("div", { class: "hqCardTx" }, h("b", { text: t2("hqLiveBy", g.hostName || "?", t2("gm_" + g.kind)) }), h("small", { text: g.state === "lobby" ? t2("hqLobbyOpen") : t2("hqLiveOn") })),
       h("button", { class: "primary ic ic-play", text: g.hostUid === user?.uid ? t2("hqOpenRound") : t2("hqJoinRound"), onclick: () => openLive(room.id, g.id) })
     ));
-    const kinds = ["surah", "next", "finish", "mix"];
-    let kind = "mix";
-    const ks = h("div", { class: "hqKinds" }, kinds.map((k2) => h("button", { class: "hqKind" + (k2 === kind ? " on" : ""), text: t2("gm_" + k2), onclick: (e) => {
-      kind = k2;
-      for (const b of ks.children) b.classList.remove("on");
-      e.currentTarget.classList.add("on");
-    } })));
+    const kinds = [["mix", "ic-sparkle", "g4"], ["surah", "ic-book", "g1"], ["next", "ic-next", "g2"], ["finish", "ic-layers", "g3"]];
+    const pref = { kind: "mix", n: 10, secs: 20, ...store2.get("hqLivePref", {}) };
+    const savePref = () => store2.set("hqLivePref", pref);
+    const kindBox = h("div", { class: "lvKinds", role: "radiogroup", "aria-label": t2("hqLvKind") });
+    const drawKinds = () => kindBox.replaceChildren(...kinds.map(([k2, ic2, cls]) => h(
+      "button",
+      { type: "button", role: "radio", "aria-checked": pref.kind === k2 ? "true" : "false", class: `lvKind ${cls}${pref.kind === k2 ? " on" : ""}`, onclick: () => {
+        pref.kind = k2;
+        savePref();
+        drawKinds();
+      } },
+      h("span", { class: `lvKindIc ic ${ic2}` }),
+      h("b", { text: t2("gm_" + k2) }),
+      h("small", { text: t2("gm_" + k2 + "S") }),
+      pref.kind === k2 ? h("span", { class: "lvTick", "aria-hidden": "true", text: "\u2713" }) : null
+    )));
+    drawKinds();
     const sc2 = h(
       "select",
       { "aria-label": t2("gmScope") },
@@ -48214,23 +48239,40 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
       h("optgroup", { label: t2("simSurahs") }, getSurahs().map((_, i) => h("option", { value: "s" + (i + 1), text: `${i + 1}. ${surahName2(i + 1)}` })))
     );
     sc2.value = store2.get("hqLiveScope", "j30");
-    body.append(h(
+    sc2.addEventListener("change", () => store2.set("hqLiveScope", sc2.value));
+    const chips = (key, vals, fmt) => {
+      const box = h("div", { class: "lvChips", role: "radiogroup" });
+      const draw = () => box.replaceChildren(...vals.map((v) => h("button", { type: "button", role: "radio", "aria-checked": pref[key] === v ? "true" : "false", class: "lvChip" + (pref[key] === v ? " on" : ""), text: fmt(v), onclick: () => {
+        pref[key] = v;
+        savePref();
+        draw();
+      } })));
+      draw();
+      return box;
+    };
+    const form2 = h(
       "div",
-      { class: "panel hqNewLive" },
-      h("h4", { class: "hqSub", text: t2("hqNewRound") }),
-      ks,
-      h("label", { text: t2("gmScope") }),
+      { class: "card lvForm" },
+      h("div", { class: "lvHead" }, h("span", { class: "lvHeadIc ic ic-bolt" }), h("div", {}, h("h3", { text: t2("hqNewRound") }), h("p", { class: "hint small", text: t2("hqLvSub") }))),
+      h("p", { class: "lvLabel", text: t2("hqLvKind") }),
+      kindBox,
+      h("p", { class: "lvLabel", text: t2("gmScope") }),
       sc2,
+      h(
+        "div",
+        { class: "lvRow" },
+        h("div", {}, h("p", { class: "lvLabel", text: t2("hqLvN") }), chips("n", [5, 10, 15], (v) => String(v))),
+        h("div", {}, h("p", { class: "lvLabel", text: t2("hqLvSecs") }), chips("secs", [10, 20, 30], (v) => t2("hqLvSec", v)))
+      ),
       h("button", { class: "big primary ic ic-bolt", text: t2("hqStartRound"), onclick: async (e) => {
-        store2.set("hqLiveScope", sc2.value);
-        const qs2 = makeQuestions(kind, sc2.value, LIVE_N, getQuran(), getSurahs());
+        const qs2 = makeQuestions(pref.kind, sc2.value, pref.n, getQuran(), getSurahs());
         if (!qs2.length) {
           toast(t2("gmTooSmall"));
           return;
         }
         e.currentTarget.disabled = true;
         try {
-          const gid = await api.createGame(room.id, { kind, scope: sc2.value, state: "lobby", qi: -1, qs: qs2, hostName: profile.name, scores: {} });
+          const gid = await api.createGame(room.id, { kind: pref.kind, scope: sc2.value, secs: pref.secs, state: "lobby", qi: -1, qs: qs2, hostName: profile.name, scores: {} });
           openLive(room.id, gid);
         } catch (err) {
           console.warn(err);
@@ -48238,7 +48280,9 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
           e.currentTarget.disabled = false;
         }
       } })
-    ));
+    );
+    body.append(form2);
+    attachPicker(sc2);
   }
   function stopLive() {
     clearInterval(liveTimer);
@@ -48296,7 +48340,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
     const g = live2.game;
     if (!g || g.state !== "q") return;
     const n = players().length, got = live2.answers.filter((a) => a.qi === g.qi).length;
-    if (got >= n || Date.now() - (g.qAt || 0) > Q_TIME2 + 1500) reveal();
+    if (got >= n || Date.now() - (g.qAt || 0) > qTime(g) + 1500) reveal();
   }
   async function reveal() {
     const g = live2.game;
@@ -48309,7 +48353,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
       const s = scores[a.uid] || (scores[a.uid] = { name: a.name, avatar: a.avatar ?? 0, pts: 0, right: 0, streak: 0 });
       const right = a.choice === q.answer;
       s.streak = right ? (s.streak || 0) + 1 : 0;
-      s.pts += pointsFor(right, Q_TIME2 - (a.ms || Q_TIME2), Q_TIME2, s.streak);
+      s.pts += pointsFor(right, qTime(g) - (a.ms ?? qTime(g)), qTime(g), s.streak);
       if (right) s.right++;
     }
     await api.updateGame(live2.hid, live2.gid, { state: "reveal", scores }).catch(() => {
@@ -48421,9 +48465,10 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
       box.append(h("div", { class: "panel hqMiniRank" }, top.map((p, i) => h("div", { class: "hqRankRow" }, h("span", { class: "hqRankN", text: String(i + 1) }), h("span", { class: "hqAv", text: AVATARS[p.avatar ?? 0] }), h("b", { text: p.name }), h("span", { class: "hqPts", text: String(p.pts) })))));
     } else {
       const tick = () => {
-        const left = Q_TIME2 - (Date.now() - (live2?.shownAt || Date.now()));
-        timerBar.style.width = Math.max(0, left / Q_TIME2 * 100) + "%";
+        const left = qTime(g) - (Date.now() - (live2?.shownAt || Date.now()));
+        timerBar.style.width = Math.max(0, left / qTime(g) * 100) + "%";
         timerBar.className = left < 5e3 ? "low" : "";
+        if (left <= 0) for (const b of cbox.children) b.disabled = true;
         if (host) hostCheck();
       };
       tick();
@@ -49202,6 +49247,10 @@ async function finish2(early) {
     surahName,
     practice: practiceRange,
     refreshPicker: () => picker?.refresh(),
+    attachPicker: (sel) => {
+      picker.attach(sel, "scope");
+      picker.refresh();
+    },
     hifzStats: () => hifz.stats(),
     loadBackend: window.__hqBackend || loadHalaqaBackend
   });
