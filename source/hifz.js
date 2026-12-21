@@ -144,7 +144,7 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
 
   // ---------- views ----------
   const views = ["hzHome", "hzPlanView", "hzLoopView", "hzHintsView", "hzNotesView", "hzMapView"];
-  function view(id) { stopLoop(); for (const v of views) $(v).classList.toggle("hidden", v !== id); show("hifz"); window.scrollTo?.(0, 0); }
+  function view(id) { stopLoop(); if (mapSel) closeSheet(); for (const v of views) $(v).classList.toggle("hidden", v !== id); show("hifz"); window.scrollTo?.(0, 0); }
 
   // Home: memorized so far, today's plan and the five tools.
   function renderHome() {
@@ -167,7 +167,7 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
       return;
     }
     const d = today();
-    box.append(h("div", { class: "hzTodayHead" }, h("h3", { text: t("hzTodayTitle") }), h("button", { class: "link", text: t("hzEditPlan"), onclick: openPlanSetup })));
+    box.append(h("div", { class: "hzTodayHead" }, h("h3", { text: t("hzTodayTitle") }), h("button", { class: "link ic ic-edit", text: t("hzEditPlan"), onclick: openPlanSetup })));
     if (!d.sabaq && !d.sabqi.length && !d.manzil.length) box.append(h("p", { class: "hint", text: t("hzPlanFinished") }));
     for (const [part, list] of parts(d)) {
       if (!list.length) { if (part === "sabaq") box.append(h("div", { class: "hzPart sabaq" }, h("div", { class: "hzPartHead" }, h("span", { class: "hzDot" }), h("b", { text: t("hzSabaq") })), h("p", { class: "hint small", text: t("hzSabaqDone") }))); continue; }
@@ -227,7 +227,7 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
     $("hzLoopRef").textContent = refName(s, a, +$("hzLoopTo").value);
     $("hzLoopText").textContent = words(s, a).join(" ");
     $("hzLoopStep").textContent = ""; $("hzLoopBar").style.width = "0%";
-    $("hzLoopGo").textContent = t("hzLoopStart"); $("hzLoopGo").classList.remove("on");
+    loopButtons();
   }
   function buildQueue(s, from, to, n, join, j) {
     const q = [];
@@ -245,9 +245,8 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
     const s = +$("hzLoopSurah").value, from = +$("hzLoopFrom").value, to = Math.max(from, +$("hzLoopTo").value);
     const n = Math.min(20, Math.max(1, +$("hzLoopN").value || 5)), j = Math.min(10, Math.max(1, +$("hzLoopJ").value || 2));
     store.set("hzLoopLast", [s, from, to]); store.set("hzLoopOpts", { n, j, join: $("hzLoopJoin").checked, rate: $("hzLoopRate").value });
-    loop = { s, q: buildQueue(s, from, to, n, $("hzLoopJoin").checked, j), i: 0 };
-    $("hzLoopGo").textContent = t("hzLoopStop"); $("hzLoopGo").classList.add("on");
-    keepAwake(true); playStep();
+    loop = { s, q: buildQueue(s, from, to, n, $("hzLoopJoin").checked, j), i: 0, paused: false };
+    loopButtons(); keepAwake(true); playStep();
   }
   function playStep() {
     if (!loop) return;
@@ -260,13 +259,35 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
     pop($("hzLoopCard"), "glow2");
     if (!audio) return;
     audio.src = url(loop.s, st.a); audio.playbackRate = +$("hzLoopRate").value || 1;
-    audio.play?.().catch(() => { $("hzLoopStep").textContent = t("hzAudioFail"); stopLoop(false); });
+    audio.play?.().catch(() => { if (!loop) return; loop.paused = true; keepAwake(false); loopButtons(); $("hzLoopStep").textContent = t("hzAudioFail"); });
   }
-  audio?.addEventListener?.("ended", () => { if (!loop) return; loop.i++; setTimeout(playStep, 350); });
-  audio?.addEventListener?.("error", () => { if (loop) { $("hzLoopStep").textContent = t("hzAudioFail"); stopLoop(false); } });
+  audio?.addEventListener?.("ended", () => { if (!loop) return; loop.i++; if (!loop.paused) setTimeout(() => { if (loop && !loop.paused) playStep(); }, 350); });
+  // start, pause, resume, restart and finish
+  function loopButtons() {
+    const run = !!loop;
+    $("hzLoopGo").classList.toggle("hidden", run); $("hzLoopRun").classList.toggle("hidden", !run);
+    $("hzLoopCard").classList.toggle("paused", !!loop?.paused);
+    if (run) { const b = $("hzLoopPause"); b.textContent = t(loop.paused ? "hzResume" : "hzPause"); b.classList.toggle("ic-pause", !loop.paused); b.classList.toggle("ic-play", loop.paused); }
+    for (const id of ["hzLoopSurah", "hzLoopFrom", "hzLoopTo", "hzLoopN", "hzLoopJ", "hzLoopJoin"]) $(id).disabled = run;
+  }
+  function pauseLoop() {
+    if (!loop) return;
+    if (!loop.paused) { loop.paused = true; try { audio?.pause(); } catch {} keepAwake(false); $("hzLoopStep").textContent = t("hzPaused", loop.q[loop.i]?.label || ""); }
+    else {
+      loop.paused = false; keepAwake(true);
+      const st = loop.q[loop.i];
+      if (audio && st && audio.src && audio.src.endsWith(`${pad(loop.s)}${pad(st.a)}.mp3`) && !audio.ended && audio.currentTime > 0) {
+        $("hzLoopStep").textContent = st.label; audio.playbackRate = +$("hzLoopRate").value || 1;
+        audio.play?.().catch(() => { $("hzLoopStep").textContent = t("hzAudioFail"); pauseLoop(); });
+      } else playStep();
+    }
+    loopButtons();
+  }
+  function restartLoop() { if (!loop) return; try { audio?.pause(); } catch {} loop.i = 0; loop.paused = false; keepAwake(true); loopButtons(); playStep(); }
+  audio?.addEventListener?.("error", () => { if (loop && !loop.paused) { loop.paused = true; keepAwake(false); loopButtons(); $("hzLoopStep").textContent = t("hzAudioFail"); } });
   function stopLoop(reset = true) {
     if (!loop) return; loop = null; try { audio?.pause(); } catch {} keepAwake(false);
-    $("hzLoopGo").textContent = t("hzLoopStart"); $("hzLoopGo").classList.remove("on");
+    loopButtons();
     if (!reset) return;
   }
 
@@ -354,15 +375,22 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
         no ? h("span", { class: "hzTileDot", title: t("hzNfOpen", no) }) : null);
       grid.append(tile);
     }
-    const det = $("hzMapDetail"); det.replaceChildren(); det.classList.toggle("hidden", !mapSel);
-    if (!mapSel) return;
+    renderSheet();
+  }
+  function closeSheet() { mapSel = null; $("hzSheet").classList.add("hidden"); document.body.classList.remove("pkOpen"); for (const x of $("hzMapGrid").querySelectorAll(".sel")) x.classList.remove("sel"); }
+  function renderSheet() {
+    const det = $("hzMapDetail"); det.replaceChildren();
+    if (!mapSel) { $("hzSheet").classList.add("hidden"); document.body.classList.remove("pkOpen"); return; }
+    $("hzSheet").classList.remove("hidden"); document.body.classList.add("pkOpen");
     const s = mapSel, m = memCount(s), c = count(s), last = seenAll()[s]?.last;
     det.append(
       h("div", { class: "hzDetHead" }, ar(S()[s - 1].n, "pkAr"), h("b", { text: `${s}. ${surahName(s)}` })),
       h("p", { class: "hint", text: t("hzDet", m, c, last ? t("hzDaysAgo", daysSince(last)) : t("hzNever"), openNotes(s)) }),
       h("div", { class: "hzNoteBtns" },
-        h("button", { class: "primary ic ic-mic", onclick: () => practice(s, 1, c) }, t("hzPractise")),
-        m < c ? h("button", { class: "ic ic-check", onclick: () => { setMem(s, 1, c, true); renderMap(); } }, t("hzMarkMem")) : null,
+        h("button", { class: "primary ic ic-mic", onclick: () => { closeSheet(); practice(s, 1, c); } }, t("hzPractise")),
+        h("button", { class: "ic ic-auto", onclick: () => { closeSheet(); openLoop([s, 1, Math.min(c, 7)]); } }, t("hzLoopShort")),
+        h("button", { class: "ic ic-eye", onclick: () => { closeSheet(); openHints([s, 1, c]); } }, t("hzHintsShort")),
+        m < c ? h("button", { class: "ic ic-check", onclick: () => { setMem(s, 1, c, true); if (!seenAll()[s]) touch(s); renderMap(); } }, t("hzMarkMem")) : null,
         m ? h("button", { class: "ic ic-check", onclick: () => { touch(s); renderMap(); } }, t("hzMarkReviewed")) : null,
         m ? h("button", { class: "ic ic-trash dangerLink", onclick: () => { if (window.confirm(t("hzClearQ", surahName(s)))) { setMem(s, 1, c, false); renderMap(); } } }, t("hzClear")) : null));
   }
@@ -373,12 +401,17 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
   $("hzOpenHints").addEventListener("click", () => { const d = plan() && today(); openHints(d?.sabaq || null); });
   $("hzOpenNotes").addEventListener("click", openNotesView);
   $("hzOpenMap").addEventListener("click", openMap);
+  $("hzSheetBg").addEventListener("click", closeSheet); $("hzSheetClose").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("hzSheet").classList.contains("hidden")) closeSheet(); });
   for (const id of ["hzBack1", "hzBack2", "hzBack3", "hzBack4", "hzBack5"]) $(id).addEventListener("click", renderHome);
   $("hzPlanSave").addEventListener("click", savePlan);
   $("hzPlanSurah").addEventListener("change", () => { $("hzPlanAyah").max = count(+$("hzPlanSurah").value); $("hzPlanAyah").value = 1; });
   $("hzLoopSurah").addEventListener("change", () => { stopLoop(); syncRange($("hzLoopSurah"), $("hzLoopFrom"), $("hzLoopTo")); renderLoopIdle(); });
   for (const id of ["hzLoopFrom", "hzLoopTo"]) $(id).addEventListener("change", () => { stopLoop(); const c = count(+$("hzLoopSurah").value); $("hzLoopFrom").value = Math.min(c, Math.max(1, +$("hzLoopFrom").value || 1)); $("hzLoopTo").value = Math.min(c, Math.max(+$("hzLoopFrom").value, +$("hzLoopTo").value || 1)); renderLoopIdle(); });
-  $("hzLoopGo").addEventListener("click", () => (loop ? (stopLoop(), renderLoopIdle()) : startLoop()));
+  $("hzLoopGo").addEventListener("click", () => { if (!loop) startLoop(); });
+  $("hzLoopPause").addEventListener("click", pauseLoop);
+  $("hzLoopRestart").addEventListener("click", restartLoop);
+  $("hzLoopFinish").addEventListener("click", () => { stopLoop(); renderLoopIdle(); });
   const lo = store.get("hzLoopOpts", null);
   if (lo) { $("hzLoopN").value = lo.n; $("hzLoopJ").value = lo.j; $("hzLoopJoin").checked = lo.join; $("hzLoopRate").value = lo.rate; }
   $("hzHintSurah").addEventListener("change", () => { syncRange($("hzHintSurah"), $("hzHintFrom"), $("hzHintTo")); hintRange(); });
@@ -393,7 +426,7 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
 
   return {
     open() { renderHome(); },
-    close() { stopLoop(); },
+    close() { stopLoop(); if (mapSel) closeSheet(); },
     refresh() {
       if ($("hifz").classList.contains("hidden")) return;
       if (!$("hzHome").classList.contains("hidden")) renderHome();

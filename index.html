@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <header class="top">
@@ -318,6 +318,11 @@
       </article>
       <div class="bar"><div id="hzLoopBar"></div></div>
       <button id="hzLoopGo" class="big primary ic ic-play" data-i18n="hzLoopStart">Start the loop</button>
+      <div id="hzLoopRun" class="hzLoopRun hidden">
+        <button id="hzLoopPause" class="primary ic ic-pause" data-i18n="hzPause">Pause</button>
+        <button id="hzLoopRestart" class="ic ic-redo" data-i18n="hzRestart">Restart</button>
+        <button id="hzLoopFinish" class="ic ic-stop" data-i18n="hzFinish">Finish</button>
+      </div>
     </div>
 
     <div id="hzHintsView" class="hidden">
@@ -368,7 +373,7 @@
         </div>
         <p class="hint small" data-i18n="hzMapHint"></p>
       </div>
-      <div class="panel hzMapDetail hidden" id="hzMapDetail"></div>
+
       <div class="hzMapGrid" id="hzMapGrid"></div>
     </div>
   </section>
@@ -492,6 +497,13 @@
 
 <footer class="foot" data-i18n="foot"></footer>
 
-<script type="module" src="app.js?v=19"></script>
+<script type="module" src="app.js?v=20"></script>
+<div id="hzSheet" class="pkSheet hidden" role="dialog" aria-modal="true">
+  <div class="pkBackdrop" id="hzSheetBg"></div>
+  <div class="pkPanel hzSheetPanel">
+    <div class="pkHead"><span></span><button id="hzSheetClose" class="pkClose ic ic-x" aria-label="Close"></button></div>
+    <div id="hzMapDetail" class="hzMapDetail"></div>
+  </div>
+</div>
 </body>
 </html>

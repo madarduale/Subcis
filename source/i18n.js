@@ -3,6 +3,7 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    hzPause: "Pause", hzResume: "Resume", hzRestart: "Restart", hzFinish: "Finish", hzPaused: (l) => `Paused · ${l}`, close: "Close",
     tabHifz: "Hifz", hzTitle: "My hifz", hzMemNone: "Nothing marked as memorized yet. Set up a daily plan, or mark surahs you know on the progress map.",
     hzMemSum0: (n) => `${n} ${n === 1 ? "ayah" : "ayahs"} memorized. A good start!`, hzMemSum: (n, j) => `${n} ayahs memorized, about ${j} juz of 30.`, hzStreak: (n) => `${n} days in a row of your full plan`,
     hzTools: "Memorization tools", hzT1: "Daily plan", hzT1s: "New, recent and older review", hzT2: "Repeat loop", hzT2s: "Each ayah, then joined", hzT3: "Word hints", hzT3s: "Fade the ayah step by step",
@@ -155,6 +156,7 @@ const T = {
   },
 
   so: {
+    hzPause: "Hakad", hzResume: "Sii wad", hzRestart: "Dib u bilow", hzFinish: "Dhammee", hzPaused: (l) => `Hakad · ${l}`, close: "Xir",
     tabHifz: "Xifdi", hzTitle: "Xifdigayga", hzMemNone: "Weli waxba looma calaamadin xifdi. Samee qorshe maalinle ah, ama khariidadda horumarka ku calaamadee suuradaha aad taqaan.",
     hzMemSum0: (n) => `${n} aayadood ayaad xifdisay. Bilow wanaagsan!`, hzMemSum: (n, j) => `${n} aayadood ayaad xifdisay, qiyaastii ${j} juz oo ka mid ah 30.`, hzStreak: (n) => `${n} maalmood oo isku xiga ayaad dhammaysay qorshahaaga`,
     hzTools: "Qalabka xifdiga", hzT1: "Qorshe maalinle", hzT1s: "Cusub, dib u eegis dhow iyo mid hore", hzT2: "Ku celin", hzT2s: "Aayad kasta, kadib isku xir", hzT3: "Tilmaamo erey", hzT3s: "Aayadda tallaabo tallaabo u qari",
@@ -307,6 +309,7 @@ const T = {
   },
 
   ar: {
+    hzPause: "إيقاف مؤقت", hzResume: "استئناف", hzRestart: "من البداية", hzFinish: "إنهاء", hzPaused: (l) => `متوقف مؤقتًا · ${l}`, close: "إغلاق",
     tabHifz: "الحفظ", hzTitle: "حفظي", hzMemNone: "لم يُعلَّم شيء محفوظًا بعد. ضع خطة يومية، أو علّم السور التي تحفظها في خريطة التقدم.",
     hzMemSum0: (n) => `حفظت ${n} آية. بداية طيبة!`, hzMemSum: (n, j) => `حفظت ${n} آية، نحو ${j} جزء من 30.`, hzStreak: (n) => `${n} أيام متتالية أتممت فيها خطتك`,
     hzTools: "أدوات الحفظ", hzT1: "الخطة اليومية", hzT1s: "جديد ومراجعة قريبة وبعيدة", hzT2: "التكرار", hzT2s: "كل آية ثم الربط", hzT3: "إخفاء الكلمات", hzT3s: "أخفِ الآية خطوة بخطوة",

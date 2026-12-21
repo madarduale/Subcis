@@ -61,7 +61,7 @@ ok($("hzNf_fixed").textContent === "Fixed (1)" && $("hzNf_open").textContent ===
 $("hzBack4").click(); $("hzOpenMap").click(); await sleep(5);
 const tiles = $("hzMapGrid").children; ok(tiles.length === 114, "114 tiles");
 ok(tiles[77].classList.contains("part") && tiles[0].classList.contains("none"), "statuses 78=" + tiles[77].className + " 1=" + tiles[0].className);
-tiles[0].click(); await sleep(5); ok(vis("hzMapDetail"), "detail: " + $("hzMapDetail").textContent.replace(/\s+/g, " ").slice(0, 90));
+tiles[0].click(); await sleep(5); ok(vis("hzSheet"), "sheet: " + $("hzMapDetail").textContent.replace(/\s+/g, " ").slice(0, 90));
 [...$("hzMapDetail").querySelectorAll("button")].find(b => b.textContent.includes("Mark all")).click(); await sleep(5);
 ok($("hzMapGrid").children[0].classList.contains("fresh") || $("hzMapGrid").children[0].classList.contains("old"), "after mark all: " + $("hzMapGrid").children[0].className + " | " + $("hzMapSum").textContent);
 // languages

@@ -1,6 +1,6 @@
 // Keeps the app's own files on the phone so it opens offline.
 // Tilawa keeps its listening files in its own cache; recitation audio is not stored.
-const CACHE = "subcis-v19";
+const CACHE = "subcis-v20";
 const FILES = ["./", "index.html", "style.css", "app.js", "quran.json", "surahs.json", "adhkar.json", "similar.json", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "fonts/amiri-quran-arabic.woff2"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });

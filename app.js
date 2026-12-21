@@ -42286,6 +42286,12 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    hzPause: "Pause",
+    hzResume: "Resume",
+    hzRestart: "Restart",
+    hzFinish: "Finish",
+    hzPaused: (l) => `Paused \xB7 ${l}`,
+    close: "Close",
     tabHifz: "Hifz",
     hzTitle: "My hifz",
     hzMemNone: "Nothing marked as memorized yet. Set up a daily plan, or mark surahs you know on the progress map.",
@@ -42646,6 +42652,12 @@ var T = {
     heldCounts: (h2, e) => ` You held about ${h2}, expected ${e} counts.`
   },
   so: {
+    hzPause: "Hakad",
+    hzResume: "Sii wad",
+    hzRestart: "Dib u bilow",
+    hzFinish: "Dhammee",
+    hzPaused: (l) => `Hakad \xB7 ${l}`,
+    close: "Xir",
     tabHifz: "Xifdi",
     hzTitle: "Xifdigayga",
     hzMemNone: "Weli waxba looma calaamadin xifdi. Samee qorshe maalinle ah, ama khariidadda horumarka ku calaamadee suuradaha aad taqaan.",
@@ -43006,6 +43018,12 @@ var T = {
     heldCounts: (h2, e) => ` Waxaad dheereysay ku dhowaad ${h2}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    hzPause: "\u0625\u064A\u0642\u0627\u0641 \u0645\u0624\u0642\u062A",
+    hzResume: "\u0627\u0633\u062A\u0626\u0646\u0627\u0641",
+    hzRestart: "\u0645\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629",
+    hzFinish: "\u0625\u0646\u0647\u0627\u0621",
+    hzPaused: (l) => `\u0645\u062A\u0648\u0642\u0641 \u0645\u0624\u0642\u062A\u064B\u0627 \xB7 ${l}`,
+    close: "\u0625\u063A\u0644\u0627\u0642",
     tabHifz: "\u0627\u0644\u062D\u0641\u0638",
     hzTitle: "\u062D\u0641\u0638\u064A",
     hzMemNone: "\u0644\u0645 \u064A\u064F\u0639\u0644\u064E\u0651\u0645 \u0634\u064A\u0621 \u0645\u062D\u0641\u0648\u0638\u064B\u0627 \u0628\u0639\u062F. \u0636\u0639 \u062E\u0637\u0629 \u064A\u0648\u0645\u064A\u0629\u060C \u0623\u0648 \u0639\u0644\u0651\u0645 \u0627\u0644\u0633\u0648\u0631 \u0627\u0644\u062A\u064A \u062A\u062D\u0641\u0638\u0647\u0627 \u0641\u064A \u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u062A\u0642\u062F\u0645.",
@@ -45778,6 +45796,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
   const views = ["hzHome", "hzPlanView", "hzLoopView", "hzHintsView", "hzNotesView", "hzMapView"];
   function view(id) {
     stopLoop();
+    if (mapSel) closeSheet();
     for (const v of views) $4(v).classList.toggle("hidden", v !== id);
     show2("hifz");
     window.scrollTo?.(0, 0);
@@ -45808,7 +45827,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
       return;
     }
     const d = today2();
-    box.append(h("div", { class: "hzTodayHead" }, h("h3", { text: t2("hzTodayTitle") }), h("button", { class: "link", text: t2("hzEditPlan"), onclick: openPlanSetup })));
+    box.append(h("div", { class: "hzTodayHead" }, h("h3", { text: t2("hzTodayTitle") }), h("button", { class: "link ic ic-edit", text: t2("hzEditPlan"), onclick: openPlanSetup })));
     if (!d.sabaq && !d.sabqi.length && !d.manzil.length) box.append(h("p", { class: "hint", text: t2("hzPlanFinished") }));
     for (const [part, list] of parts(d)) {
       if (!list.length) {
@@ -45891,8 +45910,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     $4("hzLoopText").textContent = words2(s, a).join(" ");
     $4("hzLoopStep").textContent = "";
     $4("hzLoopBar").style.width = "0%";
-    $4("hzLoopGo").textContent = t2("hzLoopStart");
-    $4("hzLoopGo").classList.remove("on");
+    loopButtons();
   }
   function buildQueue(s, from, to2, n, join, j) {
     const q = [];
@@ -45924,9 +45942,8 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     const n = Math.min(20, Math.max(1, +$4("hzLoopN").value || 5)), j = Math.min(10, Math.max(1, +$4("hzLoopJ").value || 2));
     store2.set("hzLoopLast", [s, from, to2]);
     store2.set("hzLoopOpts", { n, j, join: $4("hzLoopJoin").checked, rate: $4("hzLoopRate").value });
-    loop = { s, q: buildQueue(s, from, to2, n, $4("hzLoopJoin").checked, j), i: 0 };
-    $4("hzLoopGo").textContent = t2("hzLoopStop");
-    $4("hzLoopGo").classList.add("on");
+    loop = { s, q: buildQueue(s, from, to2, n, $4("hzLoopJoin").checked, j), i: 0, paused: false };
+    loopButtons();
     keepAwake(true);
     playStep();
   }
@@ -45951,19 +45968,76 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     audio2.src = url(loop.s, st2.a);
     audio2.playbackRate = +$4("hzLoopRate").value || 1;
     audio2.play?.().catch(() => {
+      if (!loop) return;
+      loop.paused = true;
+      keepAwake(false);
+      loopButtons();
       $4("hzLoopStep").textContent = t2("hzAudioFail");
-      stopLoop(false);
     });
   }
   audio2?.addEventListener?.("ended", () => {
     if (!loop) return;
     loop.i++;
-    setTimeout(playStep, 350);
+    if (!loop.paused) setTimeout(() => {
+      if (loop && !loop.paused) playStep();
+    }, 350);
   });
+  function loopButtons() {
+    const run = !!loop;
+    $4("hzLoopGo").classList.toggle("hidden", run);
+    $4("hzLoopRun").classList.toggle("hidden", !run);
+    $4("hzLoopCard").classList.toggle("paused", !!loop?.paused);
+    if (run) {
+      const b = $4("hzLoopPause");
+      b.textContent = t2(loop.paused ? "hzResume" : "hzPause");
+      b.classList.toggle("ic-pause", !loop.paused);
+      b.classList.toggle("ic-play", loop.paused);
+    }
+    for (const id of ["hzLoopSurah", "hzLoopFrom", "hzLoopTo", "hzLoopN", "hzLoopJ", "hzLoopJoin"]) $4(id).disabled = run;
+  }
+  function pauseLoop() {
+    if (!loop) return;
+    if (!loop.paused) {
+      loop.paused = true;
+      try {
+        audio2?.pause();
+      } catch {
+      }
+      keepAwake(false);
+      $4("hzLoopStep").textContent = t2("hzPaused", loop.q[loop.i]?.label || "");
+    } else {
+      loop.paused = false;
+      keepAwake(true);
+      const st2 = loop.q[loop.i];
+      if (audio2 && st2 && audio2.src && audio2.src.endsWith(`${pad(loop.s)}${pad(st2.a)}.mp3`) && !audio2.ended && audio2.currentTime > 0) {
+        $4("hzLoopStep").textContent = st2.label;
+        audio2.playbackRate = +$4("hzLoopRate").value || 1;
+        audio2.play?.().catch(() => {
+          $4("hzLoopStep").textContent = t2("hzAudioFail");
+          pauseLoop();
+        });
+      } else playStep();
+    }
+    loopButtons();
+  }
+  function restartLoop() {
+    if (!loop) return;
+    try {
+      audio2?.pause();
+    } catch {
+    }
+    loop.i = 0;
+    loop.paused = false;
+    keepAwake(true);
+    loopButtons();
+    playStep();
+  }
   audio2?.addEventListener?.("error", () => {
-    if (loop) {
+    if (loop && !loop.paused) {
+      loop.paused = true;
+      keepAwake(false);
+      loopButtons();
       $4("hzLoopStep").textContent = t2("hzAudioFail");
-      stopLoop(false);
     }
   });
   function stopLoop(reset = true) {
@@ -45974,8 +46048,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     } catch {
     }
     keepAwake(false);
-    $4("hzLoopGo").textContent = t2("hzLoopStart");
-    $4("hzLoopGo").classList.remove("on");
+    loopButtons();
     if (!reset) return;
   }
   let hint = null;
@@ -46107,25 +46180,39 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     $4("hzMapSum").textContent = t2("hzMapSum", n, (n / 6236 * 100).toFixed(1), [...Array(114).keys()].filter((i) => memCount(i + 1) === count(i + 1)).length);
     const grid = $4("hzMapGrid");
     grid.replaceChildren();
-    for (let s2 = 1; s2 <= 114; s2++) {
-      const m2 = memCount(s2), c2 = count(s2), st2 = status(s2), no2 = openNotes(s2);
+    for (let s = 1; s <= 114; s++) {
+      const m = memCount(s), c = count(s), st2 = status(s), no2 = openNotes(s);
       const tile = h(
         "button",
-        { class: `hzTile ${st2}${mapSel === s2 ? " sel" : ""}`, title: surahName2(s2), onclick: () => {
-          mapSel = mapSel === s2 ? null : s2;
+        { class: `hzTile ${st2}${mapSel === s ? " sel" : ""}`, title: surahName2(s), onclick: () => {
+          mapSel = mapSel === s ? null : s;
           renderMap();
         } },
-        h("span", { class: "hzTileN", text: String(s2) }),
-        ar2(S4()[s2 - 1].n, "hzTileAr"),
-        h("span", { class: "hzTileBar" }, h("span", { style: `width:${m2 / c2 * 100}%` })),
+        h("span", { class: "hzTileN", text: String(s) }),
+        ar2(S4()[s - 1].n, "hzTileAr"),
+        h("span", { class: "hzTileBar" }, h("span", { style: `width:${m / c * 100}%` })),
         no2 ? h("span", { class: "hzTileDot", title: t2("hzNfOpen", no2) }) : null
       );
       grid.append(tile);
     }
+    renderSheet();
+  }
+  function closeSheet() {
+    mapSel = null;
+    $4("hzSheet").classList.add("hidden");
+    document.body.classList.remove("pkOpen");
+    for (const x of $4("hzMapGrid").querySelectorAll(".sel")) x.classList.remove("sel");
+  }
+  function renderSheet() {
     const det = $4("hzMapDetail");
     det.replaceChildren();
-    det.classList.toggle("hidden", !mapSel);
-    if (!mapSel) return;
+    if (!mapSel) {
+      $4("hzSheet").classList.add("hidden");
+      document.body.classList.remove("pkOpen");
+      return;
+    }
+    $4("hzSheet").classList.remove("hidden");
+    document.body.classList.add("pkOpen");
     const s = mapSel, m = memCount(s), c = count(s), last = seenAll()[s]?.last;
     det.append(
       h("div", { class: "hzDetHead" }, ar2(S4()[s - 1].n, "pkAr"), h("b", { text: `${s}. ${surahName2(s)}` })),
@@ -46133,9 +46220,21 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
       h(
         "div",
         { class: "hzNoteBtns" },
-        h("button", { class: "primary ic ic-mic", onclick: () => practice(s, 1, c) }, t2("hzPractise")),
+        h("button", { class: "primary ic ic-mic", onclick: () => {
+          closeSheet();
+          practice(s, 1, c);
+        } }, t2("hzPractise")),
+        h("button", { class: "ic ic-auto", onclick: () => {
+          closeSheet();
+          openLoop([s, 1, Math.min(c, 7)]);
+        } }, t2("hzLoopShort")),
+        h("button", { class: "ic ic-eye", onclick: () => {
+          closeSheet();
+          openHints([s, 1, c]);
+        } }, t2("hzHintsShort")),
         m < c ? h("button", { class: "ic ic-check", onclick: () => {
           setMem(s, 1, c, true);
+          if (!seenAll()[s]) touch(s);
           renderMap();
         } }, t2("hzMarkMem")) : null,
         m ? h("button", { class: "ic ic-check", onclick: () => {
@@ -46162,6 +46261,11 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
   });
   $4("hzOpenNotes").addEventListener("click", openNotesView);
   $4("hzOpenMap").addEventListener("click", openMap);
+  $4("hzSheetBg").addEventListener("click", closeSheet);
+  $4("hzSheetClose").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$4("hzSheet").classList.contains("hidden")) closeSheet();
+  });
   for (const id of ["hzBack1", "hzBack2", "hzBack3", "hzBack4", "hzBack5"]) $4(id).addEventListener("click", renderHome);
   $4("hzPlanSave").addEventListener("click", savePlan);
   $4("hzPlanSurah").addEventListener("change", () => {
@@ -46180,7 +46284,15 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     $4("hzLoopTo").value = Math.min(c, Math.max(+$4("hzLoopFrom").value, +$4("hzLoopTo").value || 1));
     renderLoopIdle();
   });
-  $4("hzLoopGo").addEventListener("click", () => loop ? (stopLoop(), renderLoopIdle()) : startLoop());
+  $4("hzLoopGo").addEventListener("click", () => {
+    if (!loop) startLoop();
+  });
+  $4("hzLoopPause").addEventListener("click", pauseLoop);
+  $4("hzLoopRestart").addEventListener("click", restartLoop);
+  $4("hzLoopFinish").addEventListener("click", () => {
+    stopLoop();
+    renderLoopIdle();
+  });
   const lo2 = store2.get("hzLoopOpts", null);
   if (lo2) {
     $4("hzLoopN").value = lo2.n;
@@ -46236,6 +46348,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     },
     close() {
       stopLoop();
+      if (mapSel) closeSheet();
     },
     refresh() {
       if ($4("hifz").classList.contains("hidden")) return;
