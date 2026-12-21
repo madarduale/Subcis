@@ -3,6 +3,10 @@ export const LANGS = { en: "English", so: "Soomaali", ar: "العربية" };
 
 const T = {
   en: {
+    hqKeepGoogle: "Keep my account with Google", hqKeepGoogleD: "A name-only account lives on this phone. Add Google to keep it if the app's data is cleared or on another phone.",
+    hqSignOutAnonQ: "This account has only a name, so signing out loses it and its halaqas. Sign out anyway?",
+    hqErrDomain: "Google sign-in isn't allowed for this site yet. In Firebase, add madarduale.github.io under Authentication, Settings, Authorized domains.",
+    hqErrProvider: "Google sign-in is turned off. In Firebase, turn on Google under Authentication, Sign-in method.", hqErrClosed: "The Google window was closed before signing in.",
     tabHalaqa: "Halaqa", hqTitle: "Halaqa", hqTagline: "Play, compete and learn together", gmTitle: "Games", hqGroups: "My halaqas",
     gm_surah: "Which surah?", gm_surahS: "Guess the surah of an ayah", gm_surahD: "An ayah appears. Pick the surah it comes from, before the time runs out.",
     gm_next: "Next ayah", gm_nextS: "Pick the ayah that follows", gm_nextD: "An ayah appears. Pick the ayah that comes right after it.",
@@ -206,6 +210,10 @@ const T = {
   },
 
   so: {
+    hqKeepGoogle: "Akoonkayga ku keydi Google", hqKeepGoogleD: "Akoon magac keliya ah wuxuu ku jiraa taleefankan. Ku dar Google si uu kuu haro haddii xogta app-ka la tirtiro ama taleefan kale.",
+    hqSignOutAnonQ: "Akoonkani magac keliya ayuu leeyahay, markaa ka bixitaanku wuu lumiyaa isaga iyo xalqadihiisa. Ma ka baxaysaa?",
+    hqErrDomain: "Gelitaanka Google weli looma oggola boggan. Firebase-ka, ku dar madarduale.github.io qaybta Authentication, Settings, Authorized domains.",
+    hqErrProvider: "Gelitaanka Google waa dansan yahay. Firebase-ka, daar Google qaybta Authentication, Sign-in method.", hqErrClosed: "Daaqadda Google waa la xiray ka hor gelitaanka.",
     tabHalaqa: "Xalqad", hqTitle: "Xalqad", hqTagline: "Ciyaar, tartan iyo wada barasho", gmTitle: "Ciyaaro", hqGroups: "Xalqadahayga",
     gm_surah: "Waa suuradee?", gm_surahS: "Garo suuradda aayadda", gm_surahD: "Aayad ayaa soo baxaysa. Dooro suuradda ay ka timid, intaan waqtigu dhammaan.",
     gm_next: "Aayadda xigta", gm_nextS: "Dooro aayadda ku xigta", gm_nextD: "Aayad ayaa soo baxaysa. Dooro aayadda isla markiiba ka dambaysa.",
@@ -409,6 +417,10 @@ const T = {
   },
 
   ar: {
+    hqKeepGoogle: "احفظ حسابي بحساب Google", hqKeepGoogleD: "الحساب بالاسم فقط محفوظ على هذا الهاتف. أضف Google لتحتفظ به إذا مُسحت بيانات التطبيق أو على هاتف آخر.",
+    hqSignOutAnonQ: "هذا الحساب بالاسم فقط، فالخروج يفقده ويفقد حلقاته. هل تخرج؟",
+    hqErrDomain: "الدخول بـ Google غير مسموح لهذا الموقع بعد. في Firebase أضف madarduale.github.io في Authentication ثم Settings ثم Authorized domains.",
+    hqErrProvider: "الدخول بـ Google غير مفعّل. في Firebase فعّل Google في Authentication ثم Sign-in method.", hqErrClosed: "أُغلقت نافذة Google قبل الدخول.",
     tabHalaqa: "الحلقة", hqTitle: "الحلقة", hqTagline: "العب وتنافس وتعلّم مع غيرك", gmTitle: "الألعاب", hqGroups: "حلقاتي",
     gm_surah: "من أي سورة؟", gm_surahS: "خمّن سورة الآية", gm_surahD: "تظهر آية، فاختر السورة التي هي منها قبل انتهاء الوقت.",
     gm_next: "الآية التالية", gm_nextS: "اختر الآية التي تليها", gm_nextD: "تظهر آية، فاختر الآية التي بعدها مباشرة.",

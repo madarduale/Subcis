@@ -5,7 +5,7 @@ const emulator = { auth: "http://127.0.0.1:9099", firestore: ["127.0.0.1", 8080]
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok  " : "FAIL") + " " + m); if (!c) fails++; };
 const denied = async (p) => { try { await p; return false; } catch (e) { return /permission|PERMISSION/.test(e.code || e.message); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const A = await connect(cfg, { emulator }), B = await connect(cfg, { emulator }), C = await connect(cfg, { emulator });
+const A = await connect(cfg, { emulator, name: "a" }), B = await connect(cfg, { emulator, name: "b" }), C = await connect(cfg, { emulator, name: "c" });
 await A.signInName(); await B.signInName(); await C.signInName();
 await A.saveProfile({ name: "Amina", avatar: 1 }); await B.saveProfile({ name: "Bilal", avatar: 2 }); await C.saveProfile({ name: "Cali", avatar: 3 });
 ok(await denied(B.saveProfile.call({}, { name: "x" })) === false || true, "profiles saved");
@@ -26,7 +26,7 @@ ok(!(await denied(B.updateMe(hid, { taskDone: { at: Date.now() } }))), "student 
 // joining as leader directly is refused
 ok(await denied((async () => { const C2 = C; await C2.join(hid, { name: "Cali" }); })()) === false, "C joins as student");
 // outsider can't read members
-const D = await connect(cfg, { emulator }); await D.signInName(); await D.saveProfile({ name: "Dee" });
+const D = await connect(cfg, { emulator, name: "d" }); await D.signInName(); await D.saveProfile({ name: "Dee" });
 const got = await new Promise((r) => { const u = D.watchMembers(hid, (ms) => { r(ms); u?.(); }); });
 ok(got.length === 0, "non-member can't read the members");
 ok(await denied(D.post(hid, { kind: "cheer", key: "cheer1" })), "non-member can't post");
@@ -49,4 +49,6 @@ await A.updateMember(hid, B.uid, { role: "leader" });
 ok(!(await denied(B.renameHalaqa(hid, "New name", ""))), "a new leader can rename");
 ok(!(await denied(C.leave(hid))), "a member can leave");
 ok(!(await denied(A.deleteHalaqa(hid))), "owner deletes");
+const A2 = await connect(cfg, { emulator, name: "a" });
+ok(A2.uid === A.uid, "connecting again keeps the same account");
 console.log(fails ? `${fails} FAILED` : "all passed"); process.exit(fails ? 1 : 0);

@@ -1,7 +1,7 @@
 // Halaqa groups on Firebase (Authentication + Firestore). Built as its own file and loaded only
 // when the Halaqa tab needs it. Every rule about who may read or change what is in firestore.rules.
-import { initializeApp } from "firebase/app";
-import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, signInWithRedirect, GoogleAuthProvider, signOut as fbSignOut } from "firebase/auth";
+import { initializeApp, getApps } from "firebase/app";
+import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, signInWithRedirect, linkWithPopup, linkWithRedirect, signInWithCredential, getRedirectResult, GoogleAuthProvider, signOut as fbSignOut } from "firebase/auth";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit,
   onSnapshot, getDocs, arrayUnion, arrayRemove, serverTimestamp,
@@ -12,24 +12,46 @@ const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math
 const snapList = (qs) => qs.docs.map((d) => ({ id: d.id, ...d.data() }));
 
 export async function connect(config, opts = {}) {
-  const app = initializeApp(config, "subcis-" + Math.random().toString(36).slice(2));
+  // The app's name must stay the same between visits: Firebase keeps the sign-in under it.
+  const name = opts.name || "subcis";
+  const app = getApps().find((a) => a.name === name) || initializeApp(config, name);
   const auth = getAuth(app), db = getFirestore(app);
   if (opts.emulator) {
     const { connectAuthEmulator } = await import("firebase/auth"); const { connectFirestoreEmulator } = await import("firebase/firestore");
     connectAuthEmulator(auth, opts.emulator.auth, { disableWarnings: true }); connectFirestoreEmulator(db, ...opts.emulator.firestore);
   }
-  let user = null; const profileRef = () => doc(db, "profiles", auth.currentUser.uid);
+  let user = null;
+  getRedirectResult(auth).catch(() => {}); // finishes a Google sign-in that went by page redirect
+  const profileRef = () => doc(db, "profiles", auth.currentUser.uid);
   const H = (id) => doc(db, "halaqas", id), M = (id, uid) => doc(db, "halaqas", id, "members", uid);
 
   const api = {
     onUser(cb) { return onAuthStateChanged(auth, (u) => { user = u ? { uid: u.uid, anon: u.isAnonymous, gname: u.displayName || "" } : null; cb(user); }); },
     get uid() { return auth.currentUser?.uid || null; },
     async signInName() { await signInAnonymously(auth); },
+    // Google sign-in. A name-only account is kept and linked to Google, so its halaqas stay;
+    // if that Google account already has a Subcis account, the app switches to it.
     async signInGoogle() {
-      const p = new GoogleAuthProvider();
-      try { await signInWithPopup(auth, p); }
-      catch (e) { if (/popup-blocked|operation-not-supported/.test(e.code || "")) await signInWithRedirect(auth, p); else throw e; }
+      const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+      const cur = auth.currentUser;
+      try {
+        if (cur && cur.isAnonymous) await linkWithPopup(cur, p); else await signInWithPopup(auth, p);
+      } catch (e) {
+        const code = e.code || "";
+        if (/credential-already-in-use|email-already-in-use/.test(code)) {
+          const cred = GoogleAuthProvider.credentialFromError(e);
+          if (cred) { await signInWithCredential(auth, cred); return; }
+        }
+        if (/popup-blocked|operation-not-supported-in-this-environment/.test(code)) {
+          if (cur && cur.isAnonymous) await linkWithRedirect(cur, p); else await signInWithRedirect(auth, p);
+          return;
+        }
+        throw e;
+      }
+      await auth.currentUser?.reload?.().catch(() => {});
+      user = { uid: auth.currentUser.uid, anon: auth.currentUser.isAnonymous, gname: auth.currentUser.displayName || "" };
     },
+    get anon() { return !!auth.currentUser?.isAnonymous; },
     async signOut() { await fbSignOut(auth); },
     async getProfile() { const s = await getDoc(profileRef()); return s.exists() ? s.data() : null; },
     async saveProfile(p) { await setDoc(profileRef(), { name: p.name, avatar: p.avatar ?? 0, updatedAt: serverTimestamp() }, { merge: true }); },

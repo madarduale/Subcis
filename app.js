@@ -42286,6 +42286,12 @@ function microphoneError(e) {
 // src/i18n.js
 var T = {
   en: {
+    hqKeepGoogle: "Keep my account with Google",
+    hqKeepGoogleD: "A name-only account lives on this phone. Add Google to keep it if the app's data is cleared or on another phone.",
+    hqSignOutAnonQ: "This account has only a name, so signing out loses it and its halaqas. Sign out anyway?",
+    hqErrDomain: "Google sign-in isn't allowed for this site yet. In Firebase, add madarduale.github.io under Authentication, Settings, Authorized domains.",
+    hqErrProvider: "Google sign-in is turned off. In Firebase, turn on Google under Authentication, Sign-in method.",
+    hqErrClosed: "The Google window was closed before signing in.",
     tabHalaqa: "Halaqa",
     hqTitle: "Halaqa",
     hqTagline: "Play, compete and learn together",
@@ -42838,6 +42844,12 @@ var T = {
     heldCounts: (h4, e) => ` You held about ${h4}, expected ${e} counts.`
   },
   so: {
+    hqKeepGoogle: "Akoonkayga ku keydi Google",
+    hqKeepGoogleD: "Akoon magac keliya ah wuxuu ku jiraa taleefankan. Ku dar Google si uu kuu haro haddii xogta app-ka la tirtiro ama taleefan kale.",
+    hqSignOutAnonQ: "Akoonkani magac keliya ayuu leeyahay, markaa ka bixitaanku wuu lumiyaa isaga iyo xalqadihiisa. Ma ka baxaysaa?",
+    hqErrDomain: "Gelitaanka Google weli looma oggola boggan. Firebase-ka, ku dar madarduale.github.io qaybta Authentication, Settings, Authorized domains.",
+    hqErrProvider: "Gelitaanka Google waa dansan yahay. Firebase-ka, daar Google qaybta Authentication, Sign-in method.",
+    hqErrClosed: "Daaqadda Google waa la xiray ka hor gelitaanka.",
     tabHalaqa: "Xalqad",
     hqTitle: "Xalqad",
     hqTagline: "Ciyaar, tartan iyo wada barasho",
@@ -43390,6 +43402,12 @@ var T = {
     heldCounts: (h4, e) => ` Waxaad dheereysay ku dhowaad ${h4}, waxaa la filayay ${e} xarako.`
   },
   ar: {
+    hqKeepGoogle: "\u0627\u062D\u0641\u0638 \u062D\u0633\u0627\u0628\u064A \u0628\u062D\u0633\u0627\u0628 Google",
+    hqKeepGoogleD: "\u0627\u0644\u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0627\u0633\u0645 \u0641\u0642\u0637 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0647\u0627\u062A\u0641. \u0623\u0636\u0641 Google \u0644\u062A\u062D\u062A\u0641\u0638 \u0628\u0647 \u0625\u0630\u0627 \u0645\u064F\u0633\u062D\u062A \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0623\u0648 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641 \u0622\u062E\u0631.",
+    hqSignOutAnonQ: "\u0647\u0630\u0627 \u0627\u0644\u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0627\u0633\u0645 \u0641\u0642\u0637\u060C \u0641\u0627\u0644\u062E\u0631\u0648\u062C \u064A\u0641\u0642\u062F\u0647 \u0648\u064A\u0641\u0642\u062F \u062D\u0644\u0642\u0627\u062A\u0647. \u0647\u0644 \u062A\u062E\u0631\u062C\u061F",
+    hqErrDomain: "\u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u0640 Google \u063A\u064A\u0631 \u0645\u0633\u0645\u0648\u062D \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0642\u0639 \u0628\u0639\u062F. \u0641\u064A Firebase \u0623\u0636\u0641 madarduale.github.io \u0641\u064A Authentication \u062B\u0645 Settings \u062B\u0645 Authorized domains.",
+    hqErrProvider: "\u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u0640 Google \u063A\u064A\u0631 \u0645\u0641\u0639\u0651\u0644. \u0641\u064A Firebase \u0641\u0639\u0651\u0644 Google \u0641\u064A Authentication \u062B\u0645 Sign-in method.",
+    hqErrClosed: "\u0623\u064F\u063A\u0644\u0642\u062A \u0646\u0627\u0641\u0630\u0629 Google \u0642\u0628\u0644 \u0627\u0644\u062F\u062E\u0648\u0644.",
     tabHalaqa: "\u0627\u0644\u062D\u0644\u0642\u0629",
     hqTitle: "\u0627\u0644\u062D\u0644\u0642\u0629",
     hqTagline: "\u0627\u0644\u0639\u0628 \u0648\u062A\u0646\u0627\u0641\u0633 \u0648\u062A\u0639\u0644\u0651\u0645 \u0645\u0639 \u063A\u064A\u0631\u0643",
@@ -47666,7 +47684,9 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
       h("h4", { class: "hqSub", text: t2("hqJoinTitle") }),
       join,
       msg,
+      api.anon ? h("button", { class: "ic ic-shield", text: t2("hqKeepGoogle"), onclick: () => renderSignIn(box, true) }) : null,
       h("button", { class: "link", text: t2("hqSignOut"), onclick: async () => {
+        if (api.anon && !window.confirm(t2("hqSignOutAnonQ"))) return;
         await api.signOut();
         store2.set("hqMine", []);
       } })
@@ -47713,7 +47733,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         renderGroups();
       } catch (e) {
         console.warn(e);
-        msg.textContent = t2("hqSignInFail");
+        msg.textContent = signInError(e);
       }
     };
     box.append(
@@ -47727,11 +47747,21 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         "div",
         { class: "hqActions col" },
         h("button", { class: "big primary ic ic-check", text: t2(editing ? "hqSave" : "hqJoinName"), onclick: () => save("name") }),
-        !editing && !user ? h("button", { class: "ic ic-shield", text: t2("hqGoogle"), onclick: () => save("google") }) : null,
+        !user ? h("button", { class: "ic ic-shield", text: t2("hqGoogle"), onclick: () => save("google") }) : null,
+        editing && user && api.anon ? h("button", { class: "ic ic-shield", text: t2("hqKeepGoogle"), onclick: () => save("google") }) : null,
+        editing && user && api.anon ? h("p", { class: "hint small", text: t2("hqKeepGoogleD") }) : null,
         editing ? h("button", { class: "link back", text: t2("azBack"), onclick: () => renderGroups() }) : null
       ),
       msg
     );
+  }
+  function signInError(e) {
+    const c = e?.code || "";
+    if (/unauthorized-domain/.test(c)) return t2("hqErrDomain");
+    if (/operation-not-allowed|admin-restricted/.test(c)) return t2("hqErrProvider");
+    if (/popup-closed|cancelled-popup|user-cancelled/.test(c)) return t2("hqErrClosed");
+    if (/network/.test(c)) return t2("hqError");
+    return t2("hqSignInFail") + (c ? ` (${c.replace("auth/", "")})` : "");
   }
   function renderCreate(box) {
     box.replaceChildren();

@@ -96,7 +96,11 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
       h("div", { class: "hqActions" },
         h("button", { class: "big primary ic ic-sparkle", text: t("hqCreate"), onclick: () => renderCreate(box) })),
       h("h4", { class: "hqSub", text: t("hqJoinTitle") }), join, msg,
-      h("button", { class: "link", text: t("hqSignOut"), onclick: async () => { await api.signOut(); store.set("hqMine", []); } }));
+      api.anon ? h("button", { class: "ic ic-shield", text: t("hqKeepGoogle"), onclick: () => renderSignIn(box, true) }) : null,
+      h("button", { class: "link", text: t("hqSignOut"), onclick: async () => {
+        if (api.anon && !window.confirm(t("hqSignOutAnonQ"))) return;
+        await api.signOut(); store.set("hqMine", []);
+      } }));
     const mine = await api.myHalaqas().catch(() => []);
     store.set("hqMine", mine.map((x) => x.id));
     list.replaceChildren(...(mine.length ? mine.map((x) => h("button", { class: "hqCard", onclick: () => openRoom(x.id) },
@@ -118,16 +122,26 @@ export function initHalaqa({ $, t, store, show, getQuran, getSurahs, surahName, 
         const st = myStats();
         for (const id of store.get("hqMine", [])) await api.updateMe(id, { name: n, avatar: av, stats: st }).catch(() => {});
         state = "in"; renderGroups();
-      } catch (e) { console.warn(e); msg.textContent = t("hqSignInFail"); }
+      } catch (e) { console.warn(e); msg.textContent = signInError(e); }
     };
     box.append(h("h4", { class: "hqSub", text: t(editing ? "hqEditTitle" : "hqSignTitle") }),
       h("p", { class: "hint small", text: t(editing ? "hqEditD" : "hqSignD") }),
       h("label", { text: t("hqName") }), name, h("label", { text: t("hqAvatar") }), avs,
       h("div", { class: "hqActions col" },
         h("button", { class: "big primary ic ic-check", text: t(editing ? "hqSave" : "hqJoinName"), onclick: () => save("name") }),
-        !editing && !user ? h("button", { class: "ic ic-shield", text: t("hqGoogle"), onclick: () => save("google") }) : null,
+        !user ? h("button", { class: "ic ic-shield", text: t("hqGoogle"), onclick: () => save("google") }) : null,
+        editing && user && api.anon ? h("button", { class: "ic ic-shield", text: t("hqKeepGoogle"), onclick: () => save("google") }) : null,
+        editing && user && api.anon ? h("p", { class: "hint small", text: t("hqKeepGoogleD") }) : null,
         editing ? h("button", { class: "link back", text: t("azBack"), onclick: () => renderGroups() }) : null),
       msg);
+  }
+  function signInError(e) {
+    const c = e?.code || "";
+    if (/unauthorized-domain/.test(c)) return t("hqErrDomain");
+    if (/operation-not-allowed|admin-restricted/.test(c)) return t("hqErrProvider");
+    if (/popup-closed|cancelled-popup|user-cancelled/.test(c)) return t("hqErrClosed");
+    if (/network/.test(c)) return t("hqError");
+    return t("hqSignInFail") + (c ? ` (${c.replace("auth/", "")})` : "");
   }
   function renderCreate(box) {
     box.replaceChildren();

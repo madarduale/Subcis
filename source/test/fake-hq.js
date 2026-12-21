@@ -13,8 +13,9 @@ export function makeWorld() {
     const api = {
       onUser(cb) { cbUser = cb; setTimeout(() => cb(signed ? { uid, anon: true } : null), 0); return () => {}; },
       get uid() { return signed ? uid : null; },
+      get anon() { return signed && !this._g; },
       async signInName() { signed = true; cbUser?.({ uid, anon: true }); },
-      async signInGoogle() { signed = true; cbUser?.({ uid, anon: false, gname: "G" }); },
+      async signInGoogle() { signed = true; this._g = true; cbUser?.({ uid, anon: false, gname: "G" }); },
       async signOut() { signed = false; cbUser?.(null); },
       async getProfile() { return db.profiles[uid] ? clone(db.profiles[uid]) : null; },
       async saveProfile(p) { db.profiles[uid] = { ...(db.profiles[uid] || {}), name: p.name, avatar: p.avatar }; emit(); },
