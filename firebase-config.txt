@@ -1,3 +1,11 @@
 Subcis halaqa settings.
 Paste the firebaseConfig that Firebase shows you below this line (from "const firebaseConfig = {" to "};").
 
+const firebaseConfig = {
+  apiKey: "AIzaSyDliNMunh2UU9cllE_IhrYwCK3q7p5F3vQ",
+  authDomain: "subcis-aee63.firebaseapp.com",
+  projectId: "subcis-aee63",
+  storageBucket: "subcis-aee63.firebasestorage.app",
+  messagingSenderId: "62625711731",
+  appId: "1:62625711731:web:c924b844d97cd7d0528c06"
+};
