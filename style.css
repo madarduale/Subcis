@@ -742,3 +742,7 @@ body.pkOpen{overflow:hidden}
 .hqLobbyPl .gmChip{animation:pop .4s var(--ease)}
 .hqMiniRank{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.gmQ,.gmTurn,.gmDone,.gmSetup,.hqRoomHead,.hqLobby{min-height:auto}
+.gmQ{min-height:150px;padding:14px 14px 16px}
+.gmChoice{padding:8px 12px;min-height:56px}
+.gmChoices{gap:8px;margin-top:10px}
