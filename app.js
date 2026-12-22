@@ -177,7 +177,7 @@ var rf = N(() => {
       if (e !== void 0 && (e.format !== void 0 && a === 4 && e.format !== "RGBA" || a === 3 && e.format !== "RGB" && e.format !== "BGR")) throw new Error("Tensor format doesn't match input tensor dims");
       let h4 = 4, m = 0, g = 1, _ = 2, I = 3, w = 0, x = p, $4 = p * 2, O = -1;
       s === "RGBA" ? (w = 0, x = p, $4 = p * 2, O = p * 3) : s === "RGB" ? (w = 0, x = p, $4 = p * 2) : s === "RBG" && (w = 0, $4 = p, x = p * 2), t2 = n.createImageData(o, i);
-      for (let P = 0; P < i * o; m += h4, g += h4, _ += h4, I += h4, P++) t2.data[m] = (r.data[w++] - c[0]) * l[0], t2.data[g] = (r.data[x++] - c[1]) * l[1], t2.data[_] = (r.data[$4++] - c[2]) * l[2], t2.data[I] = O === -1 ? 255 : (r.data[O++] - c[3]) * l[3];
+      for (let P4 = 0; P4 < i * o; m += h4, g += h4, _ += h4, I += h4, P4++) t2.data[m] = (r.data[w++] - c[0]) * l[0], t2.data[g] = (r.data[x++] - c[1]) * l[1], t2.data[_] = (r.data[$4++] - c[2]) * l[2], t2.data[I] = O === -1 ? 255 : (r.data[O++] - c[3]) * l[3];
     } else throw new Error("Can not access image data");
     return t2;
   };
@@ -199,7 +199,7 @@ var cf = N(() => {
     typeof o.mean == "number" ? i = [o.mean, o.mean, o.mean, o.mean] : i = [o.mean[0], o.mean[1], o.mean[2], o.mean[3] ?? 255], typeof o.bias == "number" ? a = [o.bias, o.bias, o.bias, o.bias] : a = [o.bias[0], o.bias[1], o.bias[2], o.bias[3] ?? 0];
     let s = e.format !== void 0 ? e.format : "RGBA", u = e.tensorFormat !== void 0 && e.tensorFormat !== void 0 ? e.tensorFormat : "RGB", l = n * t2, c = u === "RGBA" ? new Float32Array(l * 4) : new Float32Array(l * 3), p = 4, h4 = 0, m = 1, g = 2, _ = 3, I = 0, w = l, x = l * 2, $4 = -1;
     s === "RGB" && (p = 3, h4 = 0, m = 1, g = 2, _ = -1), u === "RGBA" ? $4 = l * 3 : u === "RBG" ? (I = 0, x = l, w = l * 2) : u === "BGR" && (x = 0, w = l, I = l * 2);
-    for (let P = 0; P < l; P++, h4 += p, g += p, m += p, _ += p) c[I++] = (r[h4] + a[0]) / i[0], c[w++] = (r[m] + a[1]) / i[1], c[x++] = (r[g] + a[2]) / i[2], $4 !== -1 && _ !== -1 && (c[$4++] = (r[_] + a[3]) / i[3]);
+    for (let P4 = 0; P4 < l; P4++, h4 += p, g += p, m += p, _ += p) c[I++] = (r[h4] + a[0]) / i[0], c[w++] = (r[m] + a[1]) / i[1], c[x++] = (r[g] + a[2]) / i[2], $4 !== -1 && _ !== -1 && (c[$4++] = (r[_] + a[3]) / i[3]);
     return u === "RGBA" ? new ft("float32", c, [1, 4, n, t2]) : new ft("float32", c, [1, 3, n, t2]);
   }, of = async (r, e) => {
     let n = typeof HTMLImageElement < "u" && r instanceof HTMLImageElement, t2 = typeof ImageData < "u" && r instanceof ImageData, o = typeof ImageBitmap < "u" && r instanceof ImageBitmap, i = typeof r == "string", a, s = e ?? {}, u = () => {
@@ -3868,7 +3868,7 @@ var Wu = ie((An) => {
   })();
   Object.defineProperty(An, "__esModule", { value: true });
   An.DeprecatedSubGraphSessionState = void 0;
-  var NS = kS(Me()), LS = Hu(), Uu = class r {
+  var NS2 = kS(Me()), LS = Hu(), Uu = class r {
     constructor() {
       this.bb = null, this.bb_pos = 0;
     }
@@ -3879,7 +3879,7 @@ var Wu = ie((An) => {
       return (n || new r()).__init(e.readInt32(e.position()) + e.position(), e);
     }
     static getSizePrefixedRootAsDeprecatedSubGraphSessionState(e, n) {
-      return e.setPosition(e.position() + NS.SIZE_PREFIX_LENGTH), (n || new r()).__init(e.readInt32(e.position()) + e.position(), e);
+      return e.setPosition(e.position() + NS2.SIZE_PREFIX_LENGTH), (n || new r()).__init(e.readInt32(e.position()) + e.position(), e);
     }
     graphId(e) {
       let n = this.bb.__offset(this.bb_pos, 4);
@@ -5037,8 +5037,8 @@ var Lh = ie((Eo, fl) => {
     n.ZERO = $4;
     var O = s(0, true);
     n.UZERO = O;
-    var P = s(1);
-    n.ONE = P;
+    var P4 = s(1);
+    n.ONE = P4;
     var C = s(1, true);
     n.UONE = C;
     var M = s(-1);
@@ -5109,7 +5109,7 @@ var Lh = ie((Eo, fl) => {
       var R = this.isNegative(), j = v.isNegative();
       return R && !j ? -1 : !R && j ? 1 : this.unsigned ? v.high >>> 0 > this.high >>> 0 || v.high === this.high && v.low >>> 0 > this.low >>> 0 ? -1 : 1 : this.sub(v).isNegative() ? -1 : 1;
     }, B.comp = B.compare, B.negate = function() {
-      return !this.unsigned && this.eq(W) ? W : this.not().add(P);
+      return !this.unsigned && this.eq(W) ? W : this.not().add(P4);
     }, B.neg = B.negate, B.add = function(v) {
       t2(v) || (v = h4(v));
       var R = this.high >>> 16, j = this.high & 65535, J = this.low >>> 16, Z = this.low & 65535, oe = v.high >>> 16, ue = v.high & 65535, pe = v.low >>> 16, ke = v.low & 65535, fe = 0, G = 0, q = 0, ye = 0;
@@ -5145,10 +5145,10 @@ var Lh = ie((Eo, fl) => {
         Z = O;
       } else {
         if (this.eq(W)) {
-          if (v.eq(P) || v.eq(M)) return W;
-          if (v.eq(W)) return P;
+          if (v.eq(P4) || v.eq(M)) return W;
+          if (v.eq(W)) return P4;
           var oe = this.shr(1);
-          return j = oe.div(v).shl(1), j.eq($4) ? v.isNegative() ? P : M : (J = this.sub(v.mul(j)), Z = j.add(J.div(v)), Z);
+          return j = oe.div(v).shl(1), j.eq($4) ? v.isNegative() ? P4 : M : (J = this.sub(v.mul(j)), Z = j.add(J.div(v)), Z);
         } else if (v.eq(W)) return this.unsigned ? O : $4;
         if (this.isNegative()) return v.isNegative() ? this.neg().div(v.neg()) : this.neg().div(v).neg();
         if (v.isNegative()) return this.div(v.neg()).neg();
@@ -5157,7 +5157,7 @@ var Lh = ie((Eo, fl) => {
       for (J = this; J.gte(v); ) {
         j = Math.max(1, Math.floor(J.toNumber() / v.toNumber()));
         for (var ue = Math.ceil(Math.log(j) / Math.LN2), pe = ue <= 48 ? 1 : c(2, ue - 48), ke = u(j), fe = ke.mul(v); fe.isNegative() || fe.gt(J); ) j -= pe, ke = u(j, this.unsigned), fe = ke.mul(v);
-        ke.isZero() && (ke = P), Z = Z.add(ke), J = J.sub(fe);
+        ke.isZero() && (ke = P4), Z = Z.add(ke), J = J.sub(fe);
       }
       return Z;
     }, B.div = B.divide, B.modulo = function(v) {
@@ -9693,24 +9693,24 @@ var ng = N(() => {
     if (t2 >= o.length || t2 < -1 * o.length) throw new Error("axis specified for concat doesn't match input dimensionality");
     t2 < 0 && (t2 = o.length + t2);
     let i = o.slice(0);
-    for (let P = 1; P < n.length; P++) {
-      let C = n[P].dims.slice();
+    for (let P4 = 1; P4 < n.length; P4++) {
+      let C = n[P4].dims.slice();
       for (let M = 0; M < o.length; M++) if (M === t2) i[t2] += C[M];
       else if (o[M] !== C[M]) throw new Error("non concat dimensions must match");
     }
-    let a = i.length, s = io("coords", a), u = yt(a), l = Mn(), c = n.map((P) => P.dims), p = Xt(a), h4 = new Array(c.length - 1);
+    let a = i.length, s = io("coords", a), u = yt(a), l = Mn(), c = n.map((P4) => P4.dims), p = Xt(a), h4 = new Array(c.length - 1);
     h4[0] = c[0][t2];
-    for (let P = 1; P < h4.length; P++) h4[P] = h4[P - 1] + c[P][t2];
+    for (let P4 = 1; P4 < h4.length; P4++) h4[P4] = h4[P4 - 1] + c[P4][t2];
     let m = p[t2], g = p.slice(-2), _ = p.join(), I = `if (${m} < ${h4[0]}) {
         return getChannel(
             getX0(${_}), vec2(${g.join()}));
         }`;
-    for (let P = 1; P < h4.length; P++) {
-      let C = h4[P - 1];
+    for (let P4 = 1; P4 < h4.length; P4++) {
+      let C = h4[P4 - 1];
       I += `
-            if (${m} < ${h4[P]}  && ${m} >= ${h4[P - 1]}) {
+            if (${m} < ${h4[P4]}  && ${m} >= ${h4[P4 - 1]}) {
               return getChannel(
-                getX${P}(${Zi(p, m, C)}),
+                getX${P4}(${Zi(p, m, C)}),
                 vec2(${Zi(g, m, C)}));
             }`;
     }
@@ -9721,7 +9721,7 @@ var ng = N(() => {
               vec2(${Zi(g, m, x)}));`;
     let $4 = ce(r.session.backend.glContext.version), O = `
           ${l}
-          float getValue(${p.map((P) => "int " + P)}) {
+          float getValue(${p.map((P4) => "int " + P4)}) {
             ${I}
           }
 
@@ -10302,11 +10302,11 @@ var Gl = N(() => {
   OO = (r, e) => ({ name: "MatMul (packed)", inputNames: r ? ["A", "B", "Bias"] : ["A", "B"], inputTypes: r ? [2, 2, 2] : [2, 2], cacheHint: e }), PO = (r, e, n, t2) => {
     let o = n.length > 2, i = o ? "value += getBiasForMatmul();" : "", a = n[0].dims, s = n[1].dims, u = bt.calcShape(a, s, true), l = !ae.areEqual(n[0].dims, n[1].dims);
     if (!u) throw new Error("Can't use matmul on the given tensors");
-    let c = a[a.length - 1], p = Math.ceil(c / 2), h4 = a.length, m = s.length, g = ce(r.session.backend.glContext.version), _ = yt(u.length), I = u.length, w = Xt(), { activationFunction: x, applyActivation: $4 } = Bn(t2), O = o ? `${Vl(_, w, n[2].dims, u, true)}` : "", P = l ? `${EO(_, w, n, u)}` : "", C = l ? "getAAtOutCoordsMatmul(i)" : `getA(${CO(w, h4)})`, M = l ? "getBAtOutCoordsMatmul(i)" : `getB(${DO(w, m)})`, T4 = l ? "" : `${_} rc =
+    let c = a[a.length - 1], p = Math.ceil(c / 2), h4 = a.length, m = s.length, g = ce(r.session.backend.glContext.version), _ = yt(u.length), I = u.length, w = Xt(), { activationFunction: x, applyActivation: $4 } = Bn(t2), O = o ? `${Vl(_, w, n[2].dims, u, true)}` : "", P4 = l ? `${EO(_, w, n, u)}` : "", C = l ? "getAAtOutCoordsMatmul(i)" : `getA(${CO(w, h4)})`, M = l ? "getBAtOutCoordsMatmul(i)" : `getB(${DO(w, m)})`, T4 = l ? "" : `${_} rc =
           getOutputCoords(); int lastDim = rc.${w[I - 1]}; rc.${w[I - 1]} =
           rc.${w[I - 2]}; rc.${w[I - 2]} = lastDim;
       `, U = `
-            ${P}
+            ${P4}
             ${O}
             ${x}
             void main() {
@@ -12412,11 +12412,11 @@ var ky = N(() => {
 `);
       let I = "";
       c < 2 && l > 0 ? I = "coords" : I = i.map((T4, U) => `coords.${_[U + m]}`).join(", ");
-      let w = "return outputValue;", $4 = ae.size(i) === 1, P = ae.size(a) === 1;
-      if (l === 1 && !$4 && !P) w = `
+      let w = "return outputValue;", $4 = ae.size(i) === 1, P4 = ae.size(a) === 1;
+      if (l === 1 && !$4 && !P4) w = `
         return vec4(outputValue.xy, outputValue.xy);
       `;
-      else if ($4 && !P) c === 1 ? w = `
+      else if ($4 && !P4) c === 1 ? w = `
           return vec4(outputValue.x, outputValue.x, 0., 0.);
         ` : w = `
           return vec4(outputValue.x);
@@ -12535,11 +12535,11 @@ var ky = N(() => {
       if (o[0] === 1) {
         let g = o.slice(1), _ = [1, 2], I = ro(o, g), w = ["b", "row", "col"], x = JSON.parse(JSON.stringify(t2));
         x.unpackedShape = I;
-        let $4 = this.getPackedSamplerFromInput(e, n, x), P = `${$4.routineBody}
+        let $4 = this.getPackedSamplerFromInput(e, n, x), P4 = `${$4.routineBody}
       vec4 ${e}(int b, int row, int col) {
         return ${e}(${oo(w, _)});
       } `;
-        return new ee(P, $4.dependencies);
+        return new ee(P4, $4.dependencies);
       }
       let u = a[0], l = a[1], c = Math.ceil(o[2] / 2), p = c * Math.ceil(o[1] / 2), m = `vec4 ${e}(int b, int row, int col) {
       vec2 uv = packedUVfrom3D(
@@ -13872,12 +13872,12 @@ var Xy = N(() => {
           g.forEach((I, w) => {
             let x = p.node.outputs[w];
             for (let $4 of a[x].to) {
-              let O = s[$4], P = true;
+              let O = s[$4], P4 = true;
               for (let C of O.inputs) if (!this._values[C]) {
-                P = false;
+                P4 = false;
                 break;
               }
-              P && _.add($4);
+              P4 && _.add($4);
             }
           }), i.push(..._);
         }
@@ -14722,7 +14722,7 @@ async function l_(r = {}) {
       throw Error(f.status + " : " + f.url);
     };
   }
-  var h4, m, g, _, I, w, x = console.log.bind(console), $4 = console.error.bind(console), O = x, P = $4, C = false, M = (d) => d.startsWith("file://");
+  var h4, m, g, _, I, w, x = console.log.bind(console), $4 = console.error.bind(console), O = x, P4 = $4, C = false, M = (d) => d.startsWith("file://");
   function T4() {
     nr.buffer != W.buffer && ke();
   }
@@ -14739,7 +14739,7 @@ async function l_(r = {}) {
           };
           for (let E of y.Ad) e[E] && !e[E].proxy || (e[E] = (...L) => {
             postMessage({ Vc: "callHandler", yd: E, args: L });
-          }, E == "print" && (O = e[E]), E == "printErr" && (P = e[E]));
+          }, E == "print" && (O = e[E]), E == "printErr" && (P4 = e[E]));
           nr = y.Rd, ke(), m = y.Sd, ye(), di();
         } else if (b === "run") {
           (function(S4) {
@@ -14751,7 +14751,7 @@ async function l_(r = {}) {
           } catch (S4) {
             if (S4 != "unwind") throw S4;
           }
-        } else y.target !== "setimmediate" && (b === "checkMailbox" ? U && oi() : b && (P(`worker: received unknown command ${b}`), P(y)));
+        } else y.target !== "setimmediate" && (b === "checkMailbox" ? U && oi() : b && (P4(`worker: received unknown command ${b}`), P4(y)));
       } catch (S4) {
         throw Yd(), S4;
       }
@@ -14770,7 +14770,7 @@ async function l_(r = {}) {
     pe = true, o ? w() : Zn.ub();
   }
   function G(d) {
-    throw P(d = "Aborted(" + d + ")"), C = true, d = new WebAssembly.RuntimeError(d + ". Build with -sASSERTIONS for more info."), I?.(d), d;
+    throw P4(d = "Aborted(" + d + ")"), C = true, d = new WebAssembly.RuntimeError(d + ". Build with -sASSERTIONS for more info."), I?.(d), d;
   }
   function q() {
     return { a: { ma: L1, hb: N1, g: dT, J: pT, f: fT, o: hT, i: mT, $: gT, b: bT, S: yT, Ha: ld, n: _T, aa: fd, Ya: hd, Da: md, Fa: gd, Za: bd, Wa: yd, Pa: _d, Va: vd, ka: wd, Ea: xd, Ba: Td, Xa: Id, Ca: Sd, cb: vT, fa: xT, wa: TT, ua: ST, ea: AT, N: OT, H: PT, va: ET, _: zT, xa: MT, Sa: BT, za: GT, Ia: FT, sa: UT, ga: WT, Ra: _s, $a: HT, Q: XT, r: e1, c: bs, ib: t1, y: n1, M: r1, D: o1, l: i1, s: kd, jb: a1, I: s1, R: u1, j: l1, u: c1, q: d1, k: p1, Ma: f1, Na: h1, Oa: m1, Ka: zd, La: Md, ta: Bd, eb: b1, bb: v1, v: w1, ba: x1, ha: T1, ab: y1, V: I1, _a: S1, Aa: $1, F: g1, U: A1, la: li, ya: P1, gb: O1, fb: E1, Ta: Ud, Ua: Wd, Ga: ps, T: Hd, Ja: qd, ja: jd, Qa: Kd, ia: Xd, lb: y2, na: f2, mb: b2, oa: p2, G: t22, e: B1, t: z1, w: R1, B: X1, nb: l2, Z: u2, x: F1, pa: c2, X: h22, ca: s2, ob: a2, pb: i2, O: Z1, qb: r2, qa: o2, rb: n2, L: Q1, Y: d2, d: M1, A: G1, m: V1, kb: _2, p: W1, z: H1, C: U1, E: q1, K: J1, ra: e2, P: m2, da: Y1, W: g2, sb: K1, tb: j1, h: D1, a: nr, db: Qo } };
@@ -14796,7 +14796,7 @@ async function l_(r = {}) {
         var E = fetch(S4, { credentials: "same-origin" });
         return await WebAssembly.instantiateStreaming(E, b);
       } catch (L) {
-        P(`wasm streaming compile failed: ${L}`), P("falling back to ArrayBuffer instantiation");
+        P4(`wasm streaming compile failed: ${L}`), P4("falling back to ArrayBuffer instantiation");
       }
       return (async function(L, F) {
         try {
@@ -14815,7 +14815,7 @@ async function l_(r = {}) {
           })(L);
           return await WebAssembly.instantiate(Y, F);
         } catch (ne) {
-          P(`failed to asynchronously prepare wasm: ${ne}`), G(ne);
+          P4(`failed to asynchronously prepare wasm: ${ne}`), G(ne);
         }
       })(S4, b);
     })(y), d(f.instance, f.module));
@@ -14869,12 +14869,12 @@ async function l_(r = {}) {
       var E = S4.data;
       if (S4 = E.Vc, E.bd && E.bd != ci()) {
         var L = xr[E.bd];
-        L ? L.postMessage(E, E.md) : P(`Internal error! Worker sent a message "${S4}" to target pthread ${E.bd}, but that thread no longer exists!`);
+        L ? L.postMessage(E, E.md) : P4(`Internal error! Worker sent a message "${S4}" to target pthread ${E.bd}, but that thread no longer exists!`);
       } else S4 === "checkMailbox" ? oi() : S4 === "spawnThread" ? Wt(E) : S4 === "cleanupThread" ? ri(() => {
         nd(xr[E.Qd]);
-      }) : S4 === "loaded" ? (d.loaded = true, f(d)) : E.target === "setimmediate" ? d.postMessage(E) : S4 === "uncaughtException" ? d.onerror(E.error) : S4 === "callHandler" ? e[E.yd](...E.args) : S4 && P(`worker sent an unknown command ${S4}`);
+      }) : S4 === "loaded" ? (d.loaded = true, f(d)) : E.target === "setimmediate" ? d.postMessage(E) : S4 === "uncaughtException" ? d.onerror(E.error) : S4 === "callHandler" ? e[E.yd](...E.args) : S4 && P4(`worker sent an unknown command ${S4}`);
     }, d.onerror = (S4) => {
-      throw P(`worker sent an error! ${S4.filename}:${S4.lineno}: ${S4.message}`), S4;
+      throw P4(`worker sent an error! ${S4.filename}:${S4.lineno}: ${S4.message}`), S4;
     };
     var y, b = [];
     for (y of []) e.propertyIsEnumerable(y) && b.push(y);
@@ -15491,7 +15491,7 @@ async function l_(r = {}) {
   var T1 = () => {
   };
   function I1(d, f) {
-    return P(rt(d >>> 0, f >>> 0));
+    return P4(rt(d >>> 0, f >>> 0));
   }
   var S1 = () => {
     throw St += 1, "unwind";
@@ -15600,7 +15600,7 @@ async function l_(r = {}) {
       f += 8;
       for (var Y = 0; Y < F; Y++) {
         var ne = d, _e = (T4(), B)[L + Y >>> 0], Oe = C1[ne];
-        _e === 0 || _e === 10 ? ((ne === 1 ? O : P)(pd(Oe)), Oe.length = 0) : Oe.push(_e);
+        _e === 0 || _e === 10 ? ((ne === 1 ? O : P4)(pd(Oe)), Oe.length = 0) : Oe.push(_e);
       }
       S4 += F;
     }
@@ -17604,11 +17604,11 @@ var be = N(() => {
     var current = offset;
     ${x}
     return indices;
-  }`, O = (G) => (g.offsetToIndices = true, a < 2 ? G : `o2i_${r}(${G})`), P = [];
-    if (a >= 2) for (let G = a - 1; G >= 0; G--) P.push(`${re(w, G, a)} * (indices[${G}])`);
+  }`, O = (G) => (g.offsetToIndices = true, a < 2 ? G : `o2i_${r}(${G})`), P4 = [];
+    if (a >= 2) for (let G = a - 1; G >= 0; G--) P4.push(`${re(w, G, a)} * (indices[${G}])`);
     let C = a < 2 ? "" : `
   fn i2o_${r}(indices: ${h4.indices}) -> u32 {
-    return ${P.join("+")};
+    return ${P4.join("+")};
   }`, M = (G) => (g.indicesToOffset = true, a < 2 ? G : `i2o_${r}(${G})`), T4 = (...G) => a === 0 ? "0u" : `${h4.indices}(${G.map(m).join(",")})`, U = (G, q) => a < 2 ? `${G}` : `${re(G, q, a)}`, W = (G, q, ye) => a < 2 ? `${G}=${ye};` : `${re(G, q, a)}=${ye};`, B = {}, te = (G, q) => {
       g.broadcastedIndicesToOffset = true;
       let ye = `${q.name}broadcastedIndicesTo${r}Offset`;
@@ -18017,11 +18017,11 @@ var Wa = N(() => {
     });
     let m = u.length, g = k.size(u);
     return { name: r, shaderCache: e, getShaderSource: (I) => {
-      let w = [], x = z("_A", n[0].dataType, c), $4 = H("output", i, m), O = t2(x, $4, p), P = O[2];
-      for (let C = 0, M = 0; C < c; C++) h4 || p.indexOf(C) >= 0 ? (a && M++, P = `for(var j${C}: u32 = 0; j${C} < ${l[C]}; j${C}++) {
+      let w = [], x = z("_A", n[0].dataType, c), $4 = H("output", i, m), O = t2(x, $4, p), P4 = O[2];
+      for (let C = 0, M = 0; C < c; C++) h4 || p.indexOf(C) >= 0 ? (a && M++, P4 = `for(var j${C}: u32 = 0; j${C} < ${l[C]}; j${C}++) {
                   ${O[2].includes("last_index") ? `let last_index = j${C};` : ""}
                   ${x.indicesSet("input_indices", C, `j${C}`)}
-                  ${P}
+                  ${P4}
                 }`) : (w.push(`${x.indicesSet("input_indices", C, $4.indicesGet("output_indices", M))};`), M++);
       return `
 
@@ -18036,7 +18036,7 @@ var Wa = N(() => {
 `)}
           ${O[0]}       // init ops for reduce max/min
           ${O[1]}
-          ${P}
+          ${P4}
           ${O[3]}
           ${O.length === 4 ? $4.setByOffset("global_idx", "value") : O.slice(4).join(`
 `)}
@@ -18220,8 +18220,8 @@ var qa = N(() => {
     let I = (w) => {
       let x = H("x", r.dataType, r.dims, u), $4 = [x], O = a ? z("seq_lens", a.dataType, a.dims) : void 0;
       O && $4.push(O);
-      let P = s ? z("total_sequence_length_input", s.dataType, s.dims) : void 0;
-      P && $4.push(P);
+      let P4 = s ? z("total_sequence_length_input", s.dataType, s.dims) : void 0;
+      P4 && $4.push(P4);
       let C = nt(r.dataType), M = [{ name: "batch_size", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "past_sequence_length", type: "u32" }, { name: "sequence_length", type: "u32" }, { name: "total_sequence_length", type: "u32" }, { name: "elements_per_thread", type: "u32" }];
       return `
   var<workgroup> thread_max: array<f32, ${l}>;
@@ -18232,7 +18232,7 @@ var qa = N(() => {
     let headIdx = workgroup_id.z % uniforms.num_heads;
     let sequence_length = uniforms.sequence_length;
     var total_sequence_length = uniforms.total_sequence_length;
-    ${Cc(O, P, false)}
+    ${Cc(O, P4, false)}
     let local_offset = local_idx * uniforms.elements_per_thread;
     let offset = (global_idx / ${l}) * uniforms.total_sequence_length + local_offset;
     let seq_causal_length = ${a ? "u32(past_sequence_length + workgroup_id.y + 1)" : "total_sequence_length"};
@@ -18300,13 +18300,13 @@ var qa = N(() => {
     };
     return { name: "AttentionProbsSoftmax", shaderCache: { hint: `${l};${m};${u}`, inputDependencies: _ }, getShaderSource: I, getRunData: () => ({ outputs: [], dispatchGroup: { x: 1, y: o, z: e * n }, programUniforms: h4 }) };
   }, mE = (r, e, n, t2, o, i, a, s, u) => {
-    let l = a + i.kvSequenceLength, c = [i.batchSize, i.numHeads, i.sequenceLength, l], p = r > 1 && t2, h4 = i.kvNumHeads ? i.kvNumHeads : i.numHeads, m = p ? [i.batchSize, h4, l, i.headSize] : void 0, g = i.nReps ? i.nReps : 1, _ = i.scale === 0 ? 1 / Math.sqrt(i.headSize) : i.scale, I = Ce(i.headSize), w = i.headSize / I, x = 12, $4 = { x: Math.ceil(l / x), y: Math.ceil(i.sequenceLength / x), z: i.batchSize * i.numHeads }, O = [{ type: 12, data: i.sequenceLength }, { type: 12, data: w }, { type: 12, data: l }, { type: 12, data: i.numHeads }, { type: 12, data: i.headSize }, { type: 1, data: _ }, { type: 12, data: a }, { type: 12, data: i.kvSequenceLength }, { type: 12, data: g }], P = p && t2 && k.size(t2.dims) > 0, C = ["type", "type"];
-    P && C.push("type"), o && C.push("type"), s && C.push("type"), u && C.push("type");
+    let l = a + i.kvSequenceLength, c = [i.batchSize, i.numHeads, i.sequenceLength, l], p = r > 1 && t2, h4 = i.kvNumHeads ? i.kvNumHeads : i.numHeads, m = p ? [i.batchSize, h4, l, i.headSize] : void 0, g = i.nReps ? i.nReps : 1, _ = i.scale === 0 ? 1 / Math.sqrt(i.headSize) : i.scale, I = Ce(i.headSize), w = i.headSize / I, x = 12, $4 = { x: Math.ceil(l / x), y: Math.ceil(i.sequenceLength / x), z: i.batchSize * i.numHeads }, O = [{ type: 12, data: i.sequenceLength }, { type: 12, data: w }, { type: 12, data: l }, { type: 12, data: i.numHeads }, { type: 12, data: i.headSize }, { type: 1, data: _ }, { type: 12, data: a }, { type: 12, data: i.kvSequenceLength }, { type: 12, data: g }], P4 = p && t2 && k.size(t2.dims) > 0, C = ["type", "type"];
+    P4 && C.push("type"), o && C.push("type"), s && C.push("type"), u && C.push("type");
     let M = [{ dims: c, dataType: e.dataType, gpuDataType: 0 }];
     p && M.push({ dims: m, dataType: e.dataType, gpuDataType: 0 });
     let T4 = (U) => {
       let W = z("q", e.dataType, e.dims, I), B = z("key", n.dataType, n.dims, I), te = [W, B];
-      if (P) {
+      if (P4) {
         let oe = z("past_key", t2.dataType, t2.dims, I);
         te.push(oe);
       }
@@ -18337,7 +18337,7 @@ var qa = N(() => {
     ${Cc(V, v, true)}
     let absKvHeadIdx = batchIdx * kv_num_heads + kvHeadIdx;
     let qOffset = workgroup_id.z * uniforms.M * uniforms.K + m * uniforms.K;
-    ${P && p ? "let pastKeyOffset = absKvHeadIdx * uniforms.past_sequence_length * uniforms.K;" : ""};
+    ${P4 && p ? "let pastKeyOffset = absKvHeadIdx * uniforms.past_sequence_length * uniforms.K;" : ""};
     let kOffset = absKvHeadIdx * uniforms.kv_sequence_length * uniforms.K;
     ${p ? "let presentKeyOffset = absKvHeadIdx * uniforms.N * uniforms.K;" : ""}
     var value = ${J}(0);
@@ -18347,7 +18347,7 @@ var qa = N(() => {
       }
       if (n + local_id.y < uniforms.N && w + local_id.x < uniforms.K) {
         var idx = TILE_SIZE * local_id.y + local_id.x;
-      ${P && p ? `
+      ${P4 && p ? `
               if (n + local_id.y < past_sequence_length) {
                 tileK[idx] = past_key[pastKeyOffset + (n + local_id.y) * uniforms.K + w + local_id.x];
               } else if (n + local_id.y - past_sequence_length < uniforms.kv_sequence_length) {
@@ -18394,7 +18394,7 @@ var qa = N(() => {
     x && $4.push("type"), a && $4.push("type"), s && $4.push("type");
     let O = [{ dims: g, dataType: e.dataType, gpuDataType: 0 }];
     p && O.push({ dims: m, dataType: e.dataType, gpuDataType: 0 });
-    let P = (C) => {
+    let P4 = (C) => {
       let M = z("probs", e.dataType, e.dims), T4 = z("v", n.dataType, n.dims), U = [M, T4];
       x && U.push(z("past_value", t2.dataType, t2.dims));
       let W = a ? z("seq_lens", a.dataType, a.dims) : void 0;
@@ -18461,7 +18461,7 @@ var qa = N(() => {
    }
   }`;
     };
-    return { name: "AttentionScore", shaderCache: { hint: `${t2 !== void 0};${r}`, inputDependencies: $4 }, getRunData: () => ({ outputs: O, dispatchGroup: I, programUniforms: w }), getShaderSource: P };
+    return { name: "AttentionScore", shaderCache: { hint: `${t2 !== void 0};${r}`, inputDependencies: $4 }, getRunData: () => ({ outputs: O, dispatchGroup: I, programUniforms: w }), getShaderSource: P4 };
   }, fo = (r, e, n, t2, o, i, a, s, u, l, c = void 0, p = void 0) => {
     let h4 = Math.min(r.outputCount, 1 + (a ? 1 : 0) + (s ? 1 : 0)), m = h4 > 1 ? a : void 0, g = h4 > 1 ? s : void 0, _ = h4 > 1 ? l.pastSequenceLength : 0, I = _ + l.kvSequenceLength, w = u && k.size(u.dims) > 0 ? u : void 0, x = [e, n];
     m && k.size(m.dims) > 0 && x.push(m), w && x.push(w), c && x.push(c), p && x.push(p);
@@ -18916,17 +18916,17 @@ var bv = N(() => {
     typeof s == "string" ? h4 = m = (x, $4) => `${s}((${x}),(${$4}))` : typeof s == "function" ? h4 = m = s : (h4 = s.scalar, m = s.vector);
     let g = H("outputData", c, t2.length, 4), _ = z("aData", u, e.length, 4), I = z("bData", l, n.length, 4), w;
     if (o) if (i) {
-      let x = k.size(e) === 1, $4 = k.size(n) === 1, O = e.length > 0 && e[e.length - 1] % 4 === 0, P = n.length > 0 && n[n.length - 1] % 4 === 0;
+      let x = k.size(e) === 1, $4 = k.size(n) === 1, O = e.length > 0 && e[e.length - 1] % 4 === 0, P4 = n.length > 0 && n[n.length - 1] % 4 === 0;
       x || $4 ? w = g.setByOffset("global_idx", m(x ? `${_.type.value}(${_.getByOffset("0")}.x)` : _.getByOffset("global_idx"), $4 ? `${I.type.value}(${I.getByOffset("0")}.x)` : I.getByOffset("global_idx"))) : w = `
             let outputIndices = ${g.offsetToIndices("global_idx * 4u")};
             let offsetA = ${_.broadcastedIndicesToOffset("outputIndices", g)};
             let offsetB = ${I.broadcastedIndicesToOffset("outputIndices", g)};
-            ${g.setByOffset("global_idx", m(a || O ? _.getByOffset("offsetA / 4u") : `${_.type.value}(${_.getByOffset("offsetA / 4u")}[offsetA % 4u])`, a || P ? I.getByOffset("offsetB / 4u") : `${I.type.value}(${I.getByOffset("offsetB / 4u")}[offsetB % 4u])`))}
+            ${g.setByOffset("global_idx", m(a || O ? _.getByOffset("offsetA / 4u") : `${_.type.value}(${_.getByOffset("offsetA / 4u")}[offsetA % 4u])`, a || P4 ? I.getByOffset("offsetB / 4u") : `${I.type.value}(${I.getByOffset("offsetB / 4u")}[offsetB % 4u])`))}
           `;
     } else w = g.setByOffset("global_idx", m(_.getByOffset("global_idx"), I.getByOffset("global_idx")));
     else {
       if (!i) throw new Error("no necessary to use scalar implementation for element-wise binary op implementation.");
-      let x = ($4, O, P = "") => {
+      let x = ($4, O, P4 = "") => {
         let C = `aData[indexA${O}][componentA${O}]`, M = `bData[indexB${O}][componentB${O}]`;
         return `
             let outputIndices${O} = ${g.offsetToIndices(`global_idx * 4u + ${O}u`)};
@@ -18936,7 +18936,7 @@ var bv = N(() => {
             let indexB${O} = offsetB${O} / 4u;
             let componentA${O} = offsetA${O} % 4u;
             let componentB${O} = offsetB${O} % 4u;
-            ${$4}[${O}] = ${P}(${h4(C, M)});
+            ${$4}[${O}] = ${P4}(${h4(C, M)});
           `;
       };
       c === 9 ? w = `
@@ -18970,8 +18970,8 @@ var bv = N(() => {
       let I = k.size(s) === 1, w = k.size(u) === 1, x = s.length > 0 && s[s.length - 1] % 4 === 0, $4 = u.length > 0 && u[u.length - 1] % 4 === 0;
       g.push(I), g.push(w), g.push(x), g.push($4);
       let O = 1;
-      for (let P = 1; P < c.length; P++) {
-        let C = s[s.length - P], M = u[u.length - P];
+      for (let P4 = 1; P4 < c.length; P4++) {
+        let C = s[s.length - P4], M = u[u.length - P4];
         if (C === M) O *= C;
         else break;
       }
@@ -19199,7 +19199,7 @@ var Ya = N(() => {
   }, Ja = (r, e, n, t2, o = false, i) => {
     let a = r[0].dims, s = r[1].dims, u = a[a.length - 2], l = s[s.length - 1], c = a[a.length - 1], p = Ce(l), h4 = Ce(c), m = Ce(u), g = k.size(n) / p / m, _ = r.length > 2, I = t2 ? t2.slice(0, -2) : n.slice(0, -2), x = [k.size(I), u, l], $4 = [{ type: 12, data: g }, { type: 12, data: u }, { type: 12, data: l }, { type: 12, data: c }];
     Yt(e, $4), $4.push(...K(I, a, s)), _ && $4.push(...K(r[2].dims)), $4.push(...K(x));
-    let O = (P) => {
+    let O = (P4) => {
       let C = Ua("batch_dims", r[0].dataType, I.length), M = z("a", r[0].dataType, a.length, h4), T4 = z("b", r[1].dataType, s.length, p), U = H("output", r[0].dataType, x.length, p), W = Fe(U.type.tensor), B = Jt(e, U.type.value, W), te = [M, T4], V = "";
       if (_) {
         let j = o ? p : 1;
@@ -19220,9 +19220,9 @@ var Ya = N(() => {
         return j;
       };
       return `
-  ${P.registerUniforms(v).registerInternalVariables(C).declareVariables(...te, U)}
-  ${P.mainStart()}
-    ${P.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
+  ${P4.registerUniforms(v).registerInternalVariables(C).declareVariables(...te, U)}
+  ${P4.mainStart()}
+    ${P4.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
     let col = (global_idx % (uniforms.N / ${p})) * ${p};
     var index1 = global_idx / (uniforms.N / ${p});
     let stride1 = uniforms.M / ${m};
@@ -19552,12 +19552,12 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
     }
     `;
   }, Xo = (r, e, n, t2, o = false, i) => {
-    let a = r[0].dims, s = r[1].dims, u = a.slice(0, -2), l = s.slice(0, -2), c = t2 ? t2.slice(0, -2) : n.slice(0, -2), p = k.size(c), h4 = a[a.length - 2], m = a[a.length - 1], g = s[s.length - 1], _ = m % 4 === 0 && g % 4 === 0, I = h4 <= 8 ? [4, 1, 1] : [4, 4, 1], w = [8, 8, 1], x = [Math.ceil(g / w[0] / I[0]), Math.ceil(h4 / w[1] / I[1]), Math.ceil(p / w[2] / I[2])], $4 = _ ? 4 : 1, O = [...u, h4, m / $4], P = O.length, C = [...l, m, g / $4], M = C.length, T4 = [p, h4, g / $4], U = [{ type: 6, data: h4 }, { type: 6, data: g }, { type: 6, data: m }];
+    let a = r[0].dims, s = r[1].dims, u = a.slice(0, -2), l = s.slice(0, -2), c = t2 ? t2.slice(0, -2) : n.slice(0, -2), p = k.size(c), h4 = a[a.length - 2], m = a[a.length - 1], g = s[s.length - 1], _ = m % 4 === 0 && g % 4 === 0, I = h4 <= 8 ? [4, 1, 1] : [4, 4, 1], w = [8, 8, 1], x = [Math.ceil(g / w[0] / I[0]), Math.ceil(h4 / w[1] / I[1]), Math.ceil(p / w[2] / I[2])], $4 = _ ? 4 : 1, O = [...u, h4, m / $4], P4 = O.length, C = [...l, m, g / $4], M = C.length, T4 = [p, h4, g / $4], U = [{ type: 6, data: h4 }, { type: 6, data: g }, { type: 6, data: m }];
     Yt(e, U), U.push(...K(c, O, C));
     let W = ["rank", "rank"], B = r.length > 2;
     B && (U.push(...K(r[2].dims)), W.push("rank")), U.push(...K(T4));
     let te = (V) => {
-      let v = c.length, R = Ua("batchDims", r[0].dataType, v, 1), j = Fe(r[0].dataType), J = z("a", r[0].dataType, P, $4), Z = z("b", r[1].dataType, M, $4), oe = H("result", r[0].dataType, T4.length, $4), ue = [J, Z];
+      let v = c.length, R = Ua("batchDims", r[0].dataType, v, 1), j = Fe(r[0].dataType), J = z("a", r[0].dataType, P4, $4), Z = z("b", r[1].dataType, M, $4), oe = H("result", r[0].dataType, T4.length, $4), ue = [J, Z];
       if (B) {
         let q = o ? $4 : 1;
         ue.push(z("bias", r[2].dataType, r[2].dims.length, q));
@@ -19665,7 +19665,7 @@ var $v = N(() => {
     if (row < uniforms.dim_inner && col < uniforms.dim_a_outer) {
       ${p(s)}
     }
-    return ${st(s, l)}(0.0);`, P = st(u, l), C = r ? st(a, l) : st(s, l), M = r ? st(s, l) : st(a, l), T4 = Jt(i, P, l);
+    return ${st(s, l)}(0.0);`, P4 = st(u, l), C = r ? st(a, l) : st(s, l), M = r ? st(s, l) : st(a, l), T4 = Jt(i, P4, l);
     return `
     fn mm_readA(batch: i32, row : i32, colIn : i32) -> ${C} {
       ${r ? $4 : O}
@@ -19675,7 +19675,7 @@ var $v = N(() => {
       ${r ? O : $4}
     }
 
-    fn mm_write(batch: i32, row : i32, colIn : i32, valueIn : ${P}) {
+    fn mm_write(batch: i32, row : i32, colIn : i32, valueIn : ${P4}) {
       let col = colIn * ${u};
       if (row < uniforms.dim_a_outer && col < uniforms.dim_b_outer)
       {
@@ -19690,7 +19690,7 @@ var $v = N(() => {
   }, Sv = (r, e, n, t2, o, i, a, s, u) => {
     let l = e.format === "NHWC", c = l ? r[0].dims[3] : r[0].dims[1], p = n[0], h4 = l ? n[2] : n[3], m = l ? n[1] : n[2], g = l ? n[3] : n[1], _ = l && (c % 4 === 0 || c % 3 === 0) && g % 4 === 0, I = l ? g : h4 * m, w = l ? h4 * m : g, x = [8, 8, 1], $4 = t2 <= 8 ? [4, 1, 1] : [4, 4, 1], O = [Math.ceil(I / x[0] / $4[0]), Math.ceil(w / x[1] / $4[1]), Math.ceil(p / x[2] / $4[2])];
     we("verbose", () => `[conv2d_mm_webgpu] dispatch = ${O}`);
-    let P = _ ? l && c % 4 !== 0 ? 3 : 4 : 1, C = x[1] * $4[1], M = x[0] * $4[0], T4 = Math.max(x[0] * P, x[1]), U = t2 % C === 0, W = o % M === 0, B = i % T4 === 0, te = _ ? [P, 4, 4] : [1, 1, 1], V = [{ type: 6, data: t2 }, { type: 6, data: o }, { type: 6, data: i }, { type: 6, data: [e.pads[0], e.pads[1]] }, { type: 6, data: e.strides }, { type: 6, data: e.dilations }];
+    let P4 = _ ? l && c % 4 !== 0 ? 3 : 4 : 1, C = x[1] * $4[1], M = x[0] * $4[0], T4 = Math.max(x[0] * P4, x[1]), U = t2 % C === 0, W = o % M === 0, B = i % T4 === 0, te = _ ? [P4, 4, 4] : [1, 1, 1], V = [{ type: 6, data: t2 }, { type: 6, data: o }, { type: 6, data: i }, { type: 6, data: [e.pads[0], e.pads[1]] }, { type: 6, data: e.strides }, { type: 6, data: e.dilations }];
     Yt(e, V), V.push(...K(r[0].dims, r[1].dims));
     let v = ["rank", "rank"];
     a && (V.push(...K(r[2].dims)), v.push("rank")), V.push(...K(n));
@@ -19704,7 +19704,7 @@ var $v = N(() => {
       fn setOutputAtCoords(d0 : i32, d1 : i32, d2 : i32, d3 : i32, value : ${_ ? `vec4<${oe}>` : oe}) {
         let flatIndex = getOutputIndexFromCoords(vec4<i32>(d0, d1, d2, d3));
         setOutputAtIndex(flatIndex ${_ ? "/ 4" : ""}, value);
-      }`, pe = z("x", r[0].dataType, r[0].dims.length, P === 3 ? 1 : P), ke = z("w", r[1].dataType, r[1].dims.length, Z), fe = [pe, ke], G = H("result", r[0].dataType, n.length, Z);
+      }`, pe = z("x", r[0].dataType, r[0].dims.length, P4 === 3 ? 1 : P4), ke = z("w", r[1].dataType, r[1].dims.length, Z), fe = [pe, ke], G = H("result", r[0].dataType, n.length, Z);
       if (a) {
         let q = z("bias", r[2].dataType, r[2].dims.length, Z);
         fe.push(q), ue += `
@@ -19722,7 +19722,7 @@ var $v = N(() => {
         ${VE(l, U, W, B, a, e, te[0], te[1], te[2], oe)}
         ${_ ? Nc($4, x, oe, void 0, !l, T4) : Lc($4, x, oe, void 0, !l, T4, false, void 0, s)}`;
     };
-    return { name: "Conv2DMatMul", shaderCache: { hint: `${e.cacheKey};${P};${_};${U};${W};${B};${C};${M};${T4}`, inputDependencies: v }, getRunData: () => ({ outputs: [{ dims: u ? u(n) : n, dataType: r[0].dataType }], dispatchGroup: { x: O[0], y: O[1], z: O[2] }, programUniforms: V }), getShaderSource: R };
+    return { name: "Conv2DMatMul", shaderCache: { hint: `${e.cacheKey};${P4};${_};${U};${W};${B};${C};${M};${T4}`, inputDependencies: v }, getRunData: () => ({ outputs: [{ dims: u ? u(n) : n, dataType: r[0].dataType }], dispatchGroup: { x: O[0], y: O[1], z: O[2] }, programUniforms: V }), getShaderSource: R };
   };
 });
 var GE;
@@ -19766,8 +19766,8 @@ var Cv = N(() => {
       p = g[0], h4 = g[1], m = g[2];
     } else if (r === "SAME_UPPER") {
       p = Math.ceil(e / o), h4 = Math.ceil(n / i), m = Math.ceil(t2 / a);
-      let g = (p - 1) * o + s - e, _ = (h4 - 1) * i + u - n, I = (m - 1) * a + l - t2, w = Math.floor(g / 2), x = g - w, $4 = Math.floor(_ / 2), O = _ - $4, P = Math.floor(I / 2), C = I - P;
-      c = { top: $4, bottom: O, left: P, right: C, front: w, back: x };
+      let g = (p - 1) * o + s - e, _ = (h4 - 1) * i + u - n, I = (m - 1) * a + l - t2, w = Math.floor(g / 2), x = g - w, $4 = Math.floor(_ / 2), O = _ - $4, P4 = Math.floor(I / 2), C = I - P4;
+      c = { top: $4, bottom: O, left: P4, right: C, front: w, back: x };
     } else throw Error(`Unknown padding parameter: ${r}`);
     return { padInfo: c, outDepth: p, outHeight: h4, outWidth: m };
   }, Pv = (r, e, n, t2, o, i = false, a = "channelsLast") => {
@@ -19775,8 +19775,8 @@ var Cv = N(() => {
     if (a === "channelsLast") [s, u, l, c, p] = r;
     else if (a === "channelsFirst") [s, p, u, l, c] = r;
     else throw new Error(`Unknown dataFormat ${a}`);
-    let [h4, , m, g, _] = e, [I, w, x] = Av(n), [$4, O, P] = Av(t2), C = es(m, $4), M = es(g, O), T4 = es(_, P), { padInfo: U, outDepth: W, outHeight: B, outWidth: te } = UE(o, u, l, c, I, w, x, C, M, T4), V = i ? h4 * p : h4, v = [0, 0, 0, 0, 0];
-    return a === "channelsFirst" ? v = [s, V, W, B, te] : a === "channelsLast" && (v = [s, W, B, te, V]), { batchSize: s, dataFormat: a, inDepth: u, inHeight: l, inWidth: c, inChannels: p, outDepth: W, outHeight: B, outWidth: te, outChannels: V, padInfo: U, strideDepth: I, strideHeight: w, strideWidth: x, filterDepth: m, filterHeight: g, filterWidth: _, effectiveFilterDepth: C, effectiveFilterHeight: M, effectiveFilterWidth: T4, dilationDepth: $4, dilationHeight: O, dilationWidth: P, inShape: r, outShape: v, filterShape: e };
+    let [h4, , m, g, _] = e, [I, w, x] = Av(n), [$4, O, P4] = Av(t2), C = es(m, $4), M = es(g, O), T4 = es(_, P4), { padInfo: U, outDepth: W, outHeight: B, outWidth: te } = UE(o, u, l, c, I, w, x, C, M, T4), V = i ? h4 * p : h4, v = [0, 0, 0, 0, 0];
+    return a === "channelsFirst" ? v = [s, V, W, B, te] : a === "channelsLast" && (v = [s, W, B, te, V]), { batchSize: s, dataFormat: a, inDepth: u, inHeight: l, inWidth: c, inChannels: p, outDepth: W, outHeight: B, outWidth: te, outChannels: V, padInfo: U, strideDepth: I, strideHeight: w, strideWidth: x, filterDepth: m, filterHeight: g, filterWidth: _, effectiveFilterDepth: C, effectiveFilterHeight: M, effectiveFilterWidth: T4, dilationDepth: $4, dilationHeight: O, dilationWidth: P4, inShape: r, outShape: v, filterShape: e };
   }, Ev = (r, e, n, t2, o, i) => {
     let a = i === "channelsLast", s = a ? r[0].dims[3] : r[0].dims[1], u = false, l = [64, 1, 1], c = { x: n.map((x, $4) => $4) }, p = [Math.ceil(GE(c.x.map((x) => n[x])) / l[0]), 1, 1];
     we("verbose", () => `[conv3d_naive_webgpu] dispatch = ${p}`);
@@ -19787,22 +19787,22 @@ var Cv = N(() => {
     let w = (x) => {
       let $4 = [{ name: "output_size", type: "u32" }, { name: "filter_dims", type: "u32", length: t2.length }, { name: "pads", type: "u32", length: o.length }, { name: "strides", type: "u32", length: e.strides.length }, { name: "dilations", type: "u32", length: e.dilations.length }];
       Qt(e, $4);
-      let O = u ? 4 : 1, P = Fe(r[0].dataType), C = z("x", r[0].dataType, r[0].dims.length, h4 === 3 ? 1 : h4), M = z("W", r[1].dataType, r[1].dims.length, O), T4 = [C, M], U = H("result", r[0].dataType, n.length, O), W = "";
+      let O = u ? 4 : 1, P4 = Fe(r[0].dataType), C = z("x", r[0].dataType, r[0].dims.length, h4 === 3 ? 1 : h4), M = z("W", r[1].dataType, r[1].dims.length, O), T4 = [C, M], U = H("result", r[0].dataType, n.length, O), W = "";
       if (I) {
         let V = z("bias", r[2].dataType, r[2].dims.length, O);
         T4.push(V), W += `
-        fn getBiasByOutputCoords(coords : array<u32, 5>) -> ${u ? `vec4<${P}>` : P} {
+        fn getBiasByOutputCoords(coords : array<u32, 5>) -> ${u ? `vec4<${P4}>` : P4} {
           return bias[${a ? re("coords", 4, 5) : re("coords", 1, 5)}${u ? "/ 4" : ""}];
         }`;
       }
-      let B = st(h4, P), te = Jt(e, B, P);
+      let B = st(h4, P4), te = Jt(e, B, P4);
       return `
             ${W}
-            fn getX(d0 : u32, d1 : u32, d2 : u32, d3 : u32, d4 : u32) -> ${P} {
+            fn getX(d0 : u32, d1 : u32, d2 : u32, d3 : u32, d4 : u32) -> ${P4} {
               let aIndices = array<u32, 5>(d0, d1, d2, d3, d4);
               return ${C.getByIndices("aIndices")};
             }
-            fn getW(d0 : u32, d1 : u32, d2 : u32, d3 : u32, d4 : u32) -> ${P} {
+            fn getW(d0 : u32, d1 : u32, d2 : u32, d3 : u32, d4 : u32) -> ${P4} {
               let aIndices = array<u32, 5>(d0, d1, d2, d3, d4);
               return ${M.getByIndices("aIndices")};
             }
@@ -19825,7 +19825,7 @@ var Cv = N(() => {
               let inputDepthNearestVec4 = (xShapeU / 4) * 4;
               let inputDepthVec4Remainder = xShapeU % 4;
 
-              var value = ${P}(0);
+              var value = ${P4}(0);
               for (var wF = 0u; wF < uniforms.filter_dims[0]; wF++) {
                 let xF = xFCorner + wF * uniforms.dilations[0];
                 if (xF < 0 || xF >= xShapeY) {
@@ -19845,18 +19845,18 @@ var Cv = N(() => {
                     }
 
                     for (var d1 = 0u; d1 < inputDepthNearestVec4; d1 += 4) {
-                      ${a ? `let xValues = vec4<${P}>(
+                      ${a ? `let xValues = vec4<${P4}>(
                                getX(batch, xF, xR, xC, d1),
                                getX(batch, xF, xR, xC, d1 + 1),
                                getX(batch, xF, xR, xC, d1 + 2),
                                getX(batch, xF, xR, xC, d1 + 3));
-                            ` : `let xValues = vec4<${P}>(
+                            ` : `let xValues = vec4<${P4}>(
                                getX(batch, d1, xF, xR, xC),
                                getX(batch, d1 + 1, xF, xR, xC),
                                getX(batch, d1 + 2, xF, xR, xC),
                                getX(batch, d1 + 3, xF, xR, xC));
                             `}
-                            let wValues = vec4<${P}>(
+                            let wValues = vec4<${P4}>(
                               getW(d2, d1, wF, wR, wC),
                               getW(d2, d1 + 1, wF, wR, wC),
                               getW(d2, d1 + 2, wF, wR, wC),
@@ -19868,28 +19868,28 @@ var Cv = N(() => {
                           * getW(d2, inputDepthNearestVec4, wF, wR, wC);` : `value += getX(batch, inputDepthNearestVec4, xF, xR, xC)
                           * getW(d2, inputDepthNearestVec4, wF, wR, wC);`}
                     } else if (inputDepthVec4Remainder == 2) {
-                      ${a ? `let xValues = vec2<${P}>(
+                      ${a ? `let xValues = vec2<${P4}>(
                         getX(batch, xF, xR, xC, inputDepthNearestVec4),
                         getX(batch, xF, xR, xC, inputDepthNearestVec4 + 1));
-                      ` : `let xValues = vec2<${P}>(
+                      ` : `let xValues = vec2<${P4}>(
                         getX(batch, inputDepthNearestVec4, xF, xR, xC),
                         getX(batch, inputDepthNearestVec4 + 1, xF, xR, xC));
                     `}
-                    let wValues = vec2<${P}>(
+                    let wValues = vec2<${P4}>(
                       getW(d2, inputDepthNearestVec4, wF, wR, wC),
                       getW(d2, inputDepthNearestVec4 + 1, wF, wR, wC));
                       value += dot(xValues, wValues);
                     } else if (inputDepthVec4Remainder == 3) {
-                      ${a ? `let xValues = vec3<${P}>(
+                      ${a ? `let xValues = vec3<${P4}>(
                         getX(batch, xF, xR, xC, inputDepthNearestVec4),
                         getX(batch, xF, xR, xC, inputDepthNearestVec4 + 1),
                         getX(batch, xF, xR, xC, inputDepthNearestVec4 + 2));
-                      ` : `let xValues = vec3<${P}>(
+                      ` : `let xValues = vec3<${P4}>(
                         getX(batch, inputDepthNearestVec4, xF, xR, xC),
                         getX(batch, inputDepthNearestVec4 + 1, xF, xR, xC),
                         getX(batch, inputDepthNearestVec4 + 2, xF, xR, xC));
                     `}
-                    let wValues = vec3<${P}>(
+                    let wValues = vec3<${P4}>(
                       getW(d2, inputDepthNearestVec4, wF, wR, wC),
                       getW(d2, inputDepthNearestVec4 + 1, wF, wR, wC),
                       getW(d2, inputDepthNearestVec4 + 2, wF, wR, wC));
@@ -19900,7 +19900,7 @@ var Cv = N(() => {
               }
               ${I ? "value = value + getBiasByOutputCoords(coords)" : ""};
               ${te}
-              result[global_idx] = ${P}(value);
+              result[global_idx] = ${P4}(value);
           }`;
     };
     return { name: "Conv3DNaive", shaderCache: { hint: `${e.cacheKey};${a};${h4};${I}`, inputDependencies: _ }, getRunData: () => ({ outputs: [{ dims: n, dataType: r[0].dataType }], dispatchGroup: { x: p[0], y: p[1], z: p[2] }, programUniforms: g }), getShaderSource: w };
@@ -19920,7 +19920,7 @@ var Nv = N(() => {
     let g = o ? ["rank", "rank", "rank"] : ["rank", "rank"];
     m.push(...K([n[0], n[1], n[2], n[3] / p]));
     let _ = (I) => {
-      let w = H("output", r[0].dataType, n.length, p), x = Fe(w.type.tensor), $4 = Jt(e, w.type.value, x), O = z("x", r[0].dataType, a.length), P = z("w", r[1].dataType, s.length, p), C = [O, P];
+      let w = H("output", r[0].dataType, n.length, p), x = Fe(w.type.tensor), $4 = Jt(e, w.type.value, x), O = z("x", r[0].dataType, a.length), P4 = z("w", r[1].dataType, s.length, p), C = [O, P4];
       o && C.push(z("b", r[2].dataType, r[2].dims, p));
       let M = [{ name: "output_size", type: "u32" }, { name: "dilations", type: "u32", length: e.dilations.length }, { name: "strides", type: "u32", length: 2 }, { name: "pads", type: "u32", length: 2 }, { name: "output_channels_per_group", type: "u32" }];
       Qt(e, M);
@@ -19941,7 +19941,7 @@ var Nv = N(() => {
           for (var wInChannel: u32 = 0u; wInChannel < uniforms.w_shape[2]; wInChannel++) {
             let input_channel = in_channel_offset + wInChannel;
             let xVal = ${O.get("batch", "xHeight", "xWidth", "input_channel")};
-            let wVal = ${P.get("wHeight", "wWidth", "wInChannel", "output_channel")};
+            let wVal = ${P4.get("wHeight", "wWidth", "wInChannel", "output_channel")};
             value += xVal * wVal;
           }
         }
@@ -19963,7 +19963,7 @@ var Nv = N(() => {
             }
 
             let xVal = ${O.get("batch", "input_channel", "xHeight", "xWidth")};
-            let wVal = ${P.get("output_channel", "wInChannel", "wHeight", "wWidth")};
+            let wVal = ${P4.get("output_channel", "wInChannel", "wHeight", "wWidth")};
             value += xVal * wVal;
           }
         }
@@ -19996,7 +19996,7 @@ var Nv = N(() => {
     let h4 = (a - 1) * e.strides[1] + l[1], m = (g) => {
       let _ = H("output", r[0].dataType, c.length, i), I = Fe(_.type.tensor), w = Jt(e, _.type.value, I), x = z("x", r[0].dataType, u.length, i), $4 = z("w", r[1].dataType, l.length, i), O = [x, $4];
       o && O.push(z("b", r[2].dataType, r[2].dims, i));
-      let P = o ? "value += b[output_channel];" : "", C = [{ name: "output_size", type: "u32" }, { name: "strides", type: "i32", length: 2 }, { name: "pads", type: "i32", length: 2 }];
+      let P4 = o ? "value += b[output_channel];" : "", C = [{ name: "output_size", type: "u32" }, { name: "strides", type: "i32", length: 2 }, { name: "pads", type: "i32", length: 2 }];
       return Qt(e, C), `
   ${g.registerUniforms(C).declareVariables(...O, _)}
   ${g.mainStart()}
@@ -20038,7 +20038,7 @@ var Nv = N(() => {
 
     for (var i = 0u; i < ${a}u; i++) {
       var value = values[i];
-      ${P}
+      ${P4}
       ${w}
       ${_.set("batch", "row", "col + i", "output_channel", "value")};
     }
@@ -20123,8 +20123,8 @@ var Rv = N(() => {
     n.wIsConst && !r.kernelCustomData.wT && (r.kernelCustomData.wT = w);
     let x = [e[0], w];
     a && x.push(e[2]);
-    let $4 = o ? h4 * m : g, O = o ? g : h4 * m, P = c * p * l;
-    r.compute(Sv(x, n, i, $4, O, P, a, I, t2), { inputs: x });
+    let $4 = o ? h4 * m : g, O = o ? g : h4 * m, P4 = c * p * l;
+    r.compute(Sv(x, n, i, $4, O, P4, a, I, t2), { inputs: x });
   }, qE = (r, e) => {
     let n = e.format === "NHWC", t2 = [r.inputs[0].reshape(n ? [r.inputs[0].dims[0], 1, r.inputs[0].dims[1], r.inputs[0].dims[2]] : [r.inputs[0].dims[0], r.inputs[0].dims[1], 1, r.inputs[0].dims[2]]), r.inputs[1].reshape([r.inputs[1].dims[0], r.inputs[1].dims[1], 1, r.inputs[1].dims[2]])];
     r.inputs.length === 3 && t2.push(r.inputs[2]);
@@ -20152,7 +20152,7 @@ var Mv = N(() => {
   zv = (r, e, n) => {
     let t2 = r.length > 2, o = e.outputShape, i = e.format === "NHWC", a = e.group, s = r[1].dims, u = s[2] / a, l = s[3], c = i ? Ce(u) : 1, p = i && l === 1 && u >= 4, h4 = p ? Math.floor(u / 4) * 4 : Math.floor(u / c) * c, m = u - h4, g = i ? Ce(l) : 1, _ = i ? l === 1 ? c : g : 1, I = k.size(o) / g, w = [Math.ceil(I / 64), 1, 1];
     we("verbose", () => `[conv2d_backprop_webgpu] dispatch = ${w}`);
-    let x = ["rank", "rank"], $4 = [e.strides[0], e.strides[1]], O = [e.kernelShape[i ? 1 : 2], e.kernelShape[i ? 2 : 3]], P = [e.dilations[0], e.dilations[1]], C = [O[0] + (e.dilations[0] <= 1 ? 0 : (e.kernelShape[i ? 1 : 2] - 1) * (e.dilations[0] - 1)), O[1] + (e.dilations[1] <= 1 ? 0 : (e.kernelShape[i ? 2 : 3] - 1) * (e.dilations[1] - 1))], M = [C[0] - 1 - Math.floor((e.pads[0] + e.pads[2]) / 2), C[1] - 1 - Math.floor((e.pads[1] + e.pads[3]) / 2)], T4 = [{ type: 12, data: I }, { type: 12, data: $4 }, { type: 12, data: O }, { type: 12, data: P }, { type: 12, data: C }, { type: 6, data: M }, { type: 12, data: h4 }, { type: 12, data: u }, { type: 12, data: l }, ...K(r[0].dims, r[1].dims)];
+    let x = ["rank", "rank"], $4 = [e.strides[0], e.strides[1]], O = [e.kernelShape[i ? 1 : 2], e.kernelShape[i ? 2 : 3]], P4 = [e.dilations[0], e.dilations[1]], C = [O[0] + (e.dilations[0] <= 1 ? 0 : (e.kernelShape[i ? 1 : 2] - 1) * (e.dilations[0] - 1)), O[1] + (e.dilations[1] <= 1 ? 0 : (e.kernelShape[i ? 2 : 3] - 1) * (e.dilations[1] - 1))], M = [C[0] - 1 - Math.floor((e.pads[0] + e.pads[2]) / 2), C[1] - 1 - Math.floor((e.pads[1] + e.pads[3]) / 2)], T4 = [{ type: 12, data: I }, { type: 12, data: $4 }, { type: 12, data: O }, { type: 12, data: P4 }, { type: 12, data: C }, { type: 6, data: M }, { type: 12, data: h4 }, { type: 12, data: u }, { type: 12, data: l }, ...K(r[0].dims, r[1].dims)];
     t2 && (T4.push(...K(r[2].dims)), x.push("rank")), T4.push(...K(o));
     let U = (W) => {
       let B = [{ name: "output_size", type: "u32" }, { name: "strides", type: "u32", length: $4.length }, { name: "filter_dims", type: "u32", length: O.length }, { name: "dilations", type: "u32", length: O.length }, { name: "effective_filter_dims", type: "u32", length: C.length }, { name: "pads", type: "i32", length: M.length }, { name: "input_channels_per_group_int", type: "u32" }, { name: "input_channels_per_group", type: "u32" }, { name: "output_channels_per_group", type: "u32" }], te = Fe(r[0].dataType), V = i ? 1 : 2, v = i ? 2 : 3, R = i ? 3 : 1, j = z("W", r[1].dataType, r[1].dims.length, _), J = z("Dy", r[0].dataType, r[0].dims.length, c), Z = [J, j];
@@ -20437,8 +20437,8 @@ var Xv = N(() => {
     ${_.setByOffset("global_idx", g.getByIndices("aIndices"))}
   }`;
     return { name: "DepthToSpace", shaderCache: { hint: `${r.dims};${e.blocksize};${e.mode}`, inputDependencies: ["rank"] }, getRunData: (w) => {
-      let x = u ? [n, t2 * l, o * l, i / l ** 2] : [n, i / l ** 2, t2 * l, o * l], $4 = k.size(x), O = p.dims, P = k.sortBasedOnPerm(O, s);
-      return { outputs: [{ dims: x, dataType: w[0].dataType }], dispatchGroup: { x: Math.ceil($4 / 64) }, programUniforms: [{ type: 12, data: $4 }, ...K(O, P)] };
+      let x = u ? [n, t2 * l, o * l, i / l ** 2] : [n, i / l ** 2, t2 * l, o * l], $4 = k.size(x), O = p.dims, P4 = k.sortBasedOnPerm(O, s);
+      return { outputs: [{ dims: x, dataType: w[0].dataType }], dispatchGroup: { x: Math.ceil($4 / 64) }, programUniforms: [{ type: 12, data: $4 }, ...K(O, P4)] };
     }, getShaderSource: I };
   }, jv = (r, e) => {
     eC(r.inputs), r.compute(nC(r.inputs[0], e));
@@ -20532,14 +20532,14 @@ var rw = N(() => {
     return { dataType: r.dataType, outputDims: h4, length: l, signalLength: u, inner: m, batch: g, inputComponents: s, outputComponents: c, outputLength: p, inverse: n, onesided: t2 };
   }, Yv = (r, e) => [e, r.length, r.inputComponents, r.outputComponents, r.inverse, r.onesided].join(";"), Qv = (r) => [{ type: 12, data: r.batch }, { type: 12, data: r.signalLength }, { type: 12, data: r.inner }, { type: 12, data: r.outputLength }], ew = (r, e, n) => r.registerUniform("batch", "u32").registerUniform("signalLength", "u32").registerUniform("inner", "u32").registerUniform("outputLength", "u32").declareVariables(e, n), aC = (r) => {
     let { dataType: e, length: n, inputComponents: t2, outputComponents: o, inverse: i, onesided: a } = r, s = nt(e), u = i ? 1 : -1, l = i ? 1 / n : 1, c = Jv(n), p = (h4) => {
-      let m = z("x", e, [1]), g = H("y", e, [1]), _ = (P) => {
-        let C = `inBase + (${P}) * uniforms.inner * ${t2}u`, M = `f32(${m.getByOffset(C)})`, T4 = t2 === 2 ? `f32(${m.getByOffset(`${C} + 1u`)})` : "0.0";
+      let m = z("x", e, [1]), g = H("y", e, [1]), _ = (P4) => {
+        let C = `inBase + (${P4}) * uniforms.inner * ${t2}u`, M = `f32(${m.getByOffset(C)})`, T4 = t2 === 2 ? `f32(${m.getByOffset(`${C} + 1u`)})` : "0.0";
         return `vec2<f32>(${M}, ${T4})`;
       }, I;
       if (i && a) {
-        let P = Math.floor(n / 2) + 1, C = n % 2 === 0 ? `select(provided, provided - 1u, provided == ${P}u)` : "provided";
+        let P4 = Math.floor(n / 2) + 1, C = n % 2 === 0 ? `select(provided, provided - 1u, provided == ${P4}u)` : "provided";
         I = `
-    let provided = min(uniforms.signalLength, ${P}u);
+    let provided = min(uniforms.signalLength, ${P4}u);
     for (var i = local_idx; i < ${n}u; i += ${vr}u) {
       if (i < provided) { smem[i] = ${_("i")}; } else { smem[i] = vec2<f32>(0.0); }
     }
@@ -20582,8 +20582,8 @@ ${w}    for (var i = local_idx; i < uniforms.outputLength; i += ${vr}u) {
   }, sC = (r) => {
     let { dataType: e, length: n, inputComponents: t2, outputComponents: o, inverse: i, onesided: a } = r, s = nt(e), u = i ? 1 : -1, l = i ? 1 / n : 1, c = (p) => {
       let h4 = z("x", e, [1]), m = H("y", e, [1]), g = ($4) => {
-        let O = `inBase + (${$4}) * uniforms.inner * ${t2}u`, P = `f32(${h4.getByOffset(O)})`, C = t2 === 2 ? `f32(${h4.getByOffset(`${O} + 1u`)})` : "0.0";
-        return `vec2<f32>(${P}, ${C})`;
+        let O = `inBase + (${$4}) * uniforms.inner * ${t2}u`, P4 = `f32(${h4.getByOffset(O)})`, C = t2 === 2 ? `f32(${h4.getByOffset(`${O} + 1u`)})` : "0.0";
+        return `vec2<f32>(${P4}, ${C})`;
       }, _ = i && a ? `fn spectrum(inBase: u32, k: u32) -> vec2<f32> {
     let provided = min(uniforms.signalLength, ${Math.floor(n / 2) + 1}u);
     if (k < provided) { return ${g("k")}; }
@@ -20732,11 +20732,11 @@ var uw = N(() => {
   }, iw = (r) => r + "_max", dC = (r, e, n, t2) => {
     let i = r.map((c) => c.length).map((c, p) => z(`input${p}`, e, c)), a = k.size(t2), s = H("output", e, t2.length), u = [...n.symbolToInfo.keys()].filter((c) => !n.rhs.symbolToIndices.has(c)), l = (c) => {
       let p = [], h4 = "var prod = 1.0;", m = "var sum = 0.0;", g = "sum += prod;", _ = [], I = [], w = [], x = [], $4 = n.symbolToInfo.size === n.rhs.symbolToIndices.size;
-      n.symbolToInfo.forEach((P, C) => {
+      n.symbolToInfo.forEach((P4, C) => {
         if (n.rhs.symbolToIndices.has(C)) {
           let M = n.rhs.symbolToIndices.get(C)?.[0];
           M !== void 0 && n.lhs.forEach((T4, U) => {
-            if (P.inputIndices.includes(U)) {
+            if (P4.inputIndices.includes(U)) {
               let W = T4.symbolToIndices.get(C);
               if (W === void 0) throw new Error("Invalid symbol error");
               W.forEach((B) => {
@@ -20745,7 +20745,7 @@ var uw = N(() => {
             }
           });
         } else n.lhs.forEach((M, T4) => {
-          if (P.inputIndices.includes(T4)) {
+          if (P4.inputIndices.includes(T4)) {
             let U = M.symbolToIndices.get(C);
             if (U === void 0) throw new Error("Invalid symbol error");
             U.forEach((W) => {
@@ -20754,14 +20754,14 @@ var uw = N(() => {
           }
         }), I.push(`for(var ${C}: u32 = 0; ${C} < uniforms.${iw(C)}; ${C}++) {`), w.push("}");
       });
-      let O = $4 ? [...p, `let sum = ${i.map((P, C) => P.getByIndices(`input${C}Indices`)).join(" * ")};`] : [...p, m, ...I, ..._, h4, ...x, g, ...w];
+      let O = $4 ? [...p, `let sum = ${i.map((P4, C) => P4.getByIndices(`input${C}Indices`)).join(" * ")};`] : [...p, m, ...I, ..._, h4, ...x, g, ...w];
       return `
-            ${c.registerUniforms(u.map((P) => ({ name: `${iw(P)}`, type: "u32" }))).registerUniform("outputSize", "u32").declareVariables(...i, s)}
+            ${c.registerUniforms(u.map((P4) => ({ name: `${iw(P4)}`, type: "u32" }))).registerUniform("outputSize", "u32").declareVariables(...i, s)}
 
             ${c.mainStart()}
             ${c.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.outputSize")}
             var outputIndices = ${s.offsetToIndices("global_idx")};
-            ${i.map((P, C) => `var input${C}Indices: ${i[C].type.indices};`).join(`
+            ${i.map((P4, C) => `var input${C}Indices: ${i[C].type.indices};`).join(`
 `)}
             ${O.join(`
 `)};
@@ -20889,7 +20889,7 @@ var gw = N(() => {
     let s = n[i], u = r[0].dataType === 9 ? 4 : 1, l = Math.ceil(k.size(a) / u), c = [{ type: 12, data: l }, { type: 6, data: s }, { type: 12, data: i }, ...K(r[0].dims, r[1].dims, a)], p = (h4) => {
       let m = z("data", r[0].dataType, r[0].dims.length, u), g = z("inputIndices", r[1].dataType, r[1].dims.length), _ = H("output", r[0].dataType, a.length, u), I = (x) => {
         let $4 = t2.length, O = `var indicesIndices${x}  = ${g.type.indices}(0);`;
-        for (let P = 0; P < $4; P++) O += `${$4 > 1 ? `indicesIndices${x}[${P}]` : `indicesIndices${x}`} = ${a.length > 1 ? `outputIndices${x}[uniforms.axis + ${P}]` : `outputIndices${x}`};`;
+        for (let P4 = 0; P4 < $4; P4++) O += `${$4 > 1 ? `indicesIndices${x}[${P4}]` : `indicesIndices${x}`} = ${a.length > 1 ? `outputIndices${x}[uniforms.axis + ${P4}]` : `outputIndices${x}`};`;
         O += `
           var idx${x} = ${g.getByIndices(`indicesIndices${x}`)};
           if (idx${x} < 0) {
@@ -20897,17 +20897,17 @@ var gw = N(() => {
           }
           var dataIndices${x} : ${m.type.indices};
         `;
-        for (let P = 0, C = 0; P < o; P++) P === i ? (O += `${o > 1 ? `dataIndices${x}[${P}]` : `dataIndices${x}`} = u32(idx${x});`, C += $4) : (O += `${o > 1 ? `dataIndices${x}[${P}]` : `dataIndices${x}`} = ${a.length > 1 ? `outputIndices${x}[${C}]` : `outputIndices${x}`};`, C++);
+        for (let P4 = 0, C = 0; P4 < o; P4++) P4 === i ? (O += `${o > 1 ? `dataIndices${x}[${P4}]` : `dataIndices${x}`} = u32(idx${x});`, C += $4) : (O += `${o > 1 ? `dataIndices${x}[${P4}]` : `dataIndices${x}`} = ${a.length > 1 ? `outputIndices${x}[${C}]` : `outputIndices${x}`};`, C++);
         return O;
       }, w;
       if (r[0].dataType === 9) {
-        let x = ($4, O, P = "") => `
+        let x = ($4, O, P4 = "") => `
           let outputIndices${O} = ${_.offsetToIndices(`outputOffset + ${O}u`)};
           ${I(O)};
           let offset${O} = ${m.indicesToOffset(`dataIndices${O}`)};
           let index${O} = offset${O} / 4u;
           let component${O} = offset${O} % 4u;
-          ${$4}[${O}] = ${P}(${m.getByOffset(`index${O}`)}[component${O}]);
+          ${$4}[${O}] = ${P4}(${m.getByOffset(`index${O}`)}[component${O}]);
         `;
         w = `
         let outputOffset = global_idx * ${u};
@@ -20978,9 +20978,9 @@ var _w = N(() => {
     let g = yC(r, n[1], h4, e.batchDims, t2, s, p, c, a), _ = e.batchDims + a;
     if (_ > t2.length) throw new Error("last dimension of indices must not be larger than rank of input tensor");
     let I = i.slice(0, -1).concat(t2.slice(_)), w = k.size(I), x = [{ type: 12, data: w }, { type: 12, data: u }, ...K(n[0].dims, g.dims, I)], $4 = (O) => {
-      let P = z("data", n[0].dataType, n[0].dims.length), C = z("slice_offsets", 12, g.dims.length), M = H("output", n[0].dataType, I.length);
+      let P4 = z("data", n[0].dataType, n[0].dims.length), C = z("slice_offsets", 12, g.dims.length), M = H("output", n[0].dataType, I.length);
       return `
-          ${O.registerUniform("output_size", "u32").registerUniform("slice_size", "u32").declareVariables(P, C, M)}
+          ${O.registerUniform("output_size", "u32").registerUniform("slice_size", "u32").declareVariables(P4, C, M)}
             ${O.mainStart()}
             ${O.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
           let slice_offset = slice_offsets[global_idx / uniforms.slice_size];
@@ -21014,9 +21014,9 @@ var xw = N(() => {
     let u = k.size(s), l = r[2].dataType, p = r[0].dataType === 22, h4 = [{ type: 12, data: u }, { type: 12, data: a }, { type: 12, data: i }, { type: 12, data: e.blockSize }, ...K(...r.map((g, _) => g.dims), s)], m = (g) => {
       let _ = z("data", r[0].dataType, r[0].dims.length), I = z("inputIndices", r[1].dataType, r[1].dims.length), w = z("scales", r[2].dataType, r[2].dims.length), x = r.length > 3 ? z("zeroPoint", r[3].dataType, r[3].dims.length) : void 0, $4 = H("output", l, s.length), O = [_, I, w];
       x && O.push(x);
-      let P = [{ name: "output_size", type: "u32" }, { name: "quantize_axis", type: "u32" }, { name: "gather_axis", type: "u32" }, { name: "block_size", type: "u32" }];
+      let P4 = [{ name: "output_size", type: "u32" }, { name: "quantize_axis", type: "u32" }, { name: "gather_axis", type: "u32" }, { name: "block_size", type: "u32" }];
       return `
-        ${g.registerUniforms(P).declareVariables(...O, $4)}
+        ${g.registerUniforms(P4).declareVariables(...O, $4)}
         ${g.mainStart()}
         let output_indices = ${$4.offsetToIndices("global_idx")};
         var indices_indices = ${I.type.indices}(0);
@@ -21129,7 +21129,7 @@ var Ow = N(() => {
     let _ = (w) => {
       let x = "";
       e.transA && e.transB ? x = "value += a[k * uniforms.M + m] * b[n * uniforms.K + k];" : e.transA && !e.transB ? x = "value += a[k * uniforms.M + m] * b[k * uniforms.N + n];" : !e.transA && e.transB ? x = "value += a[m * uniforms.K + k] * b[n * uniforms.K + k];" : !e.transA && !e.transB && (x = "value += a[m * uniforms.K + k] * b[k * uniforms.N + n];");
-      let $4 = e.alpha === 1 ? "" : "value *= uniforms.alpha;", O = z("a", r[0].dataType, r[0].dims), P = z("b", r[1].dataType, r[1].dims), C = O.type.value, M = null, T4 = [O, P];
+      let $4 = e.alpha === 1 ? "" : "value *= uniforms.alpha;", O = z("a", r[0].dataType, r[0].dims), P4 = z("b", r[1].dataType, r[1].dims), C = O.type.value, M = null, T4 = [O, P4];
       r.length === 3 && (M = z("c", r[2].dataType, r[2].dims.length), T4.push(M));
       let U = H("output", r[0].dataType, s.length);
       T4.push(U);
@@ -21153,10 +21153,10 @@ var Ow = N(() => {
     output[global_idx] = value;
   }`;
     }, I = (w) => {
-      let x = z("a", r[0].dataType, r[0].dims), $4 = z("b", r[1].dataType, r[1].dims), O = null, P = [x, $4];
-      r.length === 3 && (O = z("c", r[2].dataType, r[2].dims.length), P.push(O));
+      let x = z("a", r[0].dataType, r[0].dims), $4 = z("b", r[1].dataType, r[1].dims), O = null, P4 = [x, $4];
+      r.length === 3 && (O = z("c", r[2].dataType, r[2].dims.length), P4.push(O));
       let C = H("output", r[0].dataType, s.length);
-      P.push(C);
+      P4.push(C);
       let M = [{ name: "num_tile_n", type: "u32" }, { name: "M", type: "u32" }, { name: "N", type: "u32" }, { name: "K", type: "u32" }, { name: "alpha", type: "f32" }, { name: "beta", type: "f32" }], T4 = "", U = "";
       e.transA && e.transB ? (U = `
       var col = tile_row_start + local_id.x;
@@ -21225,7 +21225,7 @@ var Ow = N(() => {
       `, T4 = "value += tile_a[local_id.y][k] * tile_b[k][local_id.x];");
       let W = e.alpha === 1 ? "" : "value *= uniforms.alpha;";
       return `
-  ${w.registerUniforms(M).declareVariables(...P)}
+  ${w.registerUniforms(M).declareVariables(...P4)}
   var<workgroup> tile_a: array<array<${x.type.storage}, ${u}>, ${u}>;
   var<workgroup> tile_b: array<array<${$4.type.storage}, ${u}>, ${u}>;
   ${w.mainStart([u, u, 1])}
@@ -21524,16 +21524,16 @@ var Wc = N(() => {
       let M = a.dims;
       throw M.length === 1 ? M[0] === c ? $4 = 1 : M[0] === 3 * c + 2 && ($4 = 3) : M.length === 2 && M[0] === c && M[1] === x && ($4 = 5), $4 === 8 ? new Error('Input "key_padding_mask" shape shall be (batch_size) or (batch_size, total_sequence_length)') : new Error("Mask not supported");
     }
-    let O = false, P = h4;
+    let O = false, P4 = h4;
     if (o && k.size(o.dims) > 0) {
       if (o.dims.length !== 3 && o.dims.length !== 4) throw new Error('Input "value" is expected to have 3 or 4 dimensions');
       if (n.dims[0] !== o.dims[0]) throw new Error('Input "query" and "value" shall have same dim 0 (batch_size)');
       if (o.dims.length === 3) {
         if (m !== o.dims[1]) throw new Error('Input "key" and "value" shall have the same dim 1 (kv_sequence_length)');
-        P = o.dims[2];
+        P4 = o.dims[2];
       } else {
         if (m !== o.dims[2]) throw new Error('Input "key" and "value" shall have the same dim 2 (kv_sequence_length)');
-        P = o.dims[1] * o.dims[3], O = true;
+        P4 = o.dims[1] * o.dims[3], O = true;
       }
     }
     let C = false;
@@ -21542,7 +21542,7 @@ var Wc = N(() => {
       if (s.dims.length !== 4) throw new Error('Input "attention_bias" is expected to have 4 dimensions');
       if (s.dims[0] !== c || s.dims[1] !== e.numHeads || s.dims[2] !== p || s.dims[3] !== x) throw new Error('Expect "attention_bias" shape (batch_size, num_heads, sequence_length, total_sequence_length)');
     }
-    return { batchSize: c, sequenceLength: p, pastSequenceLength: g, kvSequenceLength: m, totalSequenceLength: x, maxSequenceLength: _, inputHiddenSize: 0, hiddenSize: h4, vHiddenSize: P, headSize: I, vHeadSize: Math.floor(P / e.numHeads), numHeads: e.numHeads, isUnidirectional: false, pastPresentShareBuffer: false, maskFilterValue: e.maskFilterValue, maskType: $4, scale: e.scale, broadcastResPosBias: C, passPastInKv: O, qkvFormat: w };
+    return { batchSize: c, sequenceLength: p, pastSequenceLength: g, kvSequenceLength: m, totalSequenceLength: x, maxSequenceLength: _, inputHiddenSize: 0, hiddenSize: h4, vHiddenSize: P4, headSize: I, vHeadSize: Math.floor(P4 / e.numHeads), numHeads: e.numHeads, isUnidirectional: false, pastPresentShareBuffer: false, maskFilterValue: e.maskFilterValue, maskType: $4, scale: e.scale, broadcastResPosBias: C, passPastInKv: O, qkvFormat: w };
   }, kw = (r) => le({ ...r }), Dw = le({ perm: [0, 2, 1, 3] }), RC = (r, e, n, t2, o, i, a) => {
     let s = [t2, o, i], u = k.size(s), l = [{ type: 12, data: u }, { type: 12, data: a }, { type: 12, data: i }], c = (p) => {
       let h4 = H("qkv_with_bias", e.dataType, s), m = z("qkv", e.dataType, s), g = z("bias", n.dataType, s), _ = [{ name: "output_size", type: "u32" }, { name: "bias_offset", type: "u32" }, { name: "hidden_size", type: "u32" }];
@@ -21673,9 +21673,9 @@ var jc = N(() => {
     if (h4 / 2 !== o.dims[1] && s / 2 !== o.dims[1]) throw new Error(`Input 'cos_cache' dimension 1 should be same as head_size / 2 or rotary_embedding_dim / 2, got ${o.dims[1]}`);
   }, rs = (r, e) => {
     let { interleaved: n, numHeads: t2, rotaryEmbeddingDim: o, scale: i } = e, a = r[0].dims[0], s = k.sizeFromDimension(r[0].dims, 1), u = r[0].dims[r[0].dims.length - 2], l = s / u, c = r[2].dims[1], p = o === 0 ? c * 2 : l / t2, h4 = new Array(a, u, l / p, p - c), m = k.computeStrides(h4), g = [{ type: 1, data: i }, { type: 12, data: h4 }, { type: 12, data: m }, ...r[0].dims.length === 3 ? new Array({ type: 12, data: [s, l, p, 1] }) : [], ...r[0].dims.length === 4 ? new Array({ type: 12, data: [s, p, u * p, 1] }) : [], ...K(r[0].dims, r[1].dims, r[2].dims, r[3].dims, r[0].dims)], _ = (I) => {
-      let w = z("input", r[0].dataType, r[0].dims.length), x = z("position_ids", r[1].dataType, r[1].dims.length), $4 = z("cos_cache", r[2].dataType, r[2].dims.length), O = z("sin_cache", r[3].dataType, r[3].dims.length), P = H("output", r[0].dataType, r[0].dims.length);
+      let w = z("input", r[0].dataType, r[0].dims.length), x = z("position_ids", r[1].dataType, r[1].dims.length), $4 = z("cos_cache", r[2].dataType, r[2].dims.length), O = z("sin_cache", r[3].dataType, r[3].dims.length), P4 = H("output", r[0].dataType, r[0].dims.length);
       return I.registerUniforms([{ name: "scale", type: "f32" }, { name: "global_shape", type: "u32", length: h4.length }, { name: "global_strides", type: "u32", length: m.length }, { name: "input_output_strides", type: "u32", length: m.length }]), `
-        ${I.declareVariables(w, x, $4, O, P)}
+        ${I.declareVariables(w, x, $4, O, P4)}
 
         ${I.mainStart(Fr)}
           let half_rotary_emb_dim = uniforms.${$4.name}_shape[1];
@@ -21692,13 +21692,13 @@ var jc = N(() => {
             let j = i + select(half_rotary_emb_dim, 1, ${n});
             let re = ${w.getByOffset("i")} * ${$4.get("position_id", "bsnh[3]")} -
                 ${w.getByOffset("j")} * ${O.get("position_id", "bsnh[3]")};
-            ${P.setByOffset("i", "re")}
+            ${P4.setByOffset("i", "re")}
             let im = ${w.getByOffset("i")} * ${O.get("position_id", "bsnh[3]")} +
                 ${w.getByOffset("j")} * ${$4.get("position_id", "bsnh[3]")};
-            ${P.setByOffset("j", "im")}
+            ${P4.setByOffset("j", "im")}
           } else {
             let k = dot(bsnh, uniforms.input_output_strides) + half_rotary_emb_dim;
-            ${P.setByOffset("k", w.getByOffset("k"))}
+            ${P4.setByOffset("k", w.getByOffset("k"))}
           }
         }`;
     };
@@ -21761,16 +21761,16 @@ var Vw = N(() => {
       if (n.dims.length === 5 && (n.dims[2] !== e.numHeads || n.dims[3] !== 3)) throw new Error('Expect "query" shape (batch_size, kv_sequence_length, num_heads, 3, head_size) for packed kv');
       x = 3;
     }
-    let $4 = 0, O = false, P = e.kvNumHeads ? g * e.kvNumHeads : c;
+    let $4 = 0, O = false, P4 = e.kvNumHeads ? g * e.kvNumHeads : c;
     if (o && o.dims.length > 0) {
       if (o.dims.length !== 3 && o.dims.length !== 4) throw new Error('Input "value" is expected to have 3 or 4 dimensions');
       if (n.dims[0] !== o.dims[0]) throw new Error('Input "query" and "value" shall have same dim 0 (batch_size)');
       if (o.dims.length === 3) {
         if (p !== o.dims[1]) throw new Error('Input "key" and "value" shall have the same dim 1 (kv_sequence_length)');
-        P = o.dims[2];
+        P4 = o.dims[2];
       } else {
         if (p !== o.dims[2]) throw new Error('Input "past_key" and "past_value" shall have the same dim 2 (kv_sequence_length)');
-        P = o.dims[1] * o.dims[3], O = true;
+        P4 = o.dims[1] * o.dims[3], O = true;
       }
     }
     let C = r.length > 4 ? r[5] : void 0;
@@ -21780,7 +21780,7 @@ var Vw = N(() => {
       if (W !== u) throw new Error(`seqlens_k must have batch_size (${u}) elements, got ${W}.`);
       for (let B = 0; B < C.dims.length; B++) if (C.dims[B] !== 1 && C.dims[B] !== u) throw new Error(`seqlens_k has unexpected shape. Each dimension must be 1 or batch_size (${u}), got dims[${B}] = ${C.dims[B]}.`);
     }
-    return { batchSize: u, sequenceLength: l, pastSequenceLength: h4, kvSequenceLength: p, totalSequenceLength: -1, maxSequenceLength: -1, inputHiddenSize: 0, hiddenSize: c, vHiddenSize: P, headSize: g, vHeadSize: Math.floor(P / e.kvNumHeads), numHeads: e.numHeads, kvNumHeads: e.kvNumHeads, nReps: e.numHeads / e.kvNumHeads, pastPresentShareBuffer: false, maskType: $4, scale: e.scale, broadcastResPosBias: false, passPastInKv: O, qkvFormat: x };
+    return { batchSize: u, sequenceLength: l, pastSequenceLength: h4, kvSequenceLength: p, totalSequenceLength: -1, maxSequenceLength: -1, inputHiddenSize: 0, hiddenSize: c, vHiddenSize: P4, headSize: g, vHeadSize: Math.floor(P4 / e.kvNumHeads), numHeads: e.numHeads, kvNumHeads: e.kvNumHeads, nReps: e.numHeads / e.kvNumHeads, pastPresentShareBuffer: false, maskType: $4, scale: e.scale, broadcastResPosBias: false, passPastInKv: O, qkvFormat: x };
   }, UC = le({ perm: [0, 2, 1, 3] }), Mw = (r, e, n) => {
     let t2 = e, o = n.kvNumHeads;
     return e.dims.length === 3 && n.kvSequenceLength !== 0 && (t2 = e.reshape([n.batchSize, n.kvSequenceLength, o, n.headSize]), t2 = r.compute(ct(t2, UC.perm), { inputs: [t2], outputs: [-1] })[0]), t2;
@@ -21828,7 +21828,7 @@ var Vw = N(() => {
     if (r.inputs[1]?.dims.length === 5) throw new Error("Packed KV is not implemented");
     let t2 = r.inputs[0], o = r.inputs[1] && r.inputs[1].dims.length > 0 ? r.inputs[1] : void 0, i = r.inputs[2] && r.inputs[2].dims.length > 0 ? r.inputs[2] : void 0, a = r.inputs[3] && r.inputs[3].dims.length !== 0 ? r.inputs[3] : void 0, s = r.inputs[4] && r.inputs[4].dims.length !== 0 ? r.inputs[4] : void 0, u = r.inputs.length > 4 ? r.inputs[5] : void 0, l = r.inputs.length > 5 ? r.inputs[6] : void 0, c = n.kvNumHeads ? n.kvNumHeads : n.numHeads, p = le({ axis: 2, numOutputs: 3, splitSizes: [n.numHeads * n.headSize, c * n.headSize, c * n.headSize] }), [h4, m, g] = !o && !i ? r.compute(Hc([t2], p), { inputs: [t2], outputs: [-1, -1, -1] }) : [t2, o, i], _, I;
     if (e.doRotary) {
-      let O = r.compute(WC(n.batchSize, n.sequenceLength, u, l), { inputs: [u, l], outputs: [-1] })[0], P = r.inputs[7], C = r.inputs[8], M = le({ interleaved: e.rotaryInterleaved !== 0, numHeads: n.numHeads, rotaryEmbeddingDim: 0, scale: e.scale }), T4 = [h4, O, P, C], U = [-1];
+      let O = r.compute(WC(n.batchSize, n.sequenceLength, u, l), { inputs: [u, l], outputs: [-1] })[0], P4 = r.inputs[7], C = r.inputs[8], M = le({ interleaved: e.rotaryInterleaved !== 0, numHeads: n.numHeads, rotaryEmbeddingDim: 0, scale: e.scale }), T4 = [h4, O, P4, C], U = [-1];
       _ = r.compute(rs(T4, M), { inputs: T4, outputs: U })[0], T4.splice(0, 1, m);
       let W = le({ interleaved: e.rotaryInterleaved !== 0, numHeads: n.kvNumHeads, rotaryEmbeddingDim: 0, scale: e.scale });
       I = r.compute(rs(T4, W), { inputs: T4, outputs: U })[0];
@@ -21853,7 +21853,7 @@ var Uw = N(() => {
     let m = [o, a, i / u], g = [o, a, 2], _ = ["rank", "type", "type"], I = [];
     I.push(...K(m, g));
     let w = (x) => {
-      let $4 = z("x", e.dataType, 3, u), O = z("scale", n.dataType, n.dims), P = z("bias", t2.dataType, t2.dims), C = H("output", 1, 3, 2), M = [$4, O, P, C];
+      let $4 = z("x", e.dataType, 3, u), O = z("scale", n.dataType, n.dims), P4 = z("bias", t2.dataType, t2.dims), C = H("output", 1, 3, 2), M = [$4, O, P4, C];
       return `
   var<workgroup> workgroup_shared : array<${c}, ${h4}>;
   const workgroup_size = ${h4}u;
@@ -21924,9 +21924,9 @@ var Uw = N(() => {
           default:
             throw new Error(`Not supported compoents ${u}`);
         }
-      }, P = z("input", e[0].dataType, e[0].dims, u), C = H("output", e[0].dataType, o, u);
+      }, P4 = z("input", e[0].dataType, e[0].dims, u), C = H("output", e[0].dataType, o, u);
       return `
-  @group(0) @binding(0) var<storage, read> input : array<${P.type.storage}>;
+  @group(0) @binding(0) var<storage, read> input : array<${P4.type.storage}>;
   @group(0) @binding(1) var<storage, read> scale_input : array<${$4}>;
   @group(0) @binding(2) var<storage, read_write> output : array<${C.type.storage}>;
   struct Uniforms {H: u32, C : u32};
@@ -21962,17 +21962,17 @@ var Hw = N(() => {
        Size of scale and bias (if provided) must match this.
        Got scale size of ${p} and bias size of ${h4}`);
     let m = [];
-    for (let P = 0; P < o.length; ++P) P < u ? m.push(o[P]) : m.push(1);
+    for (let P4 = 0; P4 < o.length; ++P4) P4 < u ? m.push(o[P4]) : m.push(1);
     let g = Ce(c), _ = ["type", "type"], I = [{ type: 12, data: l }, { type: 1, data: c }, { type: 12, data: Math.floor(c / g) }, { type: 1, data: e.epsilon }];
     a && _.push("type");
-    let w = n > 1, x = n > 2, $4 = (P) => {
+    let w = n > 1, x = n > 2, $4 = (P4) => {
       let C = Fe(r[0].dataType), M = [z("x", r[0].dataType, r[0].dims, g), z("scale", i.dataType, i.dims, g)];
       a && M.push(z("bias", a.dataType, a.dims, g)), M.push(H("output", r[0].dataType, s, g)), w && M.push(H("mean_data_output", 1, m)), x && M.push(H("inv_std_output", 1, m));
       let T4 = [{ name: "norm_count", type: "u32" }, { name: "norm_size", type: "f32" }, { name: "norm_size_vectorized", type: "u32" }, { name: "epsilon", type: "f32" }];
       return `
-  ${P.registerUniforms(T4).declareVariables(...M)}
-  ${P.mainStart()}
-    ${P.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.norm_count")}
+  ${P4.registerUniforms(T4).declareVariables(...M)}
+  ${P4.mainStart()}
+    ${P4.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.norm_count")}
     let offset = global_idx * uniforms.norm_size_vectorized;
     var mean_vector = ${Oc("f32", g)};
     var mean_square_vector = ${Oc("f32", g)};
@@ -22051,12 +22051,12 @@ var Zw = N(() => {
       if (k.size(c) !== p) throw new Error("zeroPoints input size error.");
     }
   }, JC = (r, e) => {
-    let n = r[0].dims, t2 = n.length, o = n[t2 - 2], i = e.k, a = e.n, s = n.slice(0, t2 - 2), u = k.size(s), c = r[1].dims[2] / 4, p = r[0].dataType, h4 = Ce(e.k), m = Ce(c), g = Ce(a), _ = s.concat([o, a]), I = o > 1 && a / g % 2 === 0 ? 2 : 1, w = k.size(_) / g / I, x = 64, $4 = [], O = [u, o, i / h4], P = k.convertShape(r[1].dims).slice();
-    P.splice(-1, 1, c / m), $4.push(...K(O)), $4.push(...K(P)), $4.push(...K(r[2].dims)), r.length === 4 && $4.push(...K(k.convertShape(r[3].dims)));
+    let n = r[0].dims, t2 = n.length, o = n[t2 - 2], i = e.k, a = e.n, s = n.slice(0, t2 - 2), u = k.size(s), c = r[1].dims[2] / 4, p = r[0].dataType, h4 = Ce(e.k), m = Ce(c), g = Ce(a), _ = s.concat([o, a]), I = o > 1 && a / g % 2 === 0 ? 2 : 1, w = k.size(_) / g / I, x = 64, $4 = [], O = [u, o, i / h4], P4 = k.convertShape(r[1].dims).slice();
+    P4.splice(-1, 1, c / m), $4.push(...K(O)), $4.push(...K(P4)), $4.push(...K(r[2].dims)), r.length === 4 && $4.push(...K(k.convertShape(r[3].dims)));
     let C = [u, o, a / g];
     $4.push(...K(C));
     let M = (T4) => {
-      let U = O.length, W = z("a", r[0].dataType, U, h4), B = z("b", 12, P.length, m), te = z("scales", r[2].dataType, r[2].dims.length), V = [W, B, te], v = r.length === 4 ? z("zero_points", 12, r[3].dims.length) : void 0;
+      let U = O.length, W = z("a", r[0].dataType, U, h4), B = z("b", 12, P4.length, m), te = z("scales", r[2].dataType, r[2].dims.length), V = [W, B, te], v = r.length === 4 ? z("zero_points", 12, r[3].dims.length) : void 0;
       v && V.push(v);
       let R = C.length, j = H("output", r[0].dataType, R, g), J = Fe(r[0].dataType), Z = (() => {
         switch (h4) {
@@ -22175,7 +22175,7 @@ var Zw = N(() => {
     };
     return { name: "MatMulNBits", shaderCache: { hint: `${e.blockSize};${e.bits};${h4};${m};${g};${I};${x}`, inputDependencies: Array(r.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: _, dataType: p }], dispatchGroup: { x: w }, programUniforms: $4 }), getShaderSource: M };
   }, YC = (r, e) => {
-    let n = r[0].dims, t2 = n.length, o = n[t2 - 2], i = e.k, a = e.n, s = n.slice(0, t2 - 2), u = k.size(s), c = r[1].dims[2] / 4, p = r[0].dataType, h4 = Ce(e.k), m = Ce(c), g = s.concat([o, a]), _ = 128, I = a % 8 === 0 ? 8 : a % 4 === 0 ? 4 : 1, w = _ / I, x = Math.floor(32 / e.bits), $4 = w * m * x, O = $4 / h4, P = $4 / e.blockSize, C = k.size(g) / I, M = [], T4 = [u, o, i / h4], U = k.convertShape(r[1].dims).slice();
+    let n = r[0].dims, t2 = n.length, o = n[t2 - 2], i = e.k, a = e.n, s = n.slice(0, t2 - 2), u = k.size(s), c = r[1].dims[2] / 4, p = r[0].dataType, h4 = Ce(e.k), m = Ce(c), g = s.concat([o, a]), _ = 128, I = a % 8 === 0 ? 8 : a % 4 === 0 ? 4 : 1, w = _ / I, x = Math.floor(32 / e.bits), $4 = w * m * x, O = $4 / h4, P4 = $4 / e.blockSize, C = k.size(g) / I, M = [], T4 = [u, o, i / h4], U = k.convertShape(r[1].dims).slice();
     U.splice(-1, 1, c / m), M.push(...K(T4)), M.push(...K(U)), M.push(...K(r[2].dims)), r.length === 4 && M.push(...K(k.convertShape(r[3].dims)));
     let W = [u, o, a];
     M.push(...K(W));
@@ -22210,7 +22210,7 @@ var Zw = N(() => {
           let row = output_indices[1];
           let batch = output_indices[0];
           let n_blocks_per_col = uniforms.b_shape[1];
-          let num_tiles =  (n_blocks_per_col - 1) / ${P} + 1;
+          let num_tiles =  (n_blocks_per_col - 1) / ${P4} + 1;
 
           // Loop over shared dimension.
           for (var tile: u32 = 0; tile < num_tiles; tile += 1) {
@@ -22230,7 +22230,7 @@ var Zw = N(() => {
 
             // each thread process one block
             let b_row = col + local_id.y;
-            let block = tile * ${P} + local_id.x;
+            let block = tile * ${P4} + local_id.x;
             ${Z ? `
             let zero_point_values_per_byte: u32 = ${Math.floor(8 / e.bits)}u;
             let zero_point_bytes_per_col = (n_blocks_per_col + zero_point_values_per_byte - 1u) / zero_point_values_per_byte;
@@ -22663,8 +22663,8 @@ var yx = N(() => {
       if (e.blockSize < Math.ceil(n / t2) || e.blockSize > Math.ceil(n / (t2 - 1) - 1)) throw new Error("blockSize must be with in the range [ceil(dI / Si), ceil(dI / (Si - 1) - 1)].");
     }
   }, dD = (r, e) => {
-    let n = k.normalizeAxis(e.axis, r[0].dims.length), t2 = r[0].dataType, o = t2 === 3, i = r[0].dims, a = r[1].dataType, s = k.size(i), u = t2 === 3 || t2 === 2, l = u ? [Math.ceil(k.size(r[0].dims) / 4)] : r[0].dims, c = r[1].dims, p = r.length > 2 ? r[2] : void 0, h4 = p ? u ? [Math.ceil(k.size(p.dims) / 4)] : p.dims : void 0, m = c.length === 0 || c.length === 1 && c[0] === 1, g = m === false && c.length === 1, _ = Ce(s), I = m && (!u || _ === 4), w = I ? _ : 1, x = I && !u ? _ : 1, $4 = z("input", u ? 12 : t2, l.length, x), O = z("scale", a, c.length), P = p ? z("zero_point", u ? 12 : t2, h4.length) : void 0, C = H("output", a, i.length, w), M = [$4, O];
-    P && M.push(P);
+    let n = k.normalizeAxis(e.axis, r[0].dims.length), t2 = r[0].dataType, o = t2 === 3, i = r[0].dims, a = r[1].dataType, s = k.size(i), u = t2 === 3 || t2 === 2, l = u ? [Math.ceil(k.size(r[0].dims) / 4)] : r[0].dims, c = r[1].dims, p = r.length > 2 ? r[2] : void 0, h4 = p ? u ? [Math.ceil(k.size(p.dims) / 4)] : p.dims : void 0, m = c.length === 0 || c.length === 1 && c[0] === 1, g = m === false && c.length === 1, _ = Ce(s), I = m && (!u || _ === 4), w = I ? _ : 1, x = I && !u ? _ : 1, $4 = z("input", u ? 12 : t2, l.length, x), O = z("scale", a, c.length), P4 = p ? z("zero_point", u ? 12 : t2, h4.length) : void 0, C = H("output", a, i.length, w), M = [$4, O];
+    P4 && M.push(P4);
     let T4 = [l, c];
     p && T4.push(h4);
     let U = [{ type: 12, data: s / w }, { type: 12, data: n }, { type: 12, data: e.blockSize }, ...K(...T4, i)], W = (B) => {
@@ -22691,25 +22691,25 @@ var yx = N(() => {
             let scale_value= ${O.getByIndices("scale_indices")};`};
 
           // Set zero-point input
-          ${P ? m ? u ? `
-                let zero_point_input = ${P.getByOffset("0")};
+          ${P4 ? m ? u ? `
+                let zero_point_input = ${P4.getByOffset("0")};
                 let zero_point_vec =  ${o ? "unpack4xI8(zero_point_input)" : "unpack4xU8(zero_point_input)"};
-                let zero_point_value= zero_point_vec[0]` : `let zero_point_value = ${P.getByOffset("0")}` : g ? u ? `
+                let zero_point_value= zero_point_vec[0]` : `let zero_point_value = ${P4.getByOffset("0")}` : g ? u ? `
                 let zero_point_index = ${C.indicesGet("output_indices", "uniforms.axis")};
-                let zero_point_input = ${P.getByOffset("zero_point_index / 4")};
+                let zero_point_input = ${P4.getByOffset("zero_point_index / 4")};
                 let zero_point_vec =  ${o ? "unpack4xI8(zero_point_input)" : "unpack4xU8(zero_point_input)"};
                 let zero_point_value = zero_point_vec[zero_point_index % 4]` : `
                 let zero_point_index = ${C.indicesGet("output_indices", "uniforms.axis")};
-                let zero_point_value = ${P.getByOffset("zero_point_index")};` : u ? `
+                let zero_point_value = ${P4.getByOffset("zero_point_index")};` : u ? `
                 let zero_point_offset = ${O.indicesToOffset("scale_indices")};
-                let zero_point_input = ${P.getByOffset("zero_point_offset / 4")};
+                let zero_point_input = ${P4.getByOffset("zero_point_offset / 4")};
                 let zero_point_vec = ${o ? "unpack4xI8(zero_point_input)" : "unpack4xU8(zero_point_input)"};
-                let zero_point_value = zero_point_vec[zero_point_offset % 4];` : `let zero_point_value = ${P.getByIndices("scale_indices")};` : `let zero_point_value = ${u ? o ? "i32" : "u32" : $4.type.value}(0);`};
+                let zero_point_value = zero_point_vec[zero_point_offset % 4];` : `let zero_point_value = ${P4.getByIndices("scale_indices")};` : `let zero_point_value = ${u ? o ? "i32" : "u32" : $4.type.value}(0);`};
       // Compute and write output
       ${C.setByOffset("global_idx", `${C.type.value}(x_value - zero_point_value) * scale_value`)};
       }`;
     };
-    return { name: "DequantizeLinear", shaderCache: { hint: e.cacheKey, inputDependencies: P ? ["rank", "rank", "rank"] : ["rank", "rank"] }, getShaderSource: W, getRunData: () => ({ outputs: [{ dims: i, dataType: a }], dispatchGroup: { x: Math.ceil(s / w / 64), y: 1, z: 1 }, programUniforms: U }) };
+    return { name: "DequantizeLinear", shaderCache: { hint: e.cacheKey, inputDependencies: P4 ? ["rank", "rank", "rank"] : ["rank", "rank"] }, getShaderSource: W, getRunData: () => ({ outputs: [{ dims: i, dataType: a }], dispatchGroup: { x: Math.ceil(s / w / 64), y: 1, z: 1 }, programUniforms: U }) };
   }, gx = (r, e) => {
     cD(r.inputs, e), r.compute(dD(r.inputs, e));
   }, bx = (r) => le({ axis: r.axis, blockSize: r.blockSize });
@@ -23299,17 +23299,17 @@ var Ex = N(() => {
       if (a.dims[a.dims.length - 1] !== o) throw new Error("Bias must have the same hidden size as input");
     }
   }, kD = (r, e, n, t2) => {
-    let o = e.simplified, i = r[0].dims, a = k.size(i), s = i, u = a, l = i.slice(-1)[0], c = t2 ? i.slice(0, -1).concat(1) : [], p = !o && r.length > 3, h4 = r.length > 4, m = t2 && n > 1, g = t2 && n > 2, _ = n > 3, I = 64, w = Ce(l), x = [{ type: 12, data: u }, { type: 12, data: w }, { type: 12, data: l }, { type: 1, data: e.epsilon }], $4 = (P) => {
+    let o = e.simplified, i = r[0].dims, a = k.size(i), s = i, u = a, l = i.slice(-1)[0], c = t2 ? i.slice(0, -1).concat(1) : [], p = !o && r.length > 3, h4 = r.length > 4, m = t2 && n > 1, g = t2 && n > 2, _ = n > 3, I = 64, w = Ce(l), x = [{ type: 12, data: u }, { type: 12, data: w }, { type: 12, data: l }, { type: 1, data: e.epsilon }], $4 = (P4) => {
       let C = [{ name: "output_size", type: "u32" }, { name: "components", type: "u32" }, { name: "hidden_size", type: "u32" }, { name: "epsilon", type: "f32" }], M = [z("x", r[0].dataType, r[0].dims, w), z("skip", r[1].dataType, r[1].dims, w), z("gamma", r[2].dataType, r[2].dims, w)];
       p && M.push(z("beta", r[3].dataType, r[3].dims, w)), h4 && M.push(z("bias", r[4].dataType, r[4].dims, w)), M.push(H("output", r[0].dataType, s, w)), m && M.push(H("mean_output", 1, c)), g && M.push(H("inv_std_output", 1, c)), _ && M.push(H("input_skip_bias_sum", r[0].dataType, s, w));
       let T4 = Fe(r[0].dataType), U = Fe(1, w);
       return `
 
-      ${P.registerUniforms(C).declareVariables(...M)}
+      ${P4.registerUniforms(C).declareVariables(...M)}
       var<workgroup> sum_shared : array<${U}, ${I}>;
       var<workgroup> sum_squared_shared : array<${U}, ${I}>;
 
-      ${P.mainStart([I, 1, 1])}
+      ${P4.mainStart([I, 1, 1])}
         let ix = local_id.x;
         let iy = global_id.x / ${I};
 
@@ -23357,7 +23357,7 @@ var Ex = N(() => {
         }
       }`;
     }, O = [{ dims: s, dataType: r[0].dataType }];
-    return n > 1 && O.push({ dims: c, dataType: 1 }), n > 2 && O.push({ dims: c, dataType: 1 }), n > 3 && O.push({ dims: i, dataType: r[0].dataType }), { name: "SkipLayerNormalization", shaderCache: { hint: `${w};${m};${g};${_}`, inputDependencies: r.map((P, C) => "type") }, getShaderSource: $4, getRunData: () => ({ outputs: O, dispatchGroup: { x: Math.ceil(u / l) }, programUniforms: x }) };
+    return n > 1 && O.push({ dims: c, dataType: 1 }), n > 2 && O.push({ dims: c, dataType: 1 }), n > 3 && O.push({ dims: i, dataType: r[0].dataType }), { name: "SkipLayerNormalization", shaderCache: { hint: `${w};${m};${g};${_}`, inputDependencies: r.map((P4, C) => "type") }, getShaderSource: $4, getRunData: () => ({ outputs: O, dispatchGroup: { x: Math.ceil(u / l) }, programUniforms: x }) };
   }, Px = (r, e) => {
     DD(r.inputs);
     let t2 = [0];
@@ -23429,8 +23429,8 @@ var Nx = N(() => {
     let u = i.map((w) => Math.sign(w));
     i.forEach((w, x, $4) => {
       if (w < 0) {
-        let O = (s[x] - a[x]) / w, P = a[x], C = P + O * i[x];
-        a[x] = C, s[x] = P, $4[x] = -w;
+        let O = (s[x] - a[x]) / w, P4 = a[x], C = P4 + O * i[x];
+        a[x] = C, s[x] = P4, $4[x] = -w;
       }
     });
     let l = n.slice(0);
@@ -23474,7 +23474,7 @@ var zx = N(() => {
     s ? (l = Array.from({ length: i }, (M, T4) => T4), l[a] = i - 1, l[i - 1] = a, u = r.compute(ct(n, l), { inputs: [n], outputs: [-1] })[0]) : u = n;
     let c = u.dims, p = c[i - 1], h4 = o / p, m = Ce(p), g = p / m, _ = 64;
     h4 === 1 && (_ = 256);
-    let I = (M, T4) => T4 === 4 ? `max(max(${M}.x, ${M}.y), max(${M}.z, ${M}.w))` : T4 === 2 ? `max(${M}.x, ${M}.y)` : T4 === 3 ? `max(max(${M}.x, ${M}.y), ${M}.z)` : M, w = z("x", u.dataType, u.dims, m), x = H("result", u.dataType, u.dims, m), $4 = w.type.value, O = Fe(u.dataType) === "f32" ? `var threadMax = ${$4}(-3.4028234663852886e+38f);` : `var threadMax = ${$4}(-65504.0h);`, P = (M) => `
+    let I = (M, T4) => T4 === 4 ? `max(max(${M}.x, ${M}.y), max(${M}.z, ${M}.w))` : T4 === 2 ? `max(${M}.x, ${M}.y)` : T4 === 3 ? `max(max(${M}.x, ${M}.y), ${M}.z)` : M, w = z("x", u.dataType, u.dims, m), x = H("result", u.dataType, u.dims, m), $4 = w.type.value, O = Fe(u.dataType) === "f32" ? `var threadMax = ${$4}(-3.4028234663852886e+38f);` : `var threadMax = ${$4}(-65504.0h);`, P4 = (M) => `
       var<workgroup> rowMaxShared : ${$4};
       var<workgroup> rowSumShared : ${$4};
       var<workgroup> threadShared : array<${$4}, ${_}>;
@@ -23548,7 +23548,7 @@ var zx = N(() => {
           value = max(value, ${$4}(0.0));
           setValue(row, col, row_stride, value);
         }
-      }`, C = r.compute({ name: "Softmax", shaderCache: { hint: `${m};${_}`, inputDependencies: ["type"] }, getRunData: () => ({ outputs: [{ dims: c, dataType: u.dataType }], dispatchGroup: { x: h4 }, programUniforms: [{ type: 6, data: g }] }), getShaderSource: P }, { inputs: [u], outputs: [s ? -1 : 0] })[0];
+      }`, C = r.compute({ name: "Softmax", shaderCache: { hint: `${m};${_}`, inputDependencies: ["type"] }, getRunData: () => ({ outputs: [{ dims: c, dataType: u.dataType }], dispatchGroup: { x: h4 }, programUniforms: [{ type: 6, data: g }] }), getShaderSource: P4 }, { inputs: [u], outputs: [s ? -1 : 0] })[0];
     s && r.compute(ct(C, l), { inputs: [C] });
   }, Lx = (r, e) => {
     MD(r.inputs), BD(r, e);
@@ -23899,9 +23899,9 @@ var jx = N(() => {
       for (let $4 = 0; $4 < n.length; ++$4) {
         let O = n[$4].data;
         if (O === 0) continue;
-        let P = this.gpuDataManager.get(O);
-        if (!P) throw new Error(`no GPU data for input: ${O}`);
-        s.push(P);
+        let P4 = this.gpuDataManager.get(O);
+        if (!P4) throw new Error(`no GPU data for input: ${O}`);
+        s.push(P4);
       }
       let { outputs: u, dispatchGroup: l, programUniforms: c } = e.getRunData(n), p = t2.length === 0 ? u.map(($4, O) => O) : t2;
       if (p.length !== u.length) throw new Error(`Output size ${p.length} must be equal to ${u.length}.`);
@@ -23909,11 +23909,11 @@ var jx = N(() => {
       for (let $4 = 0; $4 < u.length; ++$4) {
         if (!Number.isInteger(p[$4]) || p[$4] < -3 || p[$4] >= a) throw new Error(`Invalid output index: ${p[$4]}`);
         if (p[$4] === -3) continue;
-        let O = p[$4] === -1, P = p[$4] === -2, C = O || P ? i(u[$4].dataType, u[$4].dims) : o(p[$4], u[$4].dataType, u[$4].dims);
+        let O = p[$4] === -1, P4 = p[$4] === -2, C = O || P4 ? i(u[$4].dataType, u[$4].dims) : o(p[$4], u[$4].dataType, u[$4].dims);
         if (h4.push(C), C.data === 0) continue;
         let M = this.gpuDataManager.get(C.data);
         if (!M) throw new Error(`no GPU data for output: ${C.data}`);
-        if (O && this.temporaryData.push(M), P) {
+        if (O && this.temporaryData.push(M), P4) {
           let T4 = this.kernelPersistentData.get(this.currentKernelId);
           T4 || (T4 = [], this.kernelPersistentData.set(this.currentKernelId, T4)), T4.push(M);
         }
@@ -23934,8 +23934,8 @@ var jx = N(() => {
           let V = T4.type === 10 ? 8 : 4;
           $4 += U.length > 4 ? Math.ceil(U.length / V) * B : U.length * W;
         });
-        let P = 16;
-        $4 = Math.ceil($4 / P) * P;
+        let P4 = 16;
+        $4 = Math.ceil($4 / P4) * P4;
         let C = new ArrayBuffer($4);
         c.forEach((T4, U) => {
           let W = O[U], B = typeof T4.data == "number" ? [T4.data] : T4.data;
@@ -23952,8 +23952,8 @@ var jx = N(() => {
       if (x || (x = this.programManager.build(e, _), this.programManager.setArtifact(w, x), we("info", () => `[artifact] key: ${w}, programName: ${e.name}`)), c && x.uniformVariablesInfo) {
         if (c.length !== x.uniformVariablesInfo.length) throw new Error(`Uniform variables count mismatch: expect ${x.uniformVariablesInfo.length}, got ${c.length} in program "${x.programInfo.name}".`);
         for (let $4 = 0; $4 < c.length; $4++) {
-          let O = c[$4], P = O.type, C = typeof O.data == "number" ? 1 : O.data.length, [M, T4] = x.uniformVariablesInfo[$4];
-          if (P !== M || C !== T4) throw new Error(`Uniform variable ${$4} mismatch: expect type ${M} with size ${T4}, got type ${P} with size ${C} in program "${x.programInfo.name}".`);
+          let O = c[$4], P4 = O.type, C = typeof O.data == "number" ? 1 : O.data.length, [M, T4] = x.uniformVariablesInfo[$4];
+          if (P4 !== M || C !== T4) throw new Error(`Uniform variable ${$4} mismatch: expect type ${M} with size ${T4}, got type ${P4} with size ${C} in program "${x.programInfo.name}".`);
         }
       }
       if (we("info", () => `[ProgramManager] run "${e.name}" (key=${w}) with ${_[0]}x${_[1]}x${_[2]}`), this.queryType !== "none" || this.sessionStatus === "capturing") {
@@ -24264,8 +24264,8 @@ var dc = N(() => {
     try {
       if ([a, u] = await x_(e), e?.externalData && o.mountExternalData) {
         let O = [];
-        for (let P of e.externalData) {
-          let C = typeof P == "string" ? P : P.path, M = typeof P == "string" ? P : P.data;
+        for (let P4 of e.externalData) {
+          let C = typeof P4 == "string" ? P4 : P4.path, M = typeof P4 == "string" ? P4 : P4.data;
           O.push(qo(M).then((T4) => {
             o.mountExternalData(C, T4);
           }));
@@ -24282,15 +24282,15 @@ var dc = N(() => {
       i = await o._OrtCreateSession(n, t2, a), o.webgpuOnCreateSession?.(i), i === 0 && Ee("Can't create a session."), o.jsepOnCreateSession?.(), o.currentContext && (o.webnnRegisterMLContext(i, o.currentContext), o.currentContext = void 0, o.shouldTransferToMLTensor = true);
       let [p, h4] = XD(i), m = !!e?.enableGraphCapture, g = [], _ = [], I = [], w = [], x = [];
       for (let O = 0; O < p; O++) {
-        let [P, C, M] = Zx(i, O);
-        P === 0 && Ee("Can't get an input name."), l.push(P);
-        let T4 = o.UTF8ToString(P);
+        let [P4, C, M] = Zx(i, O);
+        P4 === 0 && Ee("Can't get an input name."), l.push(P4);
+        let T4 = o.UTF8ToString(P4);
         g.push(T4), I.push(C === 0 ? { name: T4, isTensor: false } : { name: T4, isTensor: true, type: Gn(C), shape: M });
       }
       for (let O = 0; O < h4; O++) {
-        let [P, C, M] = Zx(i, O + p);
-        P === 0 && Ee("Can't get an output name."), c.push(P);
-        let T4 = o.UTF8ToString(P);
+        let [P4, C, M] = Zx(i, O + p);
+        P4 === 0 && Ee("Can't get an output name."), c.push(P4);
+        let T4 = o.UTF8ToString(P4);
         _.push(T4), w.push(C === 0 ? { name: T4, isTensor: false } : { name: T4, isTensor: true, type: Gn(C), shape: M });
         {
           if (m && e?.preferredOutputLocation === void 0) {
@@ -24354,11 +24354,11 @@ var dc = N(() => {
         if (l !== "string" && x && $4) {
           let O = s.UTF8ToString(o);
           if (x(t2, O) || $4(t2, O)) {
-            let P = br(l);
-            g = yr(P, c), h4 = "ml-tensor";
+            let P4 = br(l);
+            g = yr(P4, c), h4 = "ml-tensor";
             let C = s.webnnCreateTemporaryTensor, M = s.webnnUploadTensor;
             if (!C || !M) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
-            let T4 = await C(t2, P, c);
+            let T4 = await C(t2, P4, c);
             M(T4, new Uint8Array(w.buffer, w.byteOffset, w.byteLength)), m = T4;
           } else g = w.byteLength, m = s._malloc(g), n.push(m), s.HEAPU8.set(new Uint8Array(w.buffer, w.byteOffset, g), m);
         } else g = w.byteLength, m = s._malloc(g), n.push(m), s.HEAPU8.set(new Uint8Array(w.buffer, w.byteOffset, g), m);
@@ -24375,11 +24375,11 @@ var dc = N(() => {
   }, Aa = async (r, e, n, t2, o, i) => {
     let a = Ve(), s = a.PTR_SIZE, u = Hr.get(r);
     if (!u) throw new Error(`cannot run inference. invalid session id: ${r}`);
-    let l = u[0], c = u[1], p = u[2], h4 = u[3], m = u[4], g = u[5], _ = e.length, I = t2.length, w = 0, x = [], $4 = [], O = [], P = [], C = [], M = a.stackSave(), T4 = a.stackAlloc(_ * s), U = a.stackAlloc(_ * s), W = a.stackAlloc(I * s), B = a.stackAlloc(I * s);
+    let l = u[0], c = u[1], p = u[2], h4 = u[3], m = u[4], g = u[5], _ = e.length, I = t2.length, w = 0, x = [], $4 = [], O = [], P4 = [], C = [], M = a.stackSave(), T4 = a.stackAlloc(_ * s), U = a.stackAlloc(_ * s), W = a.stackAlloc(I * s), B = a.stackAlloc(I * s);
     try {
       [w, x] = v_(i), sr("wasm prepareInputOutputTensor");
-      for (let R = 0; R < _; R++) await Jx(n[R], $4, P, r, c[e[R]], e[R], m);
-      for (let R = 0; R < I; R++) await Jx(o[R], O, P, r, p[t2[R]], _ + t2[R], m);
+      for (let R = 0; R < _; R++) await Jx(n[R], $4, P4, r, c[e[R]], e[R], m);
+      for (let R = 0; R < I; R++) await Jx(o[R], O, P4, r, p[t2[R]], _ + t2[R], m);
       ur("wasm prepareInputOutputTensor");
       for (let R = 0; R < _; R++) a.setValue(T4 + R * s, $4[R], "*"), a.setValue(U + R * s, c[e[R]], "*");
       for (let R = 0; R < I; R++) a.setValue(W + R * s, O[R], "*"), a.setValue(B + R * s, p[t2[R]], "*");
@@ -24462,7 +24462,7 @@ var dc = N(() => {
       for (let [R, j] of await Promise.all(v)) V[R][2] = j;
       return ur("wasm ProcessOutputTensor"), V;
     } finally {
-      a.webnnOnRunEnd?.(l), a.stackRestore(M), $4.forEach((te) => a._OrtReleaseTensor(te)), O.forEach((te) => a._OrtReleaseTensor(te)), P.forEach((te) => a._free(te)), w !== 0 && a._OrtReleaseRunOptions(w), x.forEach((te) => a._free(te));
+      a.webnnOnRunEnd?.(l), a.stackRestore(M), $4.forEach((te) => a._OrtReleaseTensor(te)), O.forEach((te) => a._OrtReleaseTensor(te)), P4.forEach((te) => a._free(te)), w !== 0 && a._OrtReleaseRunOptions(w), x.forEach((te) => a._free(te));
     }
   }, Oa = (r) => {
     let e = Ve(), n = Hr.get(r);
@@ -31344,8 +31344,8 @@ function createChecker(index, options = {}) {
           ledgerSpans.delete(wi2);
         continue;
       }
-      const now = issues.get(wi2);
-      if (!now || now.cls === "wrong_word" || now.cls === "omitted_word")
+      const now2 = issues.get(wi2);
+      if (!now2 || now2.cls === "wrong_word" || now2.cls === "omitted_word")
         issues.set(wi2, issue);
     }
   };
@@ -31725,7 +31725,7 @@ function createChecker(index, options = {}) {
       at2.reverse();
     const heard = at2.map((k2) => obs[k2].p);
     const keep = at2.filter((k2) => k2 < issue.obsFrom || k2 >= issue.obsTo).map((k2) => obs[k2].p);
-    const now = edgeFit(v.word, keep, after)[keep.length];
+    const now2 = edgeFit(v.word, keep, after)[keep.length];
     const fit = edgeFit(v.word, heard, after);
     let best = -1;
     for (let s = 0; s + MIN_ADDED2 + 1 <= heard.length; s++) {
@@ -31734,7 +31734,7 @@ function createChecker(index, options = {}) {
       if (best < 0 || fit[s] < fit[best])
         best = s;
     }
-    if (best < 0 || fit[best] > now)
+    if (best < 0 || fit[best] > now2)
       return;
     const rest = at2.slice(best).sort((a, b) => a - b);
     issue.obsFrom = rest[0];
@@ -33082,8 +33082,8 @@ function createChecker(index, options = {}) {
         issues.delete(wi2);
     furthest = Math.max(furthest, reached);
     for (const [wi2, o] of [...open]) {
-      const now = issues.get(wi2);
-      if (!now) {
+      const now2 = issues.get(wi2);
+      if (!now2) {
         if (heldSlot(wi2) && wi2 < anchor) {
           freezeSlot(wi2, o);
           continue;
@@ -33092,8 +33092,8 @@ function createChecker(index, options = {}) {
         out.push(event(o, "resolved"));
         ledgerSpans.delete(wi2);
       } else {
-        const moved = now.cls !== o.issue.cls;
-        o.issue = now;
+        const moved = now2.cls !== o.issue.cls;
+        o.issue = now2;
         if (moved)
           out.push(event(o, "suspected"));
       }
@@ -36514,10 +36514,10 @@ function createListener(model2, options = {}) {
             snrFrames.push(snr.push(x));
       }
       const total = outputsFor(fbankFrames);
-      const pad3 = new Float32Array(m.fbank.mels).fill(m.fbank.padValue);
+      const pad4 = new Float32Array(m.fbank.mels).fill(m.fbank.padValue);
       while (outFrames < total) {
         while (feats.length - consumed < m.window)
-          feats.push(pad3);
+          feats.push(pad4);
         await step(feats.slice(consumed, consumed + m.window), total - outFrames);
         consumed += m.shift;
       }
@@ -42520,6 +42520,8 @@ var T = {
     hzFinish: "Finish",
     hzPaused: (l) => `Paused \xB7 ${l}`,
     close: "Close",
+    learnBtn: "Learn letters, harakat and tajweed",
+    learnSub: "See and hear how each letter is said",
     tabHifz: "Hifz",
     hzTitle: "My hifz",
     hzMemNone: "Nothing marked as memorized yet. Set up a daily plan, or mark surahs you know on the progress map.",
@@ -42856,7 +42858,7 @@ var T = {
     legendNote: "Tajweed or harakat note",
     legendBad: "Missed or different word",
     legendMaybe: "Maybe (strict)",
-    foot: "Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Listening and checking: Tilawa, on your phone, and TajweedFormer if you add its key. The check is a helper between lessons with your teacher, not a replacement for one.",
+    foot: "Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Word recordings in Learn: Quran.com. Listening and checking: Tilawa, on your phone, and TajweedFormer if you add its key. The check is a helper between lessons with your teacher, not a replacement for one.",
     maybe: (l) => `Maybe: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " This check isn't fully validated yet.",
@@ -43114,6 +43116,8 @@ var T = {
     hzFinish: "Dhammee",
     hzPaused: (l) => `Hakad \xB7 ${l}`,
     close: "Xir",
+    learnBtn: "Baro xarfaha, xarakaadka iyo tajwiidka",
+    learnSub: "Arag oo maqal sida xaraf walba loo dhawaaqo",
     tabHifz: "Xifdi",
     hzTitle: "Xifdigayga",
     hzMemNone: "Weli waxba looma calaamadin xifdi. Samee qorshe maalinle ah, ama khariidadda horumarka ku calaamadee suuradaha aad taqaan.",
@@ -43450,7 +43454,7 @@ var T = {
     legendNote: "Qoraal tajwiid ama xarako",
     legendBad: "Eray maqan ama ka duwan",
     legendMaybe: "Laga yaabee (adag)",
-    foot: "Qoraalka Quraanka: Tanzil Uthmani (Tilawa). Codka akhriska: EveryAyah. Dhageysiga iyo hubinta: Tilawa, taleefankaaga, iyo TajweedFormer haddii aad ku darto furihiisa. Hubintu waa caawiye u dhexeeya casharrada macallinkaaga, ma aha beddelkiisa.",
+    foot: "Qoraalka Quraanka: Tanzil Uthmani (Tilawa). Codka akhriska: EveryAyah. Duubista erayada (Baro): Quran.com. Dhageysiga iyo hubinta: Tilawa, taleefankaaga, iyo TajweedFormer haddii aad ku darto furihiisa. Hubintu waa caawiye u dhexeeya casharrada macallinkaaga, ma aha beddelkiisa.",
     maybe: (l) => `Laga yaabee: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " Hubintan weli si buuxda looma xaqiijin.",
@@ -43708,6 +43712,8 @@ var T = {
     hzFinish: "\u0625\u0646\u0647\u0627\u0621",
     hzPaused: (l) => `\u0645\u062A\u0648\u0642\u0641 \u0645\u0624\u0642\u062A\u064B\u0627 \xB7 ${l}`,
     close: "\u0625\u063A\u0644\u0627\u0642",
+    learnBtn: "\u062A\u0639\u0644\u0651\u0645 \u0627\u0644\u062D\u0631\u0648\u0641 \u0648\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0648\u064A\u062F",
+    learnSub: "\u0634\u0627\u0647\u062F \u0648\u0627\u0633\u0645\u0639 \u0643\u064A\u0641 \u064A\u064F\u0646\u0637\u0642 \u0643\u0644 \u062D\u0631\u0641",
     tabHifz: "\u0627\u0644\u062D\u0641\u0638",
     hzTitle: "\u062D\u0641\u0638\u064A",
     hzMemNone: "\u0644\u0645 \u064A\u064F\u0639\u0644\u064E\u0651\u0645 \u0634\u064A\u0621 \u0645\u062D\u0641\u0648\u0638\u064B\u0627 \u0628\u0639\u062F. \u0636\u0639 \u062E\u0637\u0629 \u064A\u0648\u0645\u064A\u0629\u060C \u0623\u0648 \u0639\u0644\u0651\u0645 \u0627\u0644\u0633\u0648\u0631 \u0627\u0644\u062A\u064A \u062A\u062D\u0641\u0638\u0647\u0627 \u0641\u064A \u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u062A\u0642\u062F\u0645.",
@@ -44044,7 +44050,7 @@ var T = {
     legendNote: "\u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F \u0623\u0648 \u062D\u0631\u0643\u0627\u062A",
     legendBad: "\u0643\u0644\u0645\u0629 \u0646\u0627\u0642\u0635\u0629 \u0623\u0648 \u0645\u062E\u062A\u0644\u0641\u0629",
     legendMaybe: "\u0631\u0628\u0645\u0627 (\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062F\u0642\u064A\u0642)",
-    foot: "\u0646\u0635 \u0627\u0644\u0642\u0631\u0622\u0646: \u062A\u0646\u0632\u064A\u0644 \u0628\u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u0639\u062B\u0645\u0627\u0646\u064A (\u0639\u0628\u0631 Tilawa). \u0635\u0648\u062A \u0627\u0644\u062A\u0644\u0627\u0648\u0629: EveryAyah. \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u0648\u0627\u0644\u062A\u0635\u062D\u064A\u062D: Tilawa \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643\u060C \u0648TajweedFormer \u0625\u0646 \u0623\u0636\u0641\u062A \u0645\u0641\u062A\u0627\u062D\u0647. \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0646 \u062F\u0631\u0648\u0633\u0643 \u0645\u0639 \u0645\u0639\u0644\u0651\u0645\u0643\u060C \u0648\u0644\u064A\u0633 \u0628\u062F\u064A\u0644\u064B\u0627 \u0639\u0646\u0647.",
+    foot: "\u0646\u0635 \u0627\u0644\u0642\u0631\u0622\u0646: \u062A\u0646\u0632\u064A\u0644 \u0628\u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u0639\u062B\u0645\u0627\u0646\u064A (\u0639\u0628\u0631 Tilawa). \u0635\u0648\u062A \u0627\u0644\u062A\u0644\u0627\u0648\u0629: EveryAyah. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0641\u064A \xAB\u062A\u0639\u0644\u0651\u0645\xBB: Quran.com. \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u0648\u0627\u0644\u062A\u0635\u062D\u064A\u062D: Tilawa \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643\u060C \u0648TajweedFormer \u0625\u0646 \u0623\u0636\u0641\u062A \u0645\u0641\u062A\u0627\u062D\u0647. \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0646 \u062F\u0631\u0648\u0633\u0643 \u0645\u0639 \u0645\u0639\u0644\u0651\u0645\u0643\u060C \u0648\u0644\u064A\u0633 \u0628\u062F\u064A\u0644\u064B\u0627 \u0639\u0646\u0647.",
     maybe: (l) => `\u0631\u0628\u0645\u0627: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " \u0647\u0630\u0627 \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0644\u0645 \u064A\u064F\u0639\u062A\u0645\u062F \u0628\u0627\u0644\u0643\u0627\u0645\u0644 \u0628\u0639\u062F.",
@@ -44379,10 +44385,10 @@ function celebrate(count = 26) {
   const box = document.createElement("div");
   box.className = "confetti";
   box.setAttribute("aria-hidden", "true");
-  const shapes = ["\u2726", "\u2727", "\u2605", "\u06DE", "\u2736"];
+  const shapes2 = ["\u2726", "\u2727", "\u2605", "\u06DE", "\u2736"];
   for (let i = 0; i < count; i++) {
     const s = document.createElement("span");
-    s.textContent = shapes[i % shapes.length];
+    s.textContent = shapes2[i % shapes2.length];
     s.style.setProperty("--x", `${Math.round(Math.random() * 100)}vw`);
     s.style.setProperty("--d", `${(1.6 + Math.random() * 1.4).toFixed(2)}s`);
     s.style.setProperty("--delay", `${(Math.random() * 0.5).toFixed(2)}s`);
@@ -46364,13 +46370,13 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
   const notesAll = () => store2.get("hifzNotes", {});
   const openNotes = (s) => Object.values(notesAll()).filter((x) => x.open > 0 && (!s || x.s === s)).length;
   function noteAyah(s, a, missed, ws) {
-    const all = notesAll(), now = dayKey();
+    const all = notesAll(), now2 = dayKey();
     let changed = false;
     for (const [k2, label2] of missed) {
       const key = `${s}:${a}:${k2}`, x = all[key] || { s, a, w: k2, word: ws[k2 - 1], n: 0, open: 0 };
       x.n++;
       x.open = Math.min(x.open + 1, 5);
-      x.last = now;
+      x.last = now2;
       x.label = label2;
       all[key] = x;
       changed = true;
@@ -46379,7 +46385,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
       const key = `${s}:${a}:${k2}`;
       if (all[key] && !missed.has(k2) && all[key].open > 0) {
         all[key].open--;
-        all[key].fixed = now;
+        all[key].fixed = now2;
         changed = true;
       }
     }
@@ -47650,7 +47656,7 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
   const fresh = (p) => Date.now() - (p.at || 0) < STALE;
   const inRoom = () => peers.filter(fresh);
   const forced = () => !!room?.muted?.[me2.uid];
-  const state2 = () => ({ joined, muted, hand, forced: forced(), room, peers: inRoom(), conns: [...conns].map(([uid, x]) => ({ uid, state: x.pc.connectionState || "new" })) });
+  const state2 = () => ({ joined, muted, hand, forced: forced(), room, peers: inRoom(), conns: [...conns].map(([uid2, x]) => ({ uid: uid2, state: x.pc.connectionState || "new" })) });
   const emit = () => onChange(state2());
   unsubs.push(api.watchVoice(hid, (r) => {
     room = r;
@@ -47671,31 +47677,31 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
     }
     emit();
   }));
-  function makeConn(uid) {
+  function makeConn(uid2) {
     const pc2 = new RTC({ iceServers: ICE });
     const x = { pc: pc2, stream: null, audio: null, pending: [], level: 0 };
-    conns.set(uid, x);
+    conns.set(uid2, x);
     local?.getTracks().forEach((t2) => pc2.addTrack(t2, local));
     pc2.onicecandidate = (e) => {
-      if (e.candidate) api.sendSignal(hid, uid, { type: "ice", cand: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }).catch(() => {
+      if (e.candidate) api.sendSignal(hid, uid2, { type: "ice", cand: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }).catch(() => {
       });
     };
     pc2.ontrack = (e) => {
       x.stream = e.streams?.[0] || x.stream;
-      play(uid, x);
+      play(uid2, x);
       emit();
     };
     pc2.onconnectionstatechange = () => {
       if (pc2.connectionState === "failed") {
-        drop(uid);
-        if (me2.uid < uid) setTimeout(() => joined && !conns.has(uid) && call(uid), 1500);
+        drop(uid2);
+        if (me2.uid < uid2) setTimeout(() => joined && !conns.has(uid2) && call(uid2), 1500);
       }
       emit();
     };
     return x;
   }
-  function drop(uid) {
-    const x = conns.get(uid);
+  function drop(uid2) {
+    const x = conns.get(uid2);
     if (!x) return;
     try {
       x.pc.close();
@@ -47705,19 +47711,19 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
       x.audio.srcObject = null;
       x.audio.remove?.();
     }
-    conns.delete(uid);
+    conns.delete(uid2);
     emit();
   }
-  async function call(uid) {
-    const x = makeConn(uid);
+  async function call(uid2) {
+    const x = makeConn(uid2);
     const offer = await x.pc.createOffer({ offerToReceiveAudio: true });
     await x.pc.setLocalDescription(offer);
-    await api.sendSignal(hid, uid, { type: "offer", sdp: offer.sdp }).catch(() => {
+    await api.sendSignal(hid, uid2, { type: "offer", sdp: offer.sdp }).catch(() => {
     });
   }
   function sync() {
     const here = new Set(inRoom().map((p) => p.uid));
-    for (const uid of [...conns.keys()]) if (!here.has(uid)) drop(uid);
+    for (const uid2 of [...conns.keys()]) if (!here.has(uid2)) drop(uid2);
     for (const p of inRoom()) if (p.uid !== me2.uid && !conns.has(p.uid) && me2.uid < p.uid) call(p.uid).catch((e) => console.warn(e));
   }
   async function onSignals(list) {
@@ -47756,7 +47762,7 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
       }
     }
   }
-  function play(uid, x) {
+  function play(uid2, x) {
     if (!x.stream || typeof document === "undefined") return;
     if (!x.audio) {
       x.audio = document.createElement("audio");
@@ -47767,10 +47773,10 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
     x.audio.srcObject = x.stream;
     x.audio.play?.().catch(() => {
     });
-    watchLevel(uid, x.stream);
+    watchLevel(uid2, x.stream);
   }
   const analysers = /* @__PURE__ */ new Map();
-  function watchLevel(uid, stream) {
+  function watchLevel(uid2, stream) {
     try {
       const AC2 = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!AC2) return;
@@ -47778,17 +47784,17 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
       const an = audioCtx.createAnalyser();
       an.fftSize = 512;
       audioCtx.createMediaStreamSource(stream).connect(an);
-      analysers.set(uid, { an, buf: new Uint8Array(an.fftSize), on: false });
+      analysers.set(uid2, { an, buf: new Uint8Array(an.fftSize), on: false });
       if (!meter) meter = setInterval(measure, 180);
     } catch {
     }
   }
   function measure() {
-    for (const [uid, a] of analysers) {
-      if (uid === me2.uid && muted) {
+    for (const [uid2, a] of analysers) {
+      if (uid2 === me2.uid && muted) {
         if (a.on) {
           a.on = false;
-          onLevel(uid, false);
+          onLevel(uid2, false);
         }
         continue;
       }
@@ -47798,7 +47804,7 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
       const on = Math.sqrt(sum / a.buf.length) > 6;
       if (on !== a.on) {
         a.on = on;
-        onLevel(uid, on);
+        onLevel(uid2, on);
       }
     }
   }
@@ -47830,7 +47836,7 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
     beat = null;
     sigUnsub?.();
     sigUnsub = null;
-    for (const uid of [...conns.keys()]) drop(uid);
+    for (const uid2 of [...conns.keys()]) drop(uid2);
     local?.getTracks().forEach((t2) => t2.stop());
     local = null;
     analysers.clear();
@@ -47863,10 +47869,10 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
     for (const p of peers) api.removePeer(hid, p.uid).catch(() => {
     });
   }
-  const muteUser = (uid, on) => {
+  const muteUser = (uid2, on) => {
     const m = { ...room?.muted || {} };
-    if (on) m[uid] = true;
-    else delete m[uid];
+    if (on) m[uid2] = true;
+    else delete m[uid2];
     return api.setVoice(hid, { muted: m });
   };
   const muteAll = () => {
@@ -47874,7 +47880,7 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
     for (const p of inRoom()) if (p.uid !== me2.uid) m[p.uid] = true;
     return api.setVoice(hid, { muted: m });
   };
-  const removeUser = (uid) => api.removePeer(hid, uid);
+  const removeUser = (uid2) => api.removePeer(hid, uid2);
   function destroy() {
     leave();
     unsubs.forEach((u) => u?.());
@@ -48223,8 +48229,8 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         voiceAwake(vs.joined);
         if (room.tab === "voice" || !was || !!was.room?.open !== !!vs.room?.open) renderRoom();
       },
-      onLevel: (uid, on) => {
-        for (const el3 of document.querySelectorAll(`[data-vuid="${uid}"]`)) el3.classList.toggle("speaking", on);
+      onLevel: (uid2, on) => {
+        for (const el3 of document.querySelectorAll(`[data-vuid="${uid2}"]`)) el3.classList.toggle("speaking", on);
       }
     });
     view("hqRoomView");
@@ -48829,7 +48835,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
     renderLive();
   }
   const players = () => live2.answers.filter((a) => a.qi === -1);
-  const winnerOf = (g) => Object.entries(g.scores || {}).map(([uid, s]) => ({ uid, ...s })).sort((a, b) => b.pts - a.pts)[0];
+  const winnerOf = (g) => Object.entries(g.scores || {}).map(([uid2, s]) => ({ uid: uid2, ...s })).sort((a, b) => b.pts - a.pts)[0];
   function hostCheck() {
     const g = live2.game;
     if (!g || g.state !== "q") return;
@@ -48907,7 +48913,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
       return;
     }
     if (g.state === "end") {
-      const rank = Object.entries(g.scores || {}).map(([uid, s]) => ({ uid, ...s })).sort((a, b) => b.pts - a.pts);
+      const rank = Object.entries(g.scores || {}).map(([uid2, s]) => ({ uid: uid2, ...s })).sort((a, b) => b.pts - a.pts);
       box.append(h(
         "div",
         { class: "card gmDone" },
@@ -49011,7 +49017,844 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
   };
 }
 
+// src/mouth.js
+var NS = "http://www.w3.org/2000/svg";
+var calm2 = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+var uid = 0;
+var rAF = (f) => globalThis.requestAnimationFrame ? globalThis.requestAnimationFrame(f) : setTimeout(() => f(now()), 16);
+var cAF = (id) => globalThis.cancelAnimationFrame ? globalThis.cancelAnimationFrame(id) : clearTimeout(id);
+var now = () => globalThis.performance?.now ? performance.now() : Date.now();
+var REST = { t: [[57, 128], [67, 123], [83, 118], [104, 114], [127, 114], [147, 123], [153, 150]], jaw: 0, ufx: 34, uy: 119, lfx: 35, ly: 122 };
+var P = (o) => ({ ...REST, ...o, t: REST.t.map((p, i) => o.t && o.t[i] ? o.t[i] : p) });
+var POSES = {
+  rest: P({}),
+  jawf: P({ jaw: 9, t: { 3: [104, 120], 4: [127, 120] } }),
+  halq_deep: P({ jaw: 4, t: { 5: [150, 126] } }),
+  halq_mid: P({ jaw: 4, t: { 5: [152, 124], 6: [157, 150] } }),
+  halq_top: P({ jaw: 3, t: { 4: [130, 108], 5: [152, 118] } }),
+  qaf: P({ t: { 3: [114, 108], 4: [138, 99], 5: [154, 110] } }),
+  kaf: P({ t: { 2: [86, 112], 3: [110, 101], 4: [132, 96], 5: [150, 116] } }),
+  mid: P({ t: { 1: [70, 116], 2: [85, 104], 3: [106, 94], 4: [127, 104] } }),
+  dad: P({ t: { 1: [69, 113], 2: [84, 104], 3: [105, 100], 4: [127, 106] } }),
+  lam: P({ t: { 0: [60, 105], 1: [68, 101], 2: [82, 110], 3: [104, 118], 4: [127, 117] } }),
+  nun: P({ t: { 0: [60, 106], 1: [69, 102], 2: [83, 111], 3: [104, 118], 4: [127, 117] } }),
+  ra: P({ t: { 0: [65, 102], 1: [72, 106], 2: [86, 114], 3: [104, 118], 4: [127, 117] } }),
+  tdt: P({ t: { 0: [56, 107], 1: [63, 104], 2: [79, 112], 3: [104, 118], 4: [127, 117] } }),
+  ssz: P({ jaw: 1, t: { 0: [54, 122], 1: [61, 112], 2: [78, 110], 3: [103, 116] } }),
+  thz: P({ jaw: 3, t: { 0: [45, 119], 1: [56, 114], 2: [75, 116], 3: [103, 119] } }),
+  fa: P({ lfx: 44, ly: 117 }),
+  lips: P({ uy: 121, ly: 121, ufx: 33, lfx: 34 }),
+  waw: P({ ufx: 27, lfx: 28, uy: 118, ly: 124, t: { 4: [130, 106], 5: [150, 118] } }),
+  nose: P({ uy: 121, ly: 121 })
+};
+var SPOT = {
+  jawf: [108, 110, 26],
+  halq_deep: [171, 196, 9],
+  halq_mid: [174, 168, 9],
+  halq_top: [168, 136, 9],
+  qaf: [148, 99, 8],
+  kaf: [133, 94, 8],
+  mid: [106, 92, 9],
+  dad: [92, 109, 8],
+  lam: [62, 104, 7],
+  nun: [61, 106, 7],
+  ra: [66, 102, 7],
+  tdt: [56, 106, 6],
+  ssz: [52, 121, 6],
+  thz: [47, 117, 6],
+  fa: [48, 118, 6],
+  lips: [36, 121, 7],
+  waw: [30, 121, 7],
+  nose: [100, 80, 16]
+};
+var NASAL = /* @__PURE__ */ new Set(["nose", "nun"]);
+var heavyPose = (p) => ({ ...p, t: p.t.map(([x, y], i) => i === 4 ? [x, y - 9] : i === 3 ? [x, y - 4] : i === 5 ? [x, y - 5] : [x, y]) });
+function smooth(pts) {
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p02 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p32 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p02[0]) / 6, p1[1] + (p2[1] - p02[1]) / 6], c2 = [p2[0] - (p32[0] - p1[0]) / 6, p2[1] - (p32[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function shapes(p) {
+  const j = p.jaw;
+  const tw2 = [1, 1, 0.9, 0.7, 0.45, 0.25, 0.1];
+  const t2 = p.t.map(([x, y], i) => [x, y + j * tw2[i]]);
+  const bottom = [[156, 178], [112, 168 + j * 0.6], [76, 154 + j], [64, 141 + j]];
+  const tongue = smooth(t2) + ` C158,160 160,172 ${bottom[0]} C140,176 126,${170 + j * 0.6} ${bottom[1]} C96,${166 + j} 84,${160 + j} ${bottom[2]} C70,${150 + j} 66,${146 + j} ${bottom[3]} C60,${136 + j} ${(t2[0][0] - 1).toFixed(1)},${(t2[0][1] + 8).toFixed(1)} ${t2[0][0].toFixed(1)},${t2[0][1].toFixed(1)}Z`;
+  const head = `M240,0 L118,0 C92,2 74,14 70,32 C68,44 64,52 58,60 L33,81 C29,85 33,89 40,89 L50,91 C50,94 50,96 52,98 L56,${120 + j} C52,${136 + j} 44,${148 + j} 48,${162 + j} C52,${174 + j} 70,${180 + j} 92,${184 + j / 2} C104,186 114,190 118,196 L122,220 L240,220Z`;
+  const tissue = `M60,96 C84,86 138,80 186,86 L196,220 L128,220 C124,204 110,${192 + j / 2} 88,${180 + j} C66,${172 + j} 60,${150 + j} 58,${126 + j}Z`;
+  const airway = `M44,${(p.uy + p.ly + j) / 2 - 1} L52,117 L57,106 C70,98 92,92 112,91 C124,90 134,90 140,91 C148,93 154,97 158,103 L166,99 C172,96 178,95 184,97 L190,220 L158,220 C160,200 162,186 160,176 L150,174 L64,${150 + j} C58,${140 + j} 52,${130 + j} 46,${124 + j}Z`;
+  const nasal = "M46,88 C60,78 96,70 132,70 C156,70 176,76 186,90 L184,96 C172,92 164,92 158,95 C146,88 120,86 96,88 C78,89 64,93 54,94Z";
+  const velum = "M136,89 C146,91 154,95 159,102 C162,107 163,112 161,116 C158,117 156,115 154,110 C150,103 144,98 137,96Z";
+  const ut = "M47,103 L55,103 L56,117 C54,119 50,119 48,118Z";
+  const lt2 = `M49,${124 + j} L55,${124 + j} L56,${139 + j} L50,${139 + j}Z`;
+  const ul2 = `M48,97 C41,97 ${p.ufx},103 ${p.ufx},${p.uy - 5} C${p.ufx},${p.uy} ${p.ufx + 6},${p.uy} 48,${p.uy - 1}Z`;
+  const ly2 = p.ly + j;
+  const ll2 = `M49,${ly2 + 1} C${p.lfx + 6},${ly2} ${p.lfx},${ly2} ${p.lfx},${ly2 + 5} C${p.lfx},${ly2 + 13} ${p.lfx + 7},${ly2 + 18} 49,${ly2 + 18}Z`;
+  const epi = "M160,176 C166,170 170,166 168,160 C166,166 162,170 156,174Z";
+  return { tongue, head, tissue, airway, nasal, velum, ut, lt: lt2, ul: ul2, ll: ll2, epi };
+}
+var mix = (a, b, k2) => {
+  const o = { t: a.t.map((p, i) => [p[0] + (b.t[i][0] - p[0]) * k2, p[1] + (b.t[i][1] - p[1]) * k2]) };
+  for (const key of ["jaw", "ufx", "uy", "lfx", "ly"]) o[key] = a[key] + (b[key] - a[key]) * k2;
+  return o;
+};
+var ease = (x) => x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+function sideMouth({ label: label2 = "", small = false } = {}) {
+  const id = "m" + ++uid;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "20 0 200 220");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label2);
+  svg.classList.add("mouth", "side");
+  if (small) svg.classList.add("small");
+  svg.innerHTML = `<defs>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d2b4"/><stop offset="1" stop-color="#d9a37f"/></linearGradient>
+    <radialGradient id="${id}t" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f0a0a4"/><stop offset=".55" stop-color="#d4606a"/><stop offset="1" stop-color="#9c3442"/></radialGradient>
+    <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a2433"/><stop offset="1" stop-color="#2c0f18"/></linearGradient>
+    <linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c95c6a"/><stop offset="1" stop-color="#a34352"/></linearGradient>
+    <radialGradient id="${id}g"><stop offset="0" stop-color="#ffe08a" stop-opacity=".95"/><stop offset=".6" stop-color="#f2b544" stop-opacity=".55"/><stop offset="1" stop-color="#f2b544" stop-opacity="0"/></radialGradient>
+    <filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".25"/></filter>
+  </defs>
+  <path class="m-head" fill="url(#${id}s)"/>
+  <path class="m-tissue" fill="#e8a39b"/>
+  <path class="m-nasal" fill="#7a3a4a"/>
+  <path class="m-air" fill="url(#${id}a)"/>
+  <path class="m-velum" fill="#d97f86"/>
+  <path class="m-epi" fill="#d97f86"/>
+  <path class="m-tongue" fill="url(#${id}t)" stroke="#8e2f3d" stroke-width=".8" filter="url(#${id}f)"/>
+  <path class="m-ut" fill="#fbfaf4" stroke="#d8d2c2" stroke-width=".6"/>
+  <path class="m-lt" fill="#fbfaf4" stroke="#d8d2c2" stroke-width=".6"/>
+  <path class="m-ul" fill="url(#${id}l)"/>
+  <path class="m-ll" fill="url(#${id}l)"/>
+  <ellipse class="m-noseglow" cx="112" cy="81" rx="60" ry="11" fill="url(#${id}g)" opacity="0"/>
+  <circle class="m-spot" r="0" fill="url(#${id}g)"/>
+  <circle class="m-dot" r="0" fill="#fff4c9" stroke="#c8963a" stroke-width="1.2"/>`;
+  const q = (c) => svg.querySelector(c);
+  const parts = { head: q(".m-head"), tissue: q(".m-tissue"), nasal: q(".m-nasal"), airway: q(".m-air"), velum: q(".m-velum"), epi: q(".m-epi"), tongue: q(".m-tongue"), ut: q(".m-ut"), lt: q(".m-lt"), ul: q(".m-ul"), ll: q(".m-ll") };
+  let cur = POSES.rest, raf = 0, timers = [];
+  const draw = (p) => {
+    const s = shapes(p);
+    for (const [k2, el3] of Object.entries(parts)) el3.setAttribute("d", s[k2]);
+  };
+  draw(cur);
+  const setSpot = (place) => {
+    const sp = SPOT[place];
+    const spot = q(".m-spot"), dot = q(".m-dot");
+    if (!sp) {
+      spot.setAttribute("r", 0);
+      dot.setAttribute("r", 0);
+    } else {
+      spot.setAttribute("cx", sp[0]);
+      spot.setAttribute("cy", sp[1]);
+      spot.setAttribute("r", sp[2] * 2.2);
+      dot.setAttribute("cx", sp[0]);
+      dot.setAttribute("cy", sp[1]);
+      dot.setAttribute("r", place === "jawf" || place === "nose" ? 0 : Math.max(2.5, sp[2] / 2.6));
+    }
+    q(".m-noseglow").setAttribute("opacity", NASAL.has(place) ? 1 : 0);
+    svg.classList.toggle("glow", !!sp);
+  };
+  function moveTo(target, ms = 420) {
+    cAF(raf);
+    if (calm2() || ms <= 0) {
+      cur = target;
+      draw(cur);
+      return Promise.resolve();
+    }
+    const from = cur, t02 = now();
+    return new Promise((res) => {
+      const step = (tt) => {
+        const k2 = Math.min(1, (tt - t02) / ms);
+        cur = mix(from, target, ease(k2));
+        draw(cur);
+        if (k2 < 1) raf = rAF(step);
+        else res();
+      };
+      raf = rAF(step);
+    });
+  }
+  const poseFor = (place, heavy) => {
+    const p = POSES[place] || POSES.rest;
+    return heavy ? heavyPose(p) : p;
+  };
+  function clear() {
+    for (const x of timers) clearTimeout(x);
+    timers = [];
+  }
+  return {
+    el: svg,
+    // Hold the mouth at a place (glow shows it)
+    show(place, { heavy = false } = {}) {
+      clear();
+      setSpot(place);
+      return moveTo(poseFor(place, heavy));
+    },
+    // Say it: move there, hold, and come back. Repeats `times`.
+    say(place, { heavy = false, hold = 700, times = 2 } = {}) {
+      clear();
+      setSpot(place);
+      let n = 0;
+      const once = async () => {
+        await moveTo(poseFor(place, heavy), 380);
+        timers.push(setTimeout(async () => {
+          await moveTo(POSES.rest, 380);
+          if (++n < times) timers.push(setTimeout(once, 280));
+        }, hold));
+      };
+      once();
+    },
+    stop() {
+      clear();
+      cAF(raf);
+      moveTo(POSES.rest, 300);
+    }
+  };
+}
+var LIPS = {
+  rest: { w: 58, h: 3, r: 0 },
+  fatha: { w: 56, h: 24, r: 0 },
+  kasra: { w: 70, h: 10, r: 0 },
+  damma: { w: 30, h: 16, r: 1 },
+  sukun: { w: 58, h: 6, r: 0 },
+  closed: { w: 60, h: 0, r: 0 },
+  long_a: { w: 58, h: 30, r: 0 },
+  long_i: { w: 76, h: 9, r: 0 },
+  long_u: { w: 26, h: 14, r: 1 }
+};
+function lipPaths({ w, h: h4, r }) {
+  const cx2 = 70, cy2 = 50, hw2 = w / 2, hh = h4 / 2;
+  const lip = 7 + r * 3;
+  const ow2 = hw2 + 9 - r * 2, oh = hh + lip;
+  const k2 = 0.55 + r * 0.35;
+  const open = `M${cx2 - hw2},${cy2} C${cx2 - hw2 * k2},${cy2 - hh * 1.35} ${cx2 + hw2 * k2},${cy2 - hh * 1.35} ${cx2 + hw2},${cy2} C${cx2 + hw2 * k2},${cy2 + hh * 1.35} ${cx2 - hw2 * k2},${cy2 + hh * 1.35} ${cx2 - hw2},${cy2}Z`;
+  const upper = `M${cx2 - ow2},${cy2} C${cx2 - ow2 * 0.7},${cy2 - oh - 2} ${cx2 - 8},${cy2 - oh - 3} ${cx2},${cy2 - oh + 1} C${cx2 + 8},${cy2 - oh - 3} ${cx2 + ow2 * 0.7},${cy2 - oh - 2} ${cx2 + ow2},${cy2} L${cx2 + hw2},${cy2} C${cx2 + hw2 * k2},${cy2 - hh * 1.35} ${cx2 - hw2 * k2},${cy2 - hh * 1.35} ${cx2 - hw2},${cy2}Z`;
+  const lower = `M${cx2 - ow2},${cy2} C${cx2 - ow2 * 0.6},${cy2 + oh + 6} ${cx2 + ow2 * 0.6},${cy2 + oh + 6} ${cx2 + ow2},${cy2} L${cx2 + hw2},${cy2} C${cx2 + hw2 * k2},${cy2 + hh * 1.35} ${cx2 - hw2 * k2},${cy2 + hh * 1.35} ${cx2 - hw2},${cy2}Z`;
+  return { open, upper, lower, teethY: cy2 - hh * 1.05 };
+}
+function frontLips({ label: label2 = "", small = false } = {}) {
+  const id = "f" + ++uid;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 140 100");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label2);
+  svg.classList.add("mouth", "front");
+  if (small) svg.classList.add("small");
+  svg.innerHTML = `<defs>
+    <radialGradient id="${id}k" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#f7d6b8"/><stop offset="1" stop-color="#d8a07c"/></radialGradient>
+    <linearGradient id="${id}u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b84a5a"/><stop offset="1" stop-color="#d9707e"/></linearGradient>
+    <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e07f8c"/><stop offset="1" stop-color="#a93e4f"/></linearGradient>
+    <clipPath id="${id}c"><path class="f-clip"/></clipPath>
+  </defs>
+  <ellipse cx="70" cy="52" rx="66" ry="46" fill="url(#${id}k)"/>
+  <path class="f-open" fill="#3b1220"/>
+  <g clip-path="url(#${id}c)"><rect class="f-teeth" x="40" width="60" height="7" rx="2" fill="#fbfaf4"/><ellipse class="f-tng" cx="70" rx="22" ry="8" fill="#c9545f"/></g>
+  <path class="f-up" fill="url(#${id}u)"/>
+  <path class="f-low" fill="url(#${id}d)"/>
+  <ellipse cx="62" cy="62" rx="9" ry="2.2" fill="#fff" opacity=".22" class="f-shine"/>`;
+  const q = (c) => svg.querySelector(c);
+  let cur = LIPS.rest, raf = 0, timers = [];
+  const draw = (p) => {
+    const s = lipPaths(p);
+    q(".f-open").setAttribute("d", s.open);
+    q(".f-clip").setAttribute("d", s.open);
+    q(".f-up").setAttribute("d", s.upper);
+    q(".f-low").setAttribute("d", s.lower);
+    q(".f-teeth").setAttribute("y", s.teethY);
+    q(".f-tng").setAttribute("cy", 50 + p.h / 2 + 3);
+    q(".f-shine").setAttribute("cy", 50 + p.h / 2 + 10 + p.r * 3);
+  };
+  draw(cur);
+  const mixL = (a, b, k2) => ({ w: a.w + (b.w - a.w) * k2, h: a.h + (b.h - a.h) * k2, r: a.r + (b.r - a.r) * k2 });
+  function moveTo(target, ms = 360) {
+    cAF(raf);
+    if (calm2() || ms <= 0) {
+      cur = target;
+      draw(cur);
+      return Promise.resolve();
+    }
+    const from = cur, t02 = now();
+    return new Promise((res) => {
+      const step = (tt) => {
+        const k2 = Math.min(1, (tt - t02) / ms);
+        cur = mixL(from, target, ease(k2));
+        draw(cur);
+        if (k2 < 1) raf = rAF(step);
+        else res();
+      };
+      raf = rAF(step);
+    });
+  }
+  const clear = () => {
+    for (const x of timers) clearTimeout(x);
+    timers = [];
+  };
+  return {
+    el: svg,
+    show(shape) {
+      clear();
+      return moveTo(LIPS[shape] || LIPS.rest);
+    },
+    say(shape, { hold = 650, times = 2 } = {}) {
+      clear();
+      let n = 0;
+      const once = async () => {
+        await moveTo(LIPS[shape] || LIPS.rest);
+        timers.push(setTimeout(async () => {
+          await moveTo(LIPS.rest);
+          if (++n < times) timers.push(setTimeout(once, 260));
+        }, hold));
+      };
+      once();
+    },
+    stop() {
+      clear();
+      cAF(raf);
+      moveTo(LIPS.rest, 250);
+    }
+  };
+}
+
+// src/lessons.js
+var PLACES = {
+  jawf: { area: "jawf", en: "The empty space of the mouth and throat. The long vowels flow out without touching anything.", so: "Godka afka iyo cunaha. Shaqallada dheer way soo baxaan iyagoo aan waxba taaban.", ar: "\u0627\u0644\u062C\u0648\u0641: \u0627\u0644\u0641\u0631\u0627\u063A \u0627\u0644\u0630\u064A \u0641\u064A \u0627\u0644\u0641\u0645 \u0648\u0627\u0644\u062D\u0644\u0642\u060C \u0648\u062A\u062E\u0631\u062C \u0645\u0646\u0647 \u062D\u0631\u0648\u0641 \u0627\u0644\u0645\u062F." },
+  halq_deep: { area: "halq", en: "The deepest part of the throat, nearest the chest.", so: "Qaybta ugu hoosaysa cunaha, xagga laabta.", ar: "\u0623\u0642\u0635\u0649 \u0627\u0644\u062D\u0644\u0642\u060C \u0623\u064A \u0623\u0628\u0639\u062F\u0647 \u0645\u0645\u0627 \u064A\u0644\u064A \u0627\u0644\u0635\u062F\u0631." },
+  halq_mid: { area: "halq", en: "The middle of the throat.", so: "Bartamaha cunaha.", ar: "\u0648\u0633\u0637 \u0627\u0644\u062D\u0644\u0642." },
+  halq_top: { area: "halq", en: "The top of the throat, nearest the mouth.", so: "Qaybta ugu sarreysa cunaha, xagga afka.", ar: "\u0623\u062F\u0646\u0649 \u0627\u0644\u062D\u0644\u0642\u060C \u0623\u064A \u0623\u0642\u0631\u0628\u0647 \u0625\u0644\u0649 \u0627\u0644\u0641\u0645." },
+  qaf: { area: "lisan", en: "The very back of the tongue rises to the soft palate.", so: "Dabada carrabka ayaa kor ugu kacda saqafka jilicsan.", ar: "\u0623\u0642\u0635\u0649 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0645\u0627 \u064A\u062D\u0627\u0630\u064A\u0647 \u0645\u0646 \u0627\u0644\u062D\u0646\u0643 \u0627\u0644\u0623\u0639\u0644\u0649." },
+  kaf: { area: "lisan", en: "The back of the tongue, a little forward from qaf, touches the palate.", so: "Dabada carrabka, wax yar ka horraysa meesha qaafka, ayaa taabata saqafka.", ar: "\u0623\u0642\u0635\u0649 \u0627\u0644\u0644\u0633\u0627\u0646 \u0623\u0633\u0641\u0644 \u0645\u062E\u0631\u062C \u0627\u0644\u0642\u0627\u0641 \u0642\u0644\u064A\u0644\u064B\u0627 \u0645\u0639 \u0645\u0627 \u064A\u062D\u0627\u0630\u064A\u0647 \u0645\u0646 \u0627\u0644\u062D\u0646\u0643." },
+  mid: { area: "lisan", en: "The middle of the tongue rises to the hard palate above it.", so: "Bartamaha carrabka ayaa kor ugu kaca saqafka adag ee ka sarreeya.", ar: "\u0648\u0633\u0637 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0645\u0627 \u064A\u062D\u0627\u0630\u064A\u0647 \u0645\u0646 \u0627\u0644\u062D\u0646\u0643 \u0627\u0644\u0623\u0639\u0644\u0649." },
+  dad: { area: "lisan", en: "One side of the tongue (or both) presses on the upper back teeth.", so: "Hal dhinac oo carrabka ah (ama labadaba) ayaa ku cadaadiya ilkaha gadaale ee sare.", ar: "\u0625\u062D\u062F\u0649 \u062D\u0627\u0641\u062A\u064A \u0627\u0644\u0644\u0633\u0627\u0646 \u0623\u0648 \u0643\u0644\u062A\u0627\u0647\u0645\u0627 \u0645\u0639 \u0645\u0627 \u064A\u062D\u0627\u0630\u064A\u0647\u0645\u0627 \u0645\u0646 \u0627\u0644\u0623\u0636\u0631\u0627\u0633 \u0627\u0644\u0639\u0644\u064A\u0627." },
+  lam: { area: "lisan", en: "The front edges of the tongue touch the gum above the upper front teeth.", so: "Geesaha hore ee carrabka ayaa taabta cirridka ka sarreeya ilkaha hore ee sare.", ar: "\u0623\u062F\u0646\u0649 \u062D\u0627\u0641\u062A\u064A \u0627\u0644\u0644\u0633\u0627\u0646 \u0625\u0644\u0649 \u0645\u0646\u062A\u0647\u0649 \u0637\u0631\u0641\u0647 \u0645\u0639 \u0645\u0627 \u064A\u062D\u0627\u0630\u064A\u0647\u0627 \u0645\u0646 \u0644\u062B\u0629 \u0627\u0644\u0623\u0633\u0646\u0627\u0646 \u0627\u0644\u0639\u0644\u064A\u0627." },
+  nun: { area: "lisan", en: "The tip of the tongue touches the gum, just under lam's place, and the sound also goes through the nose.", so: "Caarada carrabka ayaa taabta cirridka, wax yar ka hooseeya meesha laamka, codkuna sanka ayuu sidoo kale ka baxaa.", ar: "\u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0645\u0627 \u064A\u062D\u0627\u0630\u064A\u0647 \u0645\u0646 \u0644\u062B\u0629 \u0627\u0644\u0623\u0633\u0646\u0627\u0646 \u0627\u0644\u0639\u0644\u064A\u0627 \u062A\u062D\u062A \u0645\u062E\u0631\u062C \u0627\u0644\u0644\u0627\u0645 \u0642\u0644\u064A\u0644\u064B\u0627\u060C \u0645\u0639 \u063A\u0646\u0629 \u0645\u0646 \u0627\u0644\u062E\u064A\u0634\u0648\u0645." },
+  ra: { area: "lisan", en: "The tip of the tongue with a little of its top, close to nun's place.", so: "Caarada carrabka iyo wax yar oo dushiisa ah, meel u dhow meesha nuunka.", ar: "\u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0638\u0647\u0631\u0647 \u0642\u0631\u064A\u0628\u064B\u0627 \u0645\u0646 \u0645\u062E\u0631\u062C \u0627\u0644\u0646\u0648\u0646." },
+  tdt: { area: "lisan", en: "The tip of the tongue touches the roots of the upper front teeth.", so: "Caarada carrabka ayaa taabta xididdada ilkaha hore ee sare.", ar: "\u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0623\u0635\u0648\u0644 \u0627\u0644\u062B\u0646\u0627\u064A\u0627 \u0627\u0644\u0639\u0644\u064A\u0627." },
+  ssz: { area: "lisan", en: "The tip of the tongue stays just behind the front teeth, and the air whistles out.", so: "Caarada carrabka waxay joogtaa ilkaha hore gadaashooda, hawaduna way ka foodhisaa.", ar: "\u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0645\u0627 \u0628\u064A\u0646 \u0627\u0644\u062B\u0646\u0627\u064A\u0627\u060C \u0641\u064A\u062E\u0631\u062C \u0627\u0644\u0635\u0648\u062A \u0628\u0635\u0641\u064A\u0631." },
+  thz: { area: "lisan", en: "The tip of the tongue touches the edges of the upper front teeth, showing a little.", so: "Caarada carrabka ayaa taabta afafka ilkaha hore ee sare, wax yarna way soo muuqataa.", ar: "\u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0623\u0637\u0631\u0627\u0641 \u0627\u0644\u062B\u0646\u0627\u064A\u0627 \u0627\u0644\u0639\u0644\u064A\u0627." },
+  fa: { area: "shafa", en: "The inside of the lower lip touches the edges of the upper front teeth.", so: "Gudaha bushinta hoose ayaa taabta afafka ilkaha hore ee sare.", ar: "\u0628\u0637\u0646 \u0627\u0644\u0634\u0641\u0629 \u0627\u0644\u0633\u0641\u0644\u0649 \u0645\u0639 \u0623\u0637\u0631\u0627\u0641 \u0627\u0644\u062B\u0646\u0627\u064A\u0627 \u0627\u0644\u0639\u0644\u064A\u0627." },
+  lips: { area: "shafa", en: "Both lips: closed for \u0628 and \u0645.", so: "Labada bushimood: way isku xirmaan \u0628 iyo \u0645.", ar: "\u0627\u0644\u0634\u0641\u062A\u0627\u0646 \u0628\u0627\u0646\u0637\u0628\u0627\u0642\u0647\u0645\u0627: \u0644\u0644\u0628\u0627\u0621 \u0648\u0627\u0644\u0645\u064A\u0645." },
+  waw: { area: "shafa", en: "Both lips round and come forward, without closing.", so: "Labada bushimood way wareegaan oo hore u soo baxaan, iyagoon is xirin.", ar: "\u0627\u0644\u0634\u0641\u062A\u0627\u0646 \u0628\u0627\u0646\u0641\u062A\u0627\u062D\u0647\u0645\u0627 \u0645\u0639 \u0627\u0644\u0627\u0633\u062A\u062F\u0627\u0631\u0629: \u0644\u0644\u0648\u0627\u0648." },
+  nose: { area: "khayshum", en: "The nose: the ghunnah, the humming sound of nun and mim.", so: "Sanka: ghunnada, codka sanka ah ee nuun iyo miim.", ar: "\u0627\u0644\u062E\u064A\u0634\u0648\u0645: \u0645\u062E\u0631\u062C \u0627\u0644\u063A\u0646\u0629 \u0641\u064A \u0627\u0644\u0646\u0648\u0646 \u0648\u0627\u0644\u0645\u064A\u0645." }
+};
+var AREAS = [
+  ["halq", { en: "The throat", so: "Cunaha", ar: "\u0627\u0644\u062D\u0644\u0642" }],
+  ["lisan", { en: "The tongue", so: "Carrabka", ar: "\u0627\u0644\u0644\u0633\u0627\u0646" }],
+  ["shafa", { en: "The lips", so: "Bushimaha", ar: "\u0627\u0644\u0634\u0641\u062A\u0627\u0646" }],
+  ["jawf", { en: "The empty space", so: "Godka afka", ar: "\u0627\u0644\u062C\u0648\u0641" }],
+  ["khayshum", { en: "The nose", so: "Sanka", ar: "\u0627\u0644\u062E\u064A\u0634\u0648\u0645" }]
+];
+var LETTERS2 = [
+  ["\u0621", "Hamza", "\u0647\u0645\u0632\u0629", "halq_deep", ""],
+  ["\u0647", "Ha", "\u0647\u0627\u0621", "halq_deep", ""],
+  ["\u0639", "Ayn", "\u0639\u064A\u0646", "halq_mid", ""],
+  ["\u062D", "\u1E24a", "\u062D\u0627\u0621", "halq_mid", ""],
+  ["\u063A", "Ghayn", "\u063A\u064A\u0646", "halq_top", "h"],
+  ["\u062E", "Kha", "\u062E\u0627\u0621", "halq_top", "h"],
+  ["\u0642", "Qaf", "\u0642\u0627\u0641", "qaf", "hq"],
+  ["\u0643", "Kaf", "\u0643\u0627\u0641", "kaf", ""],
+  ["\u062C", "Jim", "\u062C\u064A\u0645", "mid", "q"],
+  ["\u0634", "Shin", "\u0634\u064A\u0646", "mid", ""],
+  ["\u064A", "Ya", "\u064A\u0627\u0621", "mid", ""],
+  ["\u0636", "\u1E0Cad", "\u0636\u0627\u062F", "dad", "h"],
+  ["\u0644", "Lam", "\u0644\u0627\u0645", "lam", "l"],
+  ["\u0646", "Nun", "\u0646\u0648\u0646", "nun", "g"],
+  ["\u0631", "Ra", "\u0631\u0627\u0621", "ra", "r"],
+  ["\u062A", "Ta", "\u062A\u0627\u0621", "tdt", ""],
+  ["\u062F", "Dal", "\u062F\u0627\u0644", "tdt", "q"],
+  ["\u0637", "\u1E6Ca", "\u0637\u0627\u0621", "tdt", "hq"],
+  ["\u0635", "\u1E62ad", "\u0635\u0627\u062F", "ssz", "hw"],
+  ["\u0633", "Sin", "\u0633\u064A\u0646", "ssz", "w"],
+  ["\u0632", "Zay", "\u0632\u0627\u064A", "ssz", "w"],
+  ["\u062B", "Tha", "\u062B\u0627\u0621", "thz", ""],
+  ["\u0630", "Dhal", "\u0630\u0627\u0644", "thz", ""],
+  ["\u0638", "\u1E92a", "\u0638\u0627\u0621", "thz", "h"],
+  ["\u0641", "Fa", "\u0641\u0627\u0621", "fa", ""],
+  ["\u0628", "Ba", "\u0628\u0627\u0621", "lips", "q"],
+  ["\u0645", "Mim", "\u0645\u064A\u0645", "lips", "g"],
+  ["\u0648", "Waw", "\u0648\u0627\u0648", "waw", ""]
+].map(([l, en, ar4, place, q]) => ({ l, en, ar: ar4, place, q }));
+var QUAL = {
+  h: { en: "Heavy (tafkheem)", so: "Culus (tafkhiim)", ar: "\u0645\u0641\u062E\u0651\u0645" },
+  q: { en: "Bounce (qalqalah)", so: "Bood (qalqala)", ar: "\u0642\u0644\u0642\u0644\u0629" },
+  w: { en: "Whistle (safeer)", so: "Foodhi (safiir)", ar: "\u0635\u0641\u064A\u0631" },
+  g: { en: "Nasal (ghunnah)", so: "Sanka (ghunna)", ar: "\u063A\u0646\u0651\u0629" },
+  r: { en: "Heavy or light", so: "Culus ama fudud", ar: "\u064A\u064F\u0641\u062E\u064E\u0651\u0645 \u0648\u064A\u064F\u0631\u0642\u064E\u0651\u0642" },
+  l: { en: "Light, heavy in Allah", so: "Fudud, culus magaca Allah", ar: "\u0645\u0631\u0642\u0651\u0642\u060C \u0648\u064A\u064F\u0641\u062E\u0651\u0645 \u0641\u064A \u0644\u0641\u0638 \u0627\u0644\u062C\u0644\u0627\u0644\u0629" },
+  light: { en: "Light", so: "Fudud", ar: "\u0645\u0631\u0642\u0651\u0642" }
+};
+var PAIRS = {
+  consonant_h_ha: ["\u0647", "\u062D", { en: "\u0647 is a light breath from the deepest part of the throat. \u062D comes from the middle of the throat, a tighter, stronger breath.", so: "\u0647 waa neef fudud oo ka timaada qaybta ugu hoosaysa cunaha. \u062D waxay ka timaadaa bartamaha cunaha, neef ka cidhiidhsan oo ka xoog badan.", ar: "\u0627\u0644\u0647\u0627\u0621 \u0646\u0641\u064E\u0633 \u062E\u0641\u064A\u0641 \u0645\u0646 \u0623\u0642\u0635\u0649 \u0627\u0644\u062D\u0644\u0642\u060C \u0648\u0627\u0644\u062D\u0627\u0621 \u0645\u0646 \u0648\u0633\u0637 \u0627\u0644\u062D\u0644\u0642 \u0628\u0646\u0641\u064E\u0633 \u0623\u0636\u064A\u0642 \u0648\u0623\u0642\u0648\u0649." }],
+  consonant_ain_hamza: ["\u0639", "\u0621", { en: "\u0621 is a short catch deep in the throat. \u0639 comes from the middle of the throat, with the voice squeezed.", so: "\u0621 waa joogsi gaaban oo cunaha hoose ah. \u0639 waxay ka timaadaa bartamaha cunaha, iyadoo codka la cadaadiyo.", ar: "\u0627\u0644\u0647\u0645\u0632\u0629 \u0646\u0628\u0631\u0629 \u0642\u0635\u064A\u0631\u0629 \u0645\u0646 \u0623\u0642\u0635\u0649 \u0627\u0644\u062D\u0644\u0642\u060C \u0648\u0627\u0644\u0639\u064A\u0646 \u0645\u0646 \u0648\u0633\u0637 \u0627\u0644\u062D\u0644\u0642 \u0645\u0639 \u062A\u0636\u064A\u064A\u0642 \u0627\u0644\u0635\u0648\u062A." }],
+  consonant_sad_sin: ["\u0635", "\u0633", { en: "Both whistle at the tip of the tongue. For \u0635, raise the back of the tongue so the sound is full and heavy. \u0633 stays light.", so: "Labaduba waxay ku foodhiyaan caarada carrabka. \u0635 dabada carrabka kor u qaad si codku u buuxsamo oo u culusaado. \u0633 way fududdahay.", ar: "\u0643\u0644\u0627\u0647\u0645\u0627 \u0628\u0635\u0641\u064A\u0631 \u0645\u0646 \u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646\u060C \u0644\u0643\u0646 \u0627\u0644\u0635\u0627\u062F \u0645\u0641\u062E\u0645\u0629 \u0628\u0627\u0633\u062A\u0639\u0644\u0627\u0621 \u0623\u0642\u0635\u0649 \u0627\u0644\u0644\u0633\u0627\u0646\u060C \u0648\u0627\u0644\u0633\u064A\u0646 \u0645\u0631\u0642\u0642\u0629." }],
+  consonant_dad_dal: ["\u0636", "\u062F", { en: "\u062F is the tongue tip on the gum. \u0636 is the side of the tongue on the upper back teeth, heavy and drawn out.", so: "\u062F waa caarada carrabka oo taabata cirridka. \u0636 waa dhinaca carrabka oo saaran ilkaha gadaale ee sare, culus oo la fidiyo.", ar: "\u0627\u0644\u062F\u0627\u0644 \u0645\u0646 \u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u0648\u0623\u0635\u0648\u0644 \u0627\u0644\u062B\u0646\u0627\u064A\u0627\u060C \u0648\u0627\u0644\u0636\u0627\u062F \u0645\u0646 \u062D\u0627\u0641\u0629 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0627\u0644\u0623\u0636\u0631\u0627\u0633\u060C \u0645\u0641\u062E\u0645\u0629 \u0645\u0633\u062A\u0637\u064A\u0644\u0629." }],
+  consonant_ta_ta: ["\u0637", "\u062A", { en: "Same place at the tongue tip. \u0637 is heavy, with the back of the tongue raised and a bounce. \u062A is light, with breath.", so: "Isla meesha caarada carrabka. \u0637 way culus tahay, dabada carrabka kor ayaa loo qaadaa, bood bayna leedahay. \u062A way fududdahay, neefna leedahay.", ar: "\u0627\u0644\u0645\u062E\u0631\u062C \u0648\u0627\u062D\u062F\u060C \u0644\u0643\u0646 \u0627\u0644\u0637\u0627\u0621 \u0645\u0641\u062E\u0645\u0629 \u0645\u0637\u0628\u0642\u0629 \u0645\u0642\u0644\u0642\u0644\u0629\u060C \u0648\u0627\u0644\u062A\u0627\u0621 \u0645\u0631\u0642\u0642\u0629 \u0645\u0647\u0645\u0648\u0633\u0629." }],
+  consonant_qaf_kaf: ["\u0642", "\u0643", { en: "\u0642 is further back, where the tongue meets the soft palate, heavy with a bounce. \u0643 is a little forward, light, with breath.", so: "\u0642 way ka sii dambaysaa, halka carrabku la kulmo saqafka jilicsan, culus oo bood leh. \u0643 wax yar ayay ka horraysaa, fudud oo neef leh.", ar: "\u0627\u0644\u0642\u0627\u0641 \u0645\u0646 \u0623\u0642\u0635\u0649 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0645\u0627 \u0641\u0648\u0642\u0647 \u0645\u0646 \u0627\u0644\u062D\u0646\u0643\u060C \u0645\u0641\u062E\u0645\u0629 \u0645\u0642\u0644\u0642\u0644\u0629\u060C \u0648\u0627\u0644\u0643\u0627\u0641 \u0623\u0633\u0641\u0644 \u0645\u0646\u0647\u0627 \u0642\u0644\u064A\u0644\u064B\u0627\u060C \u0645\u0631\u0642\u0642\u0629 \u0645\u0647\u0645\u0648\u0633\u0629." }],
+  consonant_dhal_zay: ["\u0630", "\u0632", { en: "\u0630 puts the tongue tip on the edges of the upper teeth. \u0632 keeps the tongue behind the teeth and whistles.", so: "\u0630 caarada carrabka waxay saartaa afafka ilkaha sare. \u0632 carrabka waxay ku haysaa ilkaha gadaashooda, wayna foodhisaa.", ar: "\u0627\u0644\u0630\u0627\u0644 \u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0623\u0637\u0631\u0627\u0641 \u0627\u0644\u062B\u0646\u0627\u064A\u0627 \u0627\u0644\u0639\u0644\u064A\u0627\u060C \u0648\u0627\u0644\u0632\u0627\u064A \u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u062E\u0644\u0641 \u0627\u0644\u062B\u0646\u0627\u064A\u0627 \u0628\u0635\u0641\u064A\u0631." }],
+  consonant_tha_sin: ["\u062B", "\u0633", { en: "\u062B: the tongue tip touches the edges of the upper teeth, with soft air. \u0633: the tongue stays behind the teeth, with a sharp whistle.", so: "\u062B: caarada carrabka ayaa taabata afafka ilkaha sare, hawo jilicsan. \u0633: carrabku ilkaha gadaashooda ayuu joogaa, foodhi af leh.", ar: "\u0627\u0644\u062B\u0627\u0621 \u0637\u0631\u0641 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0623\u0637\u0631\u0627\u0641 \u0627\u0644\u062B\u0646\u0627\u064A\u0627 \u0628\u0646\u0641\u064E\u0633 \u0631\u062E\u0648\u060C \u0648\u0627\u0644\u0633\u064A\u0646 \u062E\u0644\u0641 \u0627\u0644\u062B\u0646\u0627\u064A\u0627 \u0628\u0635\u0641\u064A\u0631." }],
+  consonant_zha_dhal: ["\u0638", "\u0630", { en: "Same place. \u0638 is heavy, with the back of the tongue raised. \u0630 is light.", so: "Isla meesha. \u0638 way culus tahay, dabada carrabka kor ayaa loo qaadaa. \u0630 way fududdahay.", ar: "\u0627\u0644\u0645\u062E\u0631\u062C \u0648\u0627\u062D\u062F\u060C \u0644\u0643\u0646 \u0627\u0644\u0638\u0627\u0621 \u0645\u0641\u062E\u0645\u0629 \u0645\u0637\u0628\u0642\u0629\u060C \u0648\u0627\u0644\u0630\u0627\u0644 \u0645\u0631\u0642\u0642\u0629." }],
+  consonant_kha_ha: ["\u062E", "\u062D", { en: "\u062E is at the top of the throat, a rough, heavy sound. \u062D is lower, in the middle of the throat, smooth and light.", so: "\u062E waxay ka timaadaa qaybta sare ee cunaha, cod qallafsan oo culus. \u062D way ka hoosaysaa, bartamaha cunaha, jilicsan oo fudud.", ar: "\u0627\u0644\u062E\u0627\u0621 \u0645\u0646 \u0623\u062F\u0646\u0649 \u0627\u0644\u062D\u0644\u0642 \u0645\u0641\u062E\u0645\u0629\u060C \u0648\u0627\u0644\u062D\u0627\u0621 \u0645\u0646 \u0648\u0633\u0637 \u0627\u0644\u062D\u0644\u0642 \u0645\u0631\u0642\u0642\u0629." }],
+  consonant_shin_sin: ["\u0634", "\u0633", { en: "\u0634 spreads the air out from the middle of the tongue. \u0633 is a thin whistle at the tongue tip.", so: "\u0634 hawada waxay ku faafisaa bartamaha carrabka. \u0633 waa foodhi khafiif ah oo caarada carrabka ah.", ar: "\u0627\u0644\u0634\u064A\u0646 \u0645\u0646 \u0648\u0633\u0637 \u0627\u0644\u0644\u0633\u0627\u0646 \u0645\u0639 \u0627\u0644\u062A\u0641\u0634\u064A\u060C \u0648\u0627\u0644\u0633\u064A\u0646 \u0645\u0646 \u0637\u0631\u0641\u0647 \u0628\u0635\u0641\u064A\u0631." }]
+};
+var HARAKAT = [
+  { id: "fatha", mark: "\u0628\u064E", lips: "fatha", en: ["Fatha", "A short a. Open the mouth a little, with the jaw going down."], so: ["Fatxa", "A gaaban. Afka wax yar fur, daankuna hoos ha u dhaco."], ar: ["\u0627\u0644\u0641\u062A\u062D\u0629", "\u0635\u0648\u062A \u0642\u0635\u064A\u0631 \u0628\u0641\u062A\u062D \u0627\u0644\u0641\u0645 \u0642\u0644\u064A\u0644\u064B\u0627 \u0648\u0646\u0632\u0648\u0644 \u0627\u0644\u0641\u0643."] },
+  { id: "kasra", mark: "\u0628\u0650", lips: "kasra", en: ["Kasra", "A short i. The lower jaw drops a little and the lips spread."], so: ["Kasra", "I gaaban. Daanka hoose wax yar ayuu hoos u dhacaa, bushimuhuna way kala fidaan."], ar: ["\u0627\u0644\u0643\u0633\u0631\u0629", "\u0635\u0648\u062A \u0642\u0635\u064A\u0631 \u0628\u0627\u0646\u062E\u0641\u0627\u0636 \u0627\u0644\u0641\u0643 \u0627\u0644\u0633\u0641\u0644\u064A \u0642\u0644\u064A\u0644\u064B\u0627."] },
+  { id: "damma", mark: "\u0628\u064F", lips: "damma", en: ["Damma", "A short u. Round the lips and bring them forward."], so: ["Dumma", "U gaaban. Bushimaha wareeji oo hore u soo saar."], ar: ["\u0627\u0644\u0636\u0645\u0629", "\u0635\u0648\u062A \u0642\u0635\u064A\u0631 \u0628\u0636\u0645 \u0627\u0644\u0634\u0641\u062A\u064A\u0646 \u0625\u0644\u0649 \u0627\u0644\u0623\u0645\u0627\u0645."] },
+  { id: "sukun", mark: "\u0628\u0652", lips: "sukun", en: ["Sukun", "No vowel. Stop on the letter and say it clearly."], so: ["Sukuun", "Shaqal ma leh. Ku joogso xarafka oo si cad u sheeg."], ar: ["\u0627\u0644\u0633\u0643\u0648\u0646", "\u062E\u0644\u0648 \u0627\u0644\u062D\u0631\u0641 \u0645\u0646 \u0627\u0644\u062D\u0631\u0643\u0629\u060C \u0641\u064A\u064F\u0646\u0637\u0642 \u0633\u0627\u0643\u0646\u064B\u0627 \u0648\u0627\u0636\u062D\u064B\u0627."] },
+  { id: "shadda", mark: "\u0628\u0651", lips: "closed", en: ["Shadda", "The letter is doubled. Hold it a moment, then say its vowel."], so: ["Shadda", "Xarafku waa labanlaab. Wax yar hay, kadib shaqalkiisa dheh."], ar: ["\u0627\u0644\u0634\u062F\u0651\u0629", "\u062D\u0631\u0641\u0627\u0646: \u0627\u0644\u0623\u0648\u0644 \u0633\u0627\u0643\u0646 \u0648\u0627\u0644\u062B\u0627\u0646\u064A \u0645\u062A\u062D\u0631\u0643\u060C \u0641\u064A\u064F\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u062D\u0631\u0641."] },
+  { id: "tanween", mark: "\u0628\u064B\u0627 \u0628\u064D \u0628\u064C", lips: "fatha", en: ["Tanween", "A short n sound at the end of a word: -an, -in, -un."], so: ["Tanwiin", "Cod n gaaban oo dhammaadka erayga ah: -an, -in, -un."], ar: ["\u0627\u0644\u062A\u0646\u0648\u064A\u0646", "\u0646\u0648\u0646 \u0633\u0627\u0643\u0646\u0629 \u0632\u0627\u0626\u062F\u0629 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0627\u0633\u0645 \u062A\u064F\u0644\u0641\u0638 \u0648\u0644\u0627 \u062A\u064F\u0643\u062A\u0628."] },
+  { id: "madd", mark: "\u0628\u064E\u0627 \u0628\u0650\u064A \u0628\u064F\u0648", lips: "long_a", en: ["Madd", "A long vowel: \u0627 after fatha, \u064A after kasra, \u0648 after damma. Hold it for 2 counts."], so: ["Madd", "Shaqal dheer: \u0627 fatxa ka dib, \u064A kasra ka dib, \u0648 dumma ka dib. Hay 2 tiro."], ar: ["\u0627\u0644\u0645\u062F\u0651", "\u0625\u0637\u0627\u0644\u0629 \u0627\u0644\u0635\u0648\u062A \u0628\u062D\u0631\u0641 \u0627\u0644\u0645\u062F: \u0627\u0644\u0623\u0644\u0641 \u0628\u0639\u062F \u0641\u062A\u062D\u060C \u0648\u0627\u0644\u064A\u0627\u0621 \u0628\u0639\u062F \u0643\u0633\u0631\u060C \u0648\u0627\u0644\u0648\u0627\u0648 \u0628\u0639\u062F \u0636\u0645\u060C \u0628\u0645\u0642\u062F\u0627\u0631 \u062D\u0631\u0643\u062A\u064A\u0646."] }
+];
+var RULE_GROUPS = [
+  { id: "nun", en: "Nun sakinah and tanween", so: "Nuun sakin iyo tanwiin", ar: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0646\u0648\u0646 \u0627\u0644\u0633\u0627\u0643\u0646\u0629 \u0648\u0627\u0644\u062A\u0646\u0648\u064A\u0646", rules: ["izhar", "idgham_g", "idgham", "iqlab", "ikhfa"] },
+  { id: "mim", en: "Mim sakinah", so: "Miim sakin", ar: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0645\u064A\u0645 \u0627\u0644\u0633\u0627\u0643\u0646\u0629", rules: ["ikhfa_shafawi", "idgham_shafawi", "izhar_shafawi"] },
+  { id: "gq", en: "Ghunnah and qalqalah", so: "Ghunna iyo qalqala", ar: "\u0627\u0644\u063A\u0646\u0629 \u0648\u0627\u0644\u0642\u0644\u0642\u0644\u0629", rules: ["ghunnah", "qalqalah", "qalqalah_kubra"] },
+  { id: "madd", en: "Madd (long vowels)", so: "Madd (shaqallada dheer)", ar: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u0645\u062F\u0648\u062F", rules: ["madd_tabii", "madd_muttasil", "madd_munfasil", "madd_lazim", "madd_arid"] },
+  { id: "heavy", en: "Heavy and light", so: "Culus iyo fudud", ar: "\u0627\u0644\u062A\u0641\u062E\u064A\u0645 \u0648\u0627\u0644\u062A\u0631\u0642\u064A\u0642", rules: ["tafkheem", "ra", "allah"] }
+];
+var RULES = {
+  izhar: { place: "halq_mid", ex: ["izhar"], en: ["Izhar (clear)", "When nun with sukun or tanween comes before a throat letter (\u0621 \u0647 \u0639 \u062D \u063A \u062E), say the nun clearly, with no ghunnah."], so: ["Idhaar (cad)", "Marka nuun sukuun leh ama tanwiin ay ka horreyso xaraf cunaha ka yimaada (\u0621 \u0647 \u0639 \u062D \u063A \u062E), nuunka si cad u sheeg, ghunna la'aan."], ar: ["\u0627\u0644\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u062D\u0644\u0642\u064A", "\u0625\u0630\u0627 \u0648\u0642\u0639 \u0628\u0639\u062F \u0627\u0644\u0646\u0648\u0646 \u0627\u0644\u0633\u0627\u0643\u0646\u0629 \u0623\u0648 \u0627\u0644\u062A\u0646\u0648\u064A\u0646 \u062D\u0631\u0641 \u0645\u0646 \u062D\u0631\u0648\u0641 \u0627\u0644\u062D\u0644\u0642 (\u0621 \u0647\u0640 \u0639 \u062D \u063A \u062E) \u0623\u064F\u0638\u0647\u0631\u062A \u0627\u0644\u0646\u0648\u0646 \u0628\u0644\u0627 \u063A\u0646\u0629."] },
+  idgham_g: { place: "nose", ex: ["idgham_g"], en: ["Idgham with ghunnah", "Before \u064A \u0646 \u0645 \u0648, the nun or tanween merges into the next letter, with ghunnah for 2 counts."], so: ["Idqaam ghunna leh", "Ka hor \u064A \u0646 \u0645 \u0648, nuunka ama tanwiinku wuxuu ku milmaa xarafka xiga, isagoo ghunna leh 2 tiro."], ar: ["\u0627\u0644\u0625\u062F\u063A\u0627\u0645 \u0628\u063A\u0646\u0629", "\u0625\u0630\u0627 \u062C\u0627\u0621 \u0628\u0639\u062F \u0627\u0644\u0646\u0648\u0646 \u0627\u0644\u0633\u0627\u0643\u0646\u0629 \u0623\u0648 \u0627\u0644\u062A\u0646\u0648\u064A\u0646 \u0623\u062D\u062F \u062D\u0631\u0648\u0641 (\u064A\u0646\u0645\u0648) \u0623\u064F\u062F\u063A\u0645\u062A \u0641\u064A\u0647 \u0645\u0639 \u063A\u0646\u0629 \u0628\u0645\u0642\u062F\u0627\u0631 \u062D\u0631\u0643\u062A\u064A\u0646."] },
+  idgham: { place: "lam", ex: ["idgham"], en: ["Idgham without ghunnah", "Before \u0644 and \u0631, the nun or tanween merges fully into the next letter, with no ghunnah."], so: ["Idqaam ghunna la'aan", "Ka hor \u0644 iyo \u0631, nuunka ama tanwiinku si buuxda ayuu ugu milmaa xarafka xiga, ghunna la'aan."], ar: ["\u0627\u0644\u0625\u062F\u063A\u0627\u0645 \u0628\u0644\u0627 \u063A\u0646\u0629", "\u0625\u0630\u0627 \u062C\u0627\u0621 \u0628\u0639\u062F\u0647\u0627 \u0627\u0644\u0644\u0627\u0645 \u0623\u0648 \u0627\u0644\u0631\u0627\u0621 \u0623\u064F\u062F\u063A\u0645\u062A \u0641\u064A\u0647\u0645\u0627 \u0625\u062F\u063A\u0627\u0645\u064B\u0627 \u0643\u0627\u0645\u0644\u064B\u0627 \u0628\u0644\u0627 \u063A\u0646\u0629."] },
+  iqlab: { place: "lips", ex: ["iqlab"], en: ["Iqlab (turning)", "Before \u0628, the nun or tanween turns into a hidden mim with ghunnah. The lips close gently. A small \u0645 above the nun shows it."], so: ["Iqlaab (beddel)", "Ka hor \u0628, nuunka ama tanwiinku wuxuu isu beddelaa miim qarsoon oo ghunna leh. Bushimuhu si tartiib ah ayay u xirmaan. \u0645 yar oo nuunka dul saaran ayaa muujisa."], ar: ["\u0627\u0644\u0625\u0642\u0644\u0627\u0628", "\u0625\u0630\u0627 \u062C\u0627\u0621 \u0628\u0639\u062F\u0647\u0627 \u0627\u0644\u0628\u0627\u0621 \u0642\u064F\u0644\u0628\u062A \u0645\u064A\u0645\u064B\u0627 \u0645\u062E\u0641\u0627\u0629 \u0645\u0639 \u0627\u0644\u063A\u0646\u0629\u060C \u0648\u062A\u062F\u0644 \u0639\u0644\u064A\u0647 \u0627\u0644\u0645\u064A\u0645 \u0627\u0644\u0635\u063A\u064A\u0631\u0629."] },
+  ikhfa: { place: "nose", ex: ["ikhfa"], en: ["Ikhfa (hiding)", "Before the other 15 letters, hide the nun: the tongue doesn't press, and the sound goes through the nose for 2 counts."], so: ["Ikhfaa (qarin)", "Ka hor 15-ka xaraf ee kale, nuunka qari: carrabku ma cadaadiyo, codkuna sanka ayuu ka baxaa 2 tiro."], ar: ["\u0627\u0644\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u062D\u0642\u064A\u0642\u064A", "\u0639\u0646\u062F \u0628\u0627\u0642\u064A \u0627\u0644\u062D\u0631\u0648\u0641 \u0627\u0644\u062E\u0645\u0633\u0629 \u0639\u0634\u0631 \u062A\u064F\u062E\u0641\u0649 \u0627\u0644\u0646\u0648\u0646 \u0645\u0639 \u0627\u0644\u063A\u0646\u0629 \u0628\u0645\u0642\u062F\u0627\u0631 \u062D\u0631\u0643\u062A\u064A\u0646."] },
+  ikhfa_shafawi: { place: "lips", ex: ["ikhfa_shafawi"], en: ["Hidden mim", "Mim with sukun before \u0628: the lips touch lightly and the ghunnah sounds."], so: ["Miim qarsoon", "Miim sukuun leh oo ka horreysa \u0628: bushimuhu si fudud ayay isu taabtaan, ghunnaduna way dhawaaqdaa."], ar: ["\u0627\u0644\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0634\u0641\u0648\u064A", "\u0625\u0630\u0627 \u0648\u0642\u0639 \u0628\u0639\u062F \u0627\u0644\u0645\u064A\u0645 \u0627\u0644\u0633\u0627\u0643\u0646\u0629 \u0628\u0627\u0621 \u0623\u064F\u062E\u0641\u064A\u062A \u0645\u0639 \u0627\u0644\u063A\u0646\u0629."] },
+  idgham_shafawi: { place: "lips", ex: ["idgham_shafawi"], en: ["Merged mim", "Mim with sukun before another mim: they join into one held mim, with ghunnah."], so: ["Miim la milay", "Miim sukuun leh oo ka horreysa miim kale: waxay noqdaan hal miim oo la hayo, ghunna leh."], ar: ["\u0627\u0644\u0625\u062F\u063A\u0627\u0645 \u0627\u0644\u0634\u0641\u0648\u064A", "\u0625\u0630\u0627 \u0648\u0642\u0639 \u0628\u0639\u062F \u0627\u0644\u0645\u064A\u0645 \u0627\u0644\u0633\u0627\u0643\u0646\u0629 \u0645\u064A\u0645 \u0623\u064F\u062F\u063A\u0645\u062A \u0641\u064A\u0647\u0627 \u0645\u0639 \u0627\u0644\u063A\u0646\u0629."] },
+  izhar_shafawi: { place: "lips", ex: ["izhar_shafawi"], en: ["Clear mim", "Mim with sukun before any other letter: close the lips and say it clearly, with no extra ghunnah."], so: ["Miim cad", "Miim sukuun leh oo ka horreysa xaraf kale: bushimaha xir oo si cad u sheeg, ghunna dheeri ah la'aan."], ar: ["\u0627\u0644\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0634\u0641\u0648\u064A", "\u0639\u0646\u062F \u0628\u0627\u0642\u064A \u0627\u0644\u062D\u0631\u0648\u0641 \u062A\u064F\u0638\u0647\u0631 \u0627\u0644\u0645\u064A\u0645 \u0627\u0644\u0633\u0627\u0643\u0646\u0629 \u0628\u0644\u0627 \u063A\u0646\u0629 \u0632\u0627\u0626\u062F\u0629."] },
+  ghunnah: { place: "nose", ex: ["ghunnah"], en: ["Ghunnah", "Nun and mim with shadda always have a ghunnah: a humming sound in the nose, held for 2 counts."], so: ["Ghunna", "Nuun iyo miim shadda leh had iyo jeer waxay leeyihiin ghunna: cod sanka ah oo 2 tiro la hayo."], ar: ["\u0627\u0644\u063A\u0646\u0629", "\u0635\u0648\u062A \u064A\u062E\u0631\u062C \u0645\u0646 \u0627\u0644\u062E\u064A\u0634\u0648\u0645\u060C \u0648\u064A\u0644\u0632\u0645 \u0641\u064A \u0627\u0644\u0646\u0648\u0646 \u0648\u0627\u0644\u0645\u064A\u0645 \u0627\u0644\u0645\u0634\u062F\u062F\u062A\u064A\u0646 \u0628\u0645\u0642\u062F\u0627\u0631 \u062D\u0631\u0643\u062A\u064A\u0646."] },
+  qalqalah: { place: "qaf", ex: ["qalqalah"], en: ["Qalqalah (bounce)", "The letters \u0642 \u0637 \u0628 \u062C \u062F bounce when they have sukun. Let the sound echo a little."], so: ["Qalqala (bood)", "Xarfaha \u0642 \u0637 \u0628 \u062C \u062F way boodaan marka ay sukuun leeyihiin. Codka wax yar ha ku celceliyo."], ar: ["\u0627\u0644\u0642\u0644\u0642\u0644\u0629", "\u0627\u0636\u0637\u0631\u0627\u0628 \u0627\u0644\u0635\u0648\u062A \u0639\u0646\u062F \u0627\u0644\u0646\u0637\u0642 \u0628\u0623\u062D\u062F \u062D\u0631\u0648\u0641 (\u0642\u0637\u0628 \u062C\u062F) \u0633\u0627\u0643\u0646\u064B\u0627."] },
+  qalqalah_kubra: { place: "qaf", ex: ["qalqalah_kubra"], en: ["Strong qalqalah", "When you stop on \u0642 \u0637 \u0628 \u062C \u062F at the end of an ayah, the bounce is at its strongest."], so: ["Qalqala xoog leh", "Marka aad ku joogsato \u0642 \u0637 \u0628 \u062C \u062F dhammaadka aayadda, boodku wuxuu noqdaa kan ugu xoogga badan."], ar: ["\u0627\u0644\u0642\u0644\u0642\u0644\u0629 \u0627\u0644\u0643\u0628\u0631\u0649", "\u0639\u0646\u062F \u0627\u0644\u0648\u0642\u0641 \u0639\u0644\u0649 \u062D\u0631\u0641 \u0627\u0644\u0642\u0644\u0642\u0644\u0629 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0643\u0644\u0645\u0629 \u062A\u0643\u0648\u0646 \u0623\u0642\u0648\u0649."] },
+  madd_tabii: { place: "jawf", lips: "long_a", ex: ["madd"], en: ["Natural madd", "\u0627 after fatha, \u0648 after damma, \u064A after kasra: hold the vowel for 2 counts."], so: ["Madd dabiici", "\u0627 fatxa ka dib, \u0648 dumma ka dib, \u064A kasra ka dib: shaqalka hay 2 tiro."], ar: ["\u0627\u0644\u0645\u062F \u0627\u0644\u0637\u0628\u064A\u0639\u064A", "\u062D\u0631\u0641 \u0627\u0644\u0645\u062F \u0628\u0639\u062F \u062D\u0631\u0643\u0629 \u062A\u0646\u0627\u0633\u0628\u0647\u060C \u064A\u064F\u0645\u062F \u0628\u0645\u0642\u062F\u0627\u0631 \u062D\u0631\u0643\u062A\u064A\u0646."] },
+  madd_muttasil: { place: "jawf", lips: "long_a", ex: ["madd_muttasil"], en: ["Joined madd", "A madd letter with hamza after it in the same word: hold 4 or 5 counts."], so: ["Madd ku xiran", "Xaraf madd ah oo ay hamsa ku xigto isla erayga: hay 4 ama 5 tiro."], ar: ["\u0627\u0644\u0645\u062F \u0627\u0644\u0645\u062A\u0635\u0644", "\u062D\u0631\u0641 \u0645\u062F \u0628\u0639\u062F\u0647 \u0647\u0645\u0632\u0629 \u0641\u064A \u0643\u0644\u0645\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u064A\u064F\u0645\u062F \u0623\u0631\u0628\u0639 \u0623\u0648 \u062E\u0645\u0633 \u062D\u0631\u0643\u0627\u062A."] },
+  madd_munfasil: { place: "jawf", lips: "long_a", ex: ["madd_munfasil"], en: ["Separated madd", "A madd letter ends one word and hamza starts the next: 4 or 5 counts (2 is also read)."], so: ["Madd kala go'an", "Xaraf madd ah ayaa ku dhammaada eray, hamsaduna waxay bilawdaa kan xiga: 4 ama 5 tiro (2 sidoo kale waa la akhriyaa)."], ar: ["\u0627\u0644\u0645\u062F \u0627\u0644\u0645\u0646\u0641\u0635\u0644", "\u062D\u0631\u0641 \u0645\u062F \u0641\u064A \u0622\u062E\u0631 \u0643\u0644\u0645\u0629 \u0648\u0647\u0645\u0632\u0629 \u0641\u064A \u0623\u0648\u0644 \u0627\u0644\u062A\u064A \u062A\u0644\u064A\u0647\u0627\u060C \u064A\u064F\u0645\u062F \u0623\u0631\u0628\u0639\u064B\u0627 \u0623\u0648 \u062E\u0645\u0633\u064B\u0627\u060C \u0648\u064A\u062C\u0648\u0632 \u0627\u0644\u0642\u0635\u0631."] },
+  madd_lazim: { place: "jawf", lips: "long_a", ex: ["madd_lazim"], en: ["Necessary madd", "A madd letter followed by shadda, or a sukun that never changes: always 6 counts."], so: ["Madd lagama maarmaan", "Xaraf madd ah oo ay ku xigto shadda, ama sukuun aan isbeddelin: had iyo jeer 6 tiro."], ar: ["\u0627\u0644\u0645\u062F \u0627\u0644\u0644\u0627\u0632\u0645", "\u062D\u0631\u0641 \u0645\u062F \u0628\u0639\u062F\u0647 \u0633\u0643\u0648\u0646 \u0623\u0635\u0644\u064A \u0623\u0648 \u0634\u062F\u0629\u060C \u064A\u064F\u0645\u062F \u0633\u062A \u062D\u0631\u0643\u0627\u062A."] },
+  madd_arid: { place: "jawf", lips: "long_i", ex: ["madd_arid"], en: ["Madd when stopping", "When you stop at the end of an ayah just after a madd letter: 2, 4 or 6 counts."], so: ["Madd joogsi", "Marka aad ku joogsato dhammaadka aayadda, xaraf madd ah ka dib: 2, 4 ama 6 tiro."], ar: ["\u0627\u0644\u0645\u062F \u0627\u0644\u0639\u0627\u0631\u0636 \u0644\u0644\u0633\u0643\u0648\u0646", "\u0639\u0646\u062F \u0627\u0644\u0648\u0642\u0641 \u0639\u0644\u0649 \u0643\u0644\u0645\u0629 \u0642\u0628\u0644 \u0622\u062E\u0631\u0647\u0627 \u062D\u0631\u0641 \u0645\u062F\u060C \u064A\u064F\u0645\u062F \u062D\u0631\u0643\u062A\u064A\u0646 \u0623\u0648 \u0623\u0631\u0628\u0639\u064B\u0627 \u0623\u0648 \u0633\u062A\u064B\u0627."] },
+  tafkheem: { place: "qaf", heavy: true, ex: ["tafkheem"], en: ["Heavy letters", "\u062E \u0635 \u0636 \u063A \u0637 \u0642 \u0638 are always heavy: raise the back of the tongue so the sound is full. Most other letters are light."], so: ["Xarfaha culus", "\u062E \u0635 \u0636 \u063A \u0637 \u0642 \u0638 had iyo jeer way culus yihiin: dabada carrabka kor u qaad si codku u buuxsamo. Xarfaha kale intooda badan way fudud yihiin."], ar: ["\u0627\u0644\u062A\u0641\u062E\u064A\u0645", "\u062D\u0631\u0648\u0641 \u0627\u0644\u0627\u0633\u062A\u0639\u0644\u0627\u0621 (\u062E\u0635 \u0636\u063A\u0637 \u0642\u0638) \u062A\u064F\u0641\u062E\u0645 \u062F\u0627\u0626\u0645\u064B\u0627\u060C \u0648\u0623\u0643\u062B\u0631 \u0627\u0644\u062D\u0631\u0648\u0641 \u0627\u0644\u0623\u062E\u0631\u0649 \u0645\u0631\u0642\u0642\u0629."] },
+  ra: { place: "ra", ex: ["ra_heavy", "ra_light"], en: ["Ra: heavy or light", "Ra is heavy with fatha or damma (first example), and light with kasra (second)."], so: ["Raa': culus ama fudud", "Raa'du way culus tahay marka ay fatxa ama dumma leedahay (tusaalaha hore), way fududdahay marka ay kasra leedahay (kan labaad)."], ar: ["\u062A\u0641\u062E\u064A\u0645 \u0627\u0644\u0631\u0627\u0621 \u0648\u062A\u0631\u0642\u064A\u0642\u0647\u0627", "\u062A\u064F\u0641\u062E\u0645 \u0627\u0644\u0631\u0627\u0621 \u0627\u0644\u0645\u0641\u062A\u0648\u062D\u0629 \u0648\u0627\u0644\u0645\u0636\u0645\u0648\u0645\u0629 (\u0627\u0644\u0645\u062B\u0627\u0644 \u0627\u0644\u0623\u0648\u0644)\u060C \u0648\u062A\u064F\u0631\u0642\u0642 \u0627\u0644\u0645\u0643\u0633\u0648\u0631\u0629 (\u0627\u0644\u062B\u0627\u0646\u064A)."] },
+  allah: { place: "lam", ex: ["allah_heavy", "allah_light"], en: ["Lam in the name of Allah", "The lam of Allah is heavy after fatha or damma (first example), and light after kasra (second)."], so: ["Laamka magaca Allah", "Laamka magaca Allah wuu culus yahay fatxa ama dumma ka dib (tusaalaha hore), wuu fudud yahay kasra ka dib (kan labaad)."], ar: ["\u0644\u0627\u0645 \u0644\u0641\u0638 \u0627\u0644\u062C\u0644\u0627\u0644\u0629", "\u062A\u064F\u0641\u062E\u0645 \u0628\u0639\u062F \u0641\u062A\u062D \u0623\u0648 \u0636\u0645 (\u0627\u0644\u0645\u062B\u0627\u0644 \u0627\u0644\u0623\u0648\u0644)\u060C \u0648\u062A\u064F\u0631\u0642\u0642 \u0628\u0639\u062F \u0643\u0633\u0631 (\u0627\u0644\u062B\u0627\u0646\u064A)."] }
+};
+function lessonFor(cls) {
+  if (!cls) return null;
+  if (PAIRS[cls]) return { kind: "pair", id: cls };
+  if (cls === "short_vowel") return { kind: "vowels" };
+  if (["long_vowel", "vowel_length", "madd_natural", "madd_count"].includes(cls)) return { kind: "rule", id: "madd_tabii" };
+  if (cls === "missing_shadda") return { kind: "haraka", id: "shadda" };
+  if (cls === "ghunna") return { kind: "rule", id: "ghunnah" };
+  if (cls === "qalqalah") return { kind: "rule", id: "qalqalah" };
+  if (cls === "tafkheem") return { kind: "rule", id: "tafkheem" };
+  return null;
+}
+
+// src/learn-ex.json
+var learn_ex_default = { letters: { \u0621: { fatha: [{ s: 79, a: 11, w: "\u0623\u064E\u0621\u0650\u0630\u064E\u0627", i: 0 }, { s: 79, a: 31, w: "\u0623\u064E\u062E\u0652\u0631\u064E\u062C\u064E", i: 0 }], kasra: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", i: 0 }, { s: 79, a: 45, w: "\u0625\u0650\u0646\u0651\u064E\u0645\u064E\u0627\u0653", i: 0 }], damma: [{ s: 80, a: 42, w: "\u0623\u064F\u0648\u06DF\u0644\u064E\u0640\u0670\u0653\u0626\u0650\u0643\u064E", i: 0 }, { s: 90, a: 18, w: "\u0623\u064F\u0648\u06DF\u0644\u064E\u0640\u0670\u0653\u0626\u0650\u0643\u064E", i: 0 }], sukun: [{ s: 96, a: 1, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", i: 5 }, { s: 96, a: 3, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", i: 5 }] }, \u0628: { fatha: [{ s: 84, a: 15, w: "\u0628\u064E\u0644\u064E\u0649\u0670\u0653", i: 0 }, { s: 84, a: 22, w: "\u0628\u064E\u0644\u0650", i: 0 }], kasra: [{ s: 80, a: 15, w: "\u0628\u0650\u0623\u064E\u064A\u0652\u062F\u0650\u0649", i: 0 }, { s: 81, a: 9, w: "\u0628\u0650\u0623\u064E\u0649\u0651\u0650", i: 0 }], damma: [{ s: 104, a: 3, w: "\u064A\u064E\u062D\u0652\u0633\u064E\u0628\u064F", i: 6 }, { s: 79, a: 36, w: "\u0648\u064E\u0628\u064F\u0631\u0651\u0650\u0632\u064E\u062A\u0650", i: 2 }], sukun: [{ s: 79, a: 17, w: "\u0671\u0630\u0652\u0647\u064E\u0628\u0652", i: 5 }, { s: 96, a: 10, w: "\u0639\u064E\u0628\u0652\u062F\u064B\u0627", i: 2 }] }, \u062A: { fatha: [{ s: 83, a: 24, w: "\u062A\u064E\u0639\u0652\u0631\u0650\u0641\u064F", i: 0 }, { s: 88, a: 4, w: "\u062A\u064E\u0635\u0652\u0644\u064E\u0649\u0670", i: 0 }], kasra: [{ s: 53, a: 22, w: "\u062A\u0650\u0644\u0652\u0643\u064E", i: 0 }, { s: 2, a: 134, w: "\u062A\u0650\u0644\u0652\u0643\u064E", i: 0 }], damma: [{ s: 88, a: 5, w: "\u062A\u064F\u0633\u0652\u0642\u064E\u0649\u0670", i: 0 }, { s: 61, a: 11, w: "\u062A\u064F\u0624\u0652\u0645\u0650\u0646\u064F\u0648\u0646\u064E", i: 0 }], sukun: [{ s: 81, a: 14, w: "\u0639\u064E\u0644\u0650\u0645\u064E\u062A\u0652", i: 6 }, { s: 82, a: 5, w: "\u0639\u064E\u0644\u0650\u0645\u064E\u062A\u0652", i: 6 }] }, \u062B: { fatha: [{ s: 22, a: 9, w: "\u062B\u064E\u0627\u0646\u0650\u0649\u064E", i: 0 }, { s: 6, a: 143, w: "\u062B\u064E\u0645\u064E\u0640\u0670\u0646\u0650\u064A\u064E\u0629\u064E", i: 0 }], kasra: [{ s: 78, a: 23, w: "\u0644\u0651\u064E\u0640\u0670\u0628\u0650\u062B\u0650\u064A\u0646\u064E", i: 7 }, { s: 74, a: 4, w: "\u0648\u064E\u062B\u0650\u064A\u064E\u0627\u0628\u064E\u0643\u064E", i: 2 }], damma: [{ s: 78, a: 5, w: "\u062B\u064F\u0645\u0651\u064E", i: 0 }, { s: 79, a: 22, w: "\u062B\u064F\u0645\u0651\u064E", i: 0 }], sukun: [{ s: 37, a: 61, w: "\u0644\u0650\u0645\u0650\u062B\u0652\u0644\u0650", i: 4 }, { s: 40, a: 31, w: "\u0645\u0650\u062B\u0652\u0644\u064E", i: 2 }] }, \u062C: { fatha: [{ s: 78, a: 26, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", i: 0 }, { s: 78, a: 36, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", i: 0 }], kasra: [{ s: 89, a: 23, w: "\u0648\u064E\u062C\u0650\u0627\u06DF\u0649\u0653\u0621\u064E", i: 2 }, { s: 89, a: 28, w: "\u0671\u0631\u0652\u062C\u0650\u0639\u0650\u0649\u0653", i: 3 }], damma: [{ s: 38, a: 11, w: "\u062C\u064F\u0646\u062F\u064C\u06ED", i: 0 }], sukun: [{ s: 86, a: 3, w: "\u0671\u0644\u0646\u0651\u064E\u062C\u0652\u0645\u064F", i: 5 }, { s: 89, a: 1, w: "\u0648\u064E\u0671\u0644\u0652\u0641\u064E\u062C\u0652\u0631\u0650", i: 7 }] }, \u062D: { fatha: [{ s: 78, a: 32, w: "\u062D\u064E\u062F\u064E\u0627\u0653\u0626\u0650\u0642\u064E", i: 0 }, { s: 102, a: 2, w: "\u062D\u064E\u062A\u0651\u064E\u0649\u0670", i: 0 }], kasra: [{ s: 54, a: 5, w: "\u062D\u0650\u0643\u0652\u0645\u064E\u0629\u064C\u06E2", i: 0 }], damma: [{ s: 55, a: 72, w: "\u062D\u064F\u0648\u0631\u064C\u06ED", i: 0 }, { s: 4, a: 23, w: "\u062D\u064F\u0631\u0651\u0650\u0645\u064E\u062A\u0652", i: 0 }], sukun: [{ s: 104, a: 3, w: "\u064A\u064E\u062D\u0652\u0633\u064E\u0628\u064F", i: 2 }, { s: 110, a: 3, w: "\u0641\u064E\u0633\u064E\u0628\u0651\u0650\u062D\u0652", i: 7 }] }, \u062E: { fatha: [{ s: 96, a: 2, w: "\u062E\u064E\u0644\u064E\u0642\u064E", i: 0 }, { s: 55, a: 3, w: "\u062E\u064E\u0644\u064E\u0642\u064E", i: 0 }], kasra: [{ s: 83, a: 26, w: "\u062E\u0650\u062A\u064E\u0640\u0670\u0645\u064F\u0647\u064F\u06E5", i: 0 }], damma: [{ s: 86, a: 6, w: "\u062E\u064F\u0644\u0650\u0642\u064E", i: 0 }, { s: 54, a: 7, w: "\u062E\u064F\u0634\u0651\u064E\u0639\u064B\u0627", i: 0 }], sukun: [{ s: 79, a: 31, w: "\u0623\u064E\u062E\u0652\u0631\u064E\u062C\u064E", i: 2 }, { s: 86, a: 7, w: "\u064A\u064E\u062E\u0652\u0631\u064F\u062C\u064F", i: 2 }] }, \u062F: { fatha: [{ s: 4, a: 96, w: "\u062F\u064E\u0631\u064E\u062C\u064E\u0640\u0670\u062A\u064D\u06E2", i: 0 }, { s: 10, a: 10, w: "\u062F\u064E\u0639\u0652\u0648\u064E\u0649\u0670\u0647\u064F\u0645\u0652", i: 0 }], kasra: [{ s: 80, a: 15, w: "\u0628\u0650\u0623\u064E\u064A\u0652\u062F\u0650\u0649", i: 6 }, { s: 79, a: 19, w: "\u0648\u064E\u0623\u064E\u0647\u0652\u062F\u0650\u064A\u064E\u0643\u064E", i: 6 }], damma: [{ s: 37, a: 9, w: "\u062F\u064F\u062D\u064F\u0648\u0631\u064B\u06ED\u0627", i: 0 }], sukun: [{ s: 81, a: 23, w: "\u0648\u064E\u0644\u064E\u0642\u064E\u062F\u0652", i: 6 }, { s: 96, a: 18, w: "\u0633\u064E\u0646\u064E\u062F\u0652\u0639\u064F", i: 4 }] }, \u0630: { fatha: [{ s: 78, a: 39, w: "\u0630\u064E\u0670\u0644\u0650\u0643\u064E", i: 0 }, { s: 74, a: 11, w: "\u0630\u064E\u0631\u0652\u0646\u0650\u0649", i: 0 }], kasra: [{ s: 81, a: 20, w: "\u0630\u0650\u0649", i: 0 }, { s: 26, a: 209, w: "\u0630\u0650\u0643\u0652\u0631\u064E\u0649\u0670", i: 0 }], damma: [{ s: 85, a: 15, w: "\u0630\u064F\u0648", i: 0 }, { s: 51, a: 14, w: "\u0630\u064F\u0648\u0642\u064F\u0648\u0627\u06DF", i: 0 }], sukun: [{ s: 79, a: 17, w: "\u0671\u0630\u0652\u0647\u064E\u0628\u0652", i: 1 }, { s: 79, a: 16, w: "\u0625\u0650\u0630\u0652", i: 2 }] }, \u0631: { fatha: [{ s: 98, a: 2, w: "\u0631\u064E\u0633\u064F\u0648\u0644\u064C\u06ED", i: 0 }, { s: 79, a: 28, w: "\u0631\u064E\u0641\u064E\u0639\u064E", i: 0 }], kasra: [{ s: 24, a: 37, w: "\u0631\u0650\u062C\u064E\u0627\u0644\u064C\u06ED", i: 0 }], damma: [{ s: 38, a: 33, w: "\u0631\u064F\u062F\u0651\u064F\u0648\u0647\u064E\u0627", i: 0 }], sukun: [{ s: 87, a: 9, w: "\u0641\u064E\u0630\u064E\u0643\u0651\u0650\u0631\u0652", i: 7 }, { s: 88, a: 21, w: "\u0641\u064E\u0630\u064E\u0643\u0651\u0650\u0631\u0652", i: 7 }] }, \u0632: { fatha: [{ s: 64, a: 7, w: "\u0632\u064E\u0639\u064E\u0645\u064E", i: 0 }], kasra: [{ s: 53, a: 57, w: "\u0623\u064E\u0632\u0650\u0641\u064E\u062A\u0650", i: 2 }, { s: 54, a: 20, w: "\u062A\u064E\u0646\u0632\u0650\u0639\u064F", i: 3 }], damma: [{ s: 2, a: 212, w: "\u0632\u064F\u064A\u0651\u0650\u0646\u064E", i: 0 }, { s: 3, a: 14, w: "\u0632\u064F\u064A\u0651\u0650\u0646\u064E", i: 0 }], sukun: [{ s: 50, a: 11, w: "\u0631\u0651\u0650\u0632\u0652\u0642\u064B\u06ED\u0627", i: 3 }, { s: 50, a: 31, w: "\u0648\u064E\u0623\u064F\u0632\u0652\u0644\u0650\u0641\u064E\u062A\u0650", i: 4 }] }, \u0633: { fatha: [{ s: 96, a: 18, w: "\u0633\u064E\u0646\u064E\u062F\u0652\u0639\u064F", i: 0 }, { s: 97, a: 5, w: "\u0633\u064E\u0644\u064E\u0640\u0670\u0645\u064C", i: 0 }], kasra: [{ s: 91, a: 1, w: "\u0648\u064E\u0671\u0644\u0634\u0651\u064E\u0645\u0652\u0633\u0650", i: 9 }, { s: 71, a: 11, w: "\u064A\u064F\u0631\u0652\u0633\u0650\u0644\u0650", i: 4 }], damma: [{ s: 24, a: 1, w: "\u0633\u064F\u0648\u0631\u064E\u0629\u064C", i: 0 }, { s: 17, a: 1, w: "\u0633\u064F\u0628\u0652\u062D\u064E\u0640\u0670\u0646\u064E", i: 0 }], sukun: [{ s: 88, a: 5, w: "\u062A\u064F\u0633\u0652\u0642\u064E\u0649\u0670", i: 2 }, { s: 83, a: 25, w: "\u064A\u064F\u0633\u0652\u0642\u064E\u0648\u0652\u0646\u064E", i: 2 }] }, \u0634: { fatha: [{ s: 2, a: 185, w: "\u0634\u064E\u0647\u0652\u0631\u064F", i: 0 }, { s: 3, a: 18, w: "\u0634\u064E\u0647\u0650\u062F\u064E", i: 0 }], kasra: [{ s: 68, a: 43, w: "\u062E\u064E\u0640\u0670\u0634\u0650\u0639\u064E\u0629\u064B", i: 4 }, { s: 70, a: 44, w: "\u062E\u064E\u0640\u0670\u0634\u0650\u0639\u064E\u0629\u064B", i: 4 }], damma: [{ s: 37, a: 22, w: "\u0671\u062D\u0652\u0634\u064F\u0631\u064F\u0648\u0627\u06DF", i: 3 }], sukun: [{ s: 83, a: 21, w: "\u064A\u064E\u0634\u0652\u0647\u064E\u062F\u064F\u0647\u064F", i: 2 }, { s: 58, a: 13, w: "\u0621\u064E\u0623\u064E\u0634\u0652\u0641\u064E\u0642\u0652\u062A\u064F\u0645\u0652", i: 4 }] }, \u0635: { fatha: [{ s: 92, a: 6, w: "\u0648\u064E\u0635\u064E\u062F\u0651\u064E\u0642\u064E", i: 2 }, { s: 89, a: 13, w: "\u0641\u064E\u0635\u064E\u0628\u0651\u064E", i: 2 }], kasra: [{ s: 2, a: 138, w: "\u0635\u0650\u0628\u0652\u063A\u064E\u0629\u064E", i: 0 }, { s: 1, a: 7, w: "\u0635\u0650\u0631\u064E\u0670\u0637\u064E", i: 0 }], damma: [{ s: 87, a: 19, w: "\u0635\u064F\u062D\u064F\u0641\u0650", i: 0 }, { s: 2, a: 18, w: "\u0635\u064F\u0645\u0651\u064C\u06E2", i: 0 }], sukun: [{ s: 88, a: 4, w: "\u062A\u064E\u0635\u0652\u0644\u064E\u0649\u0670", i: 2 }, { s: 84, a: 12, w: "\u0648\u064E\u064A\u064E\u0635\u0652\u0644\u064E\u0649\u0670", i: 4 }] }, \u0636: { fatha: [{ s: 80, a: 39, w: "\u0636\u064E\u0627\u062D\u0650\u0643\u064E\u0629\u064C\u06ED", i: 0 }, { s: 66, a: 10, w: "\u0636\u064E\u0631\u064E\u0628\u064E", i: 0 }], kasra: [{ s: 86, a: 12, w: "\u0648\u064E\u0671\u0644\u0652\u0623\u064E\u0631\u0652\u0636\u0650", i: 9 }, { s: 91, a: 6, w: "\u0648\u064E\u0671\u0644\u0652\u0623\u064E\u0631\u0652\u0636\u0650", i: 9 }], damma: [{ s: 3, a: 112, w: "\u0636\u064F\u0631\u0650\u0628\u064E\u062A\u0652", i: 0 }], sukun: [{ s: 53, a: 29, w: "\u0641\u064E\u0623\u064E\u0639\u0652\u0631\u0650\u0636\u0652", i: 8 }, { s: 53, a: 60, w: "\u0648\u064E\u062A\u064E\u0636\u0652\u062D\u064E\u0643\u064F\u0648\u0646\u064E", i: 4 }] }, \u0637: { fatha: [{ s: 44, a: 44, w: "\u0637\u064E\u0639\u064E\u0627\u0645\u064F", i: 0 }, { s: 47, a: 21, w: "\u0637\u064E\u0627\u0639\u064E\u0629\u064C\u06ED", i: 0 }], kasra: [{ s: 54, a: 8, w: "\u0645\u0651\u064F\u0647\u0652\u0637\u0650\u0639\u0650\u064A\u0646\u064E", i: 5 }, { s: 64, a: 12, w: "\u0648\u064E\u0623\u064E\u0637\u0650\u064A\u0639\u064F\u0648\u0627\u06DF", i: 4 }], damma: [{ s: 95, a: 2, w: "\u0648\u064E\u0637\u064F\u0648\u0631\u0650", i: 2 }, { s: 56, a: 17, w: "\u064A\u064E\u0637\u064F\u0648\u0641\u064F", i: 2 }], sukun: [{ s: 100, a: 5, w: "\u0641\u064E\u0648\u064E\u0633\u064E\u0637\u0652\u0646\u064E", i: 6 }, { s: 70, a: 38, w: "\u0623\u064E\u064A\u064E\u0637\u0652\u0645\u064E\u0639\u064F", i: 4 }] }, \u0638: { fatha: [{ s: 30, a: 41, w: "\u0638\u064E\u0647\u064E\u0631\u064E", i: 0 }], kasra: [{ s: 56, a: 30, w: "\u0648\u064E\u0638\u0650\u0644\u0651\u064D\u06E2", i: 2 }, { s: 56, a: 43, w: "\u0648\u064E\u0638\u0650\u0644\u0651\u064D\u06E2", i: 2 }], damma: [{ s: 80, a: 24, w: "\u0641\u064E\u0644\u0652\u064A\u064E\u0646\u0638\u064F\u0631\u0650", i: 7 }, { s: 86, a: 5, w: "\u0641\u064E\u0644\u0652\u064A\u064E\u0646\u0638\u064F\u0631\u0650", i: 7 }], sukun: [{ s: 37, a: 88, w: "\u0646\u064E\u0638\u0652\u0631\u064E\u0629\u064B\u06ED", i: 2, k: 2 }, { s: 20, a: 119, w: "\u062A\u064E\u0638\u0652\u0645\u064E\u0624\u064F\u0627\u06DF", i: 2, k: 3 }] }, \u0639: { fatha: [{ s: 81, a: 14, w: "\u0639\u064E\u0644\u0650\u0645\u064E\u062A\u0652", i: 0 }, { s: 82, a: 5, w: "\u0639\u064E\u0644\u0650\u0645\u064E\u062A\u0652", i: 0 }], kasra: [{ s: 53, a: 14, w: "\u0639\u0650\u0646\u062F\u064E", i: 0 }, { s: 53, a: 15, w: "\u0639\u0650\u0646\u062F\u064E\u0647\u064E\u0627", i: 0 }], damma: [{ s: 56, a: 37, w: "\u0639\u064F\u0631\u064F\u0628\u064B\u0627", i: 0 }, { s: 77, a: 6, w: "\u0639\u064F\u0630\u0652\u0631\u064B\u0627", i: 0 }], sukun: [{ s: 83, a: 24, w: "\u062A\u064E\u0639\u0652\u0631\u0650\u0641\u064F", i: 2 }, { s: 82, a: 12, w: "\u064A\u064E\u0639\u0652\u0644\u064E\u0645\u064F\u0648\u0646\u064E", i: 2 }] }, \u063A: { fatha: [{ s: 40, a: 3, w: "\u063A\u064E\u0627\u0641\u0650\u0631\u0650", i: 0 }], kasra: [{ s: 78, a: 22, w: "\u0644\u0651\u0650\u0644\u0637\u0651\u064E\u0640\u0670\u063A\u0650\u064A\u0646\u064E", i: 9 }, { s: 28, a: 77, w: "\u0648\u064E\u0671\u0628\u0652\u062A\u064E\u063A\u0650", i: 7 }], damma: [{ s: 30, a: 2, w: "\u063A\u064F\u0644\u0650\u0628\u064E\u062A\u0650", i: 0 }], sukun: [{ s: 79, a: 29, w: "\u0648\u064E\u0623\u064E\u063A\u0652\u0637\u064E\u0634\u064E", i: 4 }, { s: 61, a: 12, w: "\u064A\u064E\u063A\u0652\u0641\u0650\u0631\u0652", i: 2 }] }, \u0641: { fatha: [{ s: 79, a: 14, w: "\u0641\u064E\u0625\u0650\u0630\u064E\u0627", i: 0 }, { s: 79, a: 21, w: "\u0641\u064E\u0643\u064E\u0630\u0651\u064E\u0628\u064E", i: 0 }], kasra: [{ s: 88, a: 12, w: "\u0641\u0650\u064A\u0647\u064E\u0627", i: 0 }, { s: 88, a: 13, w: "\u0641\u0650\u064A\u0647\u064E\u0627", i: 0 }], damma: [{ s: 83, a: 24, w: "\u062A\u064E\u0639\u0652\u0631\u0650\u0641\u064F", i: 6 }, { s: 78, a: 19, w: "\u0648\u064E\u0641\u064F\u062A\u0650\u062D\u064E\u062A\u0650", i: 2 }], sukun: [{ s: 91, a: 7, w: "\u0648\u064E\u0646\u064E\u0641\u0652\u0633\u064D\u06E2", i: 4 }, { s: 89, a: 3, w: "\u0648\u064E\u0671\u0644\u0634\u0651\u064E\u0641\u0652\u0639\u0650", i: 7 }] }, \u0642: { fatha: [{ s: 79, a: 12, w: "\u0642\u064E\u0627\u0644\u064F\u0648\u0627\u06DF", i: 0 }, { s: 87, a: 14, w: "\u0642\u064E\u062F\u0652", i: 0 }], kasra: [{ s: 11, a: 48, w: "\u0642\u0650\u064A\u0644\u064E", i: 0 }, { s: 27, a: 44, w: "\u0642\u0650\u064A\u0644\u064E", i: 0 }], damma: [{ s: 79, a: 8, w: "\u0642\u064F\u0644\u064F\u0648\u0628\u064C\u06ED", i: 0 }, { s: 80, a: 17, w: "\u0642\u064F\u062A\u0650\u0644\u064E", i: 0 }], sukun: [{ s: 96, a: 1, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", i: 1 }, { s: 96, a: 3, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", i: 1 }] }, \u0643: { fatha: [{ s: 91, a: 11, w: "\u0643\u064E\u0630\u0651\u064E\u0628\u064E\u062A\u0652", i: 0 }, { s: 78, a: 4, w: "\u0643\u064E\u0644\u0651\u064E\u0627", i: 0 }], kasra: [{ s: 80, a: 16, w: "\u0643\u0650\u0631\u064E\u0627\u0645\u064D\u06ED", i: 0 }, { s: 83, a: 9, w: "\u0643\u0650\u062A\u064E\u0640\u0670\u0628\u064C\u06ED", i: 0 }], damma: [{ s: 52, a: 19, w: "\u0643\u064F\u0644\u064F\u0648\u0627\u06DF", i: 0 }, { s: 69, a: 24, w: "\u0643\u064F\u0644\u064F\u0648\u0627\u06DF", i: 0 }], sukun: [{ s: 88, a: 14, w: "\u0648\u064E\u0623\u064E\u0643\u0652\u0648\u064E\u0627\u0628\u064C\u06ED", i: 4 }, { s: 89, a: 12, w: "\u0641\u064E\u0623\u064E\u0643\u0652\u062B\u064E\u0631\u064F\u0648\u0627\u06DF", i: 4 }] }, \u0644: { fatha: [{ s: 97, a: 3, w: "\u0644\u064E\u064A\u0652\u0644\u064E\u0629\u064F", i: 0 }, { s: 90, a: 4, w: "\u0644\u064E\u0642\u064E\u062F\u0652", i: 0 }], kasra: [{ s: 83, a: 5, w: "\u0644\u0650\u064A\u064E\u0648\u0652\u0645\u064D", i: 0 }, { s: 80, a: 37, w: "\u0644\u0650\u0643\u064F\u0644\u0651\u0650", i: 0 }], damma: [{ s: 5, a: 78, w: "\u0644\u064F\u0639\u0650\u0646\u064E", i: 0 }], sukun: [{ s: 79, a: 18, w: "\u0641\u064E\u0642\u064F\u0644\u0652", i: 4 }, { s: 84, a: 4, w: "\u0648\u064E\u0623\u064E\u0644\u0652\u0642\u064E\u062A\u0652", i: 4 }] }, \u0645: { fatha: [{ s: 79, a: 33, w: "\u0645\u064E\u062A\u064E\u0640\u0670\u0639\u064B\u06ED\u0627", i: 0 }, { s: 114, a: 2, w: "\u0645\u064E\u0644\u0650\u0643\u0650", i: 0 }], kasra: [{ s: 80, a: 18, w: "\u0645\u0650\u0646\u0652", i: 0 }, { s: 80, a: 19, w: "\u0645\u0650\u0646", i: 0 }], damma: [{ s: 52, a: 20, w: "\u0645\u064F\u062A\u0651\u064E\u0643\u0650\u0640\u0654\u0650\u064A\u0646\u064E", i: 0 }, { s: 55, a: 54, w: "\u0645\u064F\u062A\u0651\u064E\u0643\u0650\u0640\u0654\u0650\u064A\u0646\u064E", i: 0 }], sukun: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", i: 7 }, { s: 86, a: 15, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", i: 7 }] }, \u0646: { fatha: [{ s: 96, a: 16, w: "\u0646\u064E\u0627\u0635\u0650\u064A\u064E\u0629\u064D\u06E2", i: 0 }, { s: 101, a: 11, w: "\u0646\u064E\u0627\u0631\u064C", i: 0 }], kasra: [{ s: 2, a: 223, w: "\u0646\u0650\u0633\u064E\u0627\u0653\u0624\u064F\u0643\u064F\u0645\u0652", i: 0 }], damma: [{ s: 41, a: 32, w: "\u0646\u064F\u0632\u064F\u0644\u064B\u06ED\u0627", i: 0 }, { s: 23, a: 56, w: "\u0646\u064F\u0633\u064E\u0627\u0631\u0650\u0639\u064F", i: 0 }], sukun: [{ s: 80, a: 18, w: "\u0645\u0650\u0646\u0652", i: 2 }, { s: 81, a: 27, w: "\u0625\u0650\u0646\u0652", i: 2 }] }, \u0647: { fatha: [{ s: 79, a: 15, w: "\u0647\u064E\u0644\u0652", i: 0 }, { s: 83, a: 36, w: "\u0647\u064E\u0644\u0652", i: 0 }], kasra: [{ s: 80, a: 35, w: "\u0648\u064E\u0623\u064F\u0645\u0651\u0650\u0647\u0650\u06E6", i: 7 }, { s: 114, a: 3, w: "\u0625\u0650\u0644\u064E\u0640\u0670\u0647\u0650", i: 6 }], damma: [{ s: 57, a: 3, w: "\u0647\u064F\u0648\u064E", i: 0 }, { s: 57, a: 4, w: "\u0647\u064F\u0648\u064E", i: 0 }], sukun: [{ s: 79, a: 19, w: "\u0648\u064E\u0623\u064E\u0647\u0652\u062F\u0650\u064A\u064E\u0643\u064E", i: 4 }, { s: 72, a: 2, w: "\u064A\u064E\u0647\u0652\u062F\u0650\u0649\u0653", i: 2 }] }, \u0648: { fatha: [{ s: 79, a: 40, w: "\u0648\u064E\u0623\u064E\u0645\u0651\u064E\u0627", i: 0 }, { s: 80, a: 8, w: "\u0648\u064E\u0623\u064E\u0645\u0651\u064E\u0627", i: 0 }], kasra: [{ s: 72, a: 16, w: "\u0648\u064E\u0623\u064E\u0644\u0651\u064E\u0648\u0650", i: 7 }, { s: 23, a: 71, w: "\u0648\u064E\u0644\u064E\u0648\u0650", i: 4 }], damma: [{ s: 80, a: 38, w: "\u0648\u064F\u062C\u064F\u0648\u0647\u064C\u06ED", i: 0 }, { s: 88, a: 2, w: "\u0648\u064F\u062C\u064F\u0648\u0647\u064C\u06ED", i: 0 }], sukun: [{ s: 83, a: 5, w: "\u0644\u0650\u064A\u064E\u0648\u0652\u0645\u064D", i: 4 }, { s: 84, a: 8, w: "\u0641\u064E\u0633\u064E\u0648\u0652\u0641\u064E", i: 4 }] }, \u064A: { fatha: [{ s: 86, a: 7, w: "\u064A\u064E\u062E\u0652\u0631\u064F\u062C\u064F", i: 0 }, { s: 89, a: 24, w: "\u064A\u064E\u0642\u064F\u0648\u0644\u064F", i: 0 }], kasra: [{ s: 88, a: 9, w: "\u0644\u0651\u0650\u0633\u064E\u0639\u0652\u064A\u0650\u0647\u064E\u0627", i: 7 }, { s: 50, a: 15, w: "\u0623\u064E\u0641\u064E\u0639\u064E\u064A\u0650\u064A\u0646\u064E\u0627", i: 6 }], damma: [{ s: 83, a: 25, w: "\u064A\u064F\u0633\u0652\u0642\u064E\u0648\u0652\u0646\u064E", i: 0 }, { s: 51, a: 9, w: "\u064A\u064F\u0624\u0652\u0641\u064E\u0643\u064F", i: 0 }], sukun: [{ s: 81, a: 26, w: "\u0641\u064E\u0623\u064E\u064A\u0652\u0646\u064E", i: 4 }, { s: 83, a: 28, w: "\u0639\u064E\u064A\u0652\u0646\u064B\u06ED\u0627", i: 2 }] } }, rules: { fatha: [{ s: 78, a: 26, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 78, a: 36, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 79, a: 21, w: "\u0641\u064E\u0643\u064E\u0630\u0651\u064E\u0628\u064E", k: 1, n: 1, word: true }], kasra: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", k: 1, n: 1, word: true }, { s: 79, a: 45, w: "\u0625\u0650\u0646\u0651\u064E\u0645\u064E\u0627\u0653", k: 1, n: 1, word: true }, { s: 80, a: 16, w: "\u0643\u0650\u0631\u064E\u0627\u0645\u064D\u06ED", k: 1, n: 1, word: true }], damma: [{ s: 79, a: 8, w: "\u0642\u064F\u0644\u064F\u0648\u0628\u064C\u06ED", k: 1, n: 1, word: true }, { s: 80, a: 38, w: "\u0648\u064F\u062C\u064F\u0648\u0647\u064C\u06ED", k: 1, n: 1, word: true }, { s: 88, a: 2, w: "\u0648\u064F\u062C\u064F\u0648\u0647\u064C\u06ED", k: 1, n: 1, word: true }], sukun: [{ s: 79, a: 31, w: "\u0623\u064E\u062E\u0652\u0631\u064E\u062C\u064E", k: 1, n: 1, word: true }, { s: 83, a: 24, w: "\u062A\u064E\u0639\u0652\u0631\u0650\u0641\u064F", k: 1, n: 1, word: true }, { s: 86, a: 7, w: "\u064A\u064E\u062E\u0652\u0631\u064F\u062C\u064F", k: 1, n: 1, word: true }], shadda: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", k: 1, n: 1, word: true }, { s: 79, a: 45, w: "\u0625\u0650\u0646\u0651\u064E\u0645\u064E\u0627\u0653", k: 1, n: 1, word: true }, { s: 85, a: 16, w: "\u0641\u064E\u0639\u0651\u064E\u0627\u0644\u064C\u06ED", k: 1, n: 1, word: true }], tanween: [{ s: 78, a: 26, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 78, a: 36, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 79, a: 8, w: "\u0642\u064F\u0644\u064F\u0648\u0628\u064C\u06ED", k: 1, n: 1, word: true }], madd: [{ s: 101, a: 11, w: "\u0646\u064E\u0627\u0631\u064C", k: 1, n: 1, word: true }, { s: 104, a: 6, w: "\u0646\u064E\u0627\u0631\u064F", k: 1, n: 1, word: true }, { s: 50, a: 27, w: "\u0642\u064E\u0627\u0644\u064E", k: 1, n: 1, word: true }], izhar: [{ s: 20, a: 55, w: "\u0645\u0650\u0646\u0652\u0647\u064E\u0627", k: 1, n: 1, word: true }, { s: 2, a: 78, w: "\u0648\u064E\u0645\u0650\u0646\u0652\u0647\u064F\u0645\u0652", k: 1, n: 1, word: true }, { s: 2, a: 201, w: "\u0648\u064E\u0645\u0650\u0646\u0652\u0647\u064F\u0645", k: 1, n: 1, word: true }], ikhfa: [{ s: 80, a: 6, w: "\u0641\u064E\u0623\u064E\u0646\u062A\u064E", k: 1, n: 1, word: true }, { s: 80, a: 10, w: "\u0641\u064E\u0623\u064E\u0646\u062A\u064E", k: 1, n: 1, word: true }, { s: 90, a: 2, w: "\u0648\u064E\u0623\u064E\u0646\u062A\u064E", k: 1, n: 1, word: true }], iqlab: [{ s: 80, a: 27, w: "\u0641\u064E\u0623\u064E\u0646\u06E2\u0628\u064E\u062A\u0652\u0646\u064E\u0627", k: 1, n: 1, word: true }, { s: 16, a: 11, w: "\u064A\u064F\u0646\u06E2\u0628\u0650\u062A\u064F", k: 1, n: 1, word: true }, { s: 37, a: 146, w: "\u0648\u064E\u0623\u064E\u0646\u06E2\u0628\u064E\u062A\u0652\u0646\u064E\u0627", k: 1, n: 1, word: true }], idgham_g: [{ s: 80, a: 14, w: "\u0645\u0651\u064E\u0631\u0652\u0641\u064F\u0648\u0639\u064E\u0629\u064D\u06E2 \u0645\u0651\u064F\u0637\u064E\u0647\u0651\u064E\u0631\u064E\u0629\u064D\u06ED", k: 1, n: 2 }, { s: 80, a: 39, w: "\u0636\u064E\u0627\u062D\u0650\u0643\u064E\u0629\u064C\u06ED \u0645\u0651\u064F\u0633\u0652\u062A\u064E\u0628\u0652\u0634\u0650\u0631\u064E\u0629\u064C\u06ED", k: 1, n: 2 }, { s: 83, a: 9, w: "\u0643\u0650\u062A\u064E\u0640\u0670\u0628\u064C\u06ED \u0645\u0651\u064E\u0631\u0652\u0642\u064F\u0648\u0645\u064C\u06ED", k: 1, n: 2 }], idgham: [{ s: 83, a: 1, w: "\u0648\u064E\u064A\u0652\u0644\u064C\u06ED \u0644\u0651\u0650\u0644\u0652\u0645\u064F\u0637\u064E\u0641\u0651\u0650\u0641\u0650\u064A\u0646\u064E", k: 1, n: 2 }, { s: 107, a: 4, w: "\u0641\u064E\u0648\u064E\u064A\u0652\u0644\u064C\u06ED \u0644\u0651\u0650\u0644\u0652\u0645\u064F\u0635\u064E\u0644\u0651\u0650\u064A\u0646\u064E", k: 1, n: 2 }, { s: 83, a: 10, w: "\u064A\u064E\u0648\u0652\u0645\u064E\u0626\u0650\u0630\u064D\u06E2 \u0644\u0651\u0650\u0644\u0652\u0645\u064F\u0643\u064E\u0630\u0651\u0650\u0628\u0650\u064A\u0646\u064E", k: 2, n: 2 }], ikhfa_shafawi: [{ s: 79, a: 14, w: "\u0647\u064F\u0645 \u0628\u0650\u0671\u0644\u0633\u0651\u064E\u0627\u0647\u0650\u0631\u064E\u0629\u0650", k: 2, n: 2 }, { s: 81, a: 22, w: "\u0635\u064E\u0627\u062D\u0650\u0628\u064F\u0643\u064F\u0645 \u0628\u0650\u0645\u064E\u062C\u0652\u0646\u064F\u0648\u0646\u064D\u06E2", k: 2, n: 2 }, { s: 84, a: 24, w: "\u0641\u064E\u0628\u064E\u0634\u0651\u0650\u0631\u0652\u0647\u064F\u0645 \u0628\u0650\u0639\u064E\u0630\u064E\u0627\u0628\u064D", k: 1, n: 2 }], idgham_shafawi: [{ s: 104, a: 8, w: "\u0639\u064E\u0644\u064E\u064A\u0652\u0647\u0650\u0645 \u0645\u0651\u064F\u0624\u0652\u0635\u064E\u062F\u064E\u0629\u064C\u06ED", k: 2, n: 2 }, { s: 85, a: 20, w: "\u0648\u064E\u0631\u064E\u0627\u0653\u0626\u0650\u0647\u0650\u0645 \u0645\u0651\u064F\u062D\u0650\u064A\u0637\u064C\u06E2", k: 3, n: 2 }, { s: 83, a: 4, w: "\u0623\u064E\u0646\u0651\u064E\u0647\u064F\u0645 \u0645\u0651\u064E\u0628\u0652\u0639\u064F\u0648\u062B\u064F\u0648\u0646\u064E", k: 4, n: 2 }], izhar_shafawi: [{ s: 91, a: 1, w: "\u0648\u064E\u0671\u0644\u0634\u0651\u064E\u0645\u0652\u0633\u0650", k: 1, n: 1, word: true }, { s: 107, a: 7, w: "\u0648\u064E\u064A\u064E\u0645\u0652\u0646\u064E\u0639\u064F\u0648\u0646\u064E", k: 1, n: 1, word: true }, { s: 111, a: 4, w: "\u0648\u064E\u0671\u0645\u0652\u0631\u064E\u0623\u064E\u062A\u064F\u0647\u064F\u06E5", k: 1, n: 1, word: true }], ghunnah: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", k: 1, n: 1, word: true }, { s: 79, a: 37, w: "\u0641\u064E\u0623\u064E\u0645\u0651\u064E\u0627", k: 1, n: 1, word: true }, { s: 79, a: 40, w: "\u0648\u064E\u0623\u064E\u0645\u0651\u064E\u0627", k: 1, n: 1, word: true }], qalqalah: [{ s: 79, a: 17, w: "\u0671\u0630\u0652\u0647\u064E\u0628\u0652", k: 1, n: 1, word: true }, { s: 81, a: 23, w: "\u0648\u064E\u0644\u064E\u0642\u064E\u062F\u0652", k: 1, n: 1, word: true }, { s: 96, a: 1, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", k: 1, n: 1, word: true }], qalqalah_kubra: [{ s: 85, a: 2, w: "\u0671\u0644\u0652\u0645\u064E\u0648\u0652\u0639\u064F\u0648\u062F\u0650", k: 2, n: 1 }, { s: 85, a: 18, w: "\u0648\u064E\u062B\u064E\u0645\u064F\u0648\u062F\u064E", k: 2, n: 1 }, { s: 86, a: 1, w: "\u0648\u064E\u0671\u0644\u0637\u0651\u064E\u0627\u0631\u0650\u0642\u0650", k: 2, n: 1 }], madd_muttasil: [{ s: 78, a: 26, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 78, a: 36, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 89, a: 22, w: "\u0648\u064E\u062C\u064E\u0627\u0653\u0621\u064E", k: 1, n: 1, word: true }], madd_munfasil: [{ s: 78, a: 23, w: "\u0641\u0650\u064A\u0647\u064E\u0627\u0653 \u0623\u064E\u062D\u0652\u0642\u064E\u0627\u0628\u064B\u06ED\u0627", k: 2, n: 2 }, { s: 80, a: 11, w: "\u0643\u064E\u0644\u0651\u064E\u0627\u0653 \u0625\u0650\u0646\u0651\u064E\u0647\u064E\u0627", k: 1, n: 2 }, { s: 81, a: 15, w: "\u0641\u064E\u0644\u064E\u0627\u0653 \u0623\u064F\u0642\u0652\u0633\u0650\u0645\u064F", k: 1, n: 2 }], madd_lazim: [{ s: 69, a: 1, w: "\u0671\u0644\u0652\u062D\u064E\u0627\u0653\u0642\u0651\u064E\u0629\u064F", k: 1, n: 1, word: true }, { s: 55, a: 64, w: "\u0645\u064F\u062F\u0652\u0647\u064E\u0627\u0653\u0645\u0651\u064E\u062A\u064E\u0627\u0646\u0650", k: 1, n: 1, word: true }, { s: 6, a: 80, w: "\u0648\u064E\u062D\u064E\u0627\u0653\u062C\u0651\u064E\u0647\u064F\u06E5", k: 1, n: 1, word: true }], madd_arid: [{ s: 78, a: 1, w: "\u064A\u064E\u062A\u064E\u0633\u064E\u0627\u0653\u0621\u064E\u0644\u064F\u0648\u0646\u064E", k: 2, n: 1 }, { s: 78, a: 4, w: "\u0633\u064E\u064A\u064E\u0639\u0652\u0644\u064E\u0645\u064F\u0648\u0646\u064E", k: 2, n: 1 }, { s: 81, a: 26, w: "\u062A\u064E\u0630\u0652\u0647\u064E\u0628\u064F\u0648\u0646\u064E", k: 2, n: 1 }], tafkheem: [{ s: 79, a: 8, w: "\u0642\u064F\u0644\u064F\u0648\u0628\u064C\u06ED", k: 1, n: 1, word: true }, { s: 79, a: 12, w: "\u0642\u064E\u0627\u0644\u064F\u0648\u0627\u06DF", k: 1, n: 1, word: true }, { s: 80, a: 17, w: "\u0642\u064F\u062A\u0650\u0644\u064E", k: 1, n: 1, word: true }], ra_heavy: [{ s: 98, a: 2, w: "\u0631\u064E\u0633\u064F\u0648\u0644\u064C\u06ED", k: 1, n: 1, word: true }, { s: 79, a: 28, w: "\u0631\u064E\u0641\u064E\u0639\u064E", k: 1, n: 1, word: true }, { s: 60, a: 5, w: "\u0631\u064E\u0628\u0651\u064E\u0646\u064E\u0627", k: 1, n: 1, word: true }], ra_light: [{ s: 24, a: 37, w: "\u0631\u0650\u062C\u064E\u0627\u0644\u064C\u06ED", k: 1, n: 1, word: true }], allah_heavy: [{ s: 112, a: 2, w: "\u0671\u0644\u0644\u0651\u064E\u0647\u064F", k: 1, n: 1, word: true }, { s: 64, a: 13, w: "\u0671\u0644\u0644\u0651\u064E\u0647\u064F", k: 1, n: 1, word: true }, { s: 65, a: 12, w: "\u0671\u0644\u0644\u0651\u064E\u0647\u064F", k: 1, n: 1, word: true }], allah_light: [{ s: 1, a: 1, w: "\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064E\u0647\u0650", k: 1, n: 2 }, { s: 3, a: 150, w: "\u0628\u064E\u0644\u0650 \u0671\u0644\u0644\u0651\u064E\u0647\u064F", k: 1, n: 2 }, { s: 39, a: 14, w: "\u0642\u064F\u0644\u0650 \u0671\u0644\u0644\u0651\u064E\u0647\u064E", k: 1, n: 2 }] } };
+
+// src/learn.js
+var pad2 = (n) => String(n).padStart(3, "0");
+var wordUrl = (s, a) => `https://audio.qurancdn.com/wbw/${pad2(s)}_${pad2(a)}_001.mp3`;
+var ayahUrl = (s, a) => `https://everyayah.com/data/Husary_Muallim_128kbps/${pad2(s)}${pad2(a)}.mp3`;
+var STR = {
+  en: { title: "Learn", letters: "Letters", harakat: "Harakat", tajweed: "Tajweed", back: "Back", lettersLead: "Tap a letter to see where it comes from and hear it.", harakatLead: "The marks that tell you how to say each letter.", tajweedLead: "The rules for reciting beautifully, each with examples from the Quran.", showMe: "Show me", listen: "Listen", word: "Word", ayah: "Ayah", compare: (l) => `Compare with ${l}`, prev: "Previous", next: "Next", where: "Where it comes from", example: "Hear an example", open: "Open the lesson", lessonFor: "Lesson for this mistake", vowelsTitle: "Short vowels", vowelsTip: "Check the haraka: fatha opens the mouth, kasra lowers the jaw and spreads the lips, damma rounds the lips.", pairTitle: (a, b) => `${a} or ${b}`, audioFail: "The recording didn't load. Check the internet and try again.", foot: "Mouth drawings made for this app. Word recordings: Quran.com. Ayah recordings: al-Husary (teaching), from EveryAyah.", fatha: "Fatha", kasra: "Kasra", damma: "Damma", sukun: "Sukun", playing: "Playing\u2026", ayahNote: "The whole ayah plays, slowly. Listen for the marked words." },
+  so: { title: "Baro", letters: "Xarfaha", harakat: "Xarakaadka", tajweed: "Tajwiidka", back: "Dib u noqo", lettersLead: "Taabo xaraf si aad u aragto meesha uu ka soo baxo oo aad u maqasho.", harakatLead: "Calaamadaha kuu sheegaya sida xaraf walba loo dhawaaqo.", tajweedLead: "Xeerarka akhrinta quruxda badan, mid walba tusaalayaal Quraan ah leh.", showMe: "I tus", listen: "Dhageyso", word: "Eray", ayah: "Aayad", compare: (l) => `Barbar dhig ${l}`, prev: "Kii hore", next: "Kan xiga", where: "Meesha uu ka soo baxo", example: "Dhageyso tusaale", open: "Fur casharka", lessonFor: "Cashar khaladkan ku saabsan", vowelsTitle: "Shaqallada gaagaaban", vowelsTip: "Hubi xarakada: fatxadu afka way furtaa, kasradu daanka way hoos u dhigtaa oo bushimaha way kala fidisaa, dummaduna bushimaha way wareejisaa.", pairTitle: (a, b) => `${a} ama ${b}`, audioFail: "Duubistu ma soo degin. Hubi internetka oo isku day mar kale.", foot: "Sawirrada afka waxaa loo sameeyay app-kan. Duubista erayada: Quran.com. Duubista aayadaha: al-Xusari (macallin), EveryAyah.", fatha: "Fatxa", kasra: "Kasra", damma: "Dumma", sukun: "Sukuun", playing: "Waa la shidayaa\u2026", ayahNote: "Aayadda oo dhan ayaa si tartiib ah u socota. Dhageyso erayada calaamadsan." },
+  ar: { title: "\u062A\u0639\u0644\u0651\u0645", letters: "\u0627\u0644\u062D\u0631\u0648\u0641", harakat: "\u0627\u0644\u062D\u0631\u0643\u0627\u062A", tajweed: "\u0627\u0644\u062A\u062C\u0648\u064A\u062F", back: "\u0631\u062C\u0648\u0639", lettersLead: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u062D\u0631\u0641 \u0644\u062A\u0631\u0649 \u0645\u062E\u0631\u062C\u0647 \u0648\u062A\u0633\u0645\u0639\u0647.", harakatLead: "\u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u0628\u064A\u0651\u0646 \u0643\u064A\u0641 \u064A\u064F\u0646\u0637\u0642 \u0643\u0644 \u062D\u0631\u0641.", tajweedLead: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u062A\u0644\u0627\u0648\u0629\u060C \u0648\u0644\u0643\u0644 \u062D\u0643\u0645 \u0623\u0645\u062B\u0644\u0629 \u0645\u0646 \u0627\u0644\u0642\u0631\u0622\u0646.", showMe: "\u0623\u0631\u0646\u064A", listen: "\u0627\u0633\u062A\u0645\u0639", word: "\u0643\u0644\u0645\u0629", ayah: "\u0622\u064A\u0629", compare: (l) => `\u0642\u0627\u0631\u0646 \u0645\u0639 ${l}`, prev: "\u0627\u0644\u0633\u0627\u0628\u0642", next: "\u0627\u0644\u062A\u0627\u0644\u064A", where: "\u0627\u0644\u0645\u062E\u0631\u062C", example: "\u0627\u0633\u062A\u0645\u0639 \u0625\u0644\u0649 \u0645\u062B\u0627\u0644", open: "\u0627\u0641\u062A\u062D \u0627\u0644\u062F\u0631\u0633", lessonFor: "\u062F\u0631\u0633 \u0644\u0647\u0630\u0627 \u0627\u0644\u062E\u0637\u0623", vowelsTitle: "\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0642\u0635\u064A\u0631\u0629", vowelsTip: "\u0631\u0627\u062C\u0639 \u0627\u0644\u062D\u0631\u0643\u0629: \u0627\u0644\u0641\u062A\u062D\u0629 \u0628\u0641\u062A\u062D \u0627\u0644\u0641\u0645\u060C \u0648\u0627\u0644\u0643\u0633\u0631\u0629 \u0628\u062E\u0641\u0636 \u0627\u0644\u0641\u0643\u060C \u0648\u0627\u0644\u0636\u0645\u0629 \u0628\u0636\u0645 \u0627\u0644\u0634\u0641\u062A\u064A\u0646.", pairTitle: (a, b) => `${a} \u0623\u0645 ${b}`, audioFail: "\u0644\u0645 \u064A\u064F\u062D\u0645\u064E\u0651\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.", foot: "\u0631\u0633\u0648\u0645 \u0627\u0644\u0641\u0645 \u0635\u064F\u0646\u0639\u062A \u0644\u0647\u0630\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A: Quran.com. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0622\u064A\u0627\u062A: \u0627\u0644\u062D\u0635\u0631\u064A (\u0627\u0644\u0645\u0639\u0644\u0645) \u0645\u0646 EveryAyah.", fatha: "\u0627\u0644\u0641\u062A\u062D\u0629", kasra: "\u0627\u0644\u0643\u0633\u0631\u0629", damma: "\u0627\u0644\u0636\u0645\u0629", sukun: "\u0627\u0644\u0633\u0643\u0648\u0646", playing: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u0634\u063A\u064A\u0644\u2026", ayahNote: "\u062A\u064F\u062A\u0644\u0649 \u0627\u0644\u0622\u064A\u0629 \u0643\u0627\u0645\u0644\u0629 \u0628\u0628\u0637\u0621. \u0627\u0646\u062A\u0628\u0647 \u0625\u0644\u0649 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0645\u0639\u0644\u0651\u0645\u0629." }
+};
+var HARAKA_MARK = { fatha: "\u064E", kasra: "\u0650", damma: "\u064F", sukun: "\u0652" };
+var HAMZA_SEAT = { fatha: "\u0623", kasra: "\u0625", damma: "\u0623", sukun: "\u0623" };
+var lipsFor = { fatha: "fatha", kasra: "kasra", damma: "damma", sukun: "sukun" };
+var needsAyah = (ex2) => (ex2.k || 1) > 1 || ex2.n === 2;
+var isMark = (c) => /[\u064b-\u0655\u0670\u06d6-\u06ed]/.test(c);
+function initLearn({ $: $4, getLang: getLang2, getQuran, show: show2, pauseOthers = () => {
+} }) {
+  const L = () => STR[getLang2()] || STR.en;
+  const tx2 = (o) => o ? o[getLang2()] || o.en : "";
+  const audio2 = new Audio();
+  audio2.preload = "auto";
+  let playingBtn = null, active = [];
+  const stopAnims = () => {
+    for (const m of active) m.stop?.();
+  };
+  function stopAudio() {
+    audio2.pause();
+    if (playingBtn) playingBtn.classList.remove("playing");
+    playingBtn = null;
+  }
+  function play(ex2, btn, onStart) {
+    pauseOthers();
+    stopAudio();
+    const tryUrls = needsAyah(ex2) ? [ayahUrl(ex2.s, ex2.a)] : [wordUrl(ex2.s, ex2.a), ayahUrl(ex2.s, ex2.a)];
+    let i = 0;
+    playingBtn = btn;
+    btn?.classList.add("playing");
+    const go2 = () => {
+      audio2.src = tryUrls[i];
+      audio2.onended = () => {
+        btn?.classList.remove("playing");
+        if (playingBtn === btn) playingBtn = null;
+      };
+      audio2.onerror = () => {
+        if (++i < tryUrls.length) go2();
+        else {
+          btn?.classList.remove("playing");
+          note(btn, L().audioFail);
+        }
+      };
+      audio2.play().then(() => onStart?.()).catch(() => {
+        btn?.classList.remove("playing");
+      });
+    };
+    go2();
+  }
+  function note(btn, msg) {
+    const row = btn?.closest(".lnEx");
+    if (!row) return;
+    let n = row.querySelector(".lnErr");
+    if (!n) {
+      n = h("p", { class: "lnErr hint small" });
+      row.append(n);
+    }
+    n.textContent = msg;
+  }
+  function exText(ex2) {
+    if (needsAyah(ex2)) {
+      const ws = (getQuran()?.[ex2.s - 1]?.[ex2.a - 1] || ex2.w).split(" ");
+      const k2 = ex2.k || 1, n = ex2.n || 1;
+      return h("span", { class: "lnAr", lang: "ar", dir: "rtl" }, ...ws.flatMap((w, i) => [i ? " " : null, i + 1 >= k2 && i + 1 < k2 + n ? h("mark", { text: w }) : w]));
+    }
+    if (ex2.i != null) {
+      const w = ex2.w;
+      let end = ex2.i + 1;
+      while (end < w.length && isMark(w[end])) end++;
+      return h("span", { class: "lnAr", lang: "ar", dir: "rtl" }, w.slice(0, ex2.i), h("mark", { text: w.slice(ex2.i, end) }), w.slice(end));
+    }
+    return h("span", { class: "lnAr", lang: "ar", dir: "rtl" }, h("mark", { text: ex2.w }));
+  }
+  function exRow(ex2, mouthMove, label2) {
+    const ayahPlay = needsAyah(ex2);
+    const btn = h("button", { class: "lnPlay ic ic-play", "aria-label": L().listen });
+    btn.addEventListener("click", () => play(ex2, btn, mouthMove));
+    return h(
+      "div",
+      { class: "lnEx" },
+      label2 ? h("span", { class: "lnExLab" }, label2) : null,
+      exText(ex2),
+      h("span", { class: "lnRef" }, `${ex2.s}:${ex2.a}`),
+      btn,
+      ayahPlay ? h("p", { class: "hint small lnNote", text: L().ayahNote }) : null
+    );
+  }
+  let tab = "letters";
+  const body = () => $4("lnBody");
+  const fill = (...kids) => body().replaceChildren(...kids.flat().filter((k2) => k2 != null && k2 !== false));
+  function header(title, onBack) {
+    $4("lnTitle").textContent = title;
+    $4("lnBack").onclick = onBack;
+  }
+  function tabs() {
+    const bar = $4("lnTabs");
+    bar.replaceChildren(...["letters", "harakat", "tajweed"].map((k2) => h("button", { class: tab === k2 ? "on" : "", onclick: () => {
+      tab = k2;
+      home();
+    } }, L()[k2])));
+  }
+  function open(where) {
+    stopAudio();
+    stopAnims();
+    show2("learn");
+    if (where?.letter) return letter(where.letter);
+    if (where?.tab) tab = where.tab;
+    home();
+  }
+  function home() {
+    stopAudio();
+    stopAnims();
+    active = [];
+    header(L().title, () => {
+      stopAudio();
+      show2("setup");
+    });
+    $4("lnTabs").classList.remove("hidden");
+    tabs();
+    $4("lnFoot").textContent = L().foot;
+    if (tab === "letters") return lettersView();
+    if (tab === "harakat") return harakatView();
+    return tajweedView();
+  }
+  function lettersView() {
+    const map = sideMouth({ label: L().letters });
+    active.push(map);
+    const parts = AREAS.filter(([a]) => LETTERS2.some((x) => PLACES[x.place].area === a)).map(([area, name2]) => h(
+      "div",
+      { class: "lnArea" },
+      h("h3", { class: "azSec" }, tx2(name2)),
+      h("div", { class: "lnGrid" }, ...LETTERS2.filter((x) => PLACES[x.place].area === area).map((x) => h("button", {
+        class: "lnTile" + (x.q.includes("h") ? " heavy" : ""),
+        lang: "ar",
+        onclick: () => letter(x.l),
+        onpointerenter: () => map.show(x.place, { heavy: x.q.includes("h") })
+      }, h("b", { text: x.l }), h("small", { text: getLang2() === "ar" ? x.ar : x.en }))))
+    ));
+    fill(h("p", { class: "hint", text: L().lettersLead }), h("div", { class: "lnMapWrap" }, map.el), ...parts);
+    map.say("jawf", { times: 1 });
+  }
+  function qualChips(x) {
+    const qs2 = [...x.q].filter((c) => QUAL[c]);
+    if (!qs2.length) qs2.push("light");
+    return h("div", { class: "lnChips" }, ...qs2.map((c) => h("span", { class: "lnChip q-" + c, text: tx2(QUAL[c]) })));
+  }
+  function letter(l) {
+    stopAudio();
+    stopAnims();
+    active = [];
+    const i = LETTERS2.findIndex((x4) => x4.l === l), x = LETTERS2[i];
+    if (!x) return home();
+    show2("learn");
+    $4("lnTabs").classList.add("hidden");
+    header(`${x.l}  ${getLang2() === "ar" ? x.ar : x.en}`, () => {
+      tab = "letters";
+      home();
+    });
+    const heavy = x.q.includes("h");
+    const side = sideMouth({ label: tx2(PLACES[x.place]) }), lips = frontLips({ label: L().harakat });
+    active.push(side, lips);
+    const ex2 = learn_ex_default.letters[l] || {};
+    const rows = ["fatha", "kasra", "damma", "sukun"].filter((k2) => ex2[k2]?.length).map((k2) => {
+      const mark = (l === "\u0621" ? HAMZA_SEAT[k2] : l) + HARAKA_MARK[k2];
+      return h(
+        "div",
+        { class: "lnHk" },
+        h(
+          "div",
+          { class: "lnHkHead" },
+          h("span", { class: "lnBig", lang: "ar", text: mark }),
+          h("b", { text: L()[k2] }),
+          h("button", { class: "lnShow", onclick: () => {
+            side.say(x.place, { heavy, times: 1 });
+            lips.say(lipsFor[k2], { times: 1 });
+          } }, L().showMe)
+        ),
+        ...ex2[k2].map((e) => exRow(e, () => {
+          side.say(x.place, { heavy, times: 1, hold: 500 });
+          lips.say(lipsFor[k2], { times: 1, hold: 500 });
+        }))
+      );
+    });
+    const pairs = Object.values(PAIRS).filter(([a, b]) => a === l || b === l);
+    const nav = h(
+      "div",
+      { class: "lnNav" },
+      i > 0 ? h("button", { onclick: () => letter(LETTERS2[i - 1].l) }, `${L().prev}  ${LETTERS2[i - 1].l}`) : h("span"),
+      i < LETTERS2.length - 1 ? h("button", { onclick: () => letter(LETTERS2[i + 1].l) }, `${LETTERS2[i + 1].l}  ${L().next}`) : h("span")
+    );
+    fill(
+      h(
+        "article",
+        { class: "lnCard" },
+        h("div", { class: "lnHero" }, h("span", { class: "lnLetter", lang: "ar", text: x.l }), h("div", { class: "lnViews" }, side.el, lips.el)),
+        h("button", { class: "primary ic ic-play lnSay", onclick: () => side.say(x.place, { heavy }) }, L().showMe),
+        h("h3", { class: "azSec" }, L().where),
+        h("p", { text: tx2(PLACES[x.place]) }),
+        qualChips(x)
+      ),
+      ...rows,
+      pairs.length ? h("div", { class: "lnPairs" }, ...pairs.map(([a, b]) => {
+        const o = a === l ? b : a;
+        const key = Object.keys(PAIRS).find((k2) => PAIRS[k2][0] === a && PAIRS[k2][1] === b);
+        return h("button", { onclick: () => pair(key) }, L().compare(o));
+      })) : null,
+      nav
+    );
+    side.say(x.place, { heavy });
+    window.scrollTo?.(0, 0);
+  }
+  function pair(key, into) {
+    const [a, b, tip] = PAIRS[key];
+    const la2 = LETTERS2.find((x) => x.l === a), lb2 = LETTERS2.find((x) => x.l === b);
+    const ma2 = sideMouth({ small: true, label: a }), mb3 = sideMouth({ small: true, label: b });
+    active.push(ma2, mb3);
+    const col = (x, m) => h(
+      "div",
+      { class: "lnPairCol" },
+      h("span", { class: "lnLetter small", lang: "ar", text: x.l }),
+      m.el,
+      h("button", { class: "lnShow", onclick: () => m.say(x.place, { heavy: x.q.includes("h"), times: 1 }) }, L().showMe),
+      ...(learn_ex_default.letters[x.l]?.fatha || []).slice(0, 1).map((e) => exRow(e, () => m.say(x.place, { heavy: x.q.includes("h"), times: 1, hold: 500 })))
+    );
+    const el3 = h(
+      "article",
+      { class: "lnCard" },
+      h("div", { class: "lnPair" }, col(la2, ma2), col(lb2, mb3)),
+      h("p", { text: tx2(tip) }),
+      h("div", { class: "lnNav" }, h("button", { onclick: () => letter(a) }, a), h("button", { onclick: () => letter(b) }, b))
+    );
+    if (into) return el3;
+    stopAudio();
+    show2("learn");
+    $4("lnTabs").classList.add("hidden");
+    header(L().pairTitle(a, b), () => letter(a));
+    fill(el3);
+    ma2.say(la2.place, { heavy: la2.q.includes("h") });
+    setTimeout(() => mb3.say(lb2.place, { heavy: lb2.q.includes("h") }), 1500);
+  }
+  function harakaCard(x, openNow = false) {
+    const lips = frontLips({ label: tx2({ en: x.en[0], so: x.so[0], ar: x.ar[0] }) });
+    active.push(lips);
+    const exs = learn_ex_default.rules[x.id] || [];
+    const card = h(
+      "article",
+      { class: "lnCard lnRuleCard" },
+      h("div", { class: "lnRuleHead" }, h("span", { class: "lnBig", lang: "ar", text: x.mark }), h("h3", { text: (x[getLang2()] || x.en)[0] })),
+      h("div", { class: "lnViews one" }, lips.el),
+      h("p", { text: (x[getLang2()] || x.en)[1] }),
+      h("button", { class: "lnShow", onclick: () => lips.say(x.lips) }, L().showMe),
+      ...exs.map((e) => exRow(e, () => lips.say(x.lips, { times: 1, hold: 500 })))
+    );
+    if (openNow) lips.say(x.lips);
+    return card;
+  }
+  function harakatView() {
+    fill(h("p", { class: "hint", text: L().harakatLead }), ...HARAKAT.map((x) => harakaCard(x)));
+  }
+  function ruleCard(id, openNow = false) {
+    const r = RULES[id];
+    const tt = r[getLang2()] || r.en;
+    const side = sideMouth({ label: tt[0] });
+    active.push(side);
+    const lips = r.lips ? frontLips({ label: tt[0] }) : null;
+    if (lips) active.push(lips);
+    const move = () => {
+      side.say(r.place, { heavy: !!r.heavy, times: 1 });
+      lips?.say(r.lips, { times: 1 });
+    };
+    const exs = r.ex.flatMap((k2) => (learn_ex_default.rules[k2] || []).slice(0, r.ex.length > 1 ? 2 : 3));
+    const card = h(
+      "article",
+      { class: "lnCard lnRuleCard" },
+      h("h3", { text: tt[0] }),
+      h("div", { class: "lnViews" + (lips ? "" : " one") }, side.el, lips?.el),
+      h("p", { text: tt[1] }),
+      h("button", { class: "lnShow", onclick: move }, L().showMe),
+      ...exs.map((e) => exRow(e, () => {
+        side.say(r.place, { heavy: !!r.heavy, times: 1, hold: 600 });
+        lips?.say(r.lips, { times: 1, hold: 600 });
+      }))
+    );
+    if (openNow) move();
+    else side.show(r.place, { heavy: !!r.heavy });
+    return card;
+  }
+  function tajweedView() {
+    fill(h("p", { class: "hint", text: L().tajweedLead }), ...RULE_GROUPS.map((g) => {
+      const d = h("details", { class: "lnGroup" }, h("summary", {}, tx2(g)));
+      d.addEventListener("toggle", () => {
+        if (d.open && d.children.length === 1) d.append(...g.rules.map((id) => ruleCard(id)));
+      }, { once: false });
+      return d;
+    }));
+  }
+  function correctionCard(focusCls) {
+    const seen = /* @__PURE__ */ new Set(), lessons = [];
+    for (const list of focusCls) for (const c of list) {
+      const ls3 = lessonFor(c);
+      if (!ls3) continue;
+      const key = ls3.kind + ":" + (ls3.id || "");
+      if (!seen.has(key)) {
+        seen.add(key);
+        lessons.push(ls3);
+      }
+    }
+    if (!lessons.length) return null;
+    const ls2 = lessons[0];
+    let title = "", tip = "", visual = null, demo = () => {
+    }, ex2 = null, openIt = () => {
+    };
+    if (ls2.kind === "pair") {
+      const [a, b, t2] = PAIRS[ls2.id];
+      title = L().pairTitle(a, b);
+      tip = tx2(t2);
+      const la2 = LETTERS2.find((x) => x.l === a), lb2 = LETTERS2.find((x) => x.l === b);
+      const ma2 = sideMouth({ small: true, label: a }), mb3 = sideMouth({ small: true, label: b });
+      visual = h("div", { class: "lnPair mini" }, h("div", { class: "lnPairCol" }, h("span", { class: "lnLetter small", lang: "ar", text: a }), ma2.el), h("div", { class: "lnPairCol" }, h("span", { class: "lnLetter small", lang: "ar", text: b }), mb3.el));
+      demo = () => {
+        ma2.say(la2.place, { heavy: la2.q.includes("h"), times: 1 });
+        setTimeout(() => mb3.say(lb2.place, { heavy: lb2.q.includes("h"), times: 1 }), 1300);
+      };
+      ex2 = learn_ex_default.letters[a]?.fatha?.[0];
+      openIt = () => sheet(title, pair(ls2.id, true));
+    } else if (ls2.kind === "vowels") {
+      title = L().vowelsTitle;
+      tip = L().vowelsTip;
+      const ms = ["fatha", "kasra", "damma"].map((k2) => [k2, frontLips({ small: true, label: L()[k2] })]);
+      visual = h("div", { class: "lnVowels" }, ...ms.map(([k2, m]) => h("div", {}, m.el, h("small", { text: L()[k2] }))));
+      demo = () => ms.forEach(([k2, m], i) => setTimeout(() => m.say(k2, { times: 1 }), i * 900));
+      ex2 = learn_ex_default.rules.fatha?.[0];
+      openIt = () => {
+        closeSheet();
+        sheet(L().harakat, h("div", {}, ...HARAKAT.slice(0, 4).map((x) => harakaCard(x))));
+      };
+    } else if (ls2.kind === "haraka") {
+      const x = HARAKAT.find((y) => y.id === ls2.id);
+      const tt = x[getLang2()] || x.en;
+      title = tt[0];
+      tip = tt[1];
+      const m = frontLips({ small: true, label: title });
+      visual = m.el;
+      demo = () => m.say(x.lips);
+      ex2 = learn_ex_default.rules[x.id]?.[0];
+      openIt = () => sheet(title, harakaCard(x, true));
+    } else {
+      const r = RULES[ls2.id];
+      const tt = r[getLang2()] || r.en;
+      title = tt[0];
+      tip = tt[1];
+      const m = sideMouth({ small: true, label: title });
+      visual = m.el;
+      demo = () => m.say(r.place, { heavy: !!r.heavy });
+      ex2 = (learn_ex_default.rules[r.ex[0]] || [])[0];
+      openIt = () => sheet(title, ruleCard(ls2.id, true));
+    }
+    const exBtn = ex2 ? h("button", { class: "ic ic-play" }, L().example) : null;
+    exBtn?.addEventListener("click", () => {
+      play(ex2, exBtn, demo);
+    });
+    const card = h(
+      "div",
+      { class: "lnFix", role: "group", "aria-label": L().lessonFor },
+      h("p", { class: "lnFixHead" }, h("small", { text: L().lessonFor }), h("b", { text: title })),
+      h("div", { class: "lnFixBody" }, visual, h("p", { text: tip })),
+      ex2 ? h("div", { class: "lnFixEx" }, exText(ex2)) : null,
+      h("div", { class: "lnFixBtns" }, exBtn, h("button", { class: "ic ic-book", onclick: () => {
+        pauseOthers();
+        openIt();
+      } }, L().open))
+    );
+    setTimeout(demo, 400);
+    return card;
+  }
+  function sheet(title, content) {
+    $4("lnSheetTitle").textContent = title;
+    $4("lnSheetBody").replaceChildren(content);
+    $4("lnSheet").classList.remove("hidden");
+    document.body.classList.add("pkOpen");
+  }
+  function closeSheet() {
+    stopAudio();
+    $4("lnSheet").classList.add("hidden");
+    document.body.classList.remove("pkOpen");
+  }
+  $4("lnSheetBg").addEventListener("click", closeSheet);
+  $4("lnSheetClose").addEventListener("click", closeSheet);
+  return { open, close() {
+    stopAudio();
+    stopAnims();
+  }, correctionCard, refresh() {
+    if (!$4("learn").classList.contains("hidden")) home();
+  }, stopAudio };
+}
+
 // src/app.js
+var learn = null;
+var fixing = false;
 var halaqa = null;
 async function loadHalaqaBackend() {
   const r = await fetch("firebase-config.txt", { cache: "no-store" }).catch(() => null);
@@ -49087,6 +49930,7 @@ function applyLang(l) {
   simRefresh();
   asbabRefresh();
   hifzRefresh();
+  learn?.refresh();
   picker?.refresh();
 }
 var simRefresh = () => {
@@ -49096,7 +49940,8 @@ var asbabRefresh = () => {
 var hifzRefresh = () => {
 };
 var show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa"]) $(x).classList.toggle("hidden", x !== id);
+  if (id !== "learn") learn?.close();
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa", "learn"]) $(x).classList.toggle("hidden", x !== id);
   $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab", "hifz", "halaqa"].includes(id));
   $("tabAdhkar").classList.toggle("on", id === "adhkar");
   $("tabHifz").classList.toggle("on", id === "hifz");
@@ -49290,6 +50135,8 @@ function renderAyah(a, hide) {
   $("memoNote").classList.toggle("hidden", !hide);
   $("notes").replaceChildren();
   $("focus").classList.add("hidden");
+  $("fixLesson").classList.add("hidden");
+  $("fixLesson").replaceChildren();
   return ws;
 }
 var wordEl = (k2) => $("ayahText").querySelector(`[data-k="${k2}"]`);
@@ -49548,6 +50395,13 @@ function showResult(tr, list, maybes = [], tf2 = []) {
     for (const k2 of focus) delete S.wordFails[key(k2)];
     S.corrections++;
     setStatus(what + t("threeTries", focus.length));
+    try {
+      const card = learn?.correctionCard(focus.map((k2) => (per.get(k2) || []).map((x) => x.cls)));
+      $("fixLesson").replaceChildren(...card ? [card] : []);
+      $("fixLesson").classList.toggle("hidden", !card);
+    } catch (e) {
+      console.warn("lesson", e);
+    }
     playCorrection(tr.a, focus, () => {
       setStatus(t("reciteOnce"));
       setActions([[t("reciteAgain"), again, true], [t("listenAgain"), () => playCorrection(tr.a, focus)], [t("continue"), go2]]);
@@ -49571,8 +50425,10 @@ function playCorrection(a, focus, after) {
   for (const k2 of focus) wordEl(k2)?.classList.add("fix");
   setTurn("fix");
   const token = S.playToken = {};
+  fixing = true;
   const finish3 = () => {
     if (S && S.playToken === token) {
+      fixing = false;
       S.playToken = null;
       setTurn("me");
       after?.();
@@ -49582,7 +50438,7 @@ function playCorrection(a, focus, after) {
     audio.pause();
     finish3();
   }]]);
-  audio.src = `${AUDIO_BASE3}${TEACHER}/${pad2(S.surah)}${pad2(a)}.mp3`;
+  audio.src = `${AUDIO_BASE3}${TEACHER}/${pad3(S.surah)}${pad3(a)}.mp3`;
   audio.onended = finish3;
   audio.onerror = () => {
     setStatus(t("teacherFail"));
@@ -49594,8 +50450,8 @@ function playCorrection(a, focus, after) {
 }
 var audio = new Audio();
 audio.preload = "auto";
-var pad2 = (n) => String(n).padStart(3, "0");
-var ayahUrl = (s, a) => `${AUDIO_BASE3}${S.reciter}/${pad2(s)}${pad2(a)}.mp3`;
+var pad3 = (n) => String(n).padStart(3, "0");
+var ayahUrl2 = (s, a) => `${AUDIO_BASE3}${S.reciter}/${pad3(s)}${pad3(a)}.mp3`;
 function appTurn(a) {
   renderAyah(a, false);
   setTurn("app");
@@ -49603,8 +50459,8 @@ function appTurn(a) {
   document.querySelectorAll("#ayahText .w").forEach((x) => x.classList.add("play"));
   setStatus(t("listenNext"));
   const queue = [];
-  if (a === 1 && S.surah !== 1 && S.surah !== 9) queue.push(ayahUrl(1, 1));
-  queue.push(ayahUrl(S.surah, a));
+  if (a === 1 && S.surah !== 1 && S.surah !== 9) queue.push(ayahUrl2(1, 1));
+  queue.push(ayahUrl2(S.surah, a));
   const token = S.playToken = {};
   const done = () => {
     if (S && S.playToken === token) {
@@ -49642,7 +50498,7 @@ function appTurn(a) {
   if (a + 2 <= S.to) {
     const pre = new Audio();
     pre.preload = "auto";
-    pre.src = ayahUrl(S.surah, a + 2);
+    pre.src = ayahUrl2(S.surah, a + 2);
   }
 }
 async function stopAll() {
@@ -49657,6 +50513,7 @@ async function stopAll() {
     }
   }
   if (S) S.playToken = null;
+  fixing = false;
   audio.pause();
   try {
     await wakeLock?.release();
@@ -49705,6 +50562,13 @@ async function finish2(early) {
     return;
   }
   picker = initPicker({ $, t, getSurahs: () => SURAHS, getQuran: () => QURAN, getLang });
+  learn = initLearn({ $, getLang, getQuran: () => QURAN, show, pauseOthers: () => {
+    if (!audio.paused) {
+      audio.pause();
+      if (fixing) audio.onended?.();
+    }
+  } });
+  $("learnBtn").addEventListener("click", () => learn.open({ tab: "letters" }));
   picker.attach($("surah"), "surah");
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));

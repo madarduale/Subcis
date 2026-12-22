@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <header class="top">
@@ -61,6 +61,7 @@
         <path d="M0 108c60-6 120-6 180-2s120 4 180-2v16H0z" fill="#f6f1e5" opacity=".95"/>
       </svg>
     </div>
+    <button id="learnBtn" class="lnOpen ic ic-learn"><span><b data-i18n="learnBtn">Learn letters, harakat and tajweed</b><small data-i18n="learnSub">See and hear how each letter is said</small></span></button>
     <h2 data-i18n="todays">Today's practice</h2>
     <p class="hint" id="resumeNote"></p>
 
@@ -145,6 +146,7 @@
     <div class="level" id="levelWrap"><div id="level"></div></div>
 
     <div class="focus hidden" id="focus" aria-label="Words to correct"></div>
+    <div id="fixLesson" class="hidden"></div>
     <ul class="notes" id="notes"></ul>
 
     <div class="actions" id="actions"></div>
@@ -160,6 +162,13 @@
   </section>
 
   <!-- Adhkar -->
+  <section id="learn" class="hidden">
+    <div class="turnbar"><button id="lnBack" class="link back" data-i18n="azBack">Back</button><span class="prog" id="lnTitle"></span></div>
+    <div class="pkTabs lnTabs" id="lnTabs"></div>
+    <div id="lnBody"></div>
+    <p class="hint small" id="lnFoot"></p>
+  </section>
+
   <section id="adhkar" class="hidden">
     <div id="azHome" class="panel">
       <h2 data-i18n="azTitle">Adhkar and dua</h2>
@@ -600,7 +609,7 @@
 
 <footer class="foot" data-i18n="foot"></footer>
 
-<script type="module" src="app.js?v=29"></script>
+<script type="module" src="app.js?v=30"></script>
 <div id="hzSheet" class="pkSheet hidden" role="dialog" aria-modal="true">
   <div class="pkBackdrop" id="hzSheetBg"></div>
   <div class="pkPanel hzSheetPanel">
@@ -614,6 +623,13 @@
   <div class="pkPanel hzSheetPanel">
     <div class="pkHead"><h3 class="pkTitleH" id="hqSheetTitle"></h3><button id="hqSheetClose" class="pkClose ic ic-x" aria-label="Close"></button></div>
     <div id="hqSheetBody" class="hqSheetBody"></div>
+  </div>
+</div>
+<div id="lnSheet" class="pkSheet hidden" role="dialog" aria-modal="true">
+  <div class="pkBackdrop" id="lnSheetBg"></div>
+  <div class="pkPanel hzSheetPanel">
+    <div class="pkHead"><h3 class="pkTitleH" id="lnSheetTitle"></h3><button id="lnSheetClose" class="pkClose ic ic-x" aria-label="Close"></button></div>
+    <div id="lnSheetBody" class="hqSheetBody"></div>
   </div>
 </div>
 </body>

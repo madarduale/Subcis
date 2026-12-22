@@ -12,6 +12,8 @@ import { initAsbab } from "./asbab.js";
 import { initHifz } from "./hifz.js";
 import { initReminders } from "./reminders.js";
 import { initHalaqa, parseConfig } from "./halaqa.js";
+import { initLearn } from "./learn.js";
+let learn = null, fixing = false;
 let halaqa = null;
 // Halaqa groups use the app owner's Firebase project. Its settings are in firebase-config.txt;
 // until they are there, the halaqa part says it isn't set up (the games still work).
@@ -68,14 +70,15 @@ function applyLang(l) {
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   renderStreak();
   if (SURAHS) fillLists();
-  simRefresh(); asbabRefresh(); hifzRefresh();
+  simRefresh(); asbabRefresh(); hifzRefresh(); learn?.refresh();
   picker?.refresh();
 }
 let simRefresh = () => {}, asbabRefresh = () => {}, hifzRefresh = () => {};
 
 // ---------- UI helpers ----------
 const show = (id) => {
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa"]) $(x).classList.toggle("hidden", x !== id);
+  if (id !== "learn") learn?.close();
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa", "learn"]) $(x).classList.toggle("hidden", x !== id);
   $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab", "hifz", "halaqa"].includes(id)); $("tabAdhkar").classList.toggle("on", id === "adhkar");
   $("tabHifz").classList.toggle("on", id === "hifz"); $("tabHalaqa").classList.toggle("on", id === "halaqa");
   $("tabSimilar").classList.toggle("on", id === "similar"); $("tabAsbab").classList.toggle("on", id === "asbab");
@@ -242,6 +245,7 @@ function renderAyah(a, hide) {
   $("memoNote").classList.toggle("hidden", !hide);
   $("notes").replaceChildren();
   $("focus").classList.add("hidden");
+  $("fixLesson").classList.add("hidden"); $("fixLesson").replaceChildren();
   return ws;
 }
 const wordEl = (k) => $("ayahText").querySelector(`[data-k="${k}"]`);
@@ -414,6 +418,11 @@ function showResult(tr, list, maybes = [], tf = []) {
     for (const k of focus) delete S.wordFails[key(k)];
     S.corrections++;
     setStatus(what + t("threeTries", focus.length));
+    // Under the reciter's correction: a short lesson on the kind of mistake (letter, haraka or tajweed).
+    try {
+      const card = learn?.correctionCard(focus.map((k) => (per.get(k) || []).map((x) => x.cls)));
+      $("fixLesson").replaceChildren(...(card ? [card] : [])); $("fixLesson").classList.toggle("hidden", !card);
+    } catch (e) { console.warn("lesson", e); }
     playCorrection(tr.a, focus, () => {
       setStatus(t("reciteOnce"));
       setActions([[t("reciteAgain"), again, true], [t("listenAgain"), () => playCorrection(tr.a, focus)], [t("continue"), go]]);
@@ -432,7 +441,8 @@ function playCorrection(a, focus, after) {
   for (const k of focus) wordEl(k)?.classList.add("fix");
   setTurn("fix");
   const token = (S.playToken = {});
-  const finish = () => { if (S && S.playToken === token) { S.playToken = null; setTurn("me"); after?.(); } };
+  fixing = true;
+  const finish = () => { if (S && S.playToken === token) { fixing = false; S.playToken = null; setTurn("me"); after?.(); } };
   setActions([[t("stop"), () => { audio.pause(); finish(); }]]);
   audio.src = `${AUDIO_BASE}${TEACHER}/${pad(S.surah)}${pad(a)}.mp3`;
   audio.onended = finish;
@@ -480,6 +490,7 @@ function appTurn(a) {
 async function stopAll() {
   if (S?.turn && !S.turn.finished) { S.turn.finished = true; clearTimeout(S.turn.timer); clearTimeout(S.turn.quiet); S.turn.rec?.cancel(); try { await S.turn.mic?.stop(); } catch {} }
   if (S) S.playToken = null;
+  fixing = false;
   audio.pause();
   try { await wakeLock?.release(); } catch {} wakeLock = null;
 }
@@ -509,6 +520,9 @@ async function finish(early) {
   $("lang").addEventListener("change", (e) => applyLang(e.target.value));
   try { await loadData(); } catch (e) { $("resumeNote").textContent = t("textFail"); return; }
   picker = initPicker({ $, t, getSurahs: () => SURAHS, getQuran: () => QURAN, getLang });
+  // A lesson's recording stops the teacher's correction first, as its Stop button would.
+  learn = initLearn({ $, getLang, getQuran: () => QURAN, show, pauseOthers: () => { if (!audio.paused) { audio.pause(); if (fixing) audio.onended?.(); } } });
+  $("learnBtn").addEventListener("click", () => learn.open({ tab: "letters" }));
   picker.attach($("surah"), "surah");
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));
