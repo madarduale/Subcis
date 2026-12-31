@@ -195,7 +195,7 @@ const T = {
     round1Done: "Round 1 complete, MashaAllah",
     round2: (n) => ` · round ${n}`,
     legendOk: "Correct", legendNote: "Tajweed or harakat note", legendBad: "Missed or different word", legendMaybe: "Maybe (strict)",
-    foot: "Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Word recordings in Learn: Quran.com. Tap-a-word tajweed data and TajweedFormer: Quran Lab (quranlab.ai), under the Quran-Lab No-Profit License, so these features stay free. Listening and checking: Tilawa, on your phone, and TajweedFormer if you add its key. The check is a helper between lessons with your teacher, not a replacement for one.",
+    foot: "Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Word recordings in Learn: Quran.com. Words light up with the reciter using quran-align word timings by Collin Fair (CC BY 4.0). Tap-a-word tajweed data and TajweedFormer: Quran Lab (quranlab.ai), under the Quran-Lab No-Profit License, so these features stay free. Listening and checking: Tilawa, on your phone, and TajweedFormer if you add its key. The check is a helper between lessons with your teacher, not a replacement for one.",
     maybe: (l) => `Maybe: ${l}`, byTf: " (TajweedFormer)", notValidated: " This check isn't fully validated yet.",
     L: {
       wrong_word: ["Different word", "You said another word here."],
@@ -410,7 +410,7 @@ const T = {
     round1Done: "Wareegga 1aad wuu dhammaaday, MaashaAllah",
     round2: (n) => ` · wareegga ${n}`,
     legendOk: "Sax", legendNote: "Qoraal tajwiid ama xarako", legendBad: "Eray maqan ama ka duwan", legendMaybe: "Laga yaabee (adag)",
-    foot: "Qoraalka Quraanka: Tanzil Uthmani (Tilawa). Codka akhriska: EveryAyah. Duubista erayada (Baro): Quran.com. Xogta tajwiidka erayga la taabto iyo TajweedFormer: Quran Lab (quranlab.ai), shatiga Quran-Lab No-Profit License, sidaa darteed waxay ahaanayaan bilaash. Dhageysiga iyo hubinta: Tilawa, taleefankaaga, iyo TajweedFormer haddii aad ku darto furihiisa. Hubintu waa caawiye u dhexeeya casharrada macallinkaaga, ma aha beddelkiisa.",
+    foot: "Qoraalka Quraanka: Tanzil Uthmani (Tilawa). Codka akhriska: EveryAyah. Duubista erayada (Baro): Quran.com. Erayada waxay iftiimaan akhriyaha la socda iyadoo la adeegsanayo waqtiyada erayada ee quran-align oo uu sameeyay Collin Fair (CC BY 4.0). Xogta tajwiidka erayga la taabto iyo TajweedFormer: Quran Lab (quranlab.ai), shatiga Quran-Lab No-Profit License, sidaa darteed waxay ahaanayaan bilaash. Dhageysiga iyo hubinta: Tilawa, taleefankaaga, iyo TajweedFormer haddii aad ku darto furihiisa. Hubintu waa caawiye u dhexeeya casharrada macallinkaaga, ma aha beddelkiisa.",
     maybe: (l) => `Laga yaabee: ${l}`, byTf: " (TajweedFormer)", notValidated: " Hubintan weli si buuxda looma xaqiijin.",
     L: {
       wrong_word: ["Eray kale", "Halkan eray kale ayaad sheegtay."],
@@ -625,7 +625,7 @@ const T = {
     round1Done: "اكتملت الجولة الأولى، ما شاء الله",
     round2: (n) => ` · الجولة ${n}`,
     legendOk: "صحيح", legendNote: "ملاحظة تجويد أو حركات", legendBad: "كلمة ناقصة أو مختلفة", legendMaybe: "ربما (الوضع الدقيق)",
-    foot: "نص القرآن: تنزيل بالرسم العثماني (عبر Tilawa). صوت التلاوة: EveryAyah. تسجيل الكلمات في «تعلّم»: Quran.com. بيانات تجويد الكلمات وTajweedFormer: ‏Quran Lab ‏(quranlab.ai) بترخيص Quran-Lab No-Profit License، فتبقى هذه الميزات مجانية. الاستماع والتصحيح: Tilawa على هاتفك، وTajweedFormer إن أضفت مفتاحه. التصحيح مساعد بين دروسك مع معلّمك، وليس بديلًا عنه.",
+    foot: "نص القرآن: تنزيل بالرسم العثماني (عبر Tilawa). صوت التلاوة: EveryAyah. تسجيل الكلمات في «تعلّم»: Quran.com. تُضاء الكلمات مع القارئ بتوقيتات quran-align من إعداد Collin Fair ‏(CC BY 4.0). بيانات تجويد الكلمات وTajweedFormer: ‏Quran Lab ‏(quranlab.ai) بترخيص Quran-Lab No-Profit License، فتبقى هذه الميزات مجانية. الاستماع والتصحيح: Tilawa على هاتفك، وTajweedFormer إن أضفت مفتاحه. التصحيح مساعد بين دروسك مع معلّمك، وليس بديلًا عنه.",
     maybe: (l) => `ربما: ${l}`, byTf: " (TajweedFormer)", notValidated: " هذا التصحيح لم يُعتمد بالكامل بعد.",
     L: {
       wrong_word: ["كلمة مختلفة", "قلت كلمة أخرى هنا."],

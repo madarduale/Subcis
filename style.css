@@ -906,3 +906,6 @@ input[type=text]{width:100%;font-size:16px;padding:12px;border-radius:14px;borde
 .lnWordRule>button{min-height:40px;font-size:14px}
 .lnWordMore{flex-basis:100%}
 .lnWordMore .lnCard{margin-top:6px;box-shadow:none}
+/* the word the reciter is saying now */
+.w.say{background:color-mix(in srgb,var(--gold) 42%,transparent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
+#hzLoopText .w{border-radius:8px;padding:0 2px;transition:background .15s}

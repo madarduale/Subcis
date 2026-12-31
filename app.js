@@ -28213,7 +28213,7 @@ function createTracker(index, options = {}) {
     const event = { ...a.event, expected: expectedWhileLost() };
     return unchanged(event) ? [] : [emit(event, a.trace)];
   };
-  const follow = (evidence) => {
+  const follow2 = (evidence) => {
     const events = [];
     for (const ph of evidence.phonemes) {
       const onset = heardEnd >= 0 && isPause(heardEnd, ph.start);
@@ -28824,7 +28824,7 @@ function createTracker(index, options = {}) {
     else
       decodedOnly = true;
     if (local || reacquiring)
-      return follow(evidence);
+      return follow2(evidence);
     if (evidence.posteriors)
       (posteriors ?? (posteriors = new PosteriorFrames(index.tokens.size, boundaryId))).append(evidence.posteriors);
     const opens = declaredOffset >= 0 && !everLocked;
@@ -28839,7 +28839,7 @@ function createTracker(index, options = {}) {
           cellAt++;
         }
         if (local)
-          return [...events, ...follow({ ...evidence, phonemes: phs.slice(i), posteriors: void 0 })];
+          return [...events, ...follow2({ ...evidence, phonemes: phs.slice(i), posteriors: void 0 })];
       }
       if (opens && !everLocked) {
         hearOpening(phs[i]);
@@ -28847,7 +28847,7 @@ function createTracker(index, options = {}) {
         if (lock) {
           lastFrame = Math.max(lastFrame, phs[i].end + 1);
           const event = openingLock(lock);
-          return [...events, event, ...follow({ ...evidence, phonemes: phs.slice(i + 1), posteriors: void 0 })];
+          return [...events, event, ...follow2({ ...evidence, phonemes: phs.slice(i + 1), posteriors: void 0 })];
         }
       }
       if (options.acquireMs)
@@ -36605,7 +36605,7 @@ async function addInsertionEvidence(model2, audio2, chunks, index, phrases) {
     index.phonemes.slice(index.words[wi2].start, index.words[wi2].end),
     index.isolatedWordForms?.[wi2] ?? ""
   ].filter(Boolean).map(collapse))];
-  const cache6 = /* @__PURE__ */ new Map();
+  const cache7 = /* @__PURE__ */ new Map();
   const metadata = [];
   for (const c of candidates) {
     const prev = previousWord(index, c.word), prev2 = previousWord(index, prev), next = followingWord(index, c.word);
@@ -36617,7 +36617,7 @@ async function addInsertionEvidence(model2, audio2, chunks, index, phrases) {
     const from = c.prefixFrame ?? c.seamFromFrame;
     const start = Math.max(0, from - Math.round(4e3 / frameMs));
     const end = c.seamToFrame + Math.round(300 / frameMs), key = `${start}:${end}`;
-    let crop = cache6.get(key);
+    let crop = cache7.get(key);
     if (!crop) {
       const offset = Math.round(start * frameMs * 16), limit = Math.min(audio2.length, Math.round(end * frameMs * 16));
       if (limit <= offset)
@@ -36628,7 +36628,7 @@ async function addInsertionEvidence(model2, audio2, chunks, index, phrases) {
       const frames = new PosteriorFrames(index.tokens.size);
       frames.append({ ...e.posteriors, startFrame: e.posteriors.startFrame + start });
       crop = { frames, shift: start };
-      cache6.set(key, crop);
+      cache7.set(key, crop);
     }
     const map = (ws) => ws.map((w) => forms(w).map((f) => [...f].map((p) => ids.get(p))));
     const spelling = lex.surplusWord(c.word, c.said);
@@ -42859,7 +42859,7 @@ var T = {
     legendNote: "Tajweed or harakat note",
     legendBad: "Missed or different word",
     legendMaybe: "Maybe (strict)",
-    foot: "Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Word recordings in Learn: Quran.com. Tap-a-word tajweed data and TajweedFormer: Quran Lab (quranlab.ai), under the Quran-Lab No-Profit License, so these features stay free. Listening and checking: Tilawa, on your phone, and TajweedFormer if you add its key. The check is a helper between lessons with your teacher, not a replacement for one.",
+    foot: "Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Word recordings in Learn: Quran.com. Words light up with the reciter using quran-align word timings by Collin Fair (CC BY 4.0). Tap-a-word tajweed data and TajweedFormer: Quran Lab (quranlab.ai), under the Quran-Lab No-Profit License, so these features stay free. Listening and checking: Tilawa, on your phone, and TajweedFormer if you add its key. The check is a helper between lessons with your teacher, not a replacement for one.",
     maybe: (l) => `Maybe: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " This check isn't fully validated yet.",
@@ -43456,7 +43456,7 @@ var T = {
     legendNote: "Qoraal tajwiid ama xarako",
     legendBad: "Eray maqan ama ka duwan",
     legendMaybe: "Laga yaabee (adag)",
-    foot: "Qoraalka Quraanka: Tanzil Uthmani (Tilawa). Codka akhriska: EveryAyah. Duubista erayada (Baro): Quran.com. Xogta tajwiidka erayga la taabto iyo TajweedFormer: Quran Lab (quranlab.ai), shatiga Quran-Lab No-Profit License, sidaa darteed waxay ahaanayaan bilaash. Dhageysiga iyo hubinta: Tilawa, taleefankaaga, iyo TajweedFormer haddii aad ku darto furihiisa. Hubintu waa caawiye u dhexeeya casharrada macallinkaaga, ma aha beddelkiisa.",
+    foot: "Qoraalka Quraanka: Tanzil Uthmani (Tilawa). Codka akhriska: EveryAyah. Duubista erayada (Baro): Quran.com. Erayada waxay iftiimaan akhriyaha la socda iyadoo la adeegsanayo waqtiyada erayada ee quran-align oo uu sameeyay Collin Fair (CC BY 4.0). Xogta tajwiidka erayga la taabto iyo TajweedFormer: Quran Lab (quranlab.ai), shatiga Quran-Lab No-Profit License, sidaa darteed waxay ahaanayaan bilaash. Dhageysiga iyo hubinta: Tilawa, taleefankaaga, iyo TajweedFormer haddii aad ku darto furihiisa. Hubintu waa caawiye u dhexeeya casharrada macallinkaaga, ma aha beddelkiisa.",
     maybe: (l) => `Laga yaabee: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " Hubintan weli si buuxda looma xaqiijin.",
@@ -44053,7 +44053,7 @@ var T = {
     legendNote: "\u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F \u0623\u0648 \u062D\u0631\u0643\u0627\u062A",
     legendBad: "\u0643\u0644\u0645\u0629 \u0646\u0627\u0642\u0635\u0629 \u0623\u0648 \u0645\u062E\u062A\u0644\u0641\u0629",
     legendMaybe: "\u0631\u0628\u0645\u0627 (\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062F\u0642\u064A\u0642)",
-    foot: "\u0646\u0635 \u0627\u0644\u0642\u0631\u0622\u0646: \u062A\u0646\u0632\u064A\u0644 \u0628\u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u0639\u062B\u0645\u0627\u0646\u064A (\u0639\u0628\u0631 Tilawa). \u0635\u0648\u062A \u0627\u0644\u062A\u0644\u0627\u0648\u0629: EveryAyah. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0641\u064A \xAB\u062A\u0639\u0644\u0651\u0645\xBB: Quran.com. \u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062C\u0648\u064A\u062F \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648TajweedFormer: \u200FQuran Lab \u200F(quranlab.ai) \u0628\u062A\u0631\u062E\u064A\u0635 Quran-Lab No-Profit License\u060C \u0641\u062A\u0628\u0642\u0649 \u0647\u0630\u0647 \u0627\u0644\u0645\u064A\u0632\u0627\u062A \u0645\u062C\u0627\u0646\u064A\u0629. \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u0648\u0627\u0644\u062A\u0635\u062D\u064A\u062D: Tilawa \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643\u060C \u0648TajweedFormer \u0625\u0646 \u0623\u0636\u0641\u062A \u0645\u0641\u062A\u0627\u062D\u0647. \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0646 \u062F\u0631\u0648\u0633\u0643 \u0645\u0639 \u0645\u0639\u0644\u0651\u0645\u0643\u060C \u0648\u0644\u064A\u0633 \u0628\u062F\u064A\u0644\u064B\u0627 \u0639\u0646\u0647.",
+    foot: "\u0646\u0635 \u0627\u0644\u0642\u0631\u0622\u0646: \u062A\u0646\u0632\u064A\u0644 \u0628\u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u0639\u062B\u0645\u0627\u0646\u064A (\u0639\u0628\u0631 Tilawa). \u0635\u0648\u062A \u0627\u0644\u062A\u0644\u0627\u0648\u0629: EveryAyah. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0641\u064A \xAB\u062A\u0639\u0644\u0651\u0645\xBB: Quran.com. \u062A\u064F\u0636\u0627\u0621 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0645\u0639 \u0627\u0644\u0642\u0627\u0631\u0626 \u0628\u062A\u0648\u0642\u064A\u062A\u0627\u062A quran-align \u0645\u0646 \u0625\u0639\u062F\u0627\u062F Collin Fair \u200F(CC BY 4.0). \u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062C\u0648\u064A\u062F \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648TajweedFormer: \u200FQuran Lab \u200F(quranlab.ai) \u0628\u062A\u0631\u062E\u064A\u0635 Quran-Lab No-Profit License\u060C \u0641\u062A\u0628\u0642\u0649 \u0647\u0630\u0647 \u0627\u0644\u0645\u064A\u0632\u0627\u062A \u0645\u062C\u0627\u0646\u064A\u0629. \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u0648\u0627\u0644\u062A\u0635\u062D\u064A\u062D: Tilawa \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643\u060C \u0648TajweedFormer \u0625\u0646 \u0623\u0636\u0641\u062A \u0645\u0641\u062A\u0627\u062D\u0647. \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0646 \u062F\u0631\u0648\u0633\u0643 \u0645\u0639 \u0645\u0639\u0644\u0651\u0645\u0643\u060C \u0648\u0644\u064A\u0633 \u0628\u062F\u064A\u0644\u064B\u0627 \u0639\u0646\u0647.",
     maybe: (l) => `\u0631\u0628\u0645\u0627: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " \u0647\u0630\u0627 \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0644\u0645 \u064A\u064F\u0639\u062A\u0645\u062F \u0628\u0627\u0644\u0643\u0627\u0645\u0644 \u0628\u0639\u062F.",
@@ -46332,7 +46332,67 @@ function initAsbab({ $: $4, t: t2, store: store2, show: show2, getQuran, getSura
   };
 }
 
+// src/follow.js
+var FOLDER = {
+  Alafasy_128kbps: "alafasy",
+  Husary_128kbps: "husary",
+  Husary_Muallim_128kbps: "husary-muallim",
+  Minshawy_Murattal_128kbps: "minshawy",
+  Abdul_Basit_Murattal_192kbps: "abdulbasit",
+  "Abdurrahmaan_As-Sudais_192kbps": "sudais"
+};
+var cache6 = /* @__PURE__ */ new Map();
+function timings(reciter, s) {
+  const f = FOLDER[reciter];
+  if (!f) return Promise.resolve(null);
+  const key = f + "/" + s;
+  if (!cache6.has(key)) cache6.set(key, fetch(`timings/${f}/${s}.json`).then((r) => r.ok ? r.json() : null).catch(() => {
+    cache6.delete(key);
+    return null;
+  }));
+  return cache6.get(key);
+}
+function segmentAt(segs, ms) {
+  if (!segs) return null;
+  let best = null;
+  for (const sg2 of segs) {
+    if (sg2[2] <= ms) best = sg2;
+    else break;
+  }
+  return best && ms <= best[3] + 400 ? best : null;
+}
+var raf = (f) => globalThis.requestAnimationFrame ? requestAnimationFrame(f) : setTimeout(f, 50);
+var caf = (id) => globalThis.cancelAnimationFrame ? cancelAnimationFrame(id) : clearTimeout(id);
+function follow(audio2, reciter, s, a, wordEls, cls = "say") {
+  let id = 0, on = true, segs = null, last = null;
+  const clear = () => {
+    for (const el3 of wordEls()) el3?.classList.remove(cls);
+    last = null;
+  };
+  const tick = () => {
+    if (!on) return;
+    const sg2 = segmentAt(segs, audio2.currentTime * 1e3);
+    if (sg2 !== last) {
+      const els = wordEls();
+      els.forEach((el3, k2) => el3?.classList.toggle(cls, !!sg2 && k2 >= sg2[0] && k2 < sg2[1]));
+      last = sg2;
+    }
+    id = raf(tick);
+  };
+  timings(reciter, s).then((d) => {
+    segs = d?.[a] || null;
+    if (on && segs) tick();
+  });
+  return () => {
+    on = false;
+    caf(id);
+    clear();
+  };
+}
+
 // src/hifz.js
+var stopFollow = () => {
+};
 var AUDIO_BASE2 = "https://everyayah.com/data/";
 var pad = (n) => String(n).padStart(3, "0");
 var dayKey = (d = /* @__PURE__ */ new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -46688,7 +46748,8 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     }
     const st2 = loop.q[loop.i];
     $4("hzLoopRef").textContent = refName(loop.s, st2.a);
-    $4("hzLoopText").textContent = words3(loop.s, st2.a).join(" ");
+    stopFollow();
+    $4("hzLoopText").replaceChildren(...words3(loop.s, st2.a).flatMap((w, k2) => [k2 ? " " : null, h2("span", { class: "w", text: w })]).filter(Boolean));
     $4("hzLoopStep").textContent = st2.label;
     $4("hzLoopStep").classList.toggle("join", !!st2.join);
     $4("hzLoopBar").style.width = (loop.i + 1) / loop.q.length * 100 + "%";
@@ -46696,6 +46757,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     if (!audio2) return;
     audio2.src = url(loop.s, st2.a);
     audio2.playbackRate = +$4("hzLoopRate").value || 1;
+    stopFollow = follow(audio2, reciter(), loop.s, st2.a, () => [...$4("hzLoopText").querySelectorAll(".w")]);
     audio2.play?.().catch(() => {
       if (!loop) return;
       loop.paused = true;
@@ -46705,6 +46767,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     });
   }
   audio2?.addEventListener?.("ended", () => {
+    stopFollow();
     if (!loop) return;
     loop.i++;
     if (!loop.paused) setTimeout(() => {
@@ -46772,6 +46835,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
   function stopLoop(reset = true) {
     if (!loop) return;
     loop = null;
+    stopFollow();
     try {
       audio2?.pause();
     } catch {
@@ -49159,7 +49223,7 @@ function sideMouth({ label: label2 = "", small = false } = {}) {
   <circle class="m-dot" r="0" fill="#fff4c9" stroke="#c8963a" stroke-width="1.2"/>`;
   const q = (c) => svg.querySelector(c);
   const parts = { head: q(".m-head"), tissue: q(".m-tissue"), nasal: q(".m-nasal"), airway: q(".m-air"), velum: q(".m-velum"), epi: q(".m-epi"), tongue: q(".m-tongue"), ut: q(".m-ut"), lt: q(".m-lt"), ul: q(".m-ul"), ll: q(".m-ll") };
-  let cur = POSES.rest, raf = 0, timers = [];
+  let cur = POSES.rest, raf2 = 0, timers = [];
   const draw = (p) => {
     const s = shapes(p);
     for (const [k2, el3] of Object.entries(parts)) el3.setAttribute("d", s[k2]);
@@ -49183,7 +49247,7 @@ function sideMouth({ label: label2 = "", small = false } = {}) {
     svg.classList.toggle("glow", !!sp);
   };
   function moveTo(target, ms = 420) {
-    cAF(raf);
+    cAF(raf2);
     if (calm2() || ms <= 0) {
       cur = target;
       draw(cur);
@@ -49195,10 +49259,10 @@ function sideMouth({ label: label2 = "", small = false } = {}) {
         const k2 = Math.min(1, (tt - t02) / ms);
         cur = mix(from, target, ease(k2));
         draw(cur);
-        if (k2 < 1) raf = rAF(step);
+        if (k2 < 1) raf2 = rAF(step);
         else res();
       };
-      raf = rAF(step);
+      raf2 = rAF(step);
     });
   }
   const poseFor = (place, heavy) => {
@@ -49233,7 +49297,7 @@ function sideMouth({ label: label2 = "", small = false } = {}) {
     },
     stop() {
       clear();
-      cAF(raf);
+      cAF(raf2);
       moveTo(POSES.rest, 300);
     }
   };
@@ -49280,7 +49344,7 @@ function frontLips({ label: label2 = "", small = false } = {}) {
   <path class="f-low" fill="url(#${id}d)"/>
   <ellipse cx="62" cy="62" rx="9" ry="2.2" fill="#fff" opacity=".22" class="f-shine"/>`;
   const q = (c) => svg.querySelector(c);
-  let cur = LIPS.rest, raf = 0, timers = [];
+  let cur = LIPS.rest, raf2 = 0, timers = [];
   const draw = (p) => {
     const s = lipPaths(p);
     q(".f-open").setAttribute("d", s.open);
@@ -49294,7 +49358,7 @@ function frontLips({ label: label2 = "", small = false } = {}) {
   draw(cur);
   const mixL = (a, b, k2) => ({ w: a.w + (b.w - a.w) * k2, h: a.h + (b.h - a.h) * k2, r: a.r + (b.r - a.r) * k2 });
   function moveTo(target, ms = 360) {
-    cAF(raf);
+    cAF(raf2);
     if (calm2() || ms <= 0) {
       cur = target;
       draw(cur);
@@ -49306,10 +49370,10 @@ function frontLips({ label: label2 = "", small = false } = {}) {
         const k2 = Math.min(1, (tt - t02) / ms);
         cur = mixL(from, target, ease(k2));
         draw(cur);
-        if (k2 < 1) raf = rAF(step);
+        if (k2 < 1) raf2 = rAF(step);
         else res();
       };
-      raf = rAF(step);
+      raf2 = rAF(step);
     });
   }
   const clear = () => {
@@ -49336,7 +49400,7 @@ function frontLips({ label: label2 = "", small = false } = {}) {
     },
     stop() {
       clear();
-      cAF(raf);
+      cAF(raf2);
       moveTo(LIPS.rest, 250);
     }
   };
@@ -50027,6 +50091,9 @@ function initLearn({ $: $4, getLang: getLang2, getQuran, show: show2, pauseOther
 }
 
 // src/app.js
+var stopFollow2 = () => {
+};
+var ayahWordEls = () => [...document.querySelectorAll("#ayahText .w")];
 var learn = null;
 var fixing = false;
 var ruleIdx = null;
@@ -50297,6 +50364,7 @@ function nextTurn() {
   else appTurn(S.i);
 }
 function renderAyah(a, hide) {
+  stopFollow2();
   const ws = words2(S.surah, a);
   S.shown = a;
   $("ayahRef").textContent = `${SURAHS[S.surah - 1].n} \xB7 ${a}`;
@@ -50603,6 +50671,7 @@ function playCorrection(a, focus, after) {
   const token = S.playToken = {};
   fixing = true;
   const finish3 = () => {
+    stopFollow2();
     if (S && S.playToken === token) {
       fixing = false;
       S.playToken = null;
@@ -50615,7 +50684,12 @@ function playCorrection(a, focus, after) {
     finish3();
   }]]);
   audio.src = `${AUDIO_BASE3}${TEACHER}/${pad3(S.surah)}${pad3(a)}.mp3`;
-  audio.onended = finish3;
+  stopFollow2();
+  stopFollow2 = follow(audio, TEACHER, S.surah, a, ayahWordEls);
+  audio.onended = () => {
+    stopFollow2();
+    finish3();
+  };
   audio.onerror = () => {
     setStatus(t("teacherFail"));
     finish3();
@@ -50648,7 +50722,12 @@ function appTurn(a) {
     if (!S || S.playToken !== token) return;
     if (k2 >= queue.length) return done();
     audio.src = queue[k2];
-    audio.onended = () => play(k2 + 1);
+    stopFollow2();
+    if (k2 === queue.length - 1) stopFollow2 = follow(audio, S.reciter, S.surah, a, ayahWordEls);
+    audio.onended = () => {
+      stopFollow2();
+      play(k2 + 1);
+    };
     audio.onerror = () => {
       setStatus(t("audioFail"));
       setActions([[t("tryAgain"), () => play(k2), true], [t("skip"), () => {
@@ -50690,6 +50769,7 @@ async function stopAll() {
   }
   if (S) S.playToken = null;
   fixing = false;
+  stopFollow2();
   audio.pause();
   try {
     await wakeLock?.release();

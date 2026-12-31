@@ -13,6 +13,9 @@ import { initHifz } from "./hifz.js";
 import { initReminders } from "./reminders.js";
 import { initHalaqa, parseConfig } from "./halaqa.js";
 import { initLearn } from "./learn.js";
+import { follow } from "./follow.js";
+let stopFollow = () => {};
+const ayahWordEls = () => [...document.querySelectorAll("#ayahText .w")];
 let learn = null, fixing = false, ruleIdx = null; // ruleIdx: Quran Lab's MFA rule index, loaded on the first tap
 let halaqa = null;
 // Halaqa groups use the app owner's Firebase project. Its settings are in firebase-config.txt;
@@ -235,6 +238,7 @@ function nextTurn() {
 }
 
 function renderAyah(a, hide) {
+  stopFollow();
   const ws = words(S.surah, a);
   S.shown = a;
   $("ayahRef").textContent = `${SURAHS[S.surah - 1].n} · ${a}`;
@@ -443,10 +447,11 @@ function playCorrection(a, focus, after) {
   setTurn("fix");
   const token = (S.playToken = {});
   fixing = true;
-  const finish = () => { if (S && S.playToken === token) { fixing = false; S.playToken = null; setTurn("me"); after?.(); } };
+  const finish = () => { stopFollow(); if (S && S.playToken === token) { fixing = false; S.playToken = null; setTurn("me"); after?.(); } };
   setActions([[t("stop"), () => { audio.pause(); finish(); }]]);
   audio.src = `${AUDIO_BASE}${TEACHER}/${pad(S.surah)}${pad(a)}.mp3`;
-  audio.onended = finish;
+  stopFollow(); stopFollow = follow(audio, TEACHER, S.surah, a, ayahWordEls);
+  audio.onended = () => { stopFollow(); finish(); };
   audio.onerror = () => { setStatus(t("teacherFail")); finish(); };
   audio.play().catch(() => { setActions([[t("playCorrection"), () => playCorrection(a, focus, after), true], [t("skip"), finish]]); });
 }
@@ -472,7 +477,8 @@ function appTurn(a) {
     if (!S || S.playToken !== token) return;
     if (k >= queue.length) return done();
     audio.src = queue[k];
-    audio.onended = () => play(k + 1);
+    stopFollow(); if (k === queue.length - 1) stopFollow = follow(audio, S.reciter, S.surah, a, ayahWordEls);
+    audio.onended = () => { stopFollow(); play(k + 1); };
     audio.onerror = () => {
       setStatus(t("audioFail"));
       setActions([[t("tryAgain"), () => play(k), true], [t("skip"), () => { S.playToken = null; audio.pause(); done(); }]]);
@@ -492,6 +498,7 @@ async function stopAll() {
   if (S?.turn && !S.turn.finished) { S.turn.finished = true; clearTimeout(S.turn.timer); clearTimeout(S.turn.quiet); S.turn.rec?.cancel(); try { await S.turn.mic?.stop(); } catch {} }
   if (S) S.playToken = null;
   fixing = false;
+  stopFollow();
   audio.pause();
   try { await wakeLock?.release(); } catch {} wakeLock = null;
 }

@@ -5,6 +5,8 @@
 // 4. A mistake notebook: every word missed in practice, kept to review.
 // 5. A progress map: every surah, coloured by how much is memorized and how fresh it is.
 import { celebrate, pop } from "./ui.js";
+import { follow } from "./follow.js";
+let stopFollow = () => {};
 
 const AUDIO_BASE = "https://everyayah.com/data/";
 const pad = (n) => String(n).padStart(3, "0");
@@ -253,15 +255,17 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
     if (loop.i >= loop.q.length) { const s = loop.s; stopLoop(); touch(s); $("hzLoopStep").textContent = t("hzLoopDone"); celebrate(14); return; }
     const st = loop.q[loop.i];
     $("hzLoopRef").textContent = refName(loop.s, st.a);
-    $("hzLoopText").textContent = words(loop.s, st.a).join(" ");
+    stopFollow();
+    $("hzLoopText").replaceChildren(...words(loop.s, st.a).flatMap((w, k) => [k ? " " : null, h("span", { class: "w", text: w })]).filter(Boolean));
     $("hzLoopStep").textContent = st.label; $("hzLoopStep").classList.toggle("join", !!st.join);
     $("hzLoopBar").style.width = ((loop.i + 1) / loop.q.length) * 100 + "%";
     pop($("hzLoopCard"), "glow2");
     if (!audio) return;
     audio.src = url(loop.s, st.a); audio.playbackRate = +$("hzLoopRate").value || 1;
+    stopFollow = follow(audio, reciter(), loop.s, st.a, () => [...$("hzLoopText").querySelectorAll(".w")]);
     audio.play?.().catch(() => { if (!loop) return; loop.paused = true; keepAwake(false); loopButtons(); $("hzLoopStep").textContent = t("hzAudioFail"); });
   }
-  audio?.addEventListener?.("ended", () => { if (!loop) return; loop.i++; if (!loop.paused) setTimeout(() => { if (loop && !loop.paused) playStep(); }, 350); });
+  audio?.addEventListener?.("ended", () => { stopFollow(); if (!loop) return; loop.i++; if (!loop.paused) setTimeout(() => { if (loop && !loop.paused) playStep(); }, 350); });
   // start, pause, resume, restart and finish
   function loopButtons() {
     const run = !!loop;
@@ -286,7 +290,7 @@ export function initHifz({ $, t, store, show, getQuran, getSurahs, surahName, pr
   function restartLoop() { if (!loop) return; try { audio?.pause(); } catch {} loop.i = 0; loop.paused = false; keepAwake(true); loopButtons(); playStep(); }
   audio?.addEventListener?.("error", () => { if (loop && !loop.paused) { loop.paused = true; keepAwake(false); loopButtons(); $("hzLoopStep").textContent = t("hzAudioFail"); } });
   function stopLoop(reset = true) {
-    if (!loop) return; loop = null; try { audio?.pause(); } catch {} keepAwake(false);
+    if (!loop) return; loop = null; stopFollow(); try { audio?.pause(); } catch {} keepAwake(false);
     loopButtons();
     if (!reset) return;
   }
