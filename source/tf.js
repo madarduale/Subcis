@@ -2,11 +2,16 @@
 // The SDK only gives the model's raw outputs; this file is the app's own judge, written from
 // Quran Lab's feedback-engine description (sdk.quranlab.ai/docs/engine): align the ayah's units to
 // the timing head, then check shadda (gem head), qalqalah (attr_qalqalah head) and madd length,
-// with the thresholds from the model's signed calibration. Ghunna and tafkheem have no readout there.
+// with the thresholds from the model's signed calibration. Ghunna (attr_ghunna) has no validated threshold in
+// SDK 4.1 ("treat them as raw signals"), so the app only gives a soft "maybe" when the model hears almost no
+// ghunna where the reference expects a strong one (shadda on nun or mim, ikhfa, idgham with ghunna).
 const LOADER = "https://web.quranlab.ai/4/loader.js";
 const QALQALAH_IDS = new Set([3, 6, 9, 17, 22]);
 const VOWELS = new Set([31, 32, 33, 34, 35, 36]);
 const SHORT_VOWELS = new Set([31, 32, 33]);
+// How sure the model must be that there was NO ghunna before the app says "maybe". The app's own choice:
+// Quran Lab ships no ghunna threshold, and these haven't been measured on recordings.
+export const GHUNNA_NONE = { normal: 0.85, strict: 0.75 };
 
 let client = null, model = null;
 
@@ -36,6 +41,10 @@ export async function startTf(key, onProgress, onStage) {
   return { downloaded: !stored };
 }
 export const tfReady = () => !!model;
+// Quran Lab's tajweed data for an ayah's words (the reference pack, from quran-tajweed-phonetics), when on this phone.
+export async function refWords(surah, ayah) {
+  try { if (!model?.reference?.isDownloaded) return null; return await model.reference.words(surah, ayah); } catch { return null; }
+}
 
 // ---- recording the learner's take (a second, plain capture of the microphone) ----
 export async function startRecording() {
@@ -62,7 +71,9 @@ export async function startRecording() {
 // ---- judging one take of one ayah ----
 export async function judgeTake(surah, ayah, rec, strict) {
   if (!model || !rec || rec.samples.length < rec.rate * 0.5) return [];
-  const session = model.session({ sampleRate: rec.rate });
+  const names = (model.heads || []).map((x) => (typeof x === "string" ? x : x?.name));
+  const DEFAULT = ["log_probs", "inter1_log_probs", "timing_log_probs", "gem", "attr_qalqalah", "conf"];
+  const session = names.includes("attr_ghunna") ? model.session({ sampleRate: rec.rate, heads: [...DEFAULT.filter((n) => names.includes(n)), "attr_ghunna"] }) : model.session({ sampleRate: rec.rate });
   const step = 8192;
   for (let i = 0; i < rec.samples.length; i += step) session.push(rec.samples.subarray(i, i + step));
   const heads = await session.finish();
@@ -122,6 +133,18 @@ export function judge({ heads, ref, words, cal, context, tokens, strict }) {
     if (f0 >= qh.frames) continue;
     const p = meanOver(qh, f0, f0 + 12, (h, f) => h.classes >= 3 ? h.values[f * h.classes + 1] + h.values[f * h.classes + 2] : prob(h, f, 1));
     if (p != null && p < qTau) out.push({ word: ref.words[i] + 1, cls: "qalqalah", exp: qOk.exp });
+  }
+  // Ghunna: not validated by Quran Lab yet, so never more than a "maybe".
+  // Classes (attr_ghunna): 0 none, 1 plain, 2 mushaddadah, 3 ikhfa, 4 idgham with ghunna.
+  const gh = heads.get("attr_ghunna");
+  if (gh && gh.classes >= 2) {
+    const noneMax = strict ? GHUNNA_NONE.strict : GHUNNA_NONE.normal;
+    for (const [i, sp] of unitSpan) {
+      if (!((flags.get(i)?.ghunna ?? 0) >= 2)) continue;
+      const f0 = Math.floor(sp.s / gh.frameMs), f1 = Math.max(f0 + 2, Math.ceil(sp.e / gh.frameMs));
+      const pNone = meanOver(gh, f0, f1, (h, f) => h.values[f * h.classes]);
+      if (pNone != null && pNone > noneMax) out.push({ word: ref.words[i] + 1, cls: "ghunna", exp: true });
+    }
   }
   // Madd length
   const mOk = allowed("madd.status");

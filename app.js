@@ -1961,7 +1961,7 @@ var lu = ie((un) => {
     Object.defineProperty(r, "default", { enumerable: true, value: e });
   } : function(r, e) {
     r.default = e;
-  }), K2 = un && un.__importStar || /* @__PURE__ */ (function() {
+  }), K22 = un && un.__importStar || /* @__PURE__ */ (function() {
     var r = function(e) {
       return r = Object.getOwnPropertyNames || function(n) {
         var t2 = [];
@@ -1978,7 +1978,7 @@ var lu = ie((un) => {
   })();
   Object.defineProperty(un, "__esModule", { value: true });
   un.NodeEdge = void 0;
-  var X2 = K2(Me()), Kf = su(), uu = class r {
+  var X2 = K22(Me()), Kf = su(), uu = class r {
     constructor() {
       this.bb = null, this.bb_pos = 0;
     }
@@ -5743,7 +5743,7 @@ var dm = ie((e4, cm) => {
 });
 var to = ie((t4, pm) => {
   "use strict";
-  var Xe = dm(), Q = Xe.Reader, ot = Xe.Writer, D = Xe.util, A = Xe.roots.default || (Xe.roots.default = {});
+  var Xe = dm(), Q = Xe.Reader, ot = Xe.Writer, D4 = Xe.util, A = Xe.roots.default || (Xe.roots.default = {});
   A.onnx = (function() {
     var r = {};
     return r.Version = (function() {
@@ -5753,7 +5753,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.floats = [], this.ints = [], this.strings = [], this.tensors = [], this.graphs = [], this.sparseTensors = [], this.typeProtos = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.name = "", e.prototype.refAttrName = "", e.prototype.docString = "", e.prototype.type = 0, e.prototype.f = 0, e.prototype.i = D.Long ? D.Long.fromBits(0, 0, false) : 0, e.prototype.s = D.newBuffer([]), e.prototype.t = null, e.prototype.g = null, e.prototype.sparseTensor = null, e.prototype.tp = null, e.prototype.floats = D.emptyArray, e.prototype.ints = D.emptyArray, e.prototype.strings = D.emptyArray, e.prototype.tensors = D.emptyArray, e.prototype.graphs = D.emptyArray, e.prototype.sparseTensors = D.emptyArray, e.prototype.typeProtos = D.emptyArray, e.create = function(t2) {
+      return e.prototype.name = "", e.prototype.refAttrName = "", e.prototype.docString = "", e.prototype.type = 0, e.prototype.f = 0, e.prototype.i = D4.Long ? D4.Long.fromBits(0, 0, false) : 0, e.prototype.s = D4.newBuffer([]), e.prototype.t = null, e.prototype.g = null, e.prototype.sparseTensor = null, e.prototype.tp = null, e.prototype.floats = D4.emptyArray, e.prototype.ints = D4.emptyArray, e.prototype.strings = D4.emptyArray, e.prototype.tensors = D4.emptyArray, e.prototype.graphs = D4.emptyArray, e.prototype.sparseTensors = D4.emptyArray, e.prototype.typeProtos = D4.emptyArray, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.name != null && Object.hasOwnProperty.call(t2, "name") && o.uint32(10).string(t2.name), t2.f != null && Object.hasOwnProperty.call(t2, "f") && o.uint32(21).float(t2.f), t2.i != null && Object.hasOwnProperty.call(t2, "i") && o.uint32(24).int64(t2.i), t2.s != null && Object.hasOwnProperty.call(t2, "s") && o.uint32(34).bytes(t2.s), t2.t != null && Object.hasOwnProperty.call(t2, "t") && A.onnx.TensorProto.encode(t2.t, o.uint32(42).fork()).ldelim(), t2.g != null && Object.hasOwnProperty.call(t2, "g") && A.onnx.GraphProto.encode(t2.g, o.uint32(50).fork()).ldelim(), t2.floats != null && t2.floats.length) {
@@ -5863,9 +5863,9 @@ var to = ie((t4, pm) => {
         return t2 instanceof Q || (t2 = new Q(t2)), this.decode(t2, t2.uint32());
       }, e.verify = function(t2) {
         if (typeof t2 != "object" || t2 === null) return "object expected";
-        if (t2.name != null && t2.hasOwnProperty("name") && !D.isString(t2.name)) return "name: string expected";
-        if (t2.refAttrName != null && t2.hasOwnProperty("refAttrName") && !D.isString(t2.refAttrName)) return "refAttrName: string expected";
-        if (t2.docString != null && t2.hasOwnProperty("docString") && !D.isString(t2.docString)) return "docString: string expected";
+        if (t2.name != null && t2.hasOwnProperty("name") && !D4.isString(t2.name)) return "name: string expected";
+        if (t2.refAttrName != null && t2.hasOwnProperty("refAttrName") && !D4.isString(t2.refAttrName)) return "refAttrName: string expected";
+        if (t2.docString != null && t2.hasOwnProperty("docString") && !D4.isString(t2.docString)) return "docString: string expected";
         if (t2.type != null && t2.hasOwnProperty("type")) switch (t2.type) {
           default:
             return "type: enum value expected";
@@ -5887,8 +5887,8 @@ var to = ie((t4, pm) => {
             break;
         }
         if (t2.f != null && t2.hasOwnProperty("f") && typeof t2.f != "number") return "f: number expected";
-        if (t2.i != null && t2.hasOwnProperty("i") && !D.isInteger(t2.i) && !(t2.i && D.isInteger(t2.i.low) && D.isInteger(t2.i.high))) return "i: integer|Long expected";
-        if (t2.s != null && t2.hasOwnProperty("s") && !(t2.s && typeof t2.s.length == "number" || D.isString(t2.s))) return "s: buffer expected";
+        if (t2.i != null && t2.hasOwnProperty("i") && !D4.isInteger(t2.i) && !(t2.i && D4.isInteger(t2.i.low) && D4.isInteger(t2.i.high))) return "i: integer|Long expected";
+        if (t2.s != null && t2.hasOwnProperty("s") && !(t2.s && typeof t2.s.length == "number" || D4.isString(t2.s))) return "s: buffer expected";
         if (t2.t != null && t2.hasOwnProperty("t")) {
           var o = A.onnx.TensorProto.verify(t2.t);
           if (o) return "t." + o;
@@ -5911,11 +5911,11 @@ var to = ie((t4, pm) => {
         }
         if (t2.ints != null && t2.hasOwnProperty("ints")) {
           if (!Array.isArray(t2.ints)) return "ints: array expected";
-          for (var i = 0; i < t2.ints.length; ++i) if (!D.isInteger(t2.ints[i]) && !(t2.ints[i] && D.isInteger(t2.ints[i].low) && D.isInteger(t2.ints[i].high))) return "ints: integer|Long[] expected";
+          for (var i = 0; i < t2.ints.length; ++i) if (!D4.isInteger(t2.ints[i]) && !(t2.ints[i] && D4.isInteger(t2.ints[i].low) && D4.isInteger(t2.ints[i].high))) return "ints: integer|Long[] expected";
         }
         if (t2.strings != null && t2.hasOwnProperty("strings")) {
           if (!Array.isArray(t2.strings)) return "strings: array expected";
-          for (var i = 0; i < t2.strings.length; ++i) if (!(t2.strings[i] && typeof t2.strings[i].length == "number" || D.isString(t2.strings[i]))) return "strings: buffer[] expected";
+          for (var i = 0; i < t2.strings.length; ++i) if (!(t2.strings[i] && typeof t2.strings[i].length == "number" || D4.isString(t2.strings[i]))) return "strings: buffer[] expected";
         }
         if (t2.tensors != null && t2.hasOwnProperty("tensors")) {
           if (!Array.isArray(t2.tensors)) return "tensors: array expected";
@@ -6017,7 +6017,7 @@ var to = ie((t4, pm) => {
             o.type = 14;
             break;
         }
-        if (t2.f != null && (o.f = Number(t2.f)), t2.i != null && (D.Long ? (o.i = D.Long.fromValue(t2.i)).unsigned = false : typeof t2.i == "string" ? o.i = parseInt(t2.i, 10) : typeof t2.i == "number" ? o.i = t2.i : typeof t2.i == "object" && (o.i = new D.LongBits(t2.i.low >>> 0, t2.i.high >>> 0).toNumber())), t2.s != null && (typeof t2.s == "string" ? D.base64.decode(t2.s, o.s = D.newBuffer(D.base64.length(t2.s)), 0) : t2.s.length >= 0 && (o.s = t2.s)), t2.t != null) {
+        if (t2.f != null && (o.f = Number(t2.f)), t2.i != null && (D4.Long ? (o.i = D4.Long.fromValue(t2.i)).unsigned = false : typeof t2.i == "string" ? o.i = parseInt(t2.i, 10) : typeof t2.i == "number" ? o.i = t2.i : typeof t2.i == "object" && (o.i = new D4.LongBits(t2.i.low >>> 0, t2.i.high >>> 0).toNumber())), t2.s != null && (typeof t2.s == "string" ? D4.base64.decode(t2.s, o.s = D4.newBuffer(D4.base64.length(t2.s)), 0) : t2.s.length >= 0 && (o.s = t2.s)), t2.t != null) {
           if (typeof t2.t != "object") throw TypeError(".onnx.AttributeProto.t: object expected");
           o.t = A.onnx.TensorProto.fromObject(t2.t);
         }
@@ -6041,12 +6041,12 @@ var to = ie((t4, pm) => {
         if (t2.ints) {
           if (!Array.isArray(t2.ints)) throw TypeError(".onnx.AttributeProto.ints: array expected");
           o.ints = [];
-          for (var i = 0; i < t2.ints.length; ++i) D.Long ? (o.ints[i] = D.Long.fromValue(t2.ints[i])).unsigned = false : typeof t2.ints[i] == "string" ? o.ints[i] = parseInt(t2.ints[i], 10) : typeof t2.ints[i] == "number" ? o.ints[i] = t2.ints[i] : typeof t2.ints[i] == "object" && (o.ints[i] = new D.LongBits(t2.ints[i].low >>> 0, t2.ints[i].high >>> 0).toNumber());
+          for (var i = 0; i < t2.ints.length; ++i) D4.Long ? (o.ints[i] = D4.Long.fromValue(t2.ints[i])).unsigned = false : typeof t2.ints[i] == "string" ? o.ints[i] = parseInt(t2.ints[i], 10) : typeof t2.ints[i] == "number" ? o.ints[i] = t2.ints[i] : typeof t2.ints[i] == "object" && (o.ints[i] = new D4.LongBits(t2.ints[i].low >>> 0, t2.ints[i].high >>> 0).toNumber());
         }
         if (t2.strings) {
           if (!Array.isArray(t2.strings)) throw TypeError(".onnx.AttributeProto.strings: array expected");
           o.strings = [];
-          for (var i = 0; i < t2.strings.length; ++i) typeof t2.strings[i] == "string" ? D.base64.decode(t2.strings[i], o.strings[i] = D.newBuffer(D.base64.length(t2.strings[i])), 0) : t2.strings[i].length >= 0 && (o.strings[i] = t2.strings[i]);
+          for (var i = 0; i < t2.strings.length; ++i) typeof t2.strings[i] == "string" ? D4.base64.decode(t2.strings[i], o.strings[i] = D4.newBuffer(D4.base64.length(t2.strings[i])), 0) : t2.strings[i].length >= 0 && (o.strings[i] = t2.strings[i]);
         }
         if (t2.tensors) {
           if (!Array.isArray(t2.tensors)) throw TypeError(".onnx.AttributeProto.tensors: array expected");
@@ -6085,23 +6085,23 @@ var to = ie((t4, pm) => {
         o || (o = {});
         var i = {};
         if ((o.arrays || o.defaults) && (i.floats = [], i.ints = [], i.strings = [], i.tensors = [], i.graphs = [], i.typeProtos = [], i.sparseTensors = []), o.defaults) {
-          if (i.name = "", i.f = 0, D.Long) {
-            var a = new D.Long(0, 0, false);
+          if (i.name = "", i.f = 0, D4.Long) {
+            var a = new D4.Long(0, 0, false);
             i.i = o.longs === String ? a.toString() : o.longs === Number ? a.toNumber() : a;
           } else i.i = o.longs === String ? "0" : 0;
-          o.bytes === String ? i.s = "" : (i.s = [], o.bytes !== Array && (i.s = D.newBuffer(i.s))), i.t = null, i.g = null, i.docString = "", i.tp = null, i.type = o.enums === String ? "UNDEFINED" : 0, i.refAttrName = "", i.sparseTensor = null;
+          o.bytes === String ? i.s = "" : (i.s = [], o.bytes !== Array && (i.s = D4.newBuffer(i.s))), i.t = null, i.g = null, i.docString = "", i.tp = null, i.type = o.enums === String ? "UNDEFINED" : 0, i.refAttrName = "", i.sparseTensor = null;
         }
-        if (t2.name != null && t2.hasOwnProperty("name") && (i.name = t2.name), t2.f != null && t2.hasOwnProperty("f") && (i.f = o.json && !isFinite(t2.f) ? String(t2.f) : t2.f), t2.i != null && t2.hasOwnProperty("i") && (typeof t2.i == "number" ? i.i = o.longs === String ? String(t2.i) : t2.i : i.i = o.longs === String ? D.Long.prototype.toString.call(t2.i) : o.longs === Number ? new D.LongBits(t2.i.low >>> 0, t2.i.high >>> 0).toNumber() : t2.i), t2.s != null && t2.hasOwnProperty("s") && (i.s = o.bytes === String ? D.base64.encode(t2.s, 0, t2.s.length) : o.bytes === Array ? Array.prototype.slice.call(t2.s) : t2.s), t2.t != null && t2.hasOwnProperty("t") && (i.t = A.onnx.TensorProto.toObject(t2.t, o)), t2.g != null && t2.hasOwnProperty("g") && (i.g = A.onnx.GraphProto.toObject(t2.g, o)), t2.floats && t2.floats.length) {
+        if (t2.name != null && t2.hasOwnProperty("name") && (i.name = t2.name), t2.f != null && t2.hasOwnProperty("f") && (i.f = o.json && !isFinite(t2.f) ? String(t2.f) : t2.f), t2.i != null && t2.hasOwnProperty("i") && (typeof t2.i == "number" ? i.i = o.longs === String ? String(t2.i) : t2.i : i.i = o.longs === String ? D4.Long.prototype.toString.call(t2.i) : o.longs === Number ? new D4.LongBits(t2.i.low >>> 0, t2.i.high >>> 0).toNumber() : t2.i), t2.s != null && t2.hasOwnProperty("s") && (i.s = o.bytes === String ? D4.base64.encode(t2.s, 0, t2.s.length) : o.bytes === Array ? Array.prototype.slice.call(t2.s) : t2.s), t2.t != null && t2.hasOwnProperty("t") && (i.t = A.onnx.TensorProto.toObject(t2.t, o)), t2.g != null && t2.hasOwnProperty("g") && (i.g = A.onnx.GraphProto.toObject(t2.g, o)), t2.floats && t2.floats.length) {
           i.floats = [];
           for (var s = 0; s < t2.floats.length; ++s) i.floats[s] = o.json && !isFinite(t2.floats[s]) ? String(t2.floats[s]) : t2.floats[s];
         }
         if (t2.ints && t2.ints.length) {
           i.ints = [];
-          for (var s = 0; s < t2.ints.length; ++s) typeof t2.ints[s] == "number" ? i.ints[s] = o.longs === String ? String(t2.ints[s]) : t2.ints[s] : i.ints[s] = o.longs === String ? D.Long.prototype.toString.call(t2.ints[s]) : o.longs === Number ? new D.LongBits(t2.ints[s].low >>> 0, t2.ints[s].high >>> 0).toNumber() : t2.ints[s];
+          for (var s = 0; s < t2.ints.length; ++s) typeof t2.ints[s] == "number" ? i.ints[s] = o.longs === String ? String(t2.ints[s]) : t2.ints[s] : i.ints[s] = o.longs === String ? D4.Long.prototype.toString.call(t2.ints[s]) : o.longs === Number ? new D4.LongBits(t2.ints[s].low >>> 0, t2.ints[s].high >>> 0).toNumber() : t2.ints[s];
         }
         if (t2.strings && t2.strings.length) {
           i.strings = [];
-          for (var s = 0; s < t2.strings.length; ++s) i.strings[s] = o.bytes === String ? D.base64.encode(t2.strings[s], 0, t2.strings[s].length) : o.bytes === Array ? Array.prototype.slice.call(t2.strings[s]) : t2.strings[s];
+          for (var s = 0; s < t2.strings.length; ++s) i.strings[s] = o.bytes === String ? D4.base64.encode(t2.strings[s], 0, t2.strings[s].length) : o.bytes === Array ? Array.prototype.slice.call(t2.strings[s]) : t2.strings[s];
         }
         if (t2.tensors && t2.tensors.length) {
           i.tensors = [];
@@ -6165,12 +6165,12 @@ var to = ie((t4, pm) => {
         return t2 instanceof Q || (t2 = new Q(t2)), this.decode(t2, t2.uint32());
       }, e.verify = function(t2) {
         if (typeof t2 != "object" || t2 === null) return "object expected";
-        if (t2.name != null && t2.hasOwnProperty("name") && !D.isString(t2.name)) return "name: string expected";
+        if (t2.name != null && t2.hasOwnProperty("name") && !D4.isString(t2.name)) return "name: string expected";
         if (t2.type != null && t2.hasOwnProperty("type")) {
           var o = A.onnx.TypeProto.verify(t2.type);
           if (o) return "type." + o;
         }
-        return t2.docString != null && t2.hasOwnProperty("docString") && !D.isString(t2.docString) ? "docString: string expected" : null;
+        return t2.docString != null && t2.hasOwnProperty("docString") && !D4.isString(t2.docString) ? "docString: string expected" : null;
       }, e.fromObject = function(t2) {
         if (t2 instanceof A.onnx.ValueInfoProto) return t2;
         var o = new A.onnx.ValueInfoProto();
@@ -6192,7 +6192,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.input = [], this.output = [], this.attribute = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.input = D.emptyArray, e.prototype.output = D.emptyArray, e.prototype.name = "", e.prototype.opType = "", e.prototype.domain = "", e.prototype.attribute = D.emptyArray, e.prototype.docString = "", e.create = function(t2) {
+      return e.prototype.input = D4.emptyArray, e.prototype.output = D4.emptyArray, e.prototype.name = "", e.prototype.opType = "", e.prototype.domain = "", e.prototype.attribute = D4.emptyArray, e.prototype.docString = "", e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.input != null && t2.input.length) for (var i = 0; i < t2.input.length; ++i) o.uint32(10).string(t2.input[i]);
@@ -6246,15 +6246,15 @@ var to = ie((t4, pm) => {
         if (typeof t2 != "object" || t2 === null) return "object expected";
         if (t2.input != null && t2.hasOwnProperty("input")) {
           if (!Array.isArray(t2.input)) return "input: array expected";
-          for (var o = 0; o < t2.input.length; ++o) if (!D.isString(t2.input[o])) return "input: string[] expected";
+          for (var o = 0; o < t2.input.length; ++o) if (!D4.isString(t2.input[o])) return "input: string[] expected";
         }
         if (t2.output != null && t2.hasOwnProperty("output")) {
           if (!Array.isArray(t2.output)) return "output: array expected";
-          for (var o = 0; o < t2.output.length; ++o) if (!D.isString(t2.output[o])) return "output: string[] expected";
+          for (var o = 0; o < t2.output.length; ++o) if (!D4.isString(t2.output[o])) return "output: string[] expected";
         }
-        if (t2.name != null && t2.hasOwnProperty("name") && !D.isString(t2.name)) return "name: string expected";
-        if (t2.opType != null && t2.hasOwnProperty("opType") && !D.isString(t2.opType)) return "opType: string expected";
-        if (t2.domain != null && t2.hasOwnProperty("domain") && !D.isString(t2.domain)) return "domain: string expected";
+        if (t2.name != null && t2.hasOwnProperty("name") && !D4.isString(t2.name)) return "name: string expected";
+        if (t2.opType != null && t2.hasOwnProperty("opType") && !D4.isString(t2.opType)) return "opType: string expected";
+        if (t2.domain != null && t2.hasOwnProperty("domain") && !D4.isString(t2.domain)) return "domain: string expected";
         if (t2.attribute != null && t2.hasOwnProperty("attribute")) {
           if (!Array.isArray(t2.attribute)) return "attribute: array expected";
           for (var o = 0; o < t2.attribute.length; ++o) {
@@ -6262,7 +6262,7 @@ var to = ie((t4, pm) => {
             if (i) return "attribute." + i;
           }
         }
-        return t2.docString != null && t2.hasOwnProperty("docString") && !D.isString(t2.docString) ? "docString: string expected" : null;
+        return t2.docString != null && t2.hasOwnProperty("docString") && !D4.isString(t2.docString) ? "docString: string expected" : null;
       }, e.fromObject = function(t2) {
         if (t2 instanceof A.onnx.NodeProto) return t2;
         var o = new A.onnx.NodeProto();
@@ -6310,7 +6310,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.initializationBinding = [], this.updateBinding = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.initialization = null, e.prototype.algorithm = null, e.prototype.initializationBinding = D.emptyArray, e.prototype.updateBinding = D.emptyArray, e.create = function(t2) {
+      return e.prototype.initialization = null, e.prototype.algorithm = null, e.prototype.initializationBinding = D4.emptyArray, e.prototype.updateBinding = D4.emptyArray, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.initialization != null && Object.hasOwnProperty.call(t2, "initialization") && A.onnx.GraphProto.encode(t2.initialization, o.uint32(10).fork()).ldelim(), t2.algorithm != null && Object.hasOwnProperty.call(t2, "algorithm") && A.onnx.GraphProto.encode(t2.algorithm, o.uint32(18).fork()).ldelim(), t2.initializationBinding != null && t2.initializationBinding.length) for (var i = 0; i < t2.initializationBinding.length; ++i) A.onnx.StringStringEntryProto.encode(t2.initializationBinding[i], o.uint32(26).fork()).ldelim();
@@ -6421,7 +6421,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.opsetImport = [], this.metadataProps = [], this.trainingInfo = [], this.functions = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.irVersion = D.Long ? D.Long.fromBits(0, 0, false) : 0, e.prototype.opsetImport = D.emptyArray, e.prototype.producerName = "", e.prototype.producerVersion = "", e.prototype.domain = "", e.prototype.modelVersion = D.Long ? D.Long.fromBits(0, 0, false) : 0, e.prototype.docString = "", e.prototype.graph = null, e.prototype.metadataProps = D.emptyArray, e.prototype.trainingInfo = D.emptyArray, e.prototype.functions = D.emptyArray, e.create = function(t2) {
+      return e.prototype.irVersion = D4.Long ? D4.Long.fromBits(0, 0, false) : 0, e.prototype.opsetImport = D4.emptyArray, e.prototype.producerName = "", e.prototype.producerVersion = "", e.prototype.domain = "", e.prototype.modelVersion = D4.Long ? D4.Long.fromBits(0, 0, false) : 0, e.prototype.docString = "", e.prototype.graph = null, e.prototype.metadataProps = D4.emptyArray, e.prototype.trainingInfo = D4.emptyArray, e.prototype.functions = D4.emptyArray, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.irVersion != null && Object.hasOwnProperty.call(t2, "irVersion") && o.uint32(8).int64(t2.irVersion), t2.producerName != null && Object.hasOwnProperty.call(t2, "producerName") && o.uint32(18).string(t2.producerName), t2.producerVersion != null && Object.hasOwnProperty.call(t2, "producerVersion") && o.uint32(26).string(t2.producerVersion), t2.domain != null && Object.hasOwnProperty.call(t2, "domain") && o.uint32(34).string(t2.domain), t2.modelVersion != null && Object.hasOwnProperty.call(t2, "modelVersion") && o.uint32(40).int64(t2.modelVersion), t2.docString != null && Object.hasOwnProperty.call(t2, "docString") && o.uint32(50).string(t2.docString), t2.graph != null && Object.hasOwnProperty.call(t2, "graph") && A.onnx.GraphProto.encode(t2.graph, o.uint32(58).fork()).ldelim(), t2.opsetImport != null && t2.opsetImport.length) for (var i = 0; i < t2.opsetImport.length; ++i) A.onnx.OperatorSetIdProto.encode(t2.opsetImport[i], o.uint32(66).fork()).ldelim();
@@ -6490,7 +6490,7 @@ var to = ie((t4, pm) => {
         return t2 instanceof Q || (t2 = new Q(t2)), this.decode(t2, t2.uint32());
       }, e.verify = function(t2) {
         if (typeof t2 != "object" || t2 === null) return "object expected";
-        if (t2.irVersion != null && t2.hasOwnProperty("irVersion") && !D.isInteger(t2.irVersion) && !(t2.irVersion && D.isInteger(t2.irVersion.low) && D.isInteger(t2.irVersion.high))) return "irVersion: integer|Long expected";
+        if (t2.irVersion != null && t2.hasOwnProperty("irVersion") && !D4.isInteger(t2.irVersion) && !(t2.irVersion && D4.isInteger(t2.irVersion.low) && D4.isInteger(t2.irVersion.high))) return "irVersion: integer|Long expected";
         if (t2.opsetImport != null && t2.hasOwnProperty("opsetImport")) {
           if (!Array.isArray(t2.opsetImport)) return "opsetImport: array expected";
           for (var o = 0; o < t2.opsetImport.length; ++o) {
@@ -6498,11 +6498,11 @@ var to = ie((t4, pm) => {
             if (i) return "opsetImport." + i;
           }
         }
-        if (t2.producerName != null && t2.hasOwnProperty("producerName") && !D.isString(t2.producerName)) return "producerName: string expected";
-        if (t2.producerVersion != null && t2.hasOwnProperty("producerVersion") && !D.isString(t2.producerVersion)) return "producerVersion: string expected";
-        if (t2.domain != null && t2.hasOwnProperty("domain") && !D.isString(t2.domain)) return "domain: string expected";
-        if (t2.modelVersion != null && t2.hasOwnProperty("modelVersion") && !D.isInteger(t2.modelVersion) && !(t2.modelVersion && D.isInteger(t2.modelVersion.low) && D.isInteger(t2.modelVersion.high))) return "modelVersion: integer|Long expected";
-        if (t2.docString != null && t2.hasOwnProperty("docString") && !D.isString(t2.docString)) return "docString: string expected";
+        if (t2.producerName != null && t2.hasOwnProperty("producerName") && !D4.isString(t2.producerName)) return "producerName: string expected";
+        if (t2.producerVersion != null && t2.hasOwnProperty("producerVersion") && !D4.isString(t2.producerVersion)) return "producerVersion: string expected";
+        if (t2.domain != null && t2.hasOwnProperty("domain") && !D4.isString(t2.domain)) return "domain: string expected";
+        if (t2.modelVersion != null && t2.hasOwnProperty("modelVersion") && !D4.isInteger(t2.modelVersion) && !(t2.modelVersion && D4.isInteger(t2.modelVersion.low) && D4.isInteger(t2.modelVersion.high))) return "modelVersion: integer|Long expected";
+        if (t2.docString != null && t2.hasOwnProperty("docString") && !D4.isString(t2.docString)) return "docString: string expected";
         if (t2.graph != null && t2.hasOwnProperty("graph")) {
           var i = A.onnx.GraphProto.verify(t2.graph);
           if (i) return "graph." + i;
@@ -6532,7 +6532,7 @@ var to = ie((t4, pm) => {
       }, e.fromObject = function(t2) {
         if (t2 instanceof A.onnx.ModelProto) return t2;
         var o = new A.onnx.ModelProto();
-        if (t2.irVersion != null && (D.Long ? (o.irVersion = D.Long.fromValue(t2.irVersion)).unsigned = false : typeof t2.irVersion == "string" ? o.irVersion = parseInt(t2.irVersion, 10) : typeof t2.irVersion == "number" ? o.irVersion = t2.irVersion : typeof t2.irVersion == "object" && (o.irVersion = new D.LongBits(t2.irVersion.low >>> 0, t2.irVersion.high >>> 0).toNumber())), t2.opsetImport) {
+        if (t2.irVersion != null && (D4.Long ? (o.irVersion = D4.Long.fromValue(t2.irVersion)).unsigned = false : typeof t2.irVersion == "string" ? o.irVersion = parseInt(t2.irVersion, 10) : typeof t2.irVersion == "number" ? o.irVersion = t2.irVersion : typeof t2.irVersion == "object" && (o.irVersion = new D4.LongBits(t2.irVersion.low >>> 0, t2.irVersion.high >>> 0).toNumber())), t2.opsetImport) {
           if (!Array.isArray(t2.opsetImport)) throw TypeError(".onnx.ModelProto.opsetImport: array expected");
           o.opsetImport = [];
           for (var i = 0; i < t2.opsetImport.length; ++i) {
@@ -6540,7 +6540,7 @@ var to = ie((t4, pm) => {
             o.opsetImport[i] = A.onnx.OperatorSetIdProto.fromObject(t2.opsetImport[i]);
           }
         }
-        if (t2.producerName != null && (o.producerName = String(t2.producerName)), t2.producerVersion != null && (o.producerVersion = String(t2.producerVersion)), t2.domain != null && (o.domain = String(t2.domain)), t2.modelVersion != null && (D.Long ? (o.modelVersion = D.Long.fromValue(t2.modelVersion)).unsigned = false : typeof t2.modelVersion == "string" ? o.modelVersion = parseInt(t2.modelVersion, 10) : typeof t2.modelVersion == "number" ? o.modelVersion = t2.modelVersion : typeof t2.modelVersion == "object" && (o.modelVersion = new D.LongBits(t2.modelVersion.low >>> 0, t2.modelVersion.high >>> 0).toNumber())), t2.docString != null && (o.docString = String(t2.docString)), t2.graph != null) {
+        if (t2.producerName != null && (o.producerName = String(t2.producerName)), t2.producerVersion != null && (o.producerVersion = String(t2.producerVersion)), t2.domain != null && (o.domain = String(t2.domain)), t2.modelVersion != null && (D4.Long ? (o.modelVersion = D4.Long.fromValue(t2.modelVersion)).unsigned = false : typeof t2.modelVersion == "string" ? o.modelVersion = parseInt(t2.modelVersion, 10) : typeof t2.modelVersion == "number" ? o.modelVersion = t2.modelVersion : typeof t2.modelVersion == "object" && (o.modelVersion = new D4.LongBits(t2.modelVersion.low >>> 0, t2.modelVersion.high >>> 0).toNumber())), t2.docString != null && (o.docString = String(t2.docString)), t2.graph != null) {
           if (typeof t2.graph != "object") throw TypeError(".onnx.ModelProto.graph: object expected");
           o.graph = A.onnx.GraphProto.fromObject(t2.graph);
         }
@@ -6573,17 +6573,17 @@ var to = ie((t4, pm) => {
         o || (o = {});
         var i = {};
         if ((o.arrays || o.defaults) && (i.opsetImport = [], i.metadataProps = [], i.trainingInfo = [], i.functions = []), o.defaults) {
-          if (D.Long) {
-            var a = new D.Long(0, 0, false);
+          if (D4.Long) {
+            var a = new D4.Long(0, 0, false);
             i.irVersion = o.longs === String ? a.toString() : o.longs === Number ? a.toNumber() : a;
           } else i.irVersion = o.longs === String ? "0" : 0;
-          if (i.producerName = "", i.producerVersion = "", i.domain = "", D.Long) {
-            var a = new D.Long(0, 0, false);
+          if (i.producerName = "", i.producerVersion = "", i.domain = "", D4.Long) {
+            var a = new D4.Long(0, 0, false);
             i.modelVersion = o.longs === String ? a.toString() : o.longs === Number ? a.toNumber() : a;
           } else i.modelVersion = o.longs === String ? "0" : 0;
           i.docString = "", i.graph = null;
         }
-        if (t2.irVersion != null && t2.hasOwnProperty("irVersion") && (typeof t2.irVersion == "number" ? i.irVersion = o.longs === String ? String(t2.irVersion) : t2.irVersion : i.irVersion = o.longs === String ? D.Long.prototype.toString.call(t2.irVersion) : o.longs === Number ? new D.LongBits(t2.irVersion.low >>> 0, t2.irVersion.high >>> 0).toNumber() : t2.irVersion), t2.producerName != null && t2.hasOwnProperty("producerName") && (i.producerName = t2.producerName), t2.producerVersion != null && t2.hasOwnProperty("producerVersion") && (i.producerVersion = t2.producerVersion), t2.domain != null && t2.hasOwnProperty("domain") && (i.domain = t2.domain), t2.modelVersion != null && t2.hasOwnProperty("modelVersion") && (typeof t2.modelVersion == "number" ? i.modelVersion = o.longs === String ? String(t2.modelVersion) : t2.modelVersion : i.modelVersion = o.longs === String ? D.Long.prototype.toString.call(t2.modelVersion) : o.longs === Number ? new D.LongBits(t2.modelVersion.low >>> 0, t2.modelVersion.high >>> 0).toNumber() : t2.modelVersion), t2.docString != null && t2.hasOwnProperty("docString") && (i.docString = t2.docString), t2.graph != null && t2.hasOwnProperty("graph") && (i.graph = A.onnx.GraphProto.toObject(t2.graph, o)), t2.opsetImport && t2.opsetImport.length) {
+        if (t2.irVersion != null && t2.hasOwnProperty("irVersion") && (typeof t2.irVersion == "number" ? i.irVersion = o.longs === String ? String(t2.irVersion) : t2.irVersion : i.irVersion = o.longs === String ? D4.Long.prototype.toString.call(t2.irVersion) : o.longs === Number ? new D4.LongBits(t2.irVersion.low >>> 0, t2.irVersion.high >>> 0).toNumber() : t2.irVersion), t2.producerName != null && t2.hasOwnProperty("producerName") && (i.producerName = t2.producerName), t2.producerVersion != null && t2.hasOwnProperty("producerVersion") && (i.producerVersion = t2.producerVersion), t2.domain != null && t2.hasOwnProperty("domain") && (i.domain = t2.domain), t2.modelVersion != null && t2.hasOwnProperty("modelVersion") && (typeof t2.modelVersion == "number" ? i.modelVersion = o.longs === String ? String(t2.modelVersion) : t2.modelVersion : i.modelVersion = o.longs === String ? D4.Long.prototype.toString.call(t2.modelVersion) : o.longs === Number ? new D4.LongBits(t2.modelVersion.low >>> 0, t2.modelVersion.high >>> 0).toNumber() : t2.modelVersion), t2.docString != null && t2.hasOwnProperty("docString") && (i.docString = t2.docString), t2.graph != null && t2.hasOwnProperty("graph") && (i.graph = A.onnx.GraphProto.toObject(t2.graph, o)), t2.opsetImport && t2.opsetImport.length) {
           i.opsetImport = [];
           for (var s = 0; s < t2.opsetImport.length; ++s) i.opsetImport[s] = A.onnx.OperatorSetIdProto.toObject(t2.opsetImport[s], o);
         }
@@ -6637,7 +6637,7 @@ var to = ie((t4, pm) => {
       }, e.decodeDelimited = function(t2) {
         return t2 instanceof Q || (t2 = new Q(t2)), this.decode(t2, t2.uint32());
       }, e.verify = function(t2) {
-        return typeof t2 != "object" || t2 === null ? "object expected" : t2.key != null && t2.hasOwnProperty("key") && !D.isString(t2.key) ? "key: string expected" : t2.value != null && t2.hasOwnProperty("value") && !D.isString(t2.value) ? "value: string expected" : null;
+        return typeof t2 != "object" || t2 === null ? "object expected" : t2.key != null && t2.hasOwnProperty("key") && !D4.isString(t2.key) ? "key: string expected" : t2.value != null && t2.hasOwnProperty("value") && !D4.isString(t2.value) ? "value: string expected" : null;
       }, e.fromObject = function(t2) {
         if (t2 instanceof A.onnx.StringStringEntryProto) return t2;
         var o = new A.onnx.StringStringEntryProto();
@@ -6655,7 +6655,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.quantParameterTensorNames = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.tensorName = "", e.prototype.quantParameterTensorNames = D.emptyArray, e.create = function(t2) {
+      return e.prototype.tensorName = "", e.prototype.quantParameterTensorNames = D4.emptyArray, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.tensorName != null && Object.hasOwnProperty.call(t2, "tensorName") && o.uint32(10).string(t2.tensorName), t2.quantParameterTensorNames != null && t2.quantParameterTensorNames.length) for (var i = 0; i < t2.quantParameterTensorNames.length; ++i) A.onnx.StringStringEntryProto.encode(t2.quantParameterTensorNames[i], o.uint32(18).fork()).ldelim();
@@ -6685,7 +6685,7 @@ var to = ie((t4, pm) => {
         return t2 instanceof Q || (t2 = new Q(t2)), this.decode(t2, t2.uint32());
       }, e.verify = function(t2) {
         if (typeof t2 != "object" || t2 === null) return "object expected";
-        if (t2.tensorName != null && t2.hasOwnProperty("tensorName") && !D.isString(t2.tensorName)) return "tensorName: string expected";
+        if (t2.tensorName != null && t2.hasOwnProperty("tensorName") && !D4.isString(t2.tensorName)) return "tensorName: string expected";
         if (t2.quantParameterTensorNames != null && t2.hasOwnProperty("quantParameterTensorNames")) {
           if (!Array.isArray(t2.quantParameterTensorNames)) return "quantParameterTensorNames: array expected";
           for (var o = 0; o < t2.quantParameterTensorNames.length; ++o) {
@@ -6723,7 +6723,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.node = [], this.initializer = [], this.sparseInitializer = [], this.input = [], this.output = [], this.valueInfo = [], this.quantizationAnnotation = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.node = D.emptyArray, e.prototype.name = "", e.prototype.initializer = D.emptyArray, e.prototype.sparseInitializer = D.emptyArray, e.prototype.docString = "", e.prototype.input = D.emptyArray, e.prototype.output = D.emptyArray, e.prototype.valueInfo = D.emptyArray, e.prototype.quantizationAnnotation = D.emptyArray, e.create = function(t2) {
+      return e.prototype.node = D4.emptyArray, e.prototype.name = "", e.prototype.initializer = D4.emptyArray, e.prototype.sparseInitializer = D4.emptyArray, e.prototype.docString = "", e.prototype.input = D4.emptyArray, e.prototype.output = D4.emptyArray, e.prototype.valueInfo = D4.emptyArray, e.prototype.quantizationAnnotation = D4.emptyArray, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.node != null && t2.node.length) for (var i = 0; i < t2.node.length; ++i) A.onnx.NodeProto.encode(t2.node[i], o.uint32(10).fork()).ldelim();
@@ -6794,7 +6794,7 @@ var to = ie((t4, pm) => {
             if (i) return "node." + i;
           }
         }
-        if (t2.name != null && t2.hasOwnProperty("name") && !D.isString(t2.name)) return "name: string expected";
+        if (t2.name != null && t2.hasOwnProperty("name") && !D4.isString(t2.name)) return "name: string expected";
         if (t2.initializer != null && t2.hasOwnProperty("initializer")) {
           if (!Array.isArray(t2.initializer)) return "initializer: array expected";
           for (var o = 0; o < t2.initializer.length; ++o) {
@@ -6809,7 +6809,7 @@ var to = ie((t4, pm) => {
             if (i) return "sparseInitializer." + i;
           }
         }
-        if (t2.docString != null && t2.hasOwnProperty("docString") && !D.isString(t2.docString)) return "docString: string expected";
+        if (t2.docString != null && t2.hasOwnProperty("docString") && !D4.isString(t2.docString)) return "docString: string expected";
         if (t2.input != null && t2.hasOwnProperty("input")) {
           if (!Array.isArray(t2.input)) return "input: array expected";
           for (var o = 0; o < t2.input.length; ++o) {
@@ -6940,7 +6940,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.dims = [], this.floatData = [], this.int32Data = [], this.stringData = [], this.int64Data = [], this.externalData = [], this.doubleData = [], this.uint64Data = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.dims = D.emptyArray, e.prototype.dataType = 0, e.prototype.segment = null, e.prototype.floatData = D.emptyArray, e.prototype.int32Data = D.emptyArray, e.prototype.stringData = D.emptyArray, e.prototype.int64Data = D.emptyArray, e.prototype.name = "", e.prototype.docString = "", e.prototype.rawData = D.newBuffer([]), e.prototype.externalData = D.emptyArray, e.prototype.dataLocation = 0, e.prototype.doubleData = D.emptyArray, e.prototype.uint64Data = D.emptyArray, e.create = function(t2) {
+      return e.prototype.dims = D4.emptyArray, e.prototype.dataType = 0, e.prototype.segment = null, e.prototype.floatData = D4.emptyArray, e.prototype.int32Data = D4.emptyArray, e.prototype.stringData = D4.emptyArray, e.prototype.int64Data = D4.emptyArray, e.prototype.name = "", e.prototype.docString = "", e.prototype.rawData = D4.newBuffer([]), e.prototype.externalData = D4.emptyArray, e.prototype.dataLocation = 0, e.prototype.doubleData = D4.emptyArray, e.prototype.uint64Data = D4.emptyArray, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.dims != null && t2.dims.length) {
@@ -7057,9 +7057,9 @@ var to = ie((t4, pm) => {
         if (typeof t2 != "object" || t2 === null) return "object expected";
         if (t2.dims != null && t2.hasOwnProperty("dims")) {
           if (!Array.isArray(t2.dims)) return "dims: array expected";
-          for (var o = 0; o < t2.dims.length; ++o) if (!D.isInteger(t2.dims[o]) && !(t2.dims[o] && D.isInteger(t2.dims[o].low) && D.isInteger(t2.dims[o].high))) return "dims: integer|Long[] expected";
+          for (var o = 0; o < t2.dims.length; ++o) if (!D4.isInteger(t2.dims[o]) && !(t2.dims[o] && D4.isInteger(t2.dims[o].low) && D4.isInteger(t2.dims[o].high))) return "dims: integer|Long[] expected";
         }
-        if (t2.dataType != null && t2.hasOwnProperty("dataType") && !D.isInteger(t2.dataType)) return "dataType: integer expected";
+        if (t2.dataType != null && t2.hasOwnProperty("dataType") && !D4.isInteger(t2.dataType)) return "dataType: integer expected";
         if (t2.segment != null && t2.hasOwnProperty("segment")) {
           var i = A.onnx.TensorProto.Segment.verify(t2.segment);
           if (i) return "segment." + i;
@@ -7070,19 +7070,19 @@ var to = ie((t4, pm) => {
         }
         if (t2.int32Data != null && t2.hasOwnProperty("int32Data")) {
           if (!Array.isArray(t2.int32Data)) return "int32Data: array expected";
-          for (var o = 0; o < t2.int32Data.length; ++o) if (!D.isInteger(t2.int32Data[o])) return "int32Data: integer[] expected";
+          for (var o = 0; o < t2.int32Data.length; ++o) if (!D4.isInteger(t2.int32Data[o])) return "int32Data: integer[] expected";
         }
         if (t2.stringData != null && t2.hasOwnProperty("stringData")) {
           if (!Array.isArray(t2.stringData)) return "stringData: array expected";
-          for (var o = 0; o < t2.stringData.length; ++o) if (!(t2.stringData[o] && typeof t2.stringData[o].length == "number" || D.isString(t2.stringData[o]))) return "stringData: buffer[] expected";
+          for (var o = 0; o < t2.stringData.length; ++o) if (!(t2.stringData[o] && typeof t2.stringData[o].length == "number" || D4.isString(t2.stringData[o]))) return "stringData: buffer[] expected";
         }
         if (t2.int64Data != null && t2.hasOwnProperty("int64Data")) {
           if (!Array.isArray(t2.int64Data)) return "int64Data: array expected";
-          for (var o = 0; o < t2.int64Data.length; ++o) if (!D.isInteger(t2.int64Data[o]) && !(t2.int64Data[o] && D.isInteger(t2.int64Data[o].low) && D.isInteger(t2.int64Data[o].high))) return "int64Data: integer|Long[] expected";
+          for (var o = 0; o < t2.int64Data.length; ++o) if (!D4.isInteger(t2.int64Data[o]) && !(t2.int64Data[o] && D4.isInteger(t2.int64Data[o].low) && D4.isInteger(t2.int64Data[o].high))) return "int64Data: integer|Long[] expected";
         }
-        if (t2.name != null && t2.hasOwnProperty("name") && !D.isString(t2.name)) return "name: string expected";
-        if (t2.docString != null && t2.hasOwnProperty("docString") && !D.isString(t2.docString)) return "docString: string expected";
-        if (t2.rawData != null && t2.hasOwnProperty("rawData") && !(t2.rawData && typeof t2.rawData.length == "number" || D.isString(t2.rawData))) return "rawData: buffer expected";
+        if (t2.name != null && t2.hasOwnProperty("name") && !D4.isString(t2.name)) return "name: string expected";
+        if (t2.docString != null && t2.hasOwnProperty("docString") && !D4.isString(t2.docString)) return "docString: string expected";
+        if (t2.rawData != null && t2.hasOwnProperty("rawData") && !(t2.rawData && typeof t2.rawData.length == "number" || D4.isString(t2.rawData))) return "rawData: buffer expected";
         if (t2.externalData != null && t2.hasOwnProperty("externalData")) {
           if (!Array.isArray(t2.externalData)) return "externalData: array expected";
           for (var o = 0; o < t2.externalData.length; ++o) {
@@ -7103,7 +7103,7 @@ var to = ie((t4, pm) => {
         }
         if (t2.uint64Data != null && t2.hasOwnProperty("uint64Data")) {
           if (!Array.isArray(t2.uint64Data)) return "uint64Data: array expected";
-          for (var o = 0; o < t2.uint64Data.length; ++o) if (!D.isInteger(t2.uint64Data[o]) && !(t2.uint64Data[o] && D.isInteger(t2.uint64Data[o].low) && D.isInteger(t2.uint64Data[o].high))) return "uint64Data: integer|Long[] expected";
+          for (var o = 0; o < t2.uint64Data.length; ++o) if (!D4.isInteger(t2.uint64Data[o]) && !(t2.uint64Data[o] && D4.isInteger(t2.uint64Data[o].low) && D4.isInteger(t2.uint64Data[o].high))) return "uint64Data: integer|Long[] expected";
         }
         return null;
       }, e.fromObject = function(t2) {
@@ -7112,7 +7112,7 @@ var to = ie((t4, pm) => {
         if (t2.dims) {
           if (!Array.isArray(t2.dims)) throw TypeError(".onnx.TensorProto.dims: array expected");
           o.dims = [];
-          for (var i = 0; i < t2.dims.length; ++i) D.Long ? (o.dims[i] = D.Long.fromValue(t2.dims[i])).unsigned = false : typeof t2.dims[i] == "string" ? o.dims[i] = parseInt(t2.dims[i], 10) : typeof t2.dims[i] == "number" ? o.dims[i] = t2.dims[i] : typeof t2.dims[i] == "object" && (o.dims[i] = new D.LongBits(t2.dims[i].low >>> 0, t2.dims[i].high >>> 0).toNumber());
+          for (var i = 0; i < t2.dims.length; ++i) D4.Long ? (o.dims[i] = D4.Long.fromValue(t2.dims[i])).unsigned = false : typeof t2.dims[i] == "string" ? o.dims[i] = parseInt(t2.dims[i], 10) : typeof t2.dims[i] == "number" ? o.dims[i] = t2.dims[i] : typeof t2.dims[i] == "object" && (o.dims[i] = new D4.LongBits(t2.dims[i].low >>> 0, t2.dims[i].high >>> 0).toNumber());
         }
         if (t2.dataType != null && (o.dataType = t2.dataType | 0), t2.segment != null) {
           if (typeof t2.segment != "object") throw TypeError(".onnx.TensorProto.segment: object expected");
@@ -7131,14 +7131,14 @@ var to = ie((t4, pm) => {
         if (t2.stringData) {
           if (!Array.isArray(t2.stringData)) throw TypeError(".onnx.TensorProto.stringData: array expected");
           o.stringData = [];
-          for (var i = 0; i < t2.stringData.length; ++i) typeof t2.stringData[i] == "string" ? D.base64.decode(t2.stringData[i], o.stringData[i] = D.newBuffer(D.base64.length(t2.stringData[i])), 0) : t2.stringData[i].length >= 0 && (o.stringData[i] = t2.stringData[i]);
+          for (var i = 0; i < t2.stringData.length; ++i) typeof t2.stringData[i] == "string" ? D4.base64.decode(t2.stringData[i], o.stringData[i] = D4.newBuffer(D4.base64.length(t2.stringData[i])), 0) : t2.stringData[i].length >= 0 && (o.stringData[i] = t2.stringData[i]);
         }
         if (t2.int64Data) {
           if (!Array.isArray(t2.int64Data)) throw TypeError(".onnx.TensorProto.int64Data: array expected");
           o.int64Data = [];
-          for (var i = 0; i < t2.int64Data.length; ++i) D.Long ? (o.int64Data[i] = D.Long.fromValue(t2.int64Data[i])).unsigned = false : typeof t2.int64Data[i] == "string" ? o.int64Data[i] = parseInt(t2.int64Data[i], 10) : typeof t2.int64Data[i] == "number" ? o.int64Data[i] = t2.int64Data[i] : typeof t2.int64Data[i] == "object" && (o.int64Data[i] = new D.LongBits(t2.int64Data[i].low >>> 0, t2.int64Data[i].high >>> 0).toNumber());
+          for (var i = 0; i < t2.int64Data.length; ++i) D4.Long ? (o.int64Data[i] = D4.Long.fromValue(t2.int64Data[i])).unsigned = false : typeof t2.int64Data[i] == "string" ? o.int64Data[i] = parseInt(t2.int64Data[i], 10) : typeof t2.int64Data[i] == "number" ? o.int64Data[i] = t2.int64Data[i] : typeof t2.int64Data[i] == "object" && (o.int64Data[i] = new D4.LongBits(t2.int64Data[i].low >>> 0, t2.int64Data[i].high >>> 0).toNumber());
         }
-        if (t2.name != null && (o.name = String(t2.name)), t2.docString != null && (o.docString = String(t2.docString)), t2.rawData != null && (typeof t2.rawData == "string" ? D.base64.decode(t2.rawData, o.rawData = D.newBuffer(D.base64.length(t2.rawData)), 0) : t2.rawData.length >= 0 && (o.rawData = t2.rawData)), t2.externalData) {
+        if (t2.name != null && (o.name = String(t2.name)), t2.docString != null && (o.docString = String(t2.docString)), t2.rawData != null && (typeof t2.rawData == "string" ? D4.base64.decode(t2.rawData, o.rawData = D4.newBuffer(D4.base64.length(t2.rawData)), 0) : t2.rawData.length >= 0 && (o.rawData = t2.rawData)), t2.externalData) {
           if (!Array.isArray(t2.externalData)) throw TypeError(".onnx.TensorProto.externalData: array expected");
           o.externalData = [];
           for (var i = 0; i < t2.externalData.length; ++i) {
@@ -7170,15 +7170,15 @@ var to = ie((t4, pm) => {
         if (t2.uint64Data) {
           if (!Array.isArray(t2.uint64Data)) throw TypeError(".onnx.TensorProto.uint64Data: array expected");
           o.uint64Data = [];
-          for (var i = 0; i < t2.uint64Data.length; ++i) D.Long ? (o.uint64Data[i] = D.Long.fromValue(t2.uint64Data[i])).unsigned = true : typeof t2.uint64Data[i] == "string" ? o.uint64Data[i] = parseInt(t2.uint64Data[i], 10) : typeof t2.uint64Data[i] == "number" ? o.uint64Data[i] = t2.uint64Data[i] : typeof t2.uint64Data[i] == "object" && (o.uint64Data[i] = new D.LongBits(t2.uint64Data[i].low >>> 0, t2.uint64Data[i].high >>> 0).toNumber(true));
+          for (var i = 0; i < t2.uint64Data.length; ++i) D4.Long ? (o.uint64Data[i] = D4.Long.fromValue(t2.uint64Data[i])).unsigned = true : typeof t2.uint64Data[i] == "string" ? o.uint64Data[i] = parseInt(t2.uint64Data[i], 10) : typeof t2.uint64Data[i] == "number" ? o.uint64Data[i] = t2.uint64Data[i] : typeof t2.uint64Data[i] == "object" && (o.uint64Data[i] = new D4.LongBits(t2.uint64Data[i].low >>> 0, t2.uint64Data[i].high >>> 0).toNumber(true));
         }
         return o;
       }, e.toObject = function(t2, o) {
         o || (o = {});
         var i = {};
-        if ((o.arrays || o.defaults) && (i.dims = [], i.floatData = [], i.int32Data = [], i.stringData = [], i.int64Data = [], i.doubleData = [], i.uint64Data = [], i.externalData = []), o.defaults && (i.dataType = 0, i.segment = null, i.name = "", o.bytes === String ? i.rawData = "" : (i.rawData = [], o.bytes !== Array && (i.rawData = D.newBuffer(i.rawData))), i.docString = "", i.dataLocation = o.enums === String ? "DEFAULT" : 0), t2.dims && t2.dims.length) {
+        if ((o.arrays || o.defaults) && (i.dims = [], i.floatData = [], i.int32Data = [], i.stringData = [], i.int64Data = [], i.doubleData = [], i.uint64Data = [], i.externalData = []), o.defaults && (i.dataType = 0, i.segment = null, i.name = "", o.bytes === String ? i.rawData = "" : (i.rawData = [], o.bytes !== Array && (i.rawData = D4.newBuffer(i.rawData))), i.docString = "", i.dataLocation = o.enums === String ? "DEFAULT" : 0), t2.dims && t2.dims.length) {
           i.dims = [];
-          for (var a = 0; a < t2.dims.length; ++a) typeof t2.dims[a] == "number" ? i.dims[a] = o.longs === String ? String(t2.dims[a]) : t2.dims[a] : i.dims[a] = o.longs === String ? D.Long.prototype.toString.call(t2.dims[a]) : o.longs === Number ? new D.LongBits(t2.dims[a].low >>> 0, t2.dims[a].high >>> 0).toNumber() : t2.dims[a];
+          for (var a = 0; a < t2.dims.length; ++a) typeof t2.dims[a] == "number" ? i.dims[a] = o.longs === String ? String(t2.dims[a]) : t2.dims[a] : i.dims[a] = o.longs === String ? D4.Long.prototype.toString.call(t2.dims[a]) : o.longs === Number ? new D4.LongBits(t2.dims[a].low >>> 0, t2.dims[a].high >>> 0).toNumber() : t2.dims[a];
         }
         if (t2.dataType != null && t2.hasOwnProperty("dataType") && (i.dataType = t2.dataType), t2.segment != null && t2.hasOwnProperty("segment") && (i.segment = A.onnx.TensorProto.Segment.toObject(t2.segment, o)), t2.floatData && t2.floatData.length) {
           i.floatData = [];
@@ -7190,19 +7190,19 @@ var to = ie((t4, pm) => {
         }
         if (t2.stringData && t2.stringData.length) {
           i.stringData = [];
-          for (var a = 0; a < t2.stringData.length; ++a) i.stringData[a] = o.bytes === String ? D.base64.encode(t2.stringData[a], 0, t2.stringData[a].length) : o.bytes === Array ? Array.prototype.slice.call(t2.stringData[a]) : t2.stringData[a];
+          for (var a = 0; a < t2.stringData.length; ++a) i.stringData[a] = o.bytes === String ? D4.base64.encode(t2.stringData[a], 0, t2.stringData[a].length) : o.bytes === Array ? Array.prototype.slice.call(t2.stringData[a]) : t2.stringData[a];
         }
         if (t2.int64Data && t2.int64Data.length) {
           i.int64Data = [];
-          for (var a = 0; a < t2.int64Data.length; ++a) typeof t2.int64Data[a] == "number" ? i.int64Data[a] = o.longs === String ? String(t2.int64Data[a]) : t2.int64Data[a] : i.int64Data[a] = o.longs === String ? D.Long.prototype.toString.call(t2.int64Data[a]) : o.longs === Number ? new D.LongBits(t2.int64Data[a].low >>> 0, t2.int64Data[a].high >>> 0).toNumber() : t2.int64Data[a];
+          for (var a = 0; a < t2.int64Data.length; ++a) typeof t2.int64Data[a] == "number" ? i.int64Data[a] = o.longs === String ? String(t2.int64Data[a]) : t2.int64Data[a] : i.int64Data[a] = o.longs === String ? D4.Long.prototype.toString.call(t2.int64Data[a]) : o.longs === Number ? new D4.LongBits(t2.int64Data[a].low >>> 0, t2.int64Data[a].high >>> 0).toNumber() : t2.int64Data[a];
         }
-        if (t2.name != null && t2.hasOwnProperty("name") && (i.name = t2.name), t2.rawData != null && t2.hasOwnProperty("rawData") && (i.rawData = o.bytes === String ? D.base64.encode(t2.rawData, 0, t2.rawData.length) : o.bytes === Array ? Array.prototype.slice.call(t2.rawData) : t2.rawData), t2.doubleData && t2.doubleData.length) {
+        if (t2.name != null && t2.hasOwnProperty("name") && (i.name = t2.name), t2.rawData != null && t2.hasOwnProperty("rawData") && (i.rawData = o.bytes === String ? D4.base64.encode(t2.rawData, 0, t2.rawData.length) : o.bytes === Array ? Array.prototype.slice.call(t2.rawData) : t2.rawData), t2.doubleData && t2.doubleData.length) {
           i.doubleData = [];
           for (var a = 0; a < t2.doubleData.length; ++a) i.doubleData[a] = o.json && !isFinite(t2.doubleData[a]) ? String(t2.doubleData[a]) : t2.doubleData[a];
         }
         if (t2.uint64Data && t2.uint64Data.length) {
           i.uint64Data = [];
-          for (var a = 0; a < t2.uint64Data.length; ++a) typeof t2.uint64Data[a] == "number" ? i.uint64Data[a] = o.longs === String ? String(t2.uint64Data[a]) : t2.uint64Data[a] : i.uint64Data[a] = o.longs === String ? D.Long.prototype.toString.call(t2.uint64Data[a]) : o.longs === Number ? new D.LongBits(t2.uint64Data[a].low >>> 0, t2.uint64Data[a].high >>> 0).toNumber(true) : t2.uint64Data[a];
+          for (var a = 0; a < t2.uint64Data.length; ++a) typeof t2.uint64Data[a] == "number" ? i.uint64Data[a] = o.longs === String ? String(t2.uint64Data[a]) : t2.uint64Data[a] : i.uint64Data[a] = o.longs === String ? D4.Long.prototype.toString.call(t2.uint64Data[a]) : o.longs === Number ? new D4.LongBits(t2.uint64Data[a].low >>> 0, t2.uint64Data[a].high >>> 0).toNumber(true) : t2.uint64Data[a];
         }
         if (t2.docString != null && t2.hasOwnProperty("docString") && (i.docString = t2.docString), t2.externalData && t2.externalData.length) {
           i.externalData = [];
@@ -7220,7 +7220,7 @@ var to = ie((t4, pm) => {
         function n(t2) {
           if (t2) for (var o = Object.keys(t2), i = 0; i < o.length; ++i) t2[o[i]] != null && (this[o[i]] = t2[o[i]]);
         }
-        return n.prototype.begin = D.Long ? D.Long.fromBits(0, 0, false) : 0, n.prototype.end = D.Long ? D.Long.fromBits(0, 0, false) : 0, n.create = function(o) {
+        return n.prototype.begin = D4.Long ? D4.Long.fromBits(0, 0, false) : 0, n.prototype.end = D4.Long ? D4.Long.fromBits(0, 0, false) : 0, n.create = function(o) {
           return new n(o);
         }, n.encode = function(o, i) {
           return i || (i = ot.create()), o.begin != null && Object.hasOwnProperty.call(o, "begin") && i.uint32(8).int64(o.begin), o.end != null && Object.hasOwnProperty.call(o, "end") && i.uint32(16).int64(o.end), i;
@@ -7248,25 +7248,25 @@ var to = ie((t4, pm) => {
         }, n.decodeDelimited = function(o) {
           return o instanceof Q || (o = new Q(o)), this.decode(o, o.uint32());
         }, n.verify = function(o) {
-          return typeof o != "object" || o === null ? "object expected" : o.begin != null && o.hasOwnProperty("begin") && !D.isInteger(o.begin) && !(o.begin && D.isInteger(o.begin.low) && D.isInteger(o.begin.high)) ? "begin: integer|Long expected" : o.end != null && o.hasOwnProperty("end") && !D.isInteger(o.end) && !(o.end && D.isInteger(o.end.low) && D.isInteger(o.end.high)) ? "end: integer|Long expected" : null;
+          return typeof o != "object" || o === null ? "object expected" : o.begin != null && o.hasOwnProperty("begin") && !D4.isInteger(o.begin) && !(o.begin && D4.isInteger(o.begin.low) && D4.isInteger(o.begin.high)) ? "begin: integer|Long expected" : o.end != null && o.hasOwnProperty("end") && !D4.isInteger(o.end) && !(o.end && D4.isInteger(o.end.low) && D4.isInteger(o.end.high)) ? "end: integer|Long expected" : null;
         }, n.fromObject = function(o) {
           if (o instanceof A.onnx.TensorProto.Segment) return o;
           var i = new A.onnx.TensorProto.Segment();
-          return o.begin != null && (D.Long ? (i.begin = D.Long.fromValue(o.begin)).unsigned = false : typeof o.begin == "string" ? i.begin = parseInt(o.begin, 10) : typeof o.begin == "number" ? i.begin = o.begin : typeof o.begin == "object" && (i.begin = new D.LongBits(o.begin.low >>> 0, o.begin.high >>> 0).toNumber())), o.end != null && (D.Long ? (i.end = D.Long.fromValue(o.end)).unsigned = false : typeof o.end == "string" ? i.end = parseInt(o.end, 10) : typeof o.end == "number" ? i.end = o.end : typeof o.end == "object" && (i.end = new D.LongBits(o.end.low >>> 0, o.end.high >>> 0).toNumber())), i;
+          return o.begin != null && (D4.Long ? (i.begin = D4.Long.fromValue(o.begin)).unsigned = false : typeof o.begin == "string" ? i.begin = parseInt(o.begin, 10) : typeof o.begin == "number" ? i.begin = o.begin : typeof o.begin == "object" && (i.begin = new D4.LongBits(o.begin.low >>> 0, o.begin.high >>> 0).toNumber())), o.end != null && (D4.Long ? (i.end = D4.Long.fromValue(o.end)).unsigned = false : typeof o.end == "string" ? i.end = parseInt(o.end, 10) : typeof o.end == "number" ? i.end = o.end : typeof o.end == "object" && (i.end = new D4.LongBits(o.end.low >>> 0, o.end.high >>> 0).toNumber())), i;
         }, n.toObject = function(o, i) {
           i || (i = {});
           var a = {};
           if (i.defaults) {
-            if (D.Long) {
-              var s = new D.Long(0, 0, false);
+            if (D4.Long) {
+              var s = new D4.Long(0, 0, false);
               a.begin = i.longs === String ? s.toString() : i.longs === Number ? s.toNumber() : s;
             } else a.begin = i.longs === String ? "0" : 0;
-            if (D.Long) {
-              var s = new D.Long(0, 0, false);
+            if (D4.Long) {
+              var s = new D4.Long(0, 0, false);
               a.end = i.longs === String ? s.toString() : i.longs === Number ? s.toNumber() : s;
             } else a.end = i.longs === String ? "0" : 0;
           }
-          return o.begin != null && o.hasOwnProperty("begin") && (typeof o.begin == "number" ? a.begin = i.longs === String ? String(o.begin) : o.begin : a.begin = i.longs === String ? D.Long.prototype.toString.call(o.begin) : i.longs === Number ? new D.LongBits(o.begin.low >>> 0, o.begin.high >>> 0).toNumber() : o.begin), o.end != null && o.hasOwnProperty("end") && (typeof o.end == "number" ? a.end = i.longs === String ? String(o.end) : o.end : a.end = i.longs === String ? D.Long.prototype.toString.call(o.end) : i.longs === Number ? new D.LongBits(o.end.low >>> 0, o.end.high >>> 0).toNumber() : o.end), a;
+          return o.begin != null && o.hasOwnProperty("begin") && (typeof o.begin == "number" ? a.begin = i.longs === String ? String(o.begin) : o.begin : a.begin = i.longs === String ? D4.Long.prototype.toString.call(o.begin) : i.longs === Number ? new D4.LongBits(o.begin.low >>> 0, o.begin.high >>> 0).toNumber() : o.begin), o.end != null && o.hasOwnProperty("end") && (typeof o.end == "number" ? a.end = i.longs === String ? String(o.end) : o.end : a.end = i.longs === String ? D4.Long.prototype.toString.call(o.end) : i.longs === Number ? new D4.LongBits(o.end.low >>> 0, o.end.high >>> 0).toNumber() : o.end), a;
         }, n.prototype.toJSON = function() {
           return this.constructor.toObject(this, Xe.util.toJSONOptions);
         }, n.getTypeUrl = function(o) {
@@ -7280,7 +7280,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.dims = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.values = null, e.prototype.indices = null, e.prototype.dims = D.emptyArray, e.create = function(t2) {
+      return e.prototype.values = null, e.prototype.indices = null, e.prototype.dims = D4.emptyArray, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.values != null && Object.hasOwnProperty.call(t2, "values") && A.onnx.TensorProto.encode(t2.values, o.uint32(10).fork()).ldelim(), t2.indices != null && Object.hasOwnProperty.call(t2, "indices") && A.onnx.TensorProto.encode(t2.indices, o.uint32(18).fork()).ldelim(), t2.dims != null && t2.dims.length) {
@@ -7329,7 +7329,7 @@ var to = ie((t4, pm) => {
         }
         if (t2.dims != null && t2.hasOwnProperty("dims")) {
           if (!Array.isArray(t2.dims)) return "dims: array expected";
-          for (var i = 0; i < t2.dims.length; ++i) if (!D.isInteger(t2.dims[i]) && !(t2.dims[i] && D.isInteger(t2.dims[i].low) && D.isInteger(t2.dims[i].high))) return "dims: integer|Long[] expected";
+          for (var i = 0; i < t2.dims.length; ++i) if (!D4.isInteger(t2.dims[i]) && !(t2.dims[i] && D4.isInteger(t2.dims[i].low) && D4.isInteger(t2.dims[i].high))) return "dims: integer|Long[] expected";
         }
         return null;
       }, e.fromObject = function(t2) {
@@ -7346,7 +7346,7 @@ var to = ie((t4, pm) => {
         if (t2.dims) {
           if (!Array.isArray(t2.dims)) throw TypeError(".onnx.SparseTensorProto.dims: array expected");
           o.dims = [];
-          for (var i = 0; i < t2.dims.length; ++i) D.Long ? (o.dims[i] = D.Long.fromValue(t2.dims[i])).unsigned = false : typeof t2.dims[i] == "string" ? o.dims[i] = parseInt(t2.dims[i], 10) : typeof t2.dims[i] == "number" ? o.dims[i] = t2.dims[i] : typeof t2.dims[i] == "object" && (o.dims[i] = new D.LongBits(t2.dims[i].low >>> 0, t2.dims[i].high >>> 0).toNumber());
+          for (var i = 0; i < t2.dims.length; ++i) D4.Long ? (o.dims[i] = D4.Long.fromValue(t2.dims[i])).unsigned = false : typeof t2.dims[i] == "string" ? o.dims[i] = parseInt(t2.dims[i], 10) : typeof t2.dims[i] == "number" ? o.dims[i] = t2.dims[i] : typeof t2.dims[i] == "object" && (o.dims[i] = new D4.LongBits(t2.dims[i].low >>> 0, t2.dims[i].high >>> 0).toNumber());
         }
         return o;
       }, e.toObject = function(t2, o) {
@@ -7354,7 +7354,7 @@ var to = ie((t4, pm) => {
         var i = {};
         if ((o.arrays || o.defaults) && (i.dims = []), o.defaults && (i.values = null, i.indices = null), t2.values != null && t2.hasOwnProperty("values") && (i.values = A.onnx.TensorProto.toObject(t2.values, o)), t2.indices != null && t2.hasOwnProperty("indices") && (i.indices = A.onnx.TensorProto.toObject(t2.indices, o)), t2.dims && t2.dims.length) {
           i.dims = [];
-          for (var a = 0; a < t2.dims.length; ++a) typeof t2.dims[a] == "number" ? i.dims[a] = o.longs === String ? String(t2.dims[a]) : t2.dims[a] : i.dims[a] = o.longs === String ? D.Long.prototype.toString.call(t2.dims[a]) : o.longs === Number ? new D.LongBits(t2.dims[a].low >>> 0, t2.dims[a].high >>> 0).toNumber() : t2.dims[a];
+          for (var a = 0; a < t2.dims.length; ++a) typeof t2.dims[a] == "number" ? i.dims[a] = o.longs === String ? String(t2.dims[a]) : t2.dims[a] : i.dims[a] = o.longs === String ? D4.Long.prototype.toString.call(t2.dims[a]) : o.longs === Number ? new D4.LongBits(t2.dims[a].low >>> 0, t2.dims[a].high >>> 0).toNumber() : t2.dims[a];
         }
         return i;
       }, e.prototype.toJSON = function() {
@@ -7366,7 +7366,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.dim = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.dim = D.emptyArray, e.create = function(t2) {
+      return e.prototype.dim = D4.emptyArray, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.dim != null && t2.dim.length) for (var i = 0; i < t2.dim.length; ++i) A.onnx.TensorShapeProto.Dimension.encode(t2.dim[i], o.uint32(10).fork()).ldelim();
@@ -7422,7 +7422,7 @@ var to = ie((t4, pm) => {
         }
         n.prototype.dimValue = null, n.prototype.dimParam = null, n.prototype.denotation = "";
         var t2;
-        return Object.defineProperty(n.prototype, "value", { get: D.oneOfGetter(t2 = ["dimValue", "dimParam"]), set: D.oneOfSetter(t2) }), n.create = function(i) {
+        return Object.defineProperty(n.prototype, "value", { get: D4.oneOfGetter(t2 = ["dimValue", "dimParam"]), set: D4.oneOfSetter(t2) }), n.create = function(i) {
           return new n(i);
         }, n.encode = function(i, a) {
           return a || (a = ot.create()), i.dimValue != null && Object.hasOwnProperty.call(i, "dimValue") && a.uint32(8).int64(i.dimValue), i.dimParam != null && Object.hasOwnProperty.call(i, "dimParam") && a.uint32(18).string(i.dimParam), i.denotation != null && Object.hasOwnProperty.call(i, "denotation") && a.uint32(26).string(i.denotation), a;
@@ -7456,20 +7456,20 @@ var to = ie((t4, pm) => {
         }, n.verify = function(i) {
           if (typeof i != "object" || i === null) return "object expected";
           var a = {};
-          if (i.dimValue != null && i.hasOwnProperty("dimValue") && (a.value = 1, !D.isInteger(i.dimValue) && !(i.dimValue && D.isInteger(i.dimValue.low) && D.isInteger(i.dimValue.high)))) return "dimValue: integer|Long expected";
+          if (i.dimValue != null && i.hasOwnProperty("dimValue") && (a.value = 1, !D4.isInteger(i.dimValue) && !(i.dimValue && D4.isInteger(i.dimValue.low) && D4.isInteger(i.dimValue.high)))) return "dimValue: integer|Long expected";
           if (i.dimParam != null && i.hasOwnProperty("dimParam")) {
             if (a.value === 1) return "value: multiple values";
-            if (a.value = 1, !D.isString(i.dimParam)) return "dimParam: string expected";
+            if (a.value = 1, !D4.isString(i.dimParam)) return "dimParam: string expected";
           }
-          return i.denotation != null && i.hasOwnProperty("denotation") && !D.isString(i.denotation) ? "denotation: string expected" : null;
+          return i.denotation != null && i.hasOwnProperty("denotation") && !D4.isString(i.denotation) ? "denotation: string expected" : null;
         }, n.fromObject = function(i) {
           if (i instanceof A.onnx.TensorShapeProto.Dimension) return i;
           var a = new A.onnx.TensorShapeProto.Dimension();
-          return i.dimValue != null && (D.Long ? (a.dimValue = D.Long.fromValue(i.dimValue)).unsigned = false : typeof i.dimValue == "string" ? a.dimValue = parseInt(i.dimValue, 10) : typeof i.dimValue == "number" ? a.dimValue = i.dimValue : typeof i.dimValue == "object" && (a.dimValue = new D.LongBits(i.dimValue.low >>> 0, i.dimValue.high >>> 0).toNumber())), i.dimParam != null && (a.dimParam = String(i.dimParam)), i.denotation != null && (a.denotation = String(i.denotation)), a;
+          return i.dimValue != null && (D4.Long ? (a.dimValue = D4.Long.fromValue(i.dimValue)).unsigned = false : typeof i.dimValue == "string" ? a.dimValue = parseInt(i.dimValue, 10) : typeof i.dimValue == "number" ? a.dimValue = i.dimValue : typeof i.dimValue == "object" && (a.dimValue = new D4.LongBits(i.dimValue.low >>> 0, i.dimValue.high >>> 0).toNumber())), i.dimParam != null && (a.dimParam = String(i.dimParam)), i.denotation != null && (a.denotation = String(i.denotation)), a;
         }, n.toObject = function(i, a) {
           a || (a = {});
           var s = {};
-          return a.defaults && (s.denotation = ""), i.dimValue != null && i.hasOwnProperty("dimValue") && (typeof i.dimValue == "number" ? s.dimValue = a.longs === String ? String(i.dimValue) : i.dimValue : s.dimValue = a.longs === String ? D.Long.prototype.toString.call(i.dimValue) : a.longs === Number ? new D.LongBits(i.dimValue.low >>> 0, i.dimValue.high >>> 0).toNumber() : i.dimValue, a.oneofs && (s.value = "dimValue")), i.dimParam != null && i.hasOwnProperty("dimParam") && (s.dimParam = i.dimParam, a.oneofs && (s.value = "dimParam")), i.denotation != null && i.hasOwnProperty("denotation") && (s.denotation = i.denotation), s;
+          return a.defaults && (s.denotation = ""), i.dimValue != null && i.hasOwnProperty("dimValue") && (typeof i.dimValue == "number" ? s.dimValue = a.longs === String ? String(i.dimValue) : i.dimValue : s.dimValue = a.longs === String ? D4.Long.prototype.toString.call(i.dimValue) : a.longs === Number ? new D4.LongBits(i.dimValue.low >>> 0, i.dimValue.high >>> 0).toNumber() : i.dimValue, a.oneofs && (s.value = "dimValue")), i.dimParam != null && i.hasOwnProperty("dimParam") && (s.dimParam = i.dimParam, a.oneofs && (s.value = "dimParam")), i.denotation != null && i.hasOwnProperty("denotation") && (s.denotation = i.denotation), s;
         }, n.prototype.toJSON = function() {
           return this.constructor.toObject(this, Xe.util.toJSONOptions);
         }, n.getTypeUrl = function(i) {
@@ -7482,7 +7482,7 @@ var to = ie((t4, pm) => {
       }
       e.prototype.tensorType = null, e.prototype.sequenceType = null, e.prototype.mapType = null, e.prototype.optionalType = null, e.prototype.sparseTensorType = null, e.prototype.denotation = "";
       var n;
-      return Object.defineProperty(e.prototype, "value", { get: D.oneOfGetter(n = ["tensorType", "sequenceType", "mapType", "optionalType", "sparseTensorType"]), set: D.oneOfSetter(n) }), e.create = function(o) {
+      return Object.defineProperty(e.prototype, "value", { get: D4.oneOfGetter(n = ["tensorType", "sequenceType", "mapType", "optionalType", "sparseTensorType"]), set: D4.oneOfSetter(n) }), e.create = function(o) {
         return new e(o);
       }, e.encode = function(o, i) {
         return i || (i = ot.create()), o.tensorType != null && Object.hasOwnProperty.call(o, "tensorType") && A.onnx.TypeProto.Tensor.encode(o.tensorType, i.uint32(10).fork()).ldelim(), o.sequenceType != null && Object.hasOwnProperty.call(o, "sequenceType") && A.onnx.TypeProto.Sequence.encode(o.sequenceType, i.uint32(34).fork()).ldelim(), o.mapType != null && Object.hasOwnProperty.call(o, "mapType") && A.onnx.TypeProto.Map.encode(o.mapType, i.uint32(42).fork()).ldelim(), o.denotation != null && Object.hasOwnProperty.call(o, "denotation") && i.uint32(50).string(o.denotation), o.sparseTensorType != null && Object.hasOwnProperty.call(o, "sparseTensorType") && A.onnx.TypeProto.SparseTensor.encode(o.sparseTensorType, i.uint32(66).fork()).ldelim(), o.optionalType != null && Object.hasOwnProperty.call(o, "optionalType") && A.onnx.TypeProto.Optional.encode(o.optionalType, i.uint32(74).fork()).ldelim(), i;
@@ -7567,7 +7567,7 @@ var to = ie((t4, pm) => {
             if (a) return "sparseTensorType." + a;
           }
         }
-        return o.denotation != null && o.hasOwnProperty("denotation") && !D.isString(o.denotation) ? "denotation: string expected" : null;
+        return o.denotation != null && o.hasOwnProperty("denotation") && !D4.isString(o.denotation) ? "denotation: string expected" : null;
       }, e.fromObject = function(o) {
         if (o instanceof A.onnx.TypeProto) return o;
         var i = new A.onnx.TypeProto();
@@ -7633,7 +7633,7 @@ var to = ie((t4, pm) => {
           return i instanceof Q || (i = new Q(i)), this.decode(i, i.uint32());
         }, t2.verify = function(i) {
           if (typeof i != "object" || i === null) return "object expected";
-          if (i.elemType != null && i.hasOwnProperty("elemType") && !D.isInteger(i.elemType)) return "elemType: integer expected";
+          if (i.elemType != null && i.hasOwnProperty("elemType") && !D4.isInteger(i.elemType)) return "elemType: integer expected";
           if (i.shape != null && i.hasOwnProperty("shape")) {
             var a = A.onnx.TensorShapeProto.verify(i.shape);
             if (a) return "shape." + a;
@@ -7732,7 +7732,7 @@ var to = ie((t4, pm) => {
           return i instanceof Q || (i = new Q(i)), this.decode(i, i.uint32());
         }, t2.verify = function(i) {
           if (typeof i != "object" || i === null) return "object expected";
-          if (i.keyType != null && i.hasOwnProperty("keyType") && !D.isInteger(i.keyType)) return "keyType: integer expected";
+          if (i.keyType != null && i.hasOwnProperty("keyType") && !D4.isInteger(i.keyType)) return "keyType: integer expected";
           if (i.valueType != null && i.hasOwnProperty("valueType")) {
             var a = A.onnx.TypeProto.verify(i.valueType);
             if (a) return "valueType." + a;
@@ -7831,7 +7831,7 @@ var to = ie((t4, pm) => {
           return i instanceof Q || (i = new Q(i)), this.decode(i, i.uint32());
         }, t2.verify = function(i) {
           if (typeof i != "object" || i === null) return "object expected";
-          if (i.elemType != null && i.hasOwnProperty("elemType") && !D.isInteger(i.elemType)) return "elemType: integer expected";
+          if (i.elemType != null && i.hasOwnProperty("elemType") && !D4.isInteger(i.elemType)) return "elemType: integer expected";
           if (i.shape != null && i.hasOwnProperty("shape")) {
             var a = A.onnx.TensorShapeProto.verify(i.shape);
             if (a) return "shape." + a;
@@ -7859,7 +7859,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.domain = "", e.prototype.version = D.Long ? D.Long.fromBits(0, 0, false) : 0, e.create = function(t2) {
+      return e.prototype.domain = "", e.prototype.version = D4.Long ? D4.Long.fromBits(0, 0, false) : 0, e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         return o || (o = ot.create()), t2.domain != null && Object.hasOwnProperty.call(t2, "domain") && o.uint32(10).string(t2.domain), t2.version != null && Object.hasOwnProperty.call(t2, "version") && o.uint32(16).int64(t2.version), o;
@@ -7887,19 +7887,19 @@ var to = ie((t4, pm) => {
       }, e.decodeDelimited = function(t2) {
         return t2 instanceof Q || (t2 = new Q(t2)), this.decode(t2, t2.uint32());
       }, e.verify = function(t2) {
-        return typeof t2 != "object" || t2 === null ? "object expected" : t2.domain != null && t2.hasOwnProperty("domain") && !D.isString(t2.domain) ? "domain: string expected" : t2.version != null && t2.hasOwnProperty("version") && !D.isInteger(t2.version) && !(t2.version && D.isInteger(t2.version.low) && D.isInteger(t2.version.high)) ? "version: integer|Long expected" : null;
+        return typeof t2 != "object" || t2 === null ? "object expected" : t2.domain != null && t2.hasOwnProperty("domain") && !D4.isString(t2.domain) ? "domain: string expected" : t2.version != null && t2.hasOwnProperty("version") && !D4.isInteger(t2.version) && !(t2.version && D4.isInteger(t2.version.low) && D4.isInteger(t2.version.high)) ? "version: integer|Long expected" : null;
       }, e.fromObject = function(t2) {
         if (t2 instanceof A.onnx.OperatorSetIdProto) return t2;
         var o = new A.onnx.OperatorSetIdProto();
-        return t2.domain != null && (o.domain = String(t2.domain)), t2.version != null && (D.Long ? (o.version = D.Long.fromValue(t2.version)).unsigned = false : typeof t2.version == "string" ? o.version = parseInt(t2.version, 10) : typeof t2.version == "number" ? o.version = t2.version : typeof t2.version == "object" && (o.version = new D.LongBits(t2.version.low >>> 0, t2.version.high >>> 0).toNumber())), o;
+        return t2.domain != null && (o.domain = String(t2.domain)), t2.version != null && (D4.Long ? (o.version = D4.Long.fromValue(t2.version)).unsigned = false : typeof t2.version == "string" ? o.version = parseInt(t2.version, 10) : typeof t2.version == "number" ? o.version = t2.version : typeof t2.version == "object" && (o.version = new D4.LongBits(t2.version.low >>> 0, t2.version.high >>> 0).toNumber())), o;
       }, e.toObject = function(t2, o) {
         o || (o = {});
         var i = {};
-        if (o.defaults) if (i.domain = "", D.Long) {
-          var a = new D.Long(0, 0, false);
+        if (o.defaults) if (i.domain = "", D4.Long) {
+          var a = new D4.Long(0, 0, false);
           i.version = o.longs === String ? a.toString() : o.longs === Number ? a.toNumber() : a;
         } else i.version = o.longs === String ? "0" : 0;
-        return t2.domain != null && t2.hasOwnProperty("domain") && (i.domain = t2.domain), t2.version != null && t2.hasOwnProperty("version") && (typeof t2.version == "number" ? i.version = o.longs === String ? String(t2.version) : t2.version : i.version = o.longs === String ? D.Long.prototype.toString.call(t2.version) : o.longs === Number ? new D.LongBits(t2.version.low >>> 0, t2.version.high >>> 0).toNumber() : t2.version), i;
+        return t2.domain != null && t2.hasOwnProperty("domain") && (i.domain = t2.domain), t2.version != null && t2.hasOwnProperty("version") && (typeof t2.version == "number" ? i.version = o.longs === String ? String(t2.version) : t2.version : i.version = o.longs === String ? D4.Long.prototype.toString.call(t2.version) : o.longs === Number ? new D4.LongBits(t2.version.low >>> 0, t2.version.high >>> 0).toNumber() : t2.version), i;
       }, e.prototype.toJSON = function() {
         return this.constructor.toObject(this, Xe.util.toJSONOptions);
       }, e.getTypeUrl = function(t2) {
@@ -7912,7 +7912,7 @@ var to = ie((t4, pm) => {
       function e(n) {
         if (this.input = [], this.output = [], this.attribute = [], this.attributeProto = [], this.node = [], this.opsetImport = [], n) for (var t2 = Object.keys(n), o = 0; o < t2.length; ++o) n[t2[o]] != null && (this[t2[o]] = n[t2[o]]);
       }
-      return e.prototype.name = "", e.prototype.input = D.emptyArray, e.prototype.output = D.emptyArray, e.prototype.attribute = D.emptyArray, e.prototype.attributeProto = D.emptyArray, e.prototype.node = D.emptyArray, e.prototype.docString = "", e.prototype.opsetImport = D.emptyArray, e.prototype.domain = "", e.create = function(t2) {
+      return e.prototype.name = "", e.prototype.input = D4.emptyArray, e.prototype.output = D4.emptyArray, e.prototype.attribute = D4.emptyArray, e.prototype.attributeProto = D4.emptyArray, e.prototype.node = D4.emptyArray, e.prototype.docString = "", e.prototype.opsetImport = D4.emptyArray, e.prototype.domain = "", e.create = function(t2) {
         return new e(t2);
       }, e.encode = function(t2, o) {
         if (o || (o = ot.create()), t2.name != null && Object.hasOwnProperty.call(t2, "name") && o.uint32(10).string(t2.name), t2.input != null && t2.input.length) for (var i = 0; i < t2.input.length; ++i) o.uint32(34).string(t2.input[i]);
@@ -7975,18 +7975,18 @@ var to = ie((t4, pm) => {
         return t2 instanceof Q || (t2 = new Q(t2)), this.decode(t2, t2.uint32());
       }, e.verify = function(t2) {
         if (typeof t2 != "object" || t2 === null) return "object expected";
-        if (t2.name != null && t2.hasOwnProperty("name") && !D.isString(t2.name)) return "name: string expected";
+        if (t2.name != null && t2.hasOwnProperty("name") && !D4.isString(t2.name)) return "name: string expected";
         if (t2.input != null && t2.hasOwnProperty("input")) {
           if (!Array.isArray(t2.input)) return "input: array expected";
-          for (var o = 0; o < t2.input.length; ++o) if (!D.isString(t2.input[o])) return "input: string[] expected";
+          for (var o = 0; o < t2.input.length; ++o) if (!D4.isString(t2.input[o])) return "input: string[] expected";
         }
         if (t2.output != null && t2.hasOwnProperty("output")) {
           if (!Array.isArray(t2.output)) return "output: array expected";
-          for (var o = 0; o < t2.output.length; ++o) if (!D.isString(t2.output[o])) return "output: string[] expected";
+          for (var o = 0; o < t2.output.length; ++o) if (!D4.isString(t2.output[o])) return "output: string[] expected";
         }
         if (t2.attribute != null && t2.hasOwnProperty("attribute")) {
           if (!Array.isArray(t2.attribute)) return "attribute: array expected";
-          for (var o = 0; o < t2.attribute.length; ++o) if (!D.isString(t2.attribute[o])) return "attribute: string[] expected";
+          for (var o = 0; o < t2.attribute.length; ++o) if (!D4.isString(t2.attribute[o])) return "attribute: string[] expected";
         }
         if (t2.attributeProto != null && t2.hasOwnProperty("attributeProto")) {
           if (!Array.isArray(t2.attributeProto)) return "attributeProto: array expected";
@@ -8002,7 +8002,7 @@ var to = ie((t4, pm) => {
             if (i) return "node." + i;
           }
         }
-        if (t2.docString != null && t2.hasOwnProperty("docString") && !D.isString(t2.docString)) return "docString: string expected";
+        if (t2.docString != null && t2.hasOwnProperty("docString") && !D4.isString(t2.docString)) return "docString: string expected";
         if (t2.opsetImport != null && t2.hasOwnProperty("opsetImport")) {
           if (!Array.isArray(t2.opsetImport)) return "opsetImport: array expected";
           for (var o = 0; o < t2.opsetImport.length; ++o) {
@@ -8010,7 +8010,7 @@ var to = ie((t4, pm) => {
             if (i) return "opsetImport." + i;
           }
         }
-        return t2.domain != null && t2.hasOwnProperty("domain") && !D.isString(t2.domain) ? "domain: string expected" : null;
+        return t2.domain != null && t2.hasOwnProperty("domain") && !D4.isString(t2.domain) ? "domain: string expected" : null;
       }, e.fromObject = function(t2) {
         if (t2 instanceof A.onnx.FunctionProto) return t2;
         var o = new A.onnx.FunctionProto();
@@ -14779,10 +14779,10 @@ async function l_(r = {}) {
     function d(b, S4) {
       var E = Zn = b.exports;
       b = {};
-      for (let [L, F] of Object.entries(E)) typeof F == "function" ? (E = qT(F), b[L] = E) : b[L] = F;
+      for (let [L, F2] of Object.entries(E)) typeof F2 == "function" ? (E = qT(F2), b[L] = E) : b[L] = F2;
       return Zn = b, Zn = (function() {
-        var L = Zn, F = (ne) => (_e) => ne(_e) >>> 0, Y = (ne) => () => ne() >>> 0;
-        return (L = Object.assign({}, L)).vb = F(L.vb), L.Zb = Y(L.Zb), L.$b = F(L.$b), L.nc = F(L.nc), L.oc = Y(L.oc), L.sc = F(L.sc), L;
+        var L = Zn, F2 = (ne) => (_e) => ne(_e) >>> 0, Y = (ne) => () => ne() >>> 0;
+        return (L = Object.assign({}, L)).vb = F2(L.vb), L.Zb = Y(L.Zb), L.$b = F2(L.$b), L.nc = F2(L.nc), L.oc = Y(L.oc), L.sc = F2(L.sc), L;
       })(), td.push(Zn.ac), Zd = (b = Zn).vb, Jd = b.wb, e._OrtInit = b.xb, e._OrtGetLastError = b.yb, e._OrtCreateSessionOptions = b.zb, e._OrtAppendExecutionProvider = b.Ab, e._OrtAddFreeDimensionOverride = b.Bb, e._OrtAddSessionConfigEntry = b.Cb, e._OrtReleaseSessionOptions = b.Db, e._OrtCreateSession = b.Eb, e._OrtReleaseSession = b.Fb, e._OrtGetInputOutputCount = b.Gb, e._OrtGetInputOutputMetadata = b.Hb, e._OrtFree = b.Ib, e._OrtCreateTensor = b.Jb, e._OrtGetTensorData = b.Kb, e._OrtReleaseTensor = b.Lb, e._OrtCreateRunOptions = b.Mb, e._OrtAddRunConfigEntry = b.Nb, e._OrtReleaseRunOptions = b.Ob, e._OrtCreateBinding = b.Pb, e._OrtBindInput = b.Qb, e._OrtBindOutput = b.Rb, e._OrtClearBoundOutputs = b.Sb, e._OrtReleaseBinding = b.Tb, e._OrtRunWithBinding = b.Ub, e._OrtRun = b.Vb, e._OrtEndProfiling = b.Wb, e._JsepOutput = b.Xb, e._JsepGetNodeName = b.Yb, ci = b.Zb, nn = e._free = b._b, vo = e._malloc = b.$b, As = b.cc, Yd = b.dc, Qd = b.ec, ep = b.fc, Os = b.gc, tp = b.hc, np = b.ic, Se = b.jc, wo = b.kc, rp = b.lc, xe = b.mc, Ps = b.nc, Ie = b.oc, op = b.pc, Es = b.qc, ip = b.rc, ap = b.sc, sp = b.tc, Cs = b.uc, up = b.vc, lp = b.wc, cp = b.xc, dp = b.yc, pp = b.zc, fp = b.Ac, hp = b.Bc, mp = b.Cc, gp = b.Dc, bp = b.Ec, yp = b.Fc, _p = b.Gc, vp = b.Hc, wp = b.Ic, xp = b.Jc, Tp = b.Kc, Ip = b.Lc, Sp = b.Mc, $p = b.Nc, Ap = b.Oc, Op = b.Pc, Pp = b.Qc, Ep = b.Sc, Cp = b.Tc, Dp = b.cd, kp = b.dd, Np = b.id, Lp = b.nd, Rp = b.od, zp = b.pd, Mp = b.qd, Bp = b.rd, Vp = b.sd, Gp = b.td, Fp = b.ud, Up = b.zd, Wp = b.Zd, Hp = b._d, qp = b.$d, jp = b.ae, m = S4, Zn;
     }
     var f, y = q();
@@ -14798,7 +14798,7 @@ async function l_(r = {}) {
       } catch (L) {
         P4(`wasm streaming compile failed: ${L}`), P4("falling back to ArrayBuffer instantiation");
       }
-      return (async function(L, F) {
+      return (async function(L, F2) {
         try {
           var Y = await (async function(ne) {
             if (!h4) try {
@@ -14813,7 +14813,7 @@ async function l_(r = {}) {
             }
             return ne;
           })(L);
-          return await WebAssembly.instantiate(Y, F);
+          return await WebAssembly.instantiate(Y, F2);
         } catch (ne) {
           P4(`failed to asynchronously prepare wasm: ${ne}`), G(ne);
         }
@@ -14837,8 +14837,8 @@ async function l_(r = {}) {
     var y = { Vc: "run", Pd: d.Od, ed: d.ed, Uc: d.Uc };
     return f.postMessage(y, d.md), 0;
   }, St = 0, We = (d, f, ...y) => {
-    var b, S4 = 16 * y.length, E = Ie(), L = Ps(S4), F = L >>> 3;
-    for (b of y) typeof b == "bigint" ? ((T4(), Z)[F++ >>> 0] = 1n, (T4(), Z)[F++ >>> 0] = b) : ((T4(), Z)[F++ >>> 0] = 0n, (T4(), J)[F++ >>> 0] = b);
+    var b, S4 = 16 * y.length, E = Ie(), L = Ps(S4), F2 = L >>> 3;
+    for (b of y) typeof b == "bigint" ? ((T4(), Z)[F2++ >>> 0] = 1n, (T4(), Z)[F2++ >>> 0] = b) : ((T4(), Z)[F2++ >>> 0] = 0n, (T4(), J)[F2++ >>> 0] = b);
     return d = Qd(d, 0, S4, L, f), xe(E), d;
   };
   function Qo(d) {
@@ -15032,7 +15032,7 @@ async function l_(r = {}) {
         if (E.Bd) return;
         throw new Kr(`Cannot register type '${L}' twice`);
       }
-      gs[b] = S4, delete wT[b], ms.hasOwnProperty(b) && (S4 = ms[b], delete ms[b], S4.forEach((F) => F()));
+      gs[b] = S4, delete wT[b], ms.hasOwnProperty(b) && (S4 = ms[b], delete ms[b], S4.forEach((F2) => F2()));
     })(d, f, y);
   }
   var $d = (d, f, y) => {
@@ -15054,9 +15054,9 @@ async function l_(r = {}) {
     let E = (L) => L;
     if (b = b === 0n) {
       let L = 8 * y;
-      E = (F) => BigInt.asUintN(L, F), S4 = E(S4);
+      E = (F2) => BigInt.asUintN(L, F2), S4 = E(S4);
     }
-    Xn(d, { name: f, Rc: E, Yc: (L, F) => (typeof F == "number" && (F = BigInt(F)), F), Xc: $d(f, y, !b), Zc: null });
+    Xn(d, { name: f, Rc: E, Yc: (L, F2) => (typeof F2 == "number" && (F2 = BigInt(F2)), F2), Xc: $d(f, y, !b), Zc: null });
   }
   function TT(d, f, y, b) {
     Xn(d >>>= 0, { name: f = en(f >>> 0), Rc: function(S4) {
@@ -15118,12 +15118,12 @@ async function l_(r = {}) {
   }
   function OT(d, f, y, b, S4) {
     d >>>= 0, y >>>= 0, f = en(f >>> 0);
-    let E = (F) => F;
+    let E = (F2) => F2;
     if (b === 0) {
       var L = 32 - 8 * y;
-      E = (F) => F << L >>> L, S4 = E(S4);
+      E = (F2) => F2 << L >>> L, S4 = E(S4);
     }
-    Xn(d, { name: f, Rc: E, Yc: (F, Y) => Y, Xc: $d(f, y, b !== 0), Zc: null });
+    Xn(d, { name: f, Rc: E, Yc: (F2, Y) => Y, Xc: $d(f, y, b !== 0), Zc: null });
   }
   function PT(d, f, y) {
     function b(E) {
@@ -15172,8 +15172,8 @@ async function l_(r = {}) {
       b instanceof ArrayBuffer && (b = new Uint8Array(b));
       var S4 = typeof b == "string";
       if (!(S4 || ArrayBuffer.isView(b) && b.BYTES_PER_ELEMENT == 1)) throw new Kr("Cannot pass non-string to std::string");
-      var E = S4 ? ni(b) : b.length, L = vo(4 + E + 1), F = L + 4;
-      return (T4(), R)[L >>> 2 >>> 0] = E, S4 ? rr(b, F, E + 1) : (T4(), B).set(b, F >>> 0), y !== null && y.push(nn, L), L;
+      var E = S4 ? ni(b) : b.length, L = vo(4 + E + 1), F2 = L + 4;
+      return (T4(), R)[L >>> 2 >>> 0] = E, S4 ? rr(b, F2, E + 1) : (T4(), B).set(b, F2 >>> 0), y !== null && y.push(nn, L), L;
     }, Xc: ys, Zc(y) {
       nn(y);
     } });
@@ -15220,12 +15220,12 @@ async function l_(r = {}) {
     if (d >>>= 0, f >>>= 0, y = en(y >>>= 0), f === 2) var b = CT, S4 = DT, E = kT;
     else b = NT, S4 = LT, E = RT;
     Xn(d, { name: y, Rc: (L) => {
-      var F = (T4(), R)[L >>> 2 >>> 0];
-      return F = b(L + 4, F * f, true), nn(L), F;
-    }, Yc: (L, F) => {
-      if (typeof F != "string") throw new Kr(`Cannot pass non-string to C++ string type ${y}`);
-      var Y = E(F), ne = vo(4 + Y + f);
-      return (T4(), R)[ne >>> 2 >>> 0] = Y / f, S4(F, ne + 4, Y + f), L !== null && L.push(nn, ne), ne;
+      var F2 = (T4(), R)[L >>> 2 >>> 0];
+      return F2 = b(L + 4, F2 * f, true), nn(L), F2;
+    }, Yc: (L, F2) => {
+      if (typeof F2 != "string") throw new Kr(`Cannot pass non-string to C++ string type ${y}`);
+      var Y = E(F2), ne = vo(4 + Y + f);
+      return (T4(), R)[ne >>> 2 >>> 0] = Y / f, S4(F2, ne + 4, Y + f), L !== null && L.push(nn, ne), ne;
     }, Xc: ys, Zc(L) {
       nn(L);
     } });
@@ -15310,8 +15310,8 @@ async function l_(r = {}) {
             }
             var L = false;
             if (!tn) {
-              var F = xs;
-              F && (xs = null, (S4 ? F.reject : F.resolve)(E), L = true);
+              var F2 = xs;
+              F2 && (xs = null, (S4 ? F2.reject : F2.resolve)(E), L = true);
             }
             if (S4 && !L) throw E;
           }
@@ -15363,20 +15363,20 @@ async function l_(r = {}) {
       return L[_e] = Y, `${_e}(args${ne ? "+" + 8 * ne : ""})`;
     }), y) {
       case 0:
-        var F = "toValue(handle)";
+        var F2 = "toValue(handle)";
         break;
       case 2:
-        F = "new (toValue(handle))";
+        F2 = "new (toValue(handle))";
         break;
       case 3:
-        F = "";
+        F2 = "";
         break;
       case 1:
-        L.getStringOrSymbol = si, F = "toValue(handle)[getStringOrSymbol(methodName)]";
+        L.getStringOrSymbol = si, F2 = "toValue(handle)[getStringOrSymbol(methodName)]";
     }
-    return F += `(${d})`, b.Cd || (L.toReturnWire = f, L.emval_returnValue = YT, F = `return emval_returnValue(toReturnWire, destructorsRef, ${F})`), F = `return function (handle, methodName, destructorsRef, args) {
-  ${F}
-  }`, y = new Function(Object.keys(L), F)(...Object.values(L)), F = `methodCaller<(${S4.map((Y) => Y.name)}) => ${b.name}>`, ZT(Object.defineProperty(y, "name", { value: F }));
+    return F2 += `(${d})`, b.Cd || (L.toReturnWire = f, L.emval_returnValue = YT, F2 = `return emval_returnValue(toReturnWire, destructorsRef, ${F2})`), F2 = `return function (handle, methodName, destructorsRef, args) {
+  ${F2}
+  }`, y = new Function(Object.keys(L), F2)(...Object.values(L)), F2 = `methodCaller<(${S4.map((Y) => Y.name)}) => ${b.name}>`, ZT(Object.defineProperty(y, "name", { value: F2 }));
   }
   function t1(d, f) {
     return f >>>= 0, (d = Ct(d >>> 0)) == Ct(f);
@@ -15459,9 +15459,9 @@ async function l_(r = {}) {
     var S4 = (/* @__PURE__ */ new Date()).getFullYear(), E = new Date(S4, 0, 1).getTimezoneOffset();
     S4 = new Date(S4, 6, 1).getTimezoneOffset();
     var L = Math.max(E, S4);
-    (T4(), R)[d >>> 2 >>> 0] = 60 * L, (T4(), v)[f >>> 2 >>> 0] = +(E != S4), d = (f = (F) => {
-      var Y = Math.abs(F);
-      return `UTC${0 <= F ? "-" : "+"}${String(Math.floor(Y / 60)).padStart(2, "0")}${String(Y % 60).padStart(2, "0")}`;
+    (T4(), R)[d >>> 2 >>> 0] = 60 * L, (T4(), v)[f >>> 2 >>> 0] = +(E != S4), d = (f = (F2) => {
+      var Y = Math.abs(F2);
+      return `UTC${0 <= F2 ? "-" : "+"}${String(Math.floor(Y / 60)).padStart(2, "0")}${String(Y % 60).padStart(2, "0")}`;
     })(E), f = f(S4), S4 < E ? (rr(d, y, 17), rr(f, b, 17)) : (rr(d, b, 17), rr(f, y, 17));
   }
   var y1 = () => Date.now(), _1 = 1;
@@ -15596,13 +15596,13 @@ async function l_(r = {}) {
     if (o) return We(25, 1, d, f, y, b);
     f >>>= 0, y >>>= 0, b >>>= 0;
     for (var S4 = 0, E = 0; E < y; E++) {
-      var L = (T4(), R)[f >>> 2 >>> 0], F = (T4(), R)[f + 4 >>> 2 >>> 0];
+      var L = (T4(), R)[f >>> 2 >>> 0], F2 = (T4(), R)[f + 4 >>> 2 >>> 0];
       f += 8;
-      for (var Y = 0; Y < F; Y++) {
+      for (var Y = 0; Y < F2; Y++) {
         var ne = d, _e = (T4(), B)[L + Y >>> 0], Oe = C1[ne];
         _e === 0 || _e === 10 ? ((ne === 1 ? O : P4)(pd(Oe)), Oe.length = 0) : Oe.push(_e);
       }
-      S4 += F;
+      S4 += F2;
     }
     return (T4(), R)[b >>> 2 >>> 0] = S4, 0;
   }
@@ -15815,30 +15815,30 @@ async function l_(r = {}) {
     e.bc("DepthToSpace", d, { blocksize: f, mode: rt(y), format: b ? "NHWC" : "NCHW" });
   }, 1092715: (d, f, y, b) => {
     e.bc("DFT", d, { axis: f, inverse: y, onesided: b });
-  }, 1092807: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke, ir) => {
-    e.bc("ConvTranspose", d, { format: Y ? "NHWC" : "NCHW", autoPad: f, dilations: [y], group: b, kernelShape: [S4], pads: [E, L], strides: [F], wIsConst: () => !!(T4(), W)[ne >>> 0], outputPadding: _e ? Array.from((T4(), v).subarray(Number(_e) >>> 0, Number(Oe) >>> 0)) : [], outputShape: He ? Array.from((T4(), v).subarray(Number(He) >>> 0, Number(Ke) >>> 0)) : [], activation: rt(ir) });
-  }, 1093240: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke) => {
-    e.bc("ConvTranspose", d, { format: F ? "NHWC" : "NCHW", autoPad: f, dilations: Array.from((T4(), v).subarray(Number(y) >>> 0, (Number(y) >>> 0) + 2 >>> 0)), group: b, kernelShape: Array.from((T4(), v).subarray(Number(S4) >>> 0, (Number(S4) >>> 0) + 2 >>> 0)), pads: Array.from((T4(), v).subarray(Number(E) >>> 0, (Number(E) >>> 0) + 4 >>> 0)), strides: Array.from((T4(), v).subarray(Number(L) >>> 0, (Number(L) >>> 0) + 2 >>> 0)), wIsConst: () => !!(T4(), W)[Y >>> 0], outputPadding: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], outputShape: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [], activation: rt(Ke) });
-  }, 1093901: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke, ir) => {
-    e.bc("ConvTranspose", d, { format: Y ? "NHWC" : "NCHW", autoPad: f, dilations: [y], group: b, kernelShape: [S4], pads: [E, L], strides: [F], wIsConst: () => !!(T4(), W)[ne >>> 0], outputPadding: _e ? Array.from((T4(), v).subarray(Number(_e) >>> 0, Number(Oe) >>> 0)) : [], outputShape: He ? Array.from((T4(), v).subarray(Number(He) >>> 0, Number(Ke) >>> 0)) : [], activation: rt(ir) });
-  }, 1094334: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke) => {
-    e.bc("ConvTranspose", d, { format: F ? "NHWC" : "NCHW", autoPad: f, dilations: Array.from((T4(), v).subarray(Number(y) >>> 0, (Number(y) >>> 0) + 2 >>> 0)), group: b, kernelShape: Array.from((T4(), v).subarray(Number(S4) >>> 0, (Number(S4) >>> 0) + 2 >>> 0)), pads: Array.from((T4(), v).subarray(Number(E) >>> 0, (Number(E) >>> 0) + 4 >>> 0)), strides: Array.from((T4(), v).subarray(Number(L) >>> 0, (Number(L) >>> 0) + 2 >>> 0)), wIsConst: () => !!(T4(), W)[Y >>> 0], outputPadding: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], outputShape: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [], activation: rt(Ke) });
+  }, 1092807: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke, ir) => {
+    e.bc("ConvTranspose", d, { format: Y ? "NHWC" : "NCHW", autoPad: f, dilations: [y], group: b, kernelShape: [S4], pads: [E, L], strides: [F2], wIsConst: () => !!(T4(), W)[ne >>> 0], outputPadding: _e ? Array.from((T4(), v).subarray(Number(_e) >>> 0, Number(Oe) >>> 0)) : [], outputShape: He ? Array.from((T4(), v).subarray(Number(He) >>> 0, Number(Ke) >>> 0)) : [], activation: rt(ir) });
+  }, 1093240: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke) => {
+    e.bc("ConvTranspose", d, { format: F2 ? "NHWC" : "NCHW", autoPad: f, dilations: Array.from((T4(), v).subarray(Number(y) >>> 0, (Number(y) >>> 0) + 2 >>> 0)), group: b, kernelShape: Array.from((T4(), v).subarray(Number(S4) >>> 0, (Number(S4) >>> 0) + 2 >>> 0)), pads: Array.from((T4(), v).subarray(Number(E) >>> 0, (Number(E) >>> 0) + 4 >>> 0)), strides: Array.from((T4(), v).subarray(Number(L) >>> 0, (Number(L) >>> 0) + 2 >>> 0)), wIsConst: () => !!(T4(), W)[Y >>> 0], outputPadding: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], outputShape: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [], activation: rt(Ke) });
+  }, 1093901: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke, ir) => {
+    e.bc("ConvTranspose", d, { format: Y ? "NHWC" : "NCHW", autoPad: f, dilations: [y], group: b, kernelShape: [S4], pads: [E, L], strides: [F2], wIsConst: () => !!(T4(), W)[ne >>> 0], outputPadding: _e ? Array.from((T4(), v).subarray(Number(_e) >>> 0, Number(Oe) >>> 0)) : [], outputShape: He ? Array.from((T4(), v).subarray(Number(He) >>> 0, Number(Ke) >>> 0)) : [], activation: rt(ir) });
+  }, 1094334: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke) => {
+    e.bc("ConvTranspose", d, { format: F2 ? "NHWC" : "NCHW", autoPad: f, dilations: Array.from((T4(), v).subarray(Number(y) >>> 0, (Number(y) >>> 0) + 2 >>> 0)), group: b, kernelShape: Array.from((T4(), v).subarray(Number(S4) >>> 0, (Number(S4) >>> 0) + 2 >>> 0)), pads: Array.from((T4(), v).subarray(Number(E) >>> 0, (Number(E) >>> 0) + 4 >>> 0)), strides: Array.from((T4(), v).subarray(Number(L) >>> 0, (Number(L) >>> 0) + 2 >>> 0)), wIsConst: () => !!(T4(), W)[Y >>> 0], outputPadding: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], outputShape: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [], activation: rt(Ke) });
   }, 1094995: (d, f) => {
     e.bc("GlobalAveragePool", d, { format: f ? "NHWC" : "NCHW" });
-  }, 1095086: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke) => {
-    e.bc("AveragePool", d, { format: Ke ? "NHWC" : "NCHW", auto_pad: f, ceil_mode: y, count_include_pad: b, storage_order: S4, dilations: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], kernel_shape: F ? Array.from((T4(), v).subarray(Number(F) >>> 0, Number(Y) >>> 0)) : [], pads: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], strides: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [] });
+  }, 1095086: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke) => {
+    e.bc("AveragePool", d, { format: Ke ? "NHWC" : "NCHW", auto_pad: f, ceil_mode: y, count_include_pad: b, storage_order: S4, dilations: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], kernel_shape: F2 ? Array.from((T4(), v).subarray(Number(F2) >>> 0, Number(Y) >>> 0)) : [], pads: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], strides: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [] });
   }, 1095565: (d, f) => {
     e.bc("GlobalAveragePool", d, { format: f ? "NHWC" : "NCHW" });
-  }, 1095656: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke) => {
-    e.bc("AveragePool", d, { format: Ke ? "NHWC" : "NCHW", auto_pad: f, ceil_mode: y, count_include_pad: b, storage_order: S4, dilations: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], kernel_shape: F ? Array.from((T4(), v).subarray(Number(F) >>> 0, Number(Y) >>> 0)) : [], pads: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], strides: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [] });
+  }, 1095656: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke) => {
+    e.bc("AveragePool", d, { format: Ke ? "NHWC" : "NCHW", auto_pad: f, ceil_mode: y, count_include_pad: b, storage_order: S4, dilations: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], kernel_shape: F2 ? Array.from((T4(), v).subarray(Number(F2) >>> 0, Number(Y) >>> 0)) : [], pads: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], strides: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [] });
   }, 1096135: (d, f) => {
     e.bc("GlobalMaxPool", d, { format: f ? "NHWC" : "NCHW" });
-  }, 1096222: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke) => {
-    e.bc("MaxPool", d, { format: Ke ? "NHWC" : "NCHW", auto_pad: f, ceil_mode: y, count_include_pad: b, storage_order: S4, dilations: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], kernel_shape: F ? Array.from((T4(), v).subarray(Number(F) >>> 0, Number(Y) >>> 0)) : [], pads: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], strides: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [] });
+  }, 1096222: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke) => {
+    e.bc("MaxPool", d, { format: Ke ? "NHWC" : "NCHW", auto_pad: f, ceil_mode: y, count_include_pad: b, storage_order: S4, dilations: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], kernel_shape: F2 ? Array.from((T4(), v).subarray(Number(F2) >>> 0, Number(Y) >>> 0)) : [], pads: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], strides: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [] });
   }, 1096697: (d, f) => {
     e.bc("GlobalMaxPool", d, { format: f ? "NHWC" : "NCHW" });
-  }, 1096784: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke) => {
-    e.bc("MaxPool", d, { format: Ke ? "NHWC" : "NCHW", auto_pad: f, ceil_mode: y, count_include_pad: b, storage_order: S4, dilations: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], kernel_shape: F ? Array.from((T4(), v).subarray(Number(F) >>> 0, Number(Y) >>> 0)) : [], pads: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], strides: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [] });
+  }, 1096784: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke) => {
+    e.bc("MaxPool", d, { format: Ke ? "NHWC" : "NCHW", auto_pad: f, ceil_mode: y, count_include_pad: b, storage_order: S4, dilations: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], kernel_shape: F2 ? Array.from((T4(), v).subarray(Number(F2) >>> 0, Number(Y) >>> 0)) : [], pads: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], strides: Oe ? Array.from((T4(), v).subarray(Number(Oe) >>> 0, Number(He) >>> 0)) : [] });
   }, 1097259: (d, f, y, b, S4) => {
     e.bc("Gemm", d, { alpha: f, beta: y, transA: b, transB: S4 });
   }, 1097363: (d) => {
@@ -15861,8 +15861,8 @@ async function l_(r = {}) {
     e.bc("GatherElements", d, { axis: Number(f) });
   }, 1098116: (d, f) => {
     e.bc("GatherND", d, { batch_dims: Number(f) });
-  }, 1098195: (d, f, y, b, S4, E, L, F, Y, ne, _e) => {
-    e.bc("Resize", d, { antialias: f, axes: y ? Array.from((T4(), v).subarray(Number(y) >>> 0, Number(b) >>> 0)) : [], coordinateTransformMode: rt(S4), cubicCoeffA: E, excludeOutside: L, extrapolationValue: F, keepAspectRatioPolicy: rt(Y), mode: rt(ne), nearestMode: rt(_e) });
+  }, 1098195: (d, f, y, b, S4, E, L, F2, Y, ne, _e) => {
+    e.bc("Resize", d, { antialias: f, axes: y ? Array.from((T4(), v).subarray(Number(y) >>> 0, Number(b) >>> 0)) : [], coordinateTransformMode: rt(S4), cubicCoeffA: E, excludeOutside: L, extrapolationValue: F2, keepAspectRatioPolicy: rt(Y), mode: rt(ne), nearestMode: rt(_e) });
   }, 1098557: (d, f, y, b, S4, E, L) => {
     e.bc("Slice", d, { starts: f ? Array.from((T4(), v).subarray(Number(f) >>> 0, Number(y) >>> 0)) : [], ends: b ? Array.from((T4(), v).subarray(Number(b) >>> 0, Number(S4) >>> 0)) : [], axes: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [] });
   }, 1098821: (d) => {
@@ -15891,20 +15891,20 @@ async function l_(r = {}) {
     e.bc("GridSample", d, { align_corners: f, mode: rt(y), padding_mode: rt(b), format: S4 ? "NHWC" : "NCHW" });
   }, 1100243: (d, f) => {
     e.bc("ScatterND", d, { reduction: rt(f) });
-  }, 1100328: (d, f, y, b, S4, E, L, F, Y) => {
-    e.bc("Attention", d, { numHeads: f, isUnidirectional: y, maskFilterValue: b, scale: S4, doRotary: E, qkvHiddenSizes: L ? Array.from((T4(), v).subarray(Number(F) >>> 0, Number(F) + L >>> 0)) : [], pastPresentShareBuffer: !!Y });
+  }, 1100328: (d, f, y, b, S4, E, L, F2, Y) => {
+    e.bc("Attention", d, { numHeads: f, isUnidirectional: y, maskFilterValue: b, scale: S4, doRotary: E, qkvHiddenSizes: L ? Array.from((T4(), v).subarray(Number(F2) >>> 0, Number(F2) + L >>> 0)) : [], pastPresentShareBuffer: !!Y });
   }, 1100600: (d) => {
     e.bc("BiasAdd", d, void 0);
   }, 1100655: (d) => {
     e.bc("BiasSplitGelu", d, void 0);
   }, 1100716: (d) => {
     e.bc("FastGelu", d, void 0);
-  }, 1100772: (d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke, ir, ks) => {
-    e.bc("Conv", d, { format: Oe ? "NHWC" : "NCHW", auto_pad: f, dilations: y ? Array.from((T4(), v).subarray(Number(y) >>> 0, Number(b) >>> 0)) : [], group: S4, kernel_shape: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], pads: F ? Array.from((T4(), v).subarray(Number(F) >>> 0, Number(Y) >>> 0)) : [], strides: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], w_is_const: () => !!(T4(), W)[Number(He) >>> 0], activation: rt(Ke), activation_params: ir ? Array.from((T4(), j).subarray(Number(ir) >>> 0, Number(ks) >>> 0)) : [] });
+  }, 1100772: (d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke, ir, ks) => {
+    e.bc("Conv", d, { format: Oe ? "NHWC" : "NCHW", auto_pad: f, dilations: y ? Array.from((T4(), v).subarray(Number(y) >>> 0, Number(b) >>> 0)) : [], group: S4, kernel_shape: E ? Array.from((T4(), v).subarray(Number(E) >>> 0, Number(L) >>> 0)) : [], pads: F2 ? Array.from((T4(), v).subarray(Number(F2) >>> 0, Number(Y) >>> 0)) : [], strides: ne ? Array.from((T4(), v).subarray(Number(ne) >>> 0, Number(_e) >>> 0)) : [], w_is_const: () => !!(T4(), W)[Number(He) >>> 0], activation: rt(Ke), activation_params: ir ? Array.from((T4(), j).subarray(Number(ir) >>> 0, Number(ks) >>> 0)) : [] });
   }, 1101356: (d) => {
     e.bc("Gelu", d, void 0);
-  }, 1101408: (d, f, y, b, S4, E, L, F, Y) => {
-    e.bc("GroupQueryAttention", d, { numHeads: f, kvNumHeads: y, scale: b, softcap: S4, doRotary: E, rotaryInterleaved: L, smoothSoftmax: F, localWindowSize: Y });
+  }, 1101408: (d, f, y, b, S4, E, L, F2, Y) => {
+    e.bc("GroupQueryAttention", d, { numHeads: f, kvNumHeads: y, scale: b, softcap: S4, doRotary: E, rotaryInterleaved: L, smoothSoftmax: F2, localWindowSize: Y });
   }, 1101625: (d, f, y, b) => {
     e.bc("LayerNormalization", d, { axis: f, epsilon: y, simplified: !!b });
   }, 1101736: (d, f, y, b) => {
@@ -15989,11 +15989,11 @@ async function l_(r = {}) {
     }
   }
   function F1(d, f, y, b, S4, E, L) {
-    var F = Ie();
+    var F2 = Ie();
     try {
       return fp(d, f, y, b, S4, E, L);
     } catch (Y) {
-      if (xe(F), Y !== Y + 0) throw Y;
+      if (xe(F2), Y !== Y + 0) throw Y;
       Se(1, 0);
     }
   }
@@ -16001,8 +16001,8 @@ async function l_(r = {}) {
     var L = Ie();
     try {
       lp(d, f, y, b, S4, E);
-    } catch (F) {
-      if (xe(L), F !== F + 0) throw F;
+    } catch (F2) {
+      if (xe(L), F2 !== F2 + 0) throw F2;
       Se(1, 0);
     }
   }
@@ -16025,27 +16025,27 @@ async function l_(r = {}) {
     }
   }
   function q1(d, f, y, b, S4, E, L) {
-    var F = Ie();
+    var F2 = Ie();
     try {
       yp(d, f, y, b, S4, E, L);
     } catch (Y) {
-      if (xe(F), Y !== Y + 0) throw Y;
+      if (xe(F2), Y !== Y + 0) throw Y;
       Se(1, 0);
     }
   }
   function j1(d, f, y, b, S4, E, L) {
-    var F = Ie();
+    var F2 = Ie();
     try {
       _p(d, f, y, b, S4, E, L);
     } catch (Y) {
-      if (xe(F), Y !== Y + 0) throw Y;
+      if (xe(F2), Y !== Y + 0) throw Y;
       Se(1, 0);
     }
   }
-  function K1(d, f, y, b, S4, E, L, F) {
+  function K1(d, f, y, b, S4, E, L, F2) {
     var Y = Ie();
     try {
-      Tp(d, f, y, b, S4, E, L, F);
+      Tp(d, f, y, b, S4, E, L, F2);
     } catch (ne) {
       if (xe(Y), ne !== ne + 0) throw ne;
       Se(1, 0);
@@ -16069,19 +16069,19 @@ async function l_(r = {}) {
       Se(1, 0);
     }
   }
-  function J1(d, f, y, b, S4, E, L, F) {
+  function J1(d, f, y, b, S4, E, L, F2) {
     var Y = Ie();
     try {
-      Sp(d, f, y, b, S4, E, L, F);
+      Sp(d, f, y, b, S4, E, L, F2);
     } catch (ne) {
       if (xe(Y), ne !== ne + 0) throw ne;
       Se(1, 0);
     }
   }
-  function Y1(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe) {
+  function Y1(d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe) {
     var He = Ie();
     try {
-      vp(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe);
+      vp(d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe);
     } catch (Ke) {
       if (xe(He), Ke !== Ke + 0) throw Ke;
       Se(1, 0);
@@ -16096,10 +16096,10 @@ async function l_(r = {}) {
       return Se(1, 0), 0n;
     }
   }
-  function e2(d, f, y, b, S4, E, L, F, Y) {
+  function e2(d, f, y, b, S4, E, L, F2, Y) {
     var ne = Ie();
     try {
-      pp(d, f, y, b, S4, E, L, F, Y);
+      pp(d, f, y, b, S4, E, L, F2, Y);
     } catch (_e) {
       if (xe(ne), _e !== _e + 0) throw _e;
       Se(1, 0);
@@ -16163,8 +16163,8 @@ async function l_(r = {}) {
     var L = Ie();
     try {
       return zp(d, f, y, b, S4, E);
-    } catch (F) {
-      if (xe(L), F !== F + 0) throw F;
+    } catch (F2) {
+      if (xe(L), F2 !== F2 + 0) throw F2;
       Se(1, 0);
     }
   }
@@ -16172,8 +16172,8 @@ async function l_(r = {}) {
     var L = Ie();
     try {
       return wp(d, f, y, b, S4, E);
-    } catch (F) {
-      if (xe(L), F !== F + 0) throw F;
+    } catch (F2) {
+      if (xe(L), F2 !== F2 + 0) throw F2;
       Se(1, 0);
     }
   }
@@ -16181,15 +16181,15 @@ async function l_(r = {}) {
     var L = Ie();
     try {
       return Mp(d, f, y, b, S4, E);
-    } catch (F) {
-      if (xe(L), F !== F + 0) throw F;
+    } catch (F2) {
+      if (xe(L), F2 !== F2 + 0) throw F2;
       Se(1, 0);
     }
   }
-  function c2(d, f, y, b, S4, E, L, F) {
+  function c2(d, f, y, b, S4, E, L, F2) {
     var Y = Ie();
     try {
-      return xp(d, f, y, b, S4, E, L, F);
+      return xp(d, f, y, b, S4, E, L, F2);
     } catch (ne) {
       if (xe(Y), ne !== ne + 0) throw ne;
       Se(1, 0);
@@ -16222,28 +16222,28 @@ async function l_(r = {}) {
       Se(1, 0);
     }
   }
-  function h22(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe) {
+  function h22(d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe) {
     var He = Ie();
     try {
-      return Fp(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe);
+      return Fp(d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe);
     } catch (Ke) {
       if (xe(He), Ke !== Ke + 0) throw Ke;
       Se(1, 0);
     }
   }
-  function m2(d, f, y, b, S4, E, L, F, Y, ne, _e) {
+  function m2(d, f, y, b, S4, E, L, F2, Y, ne, _e) {
     var Oe = Ie();
     try {
-      kp(d, f, y, b, S4, E, L, F, Y, ne, _e);
+      kp(d, f, y, b, S4, E, L, F2, Y, ne, _e);
     } catch (He) {
       if (xe(Oe), He !== He + 0) throw He;
       Se(1, 0);
     }
   }
-  function g2(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke, ir, ks) {
+  function g2(d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke, ir, ks) {
     var v2 = Ie();
     try {
-      Np(d, f, y, b, S4, E, L, F, Y, ne, _e, Oe, He, Ke, ir, ks);
+      Np(d, f, y, b, S4, E, L, F2, Y, ne, _e, Oe, He, Ke, ir, ks);
     } catch (Ns) {
       if (xe(v2), Ns !== Ns + 0) throw Ns;
       Se(1, 0);
@@ -25495,13 +25495,13 @@ function interWordGaps(args) {
       continue;
     const wi2 = wordAt(from + op.refAt);
     const ph = obs[op.obsAt];
-    const tail = segs.at(-1);
-    if (!tail || tail.wi !== wi2)
+    const tail2 = segs.at(-1);
+    if (!tail2 || tail2.wi !== wi2)
       segs.push({ wi: wi2, first: ph.start, last: ph.end, confident: ph.conf >= minConf });
     else {
-      tail.last = ph.end;
+      tail2.last = ph.end;
       if (ph.conf >= minConf)
-        tail.confident = true;
+        tail2.confident = true;
     }
   }
   const gaps = [];
@@ -26509,7 +26509,7 @@ function slotSpans(index) {
   cache2.set(index, out);
   return out;
 }
-function wordSubstringCost(word, heard, tail = false) {
+function wordSubstringCost(word, heard, tail2 = false) {
   if (!word || !heard)
     return null;
   const n = word.length;
@@ -26534,7 +26534,7 @@ function wordSubstringCost(word, heard, tail = false) {
       prev = cur;
     }
     for (let j = 1; j <= len; j++) {
-      if ((!tail || s + j >= m - 2) && prev[j] < best) {
+      if ((!tail2 || s + j >= m - 2) && prev[j] < best) {
         best = prev[j];
         phones = j;
         end = s + j;
@@ -27696,12 +27696,12 @@ function createTracker(index, options = {}) {
   };
   const collapseRepeat = () => {
     for (let n = Math.min(MAX_REPEAT, observed.length >> 1); n >= MIN_REPEAT; n--) {
-      const tail = observed.slice(-n);
+      const tail2 = observed.slice(-n);
       const before = observed.slice(-2 * n, -n);
-      const a = alignSubstring(before, 0, n, tail, (o) => o === 0, { strictStart: true });
+      const a = alignSubstring(before, 0, n, tail2, (o) => o === 0, { strictStart: true });
       if (a && a.end >= n - 1 && a.cost / UNIT / n <= REPEAT_MAX_COST) {
         const at2 = observed.length - 2 * n;
-        const collapsed = observed.slice(0, at2) + tail;
+        const collapsed = observed.slice(0, at2) + tail2;
         const conf = [...observedConf.slice(0, at2), ...observedConf.slice(-n)];
         const cost = (text, confidence) => Math.min(...fuzzyMatches(text, confidence).map((m) => m.cost));
         if (cost(observed, observedConf) <= cost(collapsed, conf))
@@ -29518,14 +29518,14 @@ function build(index) {
   const isCaseAttested = (stem, kind) => {
     const bare = getAttestedBare();
     const fStem = form(stem);
-    const tail = renderEnding(kind, false, 1, atomic);
-    if (consonantsOf(fStem).length >= 2 && bare.has(fStem + tail))
+    const tail2 = renderEnding(kind, false, 1, atomic);
+    if (consonantsOf(fStem).length >= 2 && bare.has(fStem + tail2))
       return true;
     for (const prefix of proclitics) {
       if (!fStem.startsWith(prefix))
         continue;
       const rest = fStem.slice(prefix.length);
-      if (consonantsOf(rest).length >= 2 && bare.has(rest + tail))
+      if (consonantsOf(rest).length >= 2 && bare.has(rest + tail2))
         return true;
     }
     return false;
@@ -29610,7 +29610,7 @@ function build(index) {
     const primary = form(ownRaw[0]);
     let proclitic = "";
     let prefix = "";
-    let tail = "";
+    let tail2 = "";
     for (const p of VERB_PROCLITICS_ATOMIC) {
       if (!primary.startsWith(p))
         continue;
@@ -29622,7 +29622,7 @@ function build(index) {
         continue;
       proclitic = p;
       prefix = rest[0];
-      tail = t2;
+      tail2 = t2;
       break;
     }
     if (!prefix) {
@@ -29631,7 +29631,7 @@ function build(index) {
     }
     const ownBare = new Set(ownRaw.map((raw) => stripTrailVowel(norm(raw), true)));
     const attestedBare = getAttestedWordsBare();
-    const tailBare = stripTrailVowel(norm(tail), true);
+    const tailBare = stripTrailVowel(norm(tail2), true);
     const swaps = [];
     for (const alt of VERB_PREFIXES) {
       if (alt === prefix)
@@ -31575,12 +31575,12 @@ function createChecker(index, options = {}) {
     for (let end = from + 1; end <= obs.length; end++) {
       for (const p of phrases) {
         const start = Math.max(0, end - Math.ceil(p.length * 1.6) - 4);
-        const tail = obs.slice(start, end).map((x) => x.p).join("");
-        const a = alignSubstring(tail, 0, tail.length, p, () => true);
-        if (!a || a.end < tail.length - 1 || a.cost / UNIT / p.length > PHRASE_MAX_COST2)
+        const tail2 = obs.slice(start, end).map((x) => x.p).join("");
+        const a = alignSubstring(tail2, 0, tail2.length, p, () => true);
+        if (!a || a.end < tail2.length - 1 || a.cost / UNIT / p.length > PHRASE_MAX_COST2)
           continue;
         if (anchor !== null) {
-          const text = alignSubstring(ref, lo2, hi2, tail.slice(a.start), () => true);
+          const text = alignSubstring(ref, lo2, hi2, tail2.slice(a.start), () => true);
           if (text && text.cost <= a.cost)
             continue;
         }
@@ -32498,16 +32498,16 @@ function createChecker(index, options = {}) {
         if (full && "\u0648\u0641\u0628\u0643\u0644".includes(full[0]) && formed(heardRaw) !== formed(full))
           tails.push(full.slice(1));
       }
-      for (const tail of tails) {
-        const stem = vowel.has(tail[0] ?? "") ? tail.slice(1) : tail;
-        const wantTail = formed(tail), wantStem = formed(stem);
+      for (const tail2 of tails) {
+        const stem = vowel.has(tail2[0] ?? "") ? tail2.slice(1) : tail2;
+        const wantTail = formed(tail2), wantStem = formed(stem);
         if (!wantStem)
           continue;
         for (let i = 0; i < heardRaw.length; i++) {
           const suf = formed(heardRaw.slice(i));
           if (suf !== wantTail && suf !== wantStem)
             continue;
-          const keepsVowel = suf === wantTail && vowel.has(tail[0] ?? "");
+          const keepsVowel = suf === wantTail && vowel.has(tail2[0] ?? "");
           if (keepsVowel && !residueClear(v.obsFrom + i))
             return null;
           return v.obsFrom + i;
@@ -32825,8 +32825,8 @@ function createChecker(index, options = {}) {
   };
   const readOnPast = (o, visits) => {
     const skip = o.issue.cls === "skipped_passage";
-    const tail = visits.at(-1);
-    if (!tail || tail.word <= o.issue.last)
+    const tail2 = visits.at(-1);
+    if (!tail2 || tail2.word <= o.issue.last)
       return false;
     const after = /* @__PURE__ */ new Set();
     const afterSince = /* @__PURE__ */ new Set();
@@ -33819,16 +33819,16 @@ function seamInsertionMarginal(frames, before, candidate, after, from, to2, inse
     return { first, last, blank };
   };
   const side = (forms, sources) => {
-    let first = [], tail;
+    let first = [], tail2;
     for (const variants of forms) {
-      tail = word(variants, sources);
+      tail2 = word(variants, sources);
       if (!first.length)
-        first = tail.first;
-      sources = [...tail.last, tail.blank];
+        first = tail2.first;
+      sources = [...tail2.last, tail2.blank];
     }
     if (repeats)
       connect(sources, first, 0, false, true);
-    return tail;
+    return tail2;
   };
   const left = side(before, [0]);
   const boundary = [...left.last, left.blank];
@@ -36701,9 +36701,9 @@ async function decodeIsolated(model2, samples, sampleRate, k2) {
     if (e)
       out.push(e);
   }
-  const tail = await listener.end();
-  if (tail)
-    out.push(tail);
+  const tail2 = await listener.end();
+  if (tail2)
+    out.push(tail2);
   const posts = out.flatMap((c) => c.posteriors ? [c.posteriors] : []);
   return {
     phonemes: out.flatMap((c) => c.phonemes),
@@ -36951,9 +36951,9 @@ function createEngine(options) {
       }),
       end: () => serial(async () => {
         if (pcmResampler) {
-          const tail = pcmResampler.flush();
-          if (tail.length)
-            pcmParts.push(Float32Array.from(tail));
+          const tail2 = pcmResampler.flush();
+          if (tail2.length)
+            pcmParts.push(Float32Array.from(tail2));
         }
         const e = await listener.end();
         if (e)
@@ -42522,6 +42522,7 @@ var T = {
     close: "Close",
     learnBtn: "Learn letters, harakat and tajweed",
     learnSub: "See and hear how each letter is said",
+    tapWordHint: "Tap any word to see its tajweed.",
     tabHifz: "Hifz",
     hzTitle: "My hifz",
     hzMemNone: "Nothing marked as memorized yet. Set up a daily plan, or mark surahs you know on the progress map.",
@@ -42858,7 +42859,7 @@ var T = {
     legendNote: "Tajweed or harakat note",
     legendBad: "Missed or different word",
     legendMaybe: "Maybe (strict)",
-    foot: "Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Word recordings in Learn: Quran.com. Listening and checking: Tilawa, on your phone, and TajweedFormer if you add its key. The check is a helper between lessons with your teacher, not a replacement for one.",
+    foot: "Quran text: Tanzil Uthmani (through Tilawa). Recitation audio: EveryAyah. Word recordings in Learn: Quran.com. Tap-a-word tajweed data and TajweedFormer: Quran Lab (quranlab.ai), under the Quran-Lab No-Profit License, so these features stay free. Listening and checking: Tilawa, on your phone, and TajweedFormer if you add its key. The check is a helper between lessons with your teacher, not a replacement for one.",
     maybe: (l) => `Maybe: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " This check isn't fully validated yet.",
@@ -43118,6 +43119,7 @@ var T = {
     close: "Xir",
     learnBtn: "Baro xarfaha, xarakaadka iyo tajwiidka",
     learnSub: "Arag oo maqal sida xaraf walba loo dhawaaqo",
+    tapWordHint: "Taabo eray kasta si aad u aragto tajwiidkiisa.",
     tabHifz: "Xifdi",
     hzTitle: "Xifdigayga",
     hzMemNone: "Weli waxba looma calaamadin xifdi. Samee qorshe maalinle ah, ama khariidadda horumarka ku calaamadee suuradaha aad taqaan.",
@@ -43454,7 +43456,7 @@ var T = {
     legendNote: "Qoraal tajwiid ama xarako",
     legendBad: "Eray maqan ama ka duwan",
     legendMaybe: "Laga yaabee (adag)",
-    foot: "Qoraalka Quraanka: Tanzil Uthmani (Tilawa). Codka akhriska: EveryAyah. Duubista erayada (Baro): Quran.com. Dhageysiga iyo hubinta: Tilawa, taleefankaaga, iyo TajweedFormer haddii aad ku darto furihiisa. Hubintu waa caawiye u dhexeeya casharrada macallinkaaga, ma aha beddelkiisa.",
+    foot: "Qoraalka Quraanka: Tanzil Uthmani (Tilawa). Codka akhriska: EveryAyah. Duubista erayada (Baro): Quran.com. Xogta tajwiidka erayga la taabto iyo TajweedFormer: Quran Lab (quranlab.ai), shatiga Quran-Lab No-Profit License, sidaa darteed waxay ahaanayaan bilaash. Dhageysiga iyo hubinta: Tilawa, taleefankaaga, iyo TajweedFormer haddii aad ku darto furihiisa. Hubintu waa caawiye u dhexeeya casharrada macallinkaaga, ma aha beddelkiisa.",
     maybe: (l) => `Laga yaabee: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " Hubintan weli si buuxda looma xaqiijin.",
@@ -43714,6 +43716,7 @@ var T = {
     close: "\u0625\u063A\u0644\u0627\u0642",
     learnBtn: "\u062A\u0639\u0644\u0651\u0645 \u0627\u0644\u062D\u0631\u0648\u0641 \u0648\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0648\u064A\u062F",
     learnSub: "\u0634\u0627\u0647\u062F \u0648\u0627\u0633\u0645\u0639 \u0643\u064A\u0641 \u064A\u064F\u0646\u0637\u0642 \u0643\u0644 \u062D\u0631\u0641",
+    tapWordHint: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0643\u0644\u0645\u0629 \u0644\u062A\u0631\u0649 \u0623\u062D\u0643\u0627\u0645 \u062A\u062C\u0648\u064A\u062F\u0647\u0627.",
     tabHifz: "\u0627\u0644\u062D\u0641\u0638",
     hzTitle: "\u062D\u0641\u0638\u064A",
     hzMemNone: "\u0644\u0645 \u064A\u064F\u0639\u0644\u064E\u0651\u0645 \u0634\u064A\u0621 \u0645\u062D\u0641\u0648\u0638\u064B\u0627 \u0628\u0639\u062F. \u0636\u0639 \u062E\u0637\u0629 \u064A\u0648\u0645\u064A\u0629\u060C \u0623\u0648 \u0639\u0644\u0651\u0645 \u0627\u0644\u0633\u0648\u0631 \u0627\u0644\u062A\u064A \u062A\u062D\u0641\u0638\u0647\u0627 \u0641\u064A \u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u062A\u0642\u062F\u0645.",
@@ -44050,7 +44053,7 @@ var T = {
     legendNote: "\u0645\u0644\u0627\u062D\u0638\u0629 \u062A\u062C\u0648\u064A\u062F \u0623\u0648 \u062D\u0631\u0643\u0627\u062A",
     legendBad: "\u0643\u0644\u0645\u0629 \u0646\u0627\u0642\u0635\u0629 \u0623\u0648 \u0645\u062E\u062A\u0644\u0641\u0629",
     legendMaybe: "\u0631\u0628\u0645\u0627 (\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062F\u0642\u064A\u0642)",
-    foot: "\u0646\u0635 \u0627\u0644\u0642\u0631\u0622\u0646: \u062A\u0646\u0632\u064A\u0644 \u0628\u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u0639\u062B\u0645\u0627\u0646\u064A (\u0639\u0628\u0631 Tilawa). \u0635\u0648\u062A \u0627\u0644\u062A\u0644\u0627\u0648\u0629: EveryAyah. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0641\u064A \xAB\u062A\u0639\u0644\u0651\u0645\xBB: Quran.com. \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u0648\u0627\u0644\u062A\u0635\u062D\u064A\u062D: Tilawa \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643\u060C \u0648TajweedFormer \u0625\u0646 \u0623\u0636\u0641\u062A \u0645\u0641\u062A\u0627\u062D\u0647. \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0646 \u062F\u0631\u0648\u0633\u0643 \u0645\u0639 \u0645\u0639\u0644\u0651\u0645\u0643\u060C \u0648\u0644\u064A\u0633 \u0628\u062F\u064A\u0644\u064B\u0627 \u0639\u0646\u0647.",
+    foot: "\u0646\u0635 \u0627\u0644\u0642\u0631\u0622\u0646: \u062A\u0646\u0632\u064A\u0644 \u0628\u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u0639\u062B\u0645\u0627\u0646\u064A (\u0639\u0628\u0631 Tilawa). \u0635\u0648\u062A \u0627\u0644\u062A\u0644\u0627\u0648\u0629: EveryAyah. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0641\u064A \xAB\u062A\u0639\u0644\u0651\u0645\xBB: Quran.com. \u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062C\u0648\u064A\u062F \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648TajweedFormer: \u200FQuran Lab \u200F(quranlab.ai) \u0628\u062A\u0631\u062E\u064A\u0635 Quran-Lab No-Profit License\u060C \u0641\u062A\u0628\u0642\u0649 \u0647\u0630\u0647 \u0627\u0644\u0645\u064A\u0632\u0627\u062A \u0645\u062C\u0627\u0646\u064A\u0629. \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 \u0648\u0627\u0644\u062A\u0635\u062D\u064A\u062D: Tilawa \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643\u060C \u0648TajweedFormer \u0625\u0646 \u0623\u0636\u0641\u062A \u0645\u0641\u062A\u0627\u062D\u0647. \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0645\u0633\u0627\u0639\u062F \u0628\u064A\u0646 \u062F\u0631\u0648\u0633\u0643 \u0645\u0639 \u0645\u0639\u0644\u0651\u0645\u0643\u060C \u0648\u0644\u064A\u0633 \u0628\u062F\u064A\u0644\u064B\u0627 \u0639\u0646\u0647.",
     maybe: (l) => `\u0631\u0628\u0645\u0627: ${l}`,
     byTf: " (TajweedFormer)",
     notValidated: " \u0647\u0630\u0627 \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0644\u0645 \u064A\u064F\u0639\u062A\u0645\u062F \u0628\u0627\u0644\u0643\u0627\u0645\u0644 \u0628\u0639\u062F.",
@@ -44118,6 +44121,7 @@ var LOADER = "https://web.quranlab.ai/4/loader.js";
 var QALQALAH_IDS = /* @__PURE__ */ new Set([3, 6, 9, 17, 22]);
 var VOWELS = /* @__PURE__ */ new Set([31, 32, 33, 34, 35, 36]);
 var SHORT_VOWELS3 = /* @__PURE__ */ new Set([31, 32, 33]);
+var GHUNNA_NONE = { normal: 0.85, strict: 0.75 };
 var client = null;
 var model = null;
 function loadScript() {
@@ -44158,6 +44162,14 @@ async function startTf(key, onProgress, onStage) {
   return { downloaded: !stored };
 }
 var tfReady = () => !!model;
+async function refWords(surah, ayah) {
+  try {
+    if (!model?.reference?.isDownloaded) return null;
+    return await model.reference.words(surah, ayah);
+  } catch {
+    return null;
+  }
+}
 async function startRecording() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -44210,7 +44222,9 @@ async function startRecording() {
 }
 async function judgeTake(surah, ayah, rec, strict) {
   if (!model || !rec || rec.samples.length < rec.rate * 0.5) return [];
-  const session = model.session({ sampleRate: rec.rate });
+  const names = (model.heads || []).map((x) => typeof x === "string" ? x : x?.name);
+  const DEFAULT = ["log_probs", "inter1_log_probs", "timing_log_probs", "gem", "attr_qalqalah", "conf"];
+  const session = names.includes("attr_ghunna") ? model.session({ sampleRate: rec.rate, heads: [...DEFAULT.filter((n) => names.includes(n)), "attr_ghunna"] }) : model.session({ sampleRate: rec.rate });
   const step = 8192;
   for (let i = 0; i < rec.samples.length; i += step) session.push(rec.samples.subarray(i, i + step));
   const heads = await session.finish();
@@ -44300,6 +44314,16 @@ function judge({ heads, ref, words: words3, cal, context, tokens, strict }) {
     const p = meanOver(qh, f02, f02 + 12, (h4, f) => h4.classes >= 3 ? h4.values[f * h4.classes + 1] + h4.values[f * h4.classes + 2] : prob(h4, f, 1));
     if (p != null && p < qTau) out.push({ word: ref.words[i] + 1, cls: "qalqalah", exp: qOk.exp });
   }
+  const gh = heads.get("attr_ghunna");
+  if (gh && gh.classes >= 2) {
+    const noneMax = strict ? GHUNNA_NONE.strict : GHUNNA_NONE.normal;
+    for (const [i, sp] of unitSpan) {
+      if (!((flags.get(i)?.ghunna ?? 0) >= 2)) continue;
+      const f02 = Math.floor(sp.s / gh.frameMs), f1 = Math.max(f02 + 2, Math.ceil(sp.e / gh.frameMs));
+      const pNone = meanOver(gh, f02, f1, (h4, f) => h4.values[f * h4.classes]);
+      if (pNone != null && pNone > noneMax) out.push({ word: ref.words[i] + 1, cls: "ghunna", exp: true });
+    }
+  }
   const mOk = allowed("madd.status");
   if (mOk.on && madds.length) {
     const shorts = [...unitSpan].filter(([i]) => SHORT_VOWELS3.has(ref.units[i])).map(([, sp]) => sp.e - sp.s).sort((a, b) => a - b);
@@ -44326,14 +44350,14 @@ function judge({ heads, ref, words: words3, cal, context, tokens, strict }) {
   return out;
 }
 function viterbi(head, states) {
-  const F = head.frames, C = head.classes, S4 = states.length, V = head.values;
-  if (!F || !S4) return null;
+  const F2 = head.frames, C = head.classes, S4 = states.length, V = head.values;
+  if (!F2 || !S4) return null;
   const NEG2 = -Infinity;
   let prev = new Float64Array(S4).fill(NEG2);
-  const back = new Uint8Array(F * S4);
+  const back = new Uint8Array(F2 * S4);
   prev[0] = V[states[0].id];
   if (S4 > 1) prev[1] = V[states[1].id];
-  for (let f = 1; f < F; f++) {
+  for (let f = 1; f < F2; f++) {
     const cur = new Float64Array(S4).fill(NEG2);
     for (let s2 = 0; s2 < S4; s2++) {
       let best = prev[s2], b = 0;
@@ -44355,7 +44379,7 @@ function viterbi(head, states) {
   if (S4 > 1 && prev[S4 - 2] > prev[S4 - 1]) s = S4 - 2;
   if (prev[s] === NEG2) return null;
   const spans = new Array(S4);
-  for (let f = F - 1; f >= 0; f--) {
+  for (let f = F2 - 1; f >= 0; f--) {
     if (!spans[s]) spans[s] = [f, f + 1];
     else spans[s][0] = f;
     if (f > 0) {
@@ -46757,7 +46781,7 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     if (!reset) return;
   }
   let hint = null;
-  const firstLetter = (w) => {
+  const firstLetter2 = (w) => {
     const m = w.match(/^[\u0621-\u064A\u0671-\u06D3][\u064B-\u065F\u0670\u06D6-\u06ED]*/);
     return (m ? m[0] : w.slice(0, 1)) + "\u2026";
   };
@@ -46784,13 +46808,13 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
     box.replaceChildren();
     ws.forEach((w, k2) => {
       const hide = lvl === 4 || lvl === 1 && k2 % 3 === 2 || lvl === 2 && k2 % 2 === 1;
-      const sp = h2("span", { class: "hw" + (hide ? " hid" : lvl === 3 ? " fl" : "") }, hide ? "\u200F" + "\u0640".repeat(Math.min(6, Math.max(2, w.length - 2))) : lvl === 3 ? firstLetter(w) : w);
+      const sp = h2("span", { class: "hw" + (hide ? " hid" : lvl === 3 ? " fl" : "") }, hide ? "\u200F" + "\u0640".repeat(Math.min(6, Math.max(2, w.length - 2))) : lvl === 3 ? firstLetter2(w) : w);
       if (hide || lvl === 3) sp.addEventListener("click", () => {
         sp.textContent = w;
         sp.classList.add("shown");
         setTimeout(() => {
           if (sp.isConnected) {
-            sp.textContent = hide ? "\u200F" + "\u0640".repeat(Math.min(6, Math.max(2, w.length - 2))) : firstLetter(w);
+            sp.textContent = hide ? "\u200F" + "\u0640".repeat(Math.min(6, Math.max(2, w.length - 2))) : firstLetter2(w);
             sp.classList.remove("shown");
           }
         }, 2200);
@@ -49450,14 +49474,120 @@ function lessonFor(cls) {
 // src/learn-ex.json
 var learn_ex_default = { letters: { \u0621: { fatha: [{ s: 79, a: 11, w: "\u0623\u064E\u0621\u0650\u0630\u064E\u0627", i: 0 }, { s: 79, a: 31, w: "\u0623\u064E\u062E\u0652\u0631\u064E\u062C\u064E", i: 0 }], kasra: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", i: 0 }, { s: 79, a: 45, w: "\u0625\u0650\u0646\u0651\u064E\u0645\u064E\u0627\u0653", i: 0 }], damma: [{ s: 80, a: 42, w: "\u0623\u064F\u0648\u06DF\u0644\u064E\u0640\u0670\u0653\u0626\u0650\u0643\u064E", i: 0 }, { s: 90, a: 18, w: "\u0623\u064F\u0648\u06DF\u0644\u064E\u0640\u0670\u0653\u0626\u0650\u0643\u064E", i: 0 }], sukun: [{ s: 96, a: 1, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", i: 5 }, { s: 96, a: 3, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", i: 5 }] }, \u0628: { fatha: [{ s: 84, a: 15, w: "\u0628\u064E\u0644\u064E\u0649\u0670\u0653", i: 0 }, { s: 84, a: 22, w: "\u0628\u064E\u0644\u0650", i: 0 }], kasra: [{ s: 80, a: 15, w: "\u0628\u0650\u0623\u064E\u064A\u0652\u062F\u0650\u0649", i: 0 }, { s: 81, a: 9, w: "\u0628\u0650\u0623\u064E\u0649\u0651\u0650", i: 0 }], damma: [{ s: 104, a: 3, w: "\u064A\u064E\u062D\u0652\u0633\u064E\u0628\u064F", i: 6 }, { s: 79, a: 36, w: "\u0648\u064E\u0628\u064F\u0631\u0651\u0650\u0632\u064E\u062A\u0650", i: 2 }], sukun: [{ s: 79, a: 17, w: "\u0671\u0630\u0652\u0647\u064E\u0628\u0652", i: 5 }, { s: 96, a: 10, w: "\u0639\u064E\u0628\u0652\u062F\u064B\u0627", i: 2 }] }, \u062A: { fatha: [{ s: 83, a: 24, w: "\u062A\u064E\u0639\u0652\u0631\u0650\u0641\u064F", i: 0 }, { s: 88, a: 4, w: "\u062A\u064E\u0635\u0652\u0644\u064E\u0649\u0670", i: 0 }], kasra: [{ s: 53, a: 22, w: "\u062A\u0650\u0644\u0652\u0643\u064E", i: 0 }, { s: 2, a: 134, w: "\u062A\u0650\u0644\u0652\u0643\u064E", i: 0 }], damma: [{ s: 88, a: 5, w: "\u062A\u064F\u0633\u0652\u0642\u064E\u0649\u0670", i: 0 }, { s: 61, a: 11, w: "\u062A\u064F\u0624\u0652\u0645\u0650\u0646\u064F\u0648\u0646\u064E", i: 0 }], sukun: [{ s: 81, a: 14, w: "\u0639\u064E\u0644\u0650\u0645\u064E\u062A\u0652", i: 6 }, { s: 82, a: 5, w: "\u0639\u064E\u0644\u0650\u0645\u064E\u062A\u0652", i: 6 }] }, \u062B: { fatha: [{ s: 22, a: 9, w: "\u062B\u064E\u0627\u0646\u0650\u0649\u064E", i: 0 }, { s: 6, a: 143, w: "\u062B\u064E\u0645\u064E\u0640\u0670\u0646\u0650\u064A\u064E\u0629\u064E", i: 0 }], kasra: [{ s: 78, a: 23, w: "\u0644\u0651\u064E\u0640\u0670\u0628\u0650\u062B\u0650\u064A\u0646\u064E", i: 7 }, { s: 74, a: 4, w: "\u0648\u064E\u062B\u0650\u064A\u064E\u0627\u0628\u064E\u0643\u064E", i: 2 }], damma: [{ s: 78, a: 5, w: "\u062B\u064F\u0645\u0651\u064E", i: 0 }, { s: 79, a: 22, w: "\u062B\u064F\u0645\u0651\u064E", i: 0 }], sukun: [{ s: 37, a: 61, w: "\u0644\u0650\u0645\u0650\u062B\u0652\u0644\u0650", i: 4 }, { s: 40, a: 31, w: "\u0645\u0650\u062B\u0652\u0644\u064E", i: 2 }] }, \u062C: { fatha: [{ s: 78, a: 26, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", i: 0 }, { s: 78, a: 36, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", i: 0 }], kasra: [{ s: 89, a: 23, w: "\u0648\u064E\u062C\u0650\u0627\u06DF\u0649\u0653\u0621\u064E", i: 2 }, { s: 89, a: 28, w: "\u0671\u0631\u0652\u062C\u0650\u0639\u0650\u0649\u0653", i: 3 }], damma: [{ s: 38, a: 11, w: "\u062C\u064F\u0646\u062F\u064C\u06ED", i: 0 }], sukun: [{ s: 86, a: 3, w: "\u0671\u0644\u0646\u0651\u064E\u062C\u0652\u0645\u064F", i: 5 }, { s: 89, a: 1, w: "\u0648\u064E\u0671\u0644\u0652\u0641\u064E\u062C\u0652\u0631\u0650", i: 7 }] }, \u062D: { fatha: [{ s: 78, a: 32, w: "\u062D\u064E\u062F\u064E\u0627\u0653\u0626\u0650\u0642\u064E", i: 0 }, { s: 102, a: 2, w: "\u062D\u064E\u062A\u0651\u064E\u0649\u0670", i: 0 }], kasra: [{ s: 54, a: 5, w: "\u062D\u0650\u0643\u0652\u0645\u064E\u0629\u064C\u06E2", i: 0 }], damma: [{ s: 55, a: 72, w: "\u062D\u064F\u0648\u0631\u064C\u06ED", i: 0 }, { s: 4, a: 23, w: "\u062D\u064F\u0631\u0651\u0650\u0645\u064E\u062A\u0652", i: 0 }], sukun: [{ s: 104, a: 3, w: "\u064A\u064E\u062D\u0652\u0633\u064E\u0628\u064F", i: 2 }, { s: 110, a: 3, w: "\u0641\u064E\u0633\u064E\u0628\u0651\u0650\u062D\u0652", i: 7 }] }, \u062E: { fatha: [{ s: 96, a: 2, w: "\u062E\u064E\u0644\u064E\u0642\u064E", i: 0 }, { s: 55, a: 3, w: "\u062E\u064E\u0644\u064E\u0642\u064E", i: 0 }], kasra: [{ s: 83, a: 26, w: "\u062E\u0650\u062A\u064E\u0640\u0670\u0645\u064F\u0647\u064F\u06E5", i: 0 }], damma: [{ s: 86, a: 6, w: "\u062E\u064F\u0644\u0650\u0642\u064E", i: 0 }, { s: 54, a: 7, w: "\u062E\u064F\u0634\u0651\u064E\u0639\u064B\u0627", i: 0 }], sukun: [{ s: 79, a: 31, w: "\u0623\u064E\u062E\u0652\u0631\u064E\u062C\u064E", i: 2 }, { s: 86, a: 7, w: "\u064A\u064E\u062E\u0652\u0631\u064F\u062C\u064F", i: 2 }] }, \u062F: { fatha: [{ s: 4, a: 96, w: "\u062F\u064E\u0631\u064E\u062C\u064E\u0640\u0670\u062A\u064D\u06E2", i: 0 }, { s: 10, a: 10, w: "\u062F\u064E\u0639\u0652\u0648\u064E\u0649\u0670\u0647\u064F\u0645\u0652", i: 0 }], kasra: [{ s: 80, a: 15, w: "\u0628\u0650\u0623\u064E\u064A\u0652\u062F\u0650\u0649", i: 6 }, { s: 79, a: 19, w: "\u0648\u064E\u0623\u064E\u0647\u0652\u062F\u0650\u064A\u064E\u0643\u064E", i: 6 }], damma: [{ s: 37, a: 9, w: "\u062F\u064F\u062D\u064F\u0648\u0631\u064B\u06ED\u0627", i: 0 }], sukun: [{ s: 81, a: 23, w: "\u0648\u064E\u0644\u064E\u0642\u064E\u062F\u0652", i: 6 }, { s: 96, a: 18, w: "\u0633\u064E\u0646\u064E\u062F\u0652\u0639\u064F", i: 4 }] }, \u0630: { fatha: [{ s: 78, a: 39, w: "\u0630\u064E\u0670\u0644\u0650\u0643\u064E", i: 0 }, { s: 74, a: 11, w: "\u0630\u064E\u0631\u0652\u0646\u0650\u0649", i: 0 }], kasra: [{ s: 81, a: 20, w: "\u0630\u0650\u0649", i: 0 }, { s: 26, a: 209, w: "\u0630\u0650\u0643\u0652\u0631\u064E\u0649\u0670", i: 0 }], damma: [{ s: 85, a: 15, w: "\u0630\u064F\u0648", i: 0 }, { s: 51, a: 14, w: "\u0630\u064F\u0648\u0642\u064F\u0648\u0627\u06DF", i: 0 }], sukun: [{ s: 79, a: 17, w: "\u0671\u0630\u0652\u0647\u064E\u0628\u0652", i: 1 }, { s: 79, a: 16, w: "\u0625\u0650\u0630\u0652", i: 2 }] }, \u0631: { fatha: [{ s: 98, a: 2, w: "\u0631\u064E\u0633\u064F\u0648\u0644\u064C\u06ED", i: 0 }, { s: 79, a: 28, w: "\u0631\u064E\u0641\u064E\u0639\u064E", i: 0 }], kasra: [{ s: 24, a: 37, w: "\u0631\u0650\u062C\u064E\u0627\u0644\u064C\u06ED", i: 0 }], damma: [{ s: 38, a: 33, w: "\u0631\u064F\u062F\u0651\u064F\u0648\u0647\u064E\u0627", i: 0 }], sukun: [{ s: 87, a: 9, w: "\u0641\u064E\u0630\u064E\u0643\u0651\u0650\u0631\u0652", i: 7 }, { s: 88, a: 21, w: "\u0641\u064E\u0630\u064E\u0643\u0651\u0650\u0631\u0652", i: 7 }] }, \u0632: { fatha: [{ s: 64, a: 7, w: "\u0632\u064E\u0639\u064E\u0645\u064E", i: 0 }], kasra: [{ s: 53, a: 57, w: "\u0623\u064E\u0632\u0650\u0641\u064E\u062A\u0650", i: 2 }, { s: 54, a: 20, w: "\u062A\u064E\u0646\u0632\u0650\u0639\u064F", i: 3 }], damma: [{ s: 2, a: 212, w: "\u0632\u064F\u064A\u0651\u0650\u0646\u064E", i: 0 }, { s: 3, a: 14, w: "\u0632\u064F\u064A\u0651\u0650\u0646\u064E", i: 0 }], sukun: [{ s: 50, a: 11, w: "\u0631\u0651\u0650\u0632\u0652\u0642\u064B\u06ED\u0627", i: 3 }, { s: 50, a: 31, w: "\u0648\u064E\u0623\u064F\u0632\u0652\u0644\u0650\u0641\u064E\u062A\u0650", i: 4 }] }, \u0633: { fatha: [{ s: 96, a: 18, w: "\u0633\u064E\u0646\u064E\u062F\u0652\u0639\u064F", i: 0 }, { s: 97, a: 5, w: "\u0633\u064E\u0644\u064E\u0640\u0670\u0645\u064C", i: 0 }], kasra: [{ s: 91, a: 1, w: "\u0648\u064E\u0671\u0644\u0634\u0651\u064E\u0645\u0652\u0633\u0650", i: 9 }, { s: 71, a: 11, w: "\u064A\u064F\u0631\u0652\u0633\u0650\u0644\u0650", i: 4 }], damma: [{ s: 24, a: 1, w: "\u0633\u064F\u0648\u0631\u064E\u0629\u064C", i: 0 }, { s: 17, a: 1, w: "\u0633\u064F\u0628\u0652\u062D\u064E\u0640\u0670\u0646\u064E", i: 0 }], sukun: [{ s: 88, a: 5, w: "\u062A\u064F\u0633\u0652\u0642\u064E\u0649\u0670", i: 2 }, { s: 83, a: 25, w: "\u064A\u064F\u0633\u0652\u0642\u064E\u0648\u0652\u0646\u064E", i: 2 }] }, \u0634: { fatha: [{ s: 2, a: 185, w: "\u0634\u064E\u0647\u0652\u0631\u064F", i: 0 }, { s: 3, a: 18, w: "\u0634\u064E\u0647\u0650\u062F\u064E", i: 0 }], kasra: [{ s: 68, a: 43, w: "\u062E\u064E\u0640\u0670\u0634\u0650\u0639\u064E\u0629\u064B", i: 4 }, { s: 70, a: 44, w: "\u062E\u064E\u0640\u0670\u0634\u0650\u0639\u064E\u0629\u064B", i: 4 }], damma: [{ s: 37, a: 22, w: "\u0671\u062D\u0652\u0634\u064F\u0631\u064F\u0648\u0627\u06DF", i: 3 }], sukun: [{ s: 83, a: 21, w: "\u064A\u064E\u0634\u0652\u0647\u064E\u062F\u064F\u0647\u064F", i: 2 }, { s: 58, a: 13, w: "\u0621\u064E\u0623\u064E\u0634\u0652\u0641\u064E\u0642\u0652\u062A\u064F\u0645\u0652", i: 4 }] }, \u0635: { fatha: [{ s: 92, a: 6, w: "\u0648\u064E\u0635\u064E\u062F\u0651\u064E\u0642\u064E", i: 2 }, { s: 89, a: 13, w: "\u0641\u064E\u0635\u064E\u0628\u0651\u064E", i: 2 }], kasra: [{ s: 2, a: 138, w: "\u0635\u0650\u0628\u0652\u063A\u064E\u0629\u064E", i: 0 }, { s: 1, a: 7, w: "\u0635\u0650\u0631\u064E\u0670\u0637\u064E", i: 0 }], damma: [{ s: 87, a: 19, w: "\u0635\u064F\u062D\u064F\u0641\u0650", i: 0 }, { s: 2, a: 18, w: "\u0635\u064F\u0645\u0651\u064C\u06E2", i: 0 }], sukun: [{ s: 88, a: 4, w: "\u062A\u064E\u0635\u0652\u0644\u064E\u0649\u0670", i: 2 }, { s: 84, a: 12, w: "\u0648\u064E\u064A\u064E\u0635\u0652\u0644\u064E\u0649\u0670", i: 4 }] }, \u0636: { fatha: [{ s: 80, a: 39, w: "\u0636\u064E\u0627\u062D\u0650\u0643\u064E\u0629\u064C\u06ED", i: 0 }, { s: 66, a: 10, w: "\u0636\u064E\u0631\u064E\u0628\u064E", i: 0 }], kasra: [{ s: 86, a: 12, w: "\u0648\u064E\u0671\u0644\u0652\u0623\u064E\u0631\u0652\u0636\u0650", i: 9 }, { s: 91, a: 6, w: "\u0648\u064E\u0671\u0644\u0652\u0623\u064E\u0631\u0652\u0636\u0650", i: 9 }], damma: [{ s: 3, a: 112, w: "\u0636\u064F\u0631\u0650\u0628\u064E\u062A\u0652", i: 0 }], sukun: [{ s: 53, a: 29, w: "\u0641\u064E\u0623\u064E\u0639\u0652\u0631\u0650\u0636\u0652", i: 8 }, { s: 53, a: 60, w: "\u0648\u064E\u062A\u064E\u0636\u0652\u062D\u064E\u0643\u064F\u0648\u0646\u064E", i: 4 }] }, \u0637: { fatha: [{ s: 44, a: 44, w: "\u0637\u064E\u0639\u064E\u0627\u0645\u064F", i: 0 }, { s: 47, a: 21, w: "\u0637\u064E\u0627\u0639\u064E\u0629\u064C\u06ED", i: 0 }], kasra: [{ s: 54, a: 8, w: "\u0645\u0651\u064F\u0647\u0652\u0637\u0650\u0639\u0650\u064A\u0646\u064E", i: 5 }, { s: 64, a: 12, w: "\u0648\u064E\u0623\u064E\u0637\u0650\u064A\u0639\u064F\u0648\u0627\u06DF", i: 4 }], damma: [{ s: 95, a: 2, w: "\u0648\u064E\u0637\u064F\u0648\u0631\u0650", i: 2 }, { s: 56, a: 17, w: "\u064A\u064E\u0637\u064F\u0648\u0641\u064F", i: 2 }], sukun: [{ s: 100, a: 5, w: "\u0641\u064E\u0648\u064E\u0633\u064E\u0637\u0652\u0646\u064E", i: 6 }, { s: 70, a: 38, w: "\u0623\u064E\u064A\u064E\u0637\u0652\u0645\u064E\u0639\u064F", i: 4 }] }, \u0638: { fatha: [{ s: 30, a: 41, w: "\u0638\u064E\u0647\u064E\u0631\u064E", i: 0 }], kasra: [{ s: 56, a: 30, w: "\u0648\u064E\u0638\u0650\u0644\u0651\u064D\u06E2", i: 2 }, { s: 56, a: 43, w: "\u0648\u064E\u0638\u0650\u0644\u0651\u064D\u06E2", i: 2 }], damma: [{ s: 80, a: 24, w: "\u0641\u064E\u0644\u0652\u064A\u064E\u0646\u0638\u064F\u0631\u0650", i: 7 }, { s: 86, a: 5, w: "\u0641\u064E\u0644\u0652\u064A\u064E\u0646\u0638\u064F\u0631\u0650", i: 7 }], sukun: [{ s: 37, a: 88, w: "\u0646\u064E\u0638\u0652\u0631\u064E\u0629\u064B\u06ED", i: 2, k: 2 }, { s: 20, a: 119, w: "\u062A\u064E\u0638\u0652\u0645\u064E\u0624\u064F\u0627\u06DF", i: 2, k: 3 }] }, \u0639: { fatha: [{ s: 81, a: 14, w: "\u0639\u064E\u0644\u0650\u0645\u064E\u062A\u0652", i: 0 }, { s: 82, a: 5, w: "\u0639\u064E\u0644\u0650\u0645\u064E\u062A\u0652", i: 0 }], kasra: [{ s: 53, a: 14, w: "\u0639\u0650\u0646\u062F\u064E", i: 0 }, { s: 53, a: 15, w: "\u0639\u0650\u0646\u062F\u064E\u0647\u064E\u0627", i: 0 }], damma: [{ s: 56, a: 37, w: "\u0639\u064F\u0631\u064F\u0628\u064B\u0627", i: 0 }, { s: 77, a: 6, w: "\u0639\u064F\u0630\u0652\u0631\u064B\u0627", i: 0 }], sukun: [{ s: 83, a: 24, w: "\u062A\u064E\u0639\u0652\u0631\u0650\u0641\u064F", i: 2 }, { s: 82, a: 12, w: "\u064A\u064E\u0639\u0652\u0644\u064E\u0645\u064F\u0648\u0646\u064E", i: 2 }] }, \u063A: { fatha: [{ s: 40, a: 3, w: "\u063A\u064E\u0627\u0641\u0650\u0631\u0650", i: 0 }], kasra: [{ s: 78, a: 22, w: "\u0644\u0651\u0650\u0644\u0637\u0651\u064E\u0640\u0670\u063A\u0650\u064A\u0646\u064E", i: 9 }, { s: 28, a: 77, w: "\u0648\u064E\u0671\u0628\u0652\u062A\u064E\u063A\u0650", i: 7 }], damma: [{ s: 30, a: 2, w: "\u063A\u064F\u0644\u0650\u0628\u064E\u062A\u0650", i: 0 }], sukun: [{ s: 79, a: 29, w: "\u0648\u064E\u0623\u064E\u063A\u0652\u0637\u064E\u0634\u064E", i: 4 }, { s: 61, a: 12, w: "\u064A\u064E\u063A\u0652\u0641\u0650\u0631\u0652", i: 2 }] }, \u0641: { fatha: [{ s: 79, a: 14, w: "\u0641\u064E\u0625\u0650\u0630\u064E\u0627", i: 0 }, { s: 79, a: 21, w: "\u0641\u064E\u0643\u064E\u0630\u0651\u064E\u0628\u064E", i: 0 }], kasra: [{ s: 88, a: 12, w: "\u0641\u0650\u064A\u0647\u064E\u0627", i: 0 }, { s: 88, a: 13, w: "\u0641\u0650\u064A\u0647\u064E\u0627", i: 0 }], damma: [{ s: 83, a: 24, w: "\u062A\u064E\u0639\u0652\u0631\u0650\u0641\u064F", i: 6 }, { s: 78, a: 19, w: "\u0648\u064E\u0641\u064F\u062A\u0650\u062D\u064E\u062A\u0650", i: 2 }], sukun: [{ s: 91, a: 7, w: "\u0648\u064E\u0646\u064E\u0641\u0652\u0633\u064D\u06E2", i: 4 }, { s: 89, a: 3, w: "\u0648\u064E\u0671\u0644\u0634\u0651\u064E\u0641\u0652\u0639\u0650", i: 7 }] }, \u0642: { fatha: [{ s: 79, a: 12, w: "\u0642\u064E\u0627\u0644\u064F\u0648\u0627\u06DF", i: 0 }, { s: 87, a: 14, w: "\u0642\u064E\u062F\u0652", i: 0 }], kasra: [{ s: 11, a: 48, w: "\u0642\u0650\u064A\u0644\u064E", i: 0 }, { s: 27, a: 44, w: "\u0642\u0650\u064A\u0644\u064E", i: 0 }], damma: [{ s: 79, a: 8, w: "\u0642\u064F\u0644\u064F\u0648\u0628\u064C\u06ED", i: 0 }, { s: 80, a: 17, w: "\u0642\u064F\u062A\u0650\u0644\u064E", i: 0 }], sukun: [{ s: 96, a: 1, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", i: 1 }, { s: 96, a: 3, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", i: 1 }] }, \u0643: { fatha: [{ s: 91, a: 11, w: "\u0643\u064E\u0630\u0651\u064E\u0628\u064E\u062A\u0652", i: 0 }, { s: 78, a: 4, w: "\u0643\u064E\u0644\u0651\u064E\u0627", i: 0 }], kasra: [{ s: 80, a: 16, w: "\u0643\u0650\u0631\u064E\u0627\u0645\u064D\u06ED", i: 0 }, { s: 83, a: 9, w: "\u0643\u0650\u062A\u064E\u0640\u0670\u0628\u064C\u06ED", i: 0 }], damma: [{ s: 52, a: 19, w: "\u0643\u064F\u0644\u064F\u0648\u0627\u06DF", i: 0 }, { s: 69, a: 24, w: "\u0643\u064F\u0644\u064F\u0648\u0627\u06DF", i: 0 }], sukun: [{ s: 88, a: 14, w: "\u0648\u064E\u0623\u064E\u0643\u0652\u0648\u064E\u0627\u0628\u064C\u06ED", i: 4 }, { s: 89, a: 12, w: "\u0641\u064E\u0623\u064E\u0643\u0652\u062B\u064E\u0631\u064F\u0648\u0627\u06DF", i: 4 }] }, \u0644: { fatha: [{ s: 97, a: 3, w: "\u0644\u064E\u064A\u0652\u0644\u064E\u0629\u064F", i: 0 }, { s: 90, a: 4, w: "\u0644\u064E\u0642\u064E\u062F\u0652", i: 0 }], kasra: [{ s: 83, a: 5, w: "\u0644\u0650\u064A\u064E\u0648\u0652\u0645\u064D", i: 0 }, { s: 80, a: 37, w: "\u0644\u0650\u0643\u064F\u0644\u0651\u0650", i: 0 }], damma: [{ s: 5, a: 78, w: "\u0644\u064F\u0639\u0650\u0646\u064E", i: 0 }], sukun: [{ s: 79, a: 18, w: "\u0641\u064E\u0642\u064F\u0644\u0652", i: 4 }, { s: 84, a: 4, w: "\u0648\u064E\u0623\u064E\u0644\u0652\u0642\u064E\u062A\u0652", i: 4 }] }, \u0645: { fatha: [{ s: 79, a: 33, w: "\u0645\u064E\u062A\u064E\u0640\u0670\u0639\u064B\u06ED\u0627", i: 0 }, { s: 114, a: 2, w: "\u0645\u064E\u0644\u0650\u0643\u0650", i: 0 }], kasra: [{ s: 80, a: 18, w: "\u0645\u0650\u0646\u0652", i: 0 }, { s: 80, a: 19, w: "\u0645\u0650\u0646", i: 0 }], damma: [{ s: 52, a: 20, w: "\u0645\u064F\u062A\u0651\u064E\u0643\u0650\u0640\u0654\u0650\u064A\u0646\u064E", i: 0 }, { s: 55, a: 54, w: "\u0645\u064F\u062A\u0651\u064E\u0643\u0650\u0640\u0654\u0650\u064A\u0646\u064E", i: 0 }], sukun: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", i: 7 }, { s: 86, a: 15, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", i: 7 }] }, \u0646: { fatha: [{ s: 96, a: 16, w: "\u0646\u064E\u0627\u0635\u0650\u064A\u064E\u0629\u064D\u06E2", i: 0 }, { s: 101, a: 11, w: "\u0646\u064E\u0627\u0631\u064C", i: 0 }], kasra: [{ s: 2, a: 223, w: "\u0646\u0650\u0633\u064E\u0627\u0653\u0624\u064F\u0643\u064F\u0645\u0652", i: 0 }], damma: [{ s: 41, a: 32, w: "\u0646\u064F\u0632\u064F\u0644\u064B\u06ED\u0627", i: 0 }, { s: 23, a: 56, w: "\u0646\u064F\u0633\u064E\u0627\u0631\u0650\u0639\u064F", i: 0 }], sukun: [{ s: 80, a: 18, w: "\u0645\u0650\u0646\u0652", i: 2 }, { s: 81, a: 27, w: "\u0625\u0650\u0646\u0652", i: 2 }] }, \u0647: { fatha: [{ s: 79, a: 15, w: "\u0647\u064E\u0644\u0652", i: 0 }, { s: 83, a: 36, w: "\u0647\u064E\u0644\u0652", i: 0 }], kasra: [{ s: 80, a: 35, w: "\u0648\u064E\u0623\u064F\u0645\u0651\u0650\u0647\u0650\u06E6", i: 7 }, { s: 114, a: 3, w: "\u0625\u0650\u0644\u064E\u0640\u0670\u0647\u0650", i: 6 }], damma: [{ s: 57, a: 3, w: "\u0647\u064F\u0648\u064E", i: 0 }, { s: 57, a: 4, w: "\u0647\u064F\u0648\u064E", i: 0 }], sukun: [{ s: 79, a: 19, w: "\u0648\u064E\u0623\u064E\u0647\u0652\u062F\u0650\u064A\u064E\u0643\u064E", i: 4 }, { s: 72, a: 2, w: "\u064A\u064E\u0647\u0652\u062F\u0650\u0649\u0653", i: 2 }] }, \u0648: { fatha: [{ s: 79, a: 40, w: "\u0648\u064E\u0623\u064E\u0645\u0651\u064E\u0627", i: 0 }, { s: 80, a: 8, w: "\u0648\u064E\u0623\u064E\u0645\u0651\u064E\u0627", i: 0 }], kasra: [{ s: 72, a: 16, w: "\u0648\u064E\u0623\u064E\u0644\u0651\u064E\u0648\u0650", i: 7 }, { s: 23, a: 71, w: "\u0648\u064E\u0644\u064E\u0648\u0650", i: 4 }], damma: [{ s: 80, a: 38, w: "\u0648\u064F\u062C\u064F\u0648\u0647\u064C\u06ED", i: 0 }, { s: 88, a: 2, w: "\u0648\u064F\u062C\u064F\u0648\u0647\u064C\u06ED", i: 0 }], sukun: [{ s: 83, a: 5, w: "\u0644\u0650\u064A\u064E\u0648\u0652\u0645\u064D", i: 4 }, { s: 84, a: 8, w: "\u0641\u064E\u0633\u064E\u0648\u0652\u0641\u064E", i: 4 }] }, \u064A: { fatha: [{ s: 86, a: 7, w: "\u064A\u064E\u062E\u0652\u0631\u064F\u062C\u064F", i: 0 }, { s: 89, a: 24, w: "\u064A\u064E\u0642\u064F\u0648\u0644\u064F", i: 0 }], kasra: [{ s: 88, a: 9, w: "\u0644\u0651\u0650\u0633\u064E\u0639\u0652\u064A\u0650\u0647\u064E\u0627", i: 7 }, { s: 50, a: 15, w: "\u0623\u064E\u0641\u064E\u0639\u064E\u064A\u0650\u064A\u0646\u064E\u0627", i: 6 }], damma: [{ s: 83, a: 25, w: "\u064A\u064F\u0633\u0652\u0642\u064E\u0648\u0652\u0646\u064E", i: 0 }, { s: 51, a: 9, w: "\u064A\u064F\u0624\u0652\u0641\u064E\u0643\u064F", i: 0 }], sukun: [{ s: 81, a: 26, w: "\u0641\u064E\u0623\u064E\u064A\u0652\u0646\u064E", i: 4 }, { s: 83, a: 28, w: "\u0639\u064E\u064A\u0652\u0646\u064B\u06ED\u0627", i: 2 }] } }, rules: { fatha: [{ s: 78, a: 26, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 78, a: 36, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 79, a: 21, w: "\u0641\u064E\u0643\u064E\u0630\u0651\u064E\u0628\u064E", k: 1, n: 1, word: true }], kasra: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", k: 1, n: 1, word: true }, { s: 79, a: 45, w: "\u0625\u0650\u0646\u0651\u064E\u0645\u064E\u0627\u0653", k: 1, n: 1, word: true }, { s: 80, a: 16, w: "\u0643\u0650\u0631\u064E\u0627\u0645\u064D\u06ED", k: 1, n: 1, word: true }], damma: [{ s: 79, a: 8, w: "\u0642\u064F\u0644\u064F\u0648\u0628\u064C\u06ED", k: 1, n: 1, word: true }, { s: 80, a: 38, w: "\u0648\u064F\u062C\u064F\u0648\u0647\u064C\u06ED", k: 1, n: 1, word: true }, { s: 88, a: 2, w: "\u0648\u064F\u062C\u064F\u0648\u0647\u064C\u06ED", k: 1, n: 1, word: true }], sukun: [{ s: 79, a: 31, w: "\u0623\u064E\u062E\u0652\u0631\u064E\u062C\u064E", k: 1, n: 1, word: true }, { s: 83, a: 24, w: "\u062A\u064E\u0639\u0652\u0631\u0650\u0641\u064F", k: 1, n: 1, word: true }, { s: 86, a: 7, w: "\u064A\u064E\u062E\u0652\u0631\u064F\u062C\u064F", k: 1, n: 1, word: true }], shadda: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", k: 1, n: 1, word: true }, { s: 79, a: 45, w: "\u0625\u0650\u0646\u0651\u064E\u0645\u064E\u0627\u0653", k: 1, n: 1, word: true }, { s: 85, a: 16, w: "\u0641\u064E\u0639\u0651\u064E\u0627\u0644\u064C\u06ED", k: 1, n: 1, word: true }], tanween: [{ s: 78, a: 26, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 78, a: 36, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 79, a: 8, w: "\u0642\u064F\u0644\u064F\u0648\u0628\u064C\u06ED", k: 1, n: 1, word: true }], madd: [{ s: 101, a: 11, w: "\u0646\u064E\u0627\u0631\u064C", k: 1, n: 1, word: true }, { s: 104, a: 6, w: "\u0646\u064E\u0627\u0631\u064F", k: 1, n: 1, word: true }, { s: 50, a: 27, w: "\u0642\u064E\u0627\u0644\u064E", k: 1, n: 1, word: true }], izhar: [{ s: 20, a: 55, w: "\u0645\u0650\u0646\u0652\u0647\u064E\u0627", k: 1, n: 1, word: true }, { s: 2, a: 78, w: "\u0648\u064E\u0645\u0650\u0646\u0652\u0647\u064F\u0645\u0652", k: 1, n: 1, word: true }, { s: 2, a: 201, w: "\u0648\u064E\u0645\u0650\u0646\u0652\u0647\u064F\u0645", k: 1, n: 1, word: true }], ikhfa: [{ s: 80, a: 6, w: "\u0641\u064E\u0623\u064E\u0646\u062A\u064E", k: 1, n: 1, word: true }, { s: 80, a: 10, w: "\u0641\u064E\u0623\u064E\u0646\u062A\u064E", k: 1, n: 1, word: true }, { s: 90, a: 2, w: "\u0648\u064E\u0623\u064E\u0646\u062A\u064E", k: 1, n: 1, word: true }], iqlab: [{ s: 80, a: 27, w: "\u0641\u064E\u0623\u064E\u0646\u06E2\u0628\u064E\u062A\u0652\u0646\u064E\u0627", k: 1, n: 1, word: true }, { s: 16, a: 11, w: "\u064A\u064F\u0646\u06E2\u0628\u0650\u062A\u064F", k: 1, n: 1, word: true }, { s: 37, a: 146, w: "\u0648\u064E\u0623\u064E\u0646\u06E2\u0628\u064E\u062A\u0652\u0646\u064E\u0627", k: 1, n: 1, word: true }], idgham_g: [{ s: 80, a: 14, w: "\u0645\u0651\u064E\u0631\u0652\u0641\u064F\u0648\u0639\u064E\u0629\u064D\u06E2 \u0645\u0651\u064F\u0637\u064E\u0647\u0651\u064E\u0631\u064E\u0629\u064D\u06ED", k: 1, n: 2 }, { s: 80, a: 39, w: "\u0636\u064E\u0627\u062D\u0650\u0643\u064E\u0629\u064C\u06ED \u0645\u0651\u064F\u0633\u0652\u062A\u064E\u0628\u0652\u0634\u0650\u0631\u064E\u0629\u064C\u06ED", k: 1, n: 2 }, { s: 83, a: 9, w: "\u0643\u0650\u062A\u064E\u0640\u0670\u0628\u064C\u06ED \u0645\u0651\u064E\u0631\u0652\u0642\u064F\u0648\u0645\u064C\u06ED", k: 1, n: 2 }], idgham: [{ s: 83, a: 1, w: "\u0648\u064E\u064A\u0652\u0644\u064C\u06ED \u0644\u0651\u0650\u0644\u0652\u0645\u064F\u0637\u064E\u0641\u0651\u0650\u0641\u0650\u064A\u0646\u064E", k: 1, n: 2 }, { s: 107, a: 4, w: "\u0641\u064E\u0648\u064E\u064A\u0652\u0644\u064C\u06ED \u0644\u0651\u0650\u0644\u0652\u0645\u064F\u0635\u064E\u0644\u0651\u0650\u064A\u0646\u064E", k: 1, n: 2 }, { s: 83, a: 10, w: "\u064A\u064E\u0648\u0652\u0645\u064E\u0626\u0650\u0630\u064D\u06E2 \u0644\u0651\u0650\u0644\u0652\u0645\u064F\u0643\u064E\u0630\u0651\u0650\u0628\u0650\u064A\u0646\u064E", k: 2, n: 2 }], ikhfa_shafawi: [{ s: 79, a: 14, w: "\u0647\u064F\u0645 \u0628\u0650\u0671\u0644\u0633\u0651\u064E\u0627\u0647\u0650\u0631\u064E\u0629\u0650", k: 2, n: 2 }, { s: 81, a: 22, w: "\u0635\u064E\u0627\u062D\u0650\u0628\u064F\u0643\u064F\u0645 \u0628\u0650\u0645\u064E\u062C\u0652\u0646\u064F\u0648\u0646\u064D\u06E2", k: 2, n: 2 }, { s: 84, a: 24, w: "\u0641\u064E\u0628\u064E\u0634\u0651\u0650\u0631\u0652\u0647\u064F\u0645 \u0628\u0650\u0639\u064E\u0630\u064E\u0627\u0628\u064D", k: 1, n: 2 }], idgham_shafawi: [{ s: 104, a: 8, w: "\u0639\u064E\u0644\u064E\u064A\u0652\u0647\u0650\u0645 \u0645\u0651\u064F\u0624\u0652\u0635\u064E\u062F\u064E\u0629\u064C\u06ED", k: 2, n: 2 }, { s: 85, a: 20, w: "\u0648\u064E\u0631\u064E\u0627\u0653\u0626\u0650\u0647\u0650\u0645 \u0645\u0651\u064F\u062D\u0650\u064A\u0637\u064C\u06E2", k: 3, n: 2 }, { s: 83, a: 4, w: "\u0623\u064E\u0646\u0651\u064E\u0647\u064F\u0645 \u0645\u0651\u064E\u0628\u0652\u0639\u064F\u0648\u062B\u064F\u0648\u0646\u064E", k: 4, n: 2 }], izhar_shafawi: [{ s: 91, a: 1, w: "\u0648\u064E\u0671\u0644\u0634\u0651\u064E\u0645\u0652\u0633\u0650", k: 1, n: 1, word: true }, { s: 107, a: 7, w: "\u0648\u064E\u064A\u064E\u0645\u0652\u0646\u064E\u0639\u064F\u0648\u0646\u064E", k: 1, n: 1, word: true }, { s: 111, a: 4, w: "\u0648\u064E\u0671\u0645\u0652\u0631\u064E\u0623\u064E\u062A\u064F\u0647\u064F\u06E5", k: 1, n: 1, word: true }], ghunnah: [{ s: 78, a: 27, w: "\u0625\u0650\u0646\u0651\u064E\u0647\u064F\u0645\u0652", k: 1, n: 1, word: true }, { s: 79, a: 37, w: "\u0641\u064E\u0623\u064E\u0645\u0651\u064E\u0627", k: 1, n: 1, word: true }, { s: 79, a: 40, w: "\u0648\u064E\u0623\u064E\u0645\u0651\u064E\u0627", k: 1, n: 1, word: true }], qalqalah: [{ s: 79, a: 17, w: "\u0671\u0630\u0652\u0647\u064E\u0628\u0652", k: 1, n: 1, word: true }, { s: 81, a: 23, w: "\u0648\u064E\u0644\u064E\u0642\u064E\u062F\u0652", k: 1, n: 1, word: true }, { s: 96, a: 1, w: "\u0671\u0642\u0652\u0631\u064E\u0623\u0652", k: 1, n: 1, word: true }], qalqalah_kubra: [{ s: 85, a: 2, w: "\u0671\u0644\u0652\u0645\u064E\u0648\u0652\u0639\u064F\u0648\u062F\u0650", k: 2, n: 1 }, { s: 85, a: 18, w: "\u0648\u064E\u062B\u064E\u0645\u064F\u0648\u062F\u064E", k: 2, n: 1 }, { s: 86, a: 1, w: "\u0648\u064E\u0671\u0644\u0637\u0651\u064E\u0627\u0631\u0650\u0642\u0650", k: 2, n: 1 }], madd_muttasil: [{ s: 78, a: 26, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 78, a: 36, w: "\u062C\u064E\u0632\u064E\u0627\u0653\u0621\u064B\u06ED", k: 1, n: 1, word: true }, { s: 89, a: 22, w: "\u0648\u064E\u062C\u064E\u0627\u0653\u0621\u064E", k: 1, n: 1, word: true }], madd_munfasil: [{ s: 78, a: 23, w: "\u0641\u0650\u064A\u0647\u064E\u0627\u0653 \u0623\u064E\u062D\u0652\u0642\u064E\u0627\u0628\u064B\u06ED\u0627", k: 2, n: 2 }, { s: 80, a: 11, w: "\u0643\u064E\u0644\u0651\u064E\u0627\u0653 \u0625\u0650\u0646\u0651\u064E\u0647\u064E\u0627", k: 1, n: 2 }, { s: 81, a: 15, w: "\u0641\u064E\u0644\u064E\u0627\u0653 \u0623\u064F\u0642\u0652\u0633\u0650\u0645\u064F", k: 1, n: 2 }], madd_lazim: [{ s: 69, a: 1, w: "\u0671\u0644\u0652\u062D\u064E\u0627\u0653\u0642\u0651\u064E\u0629\u064F", k: 1, n: 1, word: true }, { s: 55, a: 64, w: "\u0645\u064F\u062F\u0652\u0647\u064E\u0627\u0653\u0645\u0651\u064E\u062A\u064E\u0627\u0646\u0650", k: 1, n: 1, word: true }, { s: 6, a: 80, w: "\u0648\u064E\u062D\u064E\u0627\u0653\u062C\u0651\u064E\u0647\u064F\u06E5", k: 1, n: 1, word: true }], madd_arid: [{ s: 78, a: 1, w: "\u064A\u064E\u062A\u064E\u0633\u064E\u0627\u0653\u0621\u064E\u0644\u064F\u0648\u0646\u064E", k: 2, n: 1 }, { s: 78, a: 4, w: "\u0633\u064E\u064A\u064E\u0639\u0652\u0644\u064E\u0645\u064F\u0648\u0646\u064E", k: 2, n: 1 }, { s: 81, a: 26, w: "\u062A\u064E\u0630\u0652\u0647\u064E\u0628\u064F\u0648\u0646\u064E", k: 2, n: 1 }], tafkheem: [{ s: 79, a: 8, w: "\u0642\u064F\u0644\u064F\u0648\u0628\u064C\u06ED", k: 1, n: 1, word: true }, { s: 79, a: 12, w: "\u0642\u064E\u0627\u0644\u064F\u0648\u0627\u06DF", k: 1, n: 1, word: true }, { s: 80, a: 17, w: "\u0642\u064F\u062A\u0650\u0644\u064E", k: 1, n: 1, word: true }], ra_heavy: [{ s: 98, a: 2, w: "\u0631\u064E\u0633\u064F\u0648\u0644\u064C\u06ED", k: 1, n: 1, word: true }, { s: 79, a: 28, w: "\u0631\u064E\u0641\u064E\u0639\u064E", k: 1, n: 1, word: true }, { s: 60, a: 5, w: "\u0631\u064E\u0628\u0651\u064E\u0646\u064E\u0627", k: 1, n: 1, word: true }], ra_light: [{ s: 24, a: 37, w: "\u0631\u0650\u062C\u064E\u0627\u0644\u064C\u06ED", k: 1, n: 1, word: true }], allah_heavy: [{ s: 112, a: 2, w: "\u0671\u0644\u0644\u0651\u064E\u0647\u064F", k: 1, n: 1, word: true }, { s: 64, a: 13, w: "\u0671\u0644\u0644\u0651\u064E\u0647\u064F", k: 1, n: 1, word: true }, { s: 65, a: 12, w: "\u0671\u0644\u0644\u0651\u064E\u0647\u064F", k: 1, n: 1, word: true }], allah_light: [{ s: 1, a: 1, w: "\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064E\u0647\u0650", k: 1, n: 2 }, { s: 3, a: 150, w: "\u0628\u064E\u0644\u0650 \u0671\u0644\u0644\u0651\u064E\u0647\u064F", k: 1, n: 2 }, { s: 39, a: 14, w: "\u0642\u064F\u0644\u0650 \u0671\u0644\u0644\u0651\u064E\u0647\u064E", k: 1, n: 2 }] } };
 
+// src/wordrules.js
+var F = "\u064E";
+var K2 = "\u0650";
+var D = "\u064F";
+var SK = "\u0652";
+var SH = "\u0651";
+var MADDA = "\u0653";
+var TAN = "\u064B\u064C\u064D";
+var HALQ = "\u0621\u0623\u0625\u0624\u0626\u0647\u0639\u062D\u063A\u062E";
+var IKH = "\u062A\u062B\u062C\u062F\u0630\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0641\u0642\u0643";
+var QALQ = "\u0642\u0637\u0628\u062C\u062F";
+var HEAVY = "\u062E\u0635\u0636\u063A\u0637\u0642\u0638";
+var MARK = /[\u064b-\u0655\u0670\u06d6-\u06ed]/;
+var firstLetter = (w) => [...w.replace(/^[ٱا]?/, (m) => m === "\u0671" ? "" : m)].find((c) => !MARK.test(c)) || "";
+function tail(w) {
+  const cs2 = [...w];
+  let i = cs2.length - 1;
+  while (i >= 0 && MARK.test(cs2[i])) i--;
+  return { letter: cs2[i] || "", marks: cs2.slice(i + 1).join(""), before: cs2.slice(0, i).join("") };
+}
+var endsNun = (w) => {
+  const t2 = tail(w);
+  return t2.letter === "\u0646" && !/[\u064e\u064f\u0650\u0651]/.test(t2.marks);
+};
+var endsTanween = (w) => {
+  const t2 = tail(w);
+  return new RegExp(`[${TAN}]`).test(t2.marks) || /[اى]/.test(t2.letter) && new RegExp(`[${TAN}]`).test([...w].slice(-3).join(""));
+};
+var endsMim = (w) => {
+  const t2 = tail(w);
+  return t2.letter === "\u0645" && !/[\u064e\u064f\u0650\u0651]/.test(t2.marks);
+};
+var nextStarts = (next, set) => !!next && set.includes(firstLetter(next));
+var nextHasShadda = (next) => !!next && new RegExp(`^\u0671?.[${F}${K2}${D}]?${SH}|^\u0671?.${SH}`).test(next);
+function rulesInText(ws, k2, prevWord = "") {
+  const w = ws[k2 - 1] || "", next = ws[k2] || "", last = k2 === ws.length;
+  const out = [];
+  const add2 = (id, kind = "rule", note) => {
+    if (!out.some((x) => x.id === id && x.note === note)) out.push({ id, kind, note });
+  };
+  const nunLike = endsNun(w) || endsTanween(w);
+  if (new RegExp(`\u0646${SK}[${HALQ}]`).test(w) || nunLike && !last && nextStarts(next, HALQ)) add2("izhar");
+  if (/ن\u06e2/.test(w) || /[\u064b\u064c\u064d]\u06e2/.test(w)) add2("iqlab");
+  if (new RegExp(`\u0646[${IKH}]`).test(w) || nunLike && !last && nextStarts(next, IKH)) add2("ikhfa");
+  if (nunLike && !last && nextStarts(next, "\u064A\u0646\u0645\u0648") && nextHasShadda(next)) add2("idgham_g");
+  if (nunLike && !last && nextStarts(next, "\u0644\u0631") && nextHasShadda(next)) add2("idgham");
+  if (endsMim(w) && !last && nextStarts(next, "\u0628")) add2("ikhfa_shafawi");
+  if (endsMim(w) && !last && nextStarts(next, "\u0645") && nextHasShadda(next)) add2("idgham_shafawi");
+  if (new RegExp(`\u0645${SK}[^\u0645\u0628\\s]`).test(w) || new RegExp(`\u0645${SK}$`).test(w) && !last && !nextStarts(next, "\u0645\u0628")) add2("izhar_shafawi");
+  if (new RegExp(`[\u0646\u0645]${SH}`).test(w)) add2("ghunnah");
+  if (new RegExp(`[${QALQ}]${SK}`).test(w)) add2("qalqalah");
+  if (last && QALQ.includes(tail(w).letter)) add2("qalqalah_kubra");
+  const muttasil = new RegExp(`[\u0627\u0648\u064A\u0649]${MADDA}[\u0621\u0623\u0625\u0626\u0624]`).test(w);
+  const lazim = new RegExp(`${MADDA}[^\\s\u064E\u064F\u0650]${SH}|${MADDA}[^\\s]${SK}`).test(w) || /[\u0621-\u064a]\u064e?\u0627\u0653\u0644\u0651/.test(w);
+  const munfasil = !last && new RegExp(`[\u0627\u0648\u064A\u0649]${MADDA}$`).test(w.replace(/[\u06d6-\u06ed]+$/, "")) && nextStarts(next, "\u0621\u0623\u0625");
+  if (muttasil) add2("madd_muttasil");
+  if (munfasil) add2("madd_munfasil");
+  if (lazim) add2("madd_lazim");
+  const t2 = tail(w);
+  if (last && /[اويى\u0670]/.test(t2.before.slice(-2))) add2("madd_arid");
+  if (!muttasil && !lazim && !munfasil && !(last && out.some((x) => x.id === "madd_arid")) && new RegExp(`${F}[\u0627\u0649]|${D}\u0648(?![${F}${K2}${D}${SK}${SH}])|${K2}\u064A(?![${F}${K2}${D}${SK}${SH}])|\u0670|\u06E5|\u06E6`).test(w)) add2("madd_tabii");
+  if ([...w].some((c) => HEAVY.includes(c))) add2("tafkheem");
+  const ra2 = w.match(new RegExp(`\u0631${SH}?([${F}${K2}${D}])`));
+  if (ra2) add2("ra", "rule", ra2[1] === K2 ? "light" : "heavy");
+  if (/لل\u0651?\u064e?\u0670?ه/.test(w)) {
+    let note;
+    if (/\u0650\u0671?لل/.test(w)) note = "light";
+    else if (/^[وف]?\u064e?\u0671لل/.test(w)) note = /[\u0650\u064d]$/.test((prevWord || "").replace(/[\u06d6-\u06ed\u0652]+$/, "")) && w.startsWith("\u0671") ? "light" : "heavy";
+    else note = "heavy";
+    add2("allah", "rule", note);
+  }
+  if (new RegExp(`[^\u0646\u0645\\s]${SH}`).test(w)) add2("shadda", "haraka");
+  return out;
+}
+function rulesFromReference(rw2, { last = false } = {}) {
+  if (!rw2) return [];
+  const out = [];
+  const add2 = (id, kind = "rule", note) => {
+    if (!out.some((x) => x.id === id && x.note === note)) out.push({ id, kind, note });
+  };
+  for (const f of rw2.flags || []) {
+    if (f.ghunna === 2) add2("ghunnah");
+    else if (f.ghunna === 3) add2("ikhfa");
+    else if (f.ghunna === 4) add2("idgham_g");
+    if (f.qalqalah === 1) add2("qalqalah");
+    else if (f.qalqalah === 2) add2("qalqalah_kubra");
+    if (f.tafkheem === 1 || f.tafkheem === 2) add2("tafkheem");
+  }
+  for (const m of rw2.madd || []) {
+    const counts = (m.allowed || []).join("/");
+    if (m.maddClass === "fixed2") add2("madd_tabii", "rule", counts || "2");
+    else if (m.maddClass === "muttasil") add2("madd_muttasil", "rule", counts);
+    else if (m.maddClass === "lazim") add2("madd_lazim", "rule", counts);
+    else if (m.maddClass === "free") add2(last ? "madd_arid" : "madd_munfasil", "rule", counts);
+  }
+  return out;
+}
+function rulesForWord(ws, k2, prevWord, refWord) {
+  const fromRef = rulesFromReference(refWord, { last: k2 === ws.length });
+  const fromText = rulesInText(ws, k2, prevWord);
+  const out = [...fromRef];
+  for (const r of fromText) if (!out.some((x) => x.id === r.id)) out.push(r);
+  const order = ["izhar", "idgham_g", "idgham", "iqlab", "ikhfa", "ikhfa_shafawi", "idgham_shafawi", "izhar_shafawi", "ghunnah", "qalqalah", "qalqalah_kubra", "madd_tabii", "madd_muttasil", "madd_munfasil", "madd_lazim", "madd_arid", "tafkheem", "ra", "allah", "shadda"];
+  return out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+
 // src/learn.js
 var pad2 = (n) => String(n).padStart(3, "0");
 var wordUrl = (s, a) => `https://audio.qurancdn.com/wbw/${pad2(s)}_${pad2(a)}_001.mp3`;
 var ayahUrl = (s, a) => `https://everyayah.com/data/Husary_Muallim_128kbps/${pad2(s)}${pad2(a)}.mp3`;
 var STR = {
-  en: { title: "Learn", letters: "Letters", harakat: "Harakat", tajweed: "Tajweed", back: "Back", lettersLead: "Tap a letter to see where it comes from and hear it.", harakatLead: "The marks that tell you how to say each letter.", tajweedLead: "The rules for reciting beautifully, each with examples from the Quran.", showMe: "Show me", listen: "Listen", word: "Word", ayah: "Ayah", compare: (l) => `Compare with ${l}`, prev: "Previous", next: "Next", where: "Where it comes from", example: "Hear an example", open: "Open the lesson", lessonFor: "Lesson for this mistake", vowelsTitle: "Short vowels", vowelsTip: "Check the haraka: fatha opens the mouth, kasra lowers the jaw and spreads the lips, damma rounds the lips.", pairTitle: (a, b) => `${a} or ${b}`, audioFail: "The recording didn't load. Check the internet and try again.", foot: "Mouth drawings made for this app. Word recordings: Quran.com. Ayah recordings: al-Husary (teaching), from EveryAyah.", fatha: "Fatha", kasra: "Kasra", damma: "Damma", sukun: "Sukun", playing: "Playing\u2026", ayahNote: "The whole ayah plays, slowly. Listen for the marked words." },
-  so: { title: "Baro", letters: "Xarfaha", harakat: "Xarakaadka", tajweed: "Tajwiidka", back: "Dib u noqo", lettersLead: "Taabo xaraf si aad u aragto meesha uu ka soo baxo oo aad u maqasho.", harakatLead: "Calaamadaha kuu sheegaya sida xaraf walba loo dhawaaqo.", tajweedLead: "Xeerarka akhrinta quruxda badan, mid walba tusaalayaal Quraan ah leh.", showMe: "I tus", listen: "Dhageyso", word: "Eray", ayah: "Aayad", compare: (l) => `Barbar dhig ${l}`, prev: "Kii hore", next: "Kan xiga", where: "Meesha uu ka soo baxo", example: "Dhageyso tusaale", open: "Fur casharka", lessonFor: "Cashar khaladkan ku saabsan", vowelsTitle: "Shaqallada gaagaaban", vowelsTip: "Hubi xarakada: fatxadu afka way furtaa, kasradu daanka way hoos u dhigtaa oo bushimaha way kala fidisaa, dummaduna bushimaha way wareejisaa.", pairTitle: (a, b) => `${a} ama ${b}`, audioFail: "Duubistu ma soo degin. Hubi internetka oo isku day mar kale.", foot: "Sawirrada afka waxaa loo sameeyay app-kan. Duubista erayada: Quran.com. Duubista aayadaha: al-Xusari (macallin), EveryAyah.", fatha: "Fatxa", kasra: "Kasra", damma: "Dumma", sukun: "Sukuun", playing: "Waa la shidayaa\u2026", ayahNote: "Aayadda oo dhan ayaa si tartiib ah u socota. Dhageyso erayada calaamadsan." },
-  ar: { title: "\u062A\u0639\u0644\u0651\u0645", letters: "\u0627\u0644\u062D\u0631\u0648\u0641", harakat: "\u0627\u0644\u062D\u0631\u0643\u0627\u062A", tajweed: "\u0627\u0644\u062A\u062C\u0648\u064A\u062F", back: "\u0631\u062C\u0648\u0639", lettersLead: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u062D\u0631\u0641 \u0644\u062A\u0631\u0649 \u0645\u062E\u0631\u062C\u0647 \u0648\u062A\u0633\u0645\u0639\u0647.", harakatLead: "\u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u0628\u064A\u0651\u0646 \u0643\u064A\u0641 \u064A\u064F\u0646\u0637\u0642 \u0643\u0644 \u062D\u0631\u0641.", tajweedLead: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u062A\u0644\u0627\u0648\u0629\u060C \u0648\u0644\u0643\u0644 \u062D\u0643\u0645 \u0623\u0645\u062B\u0644\u0629 \u0645\u0646 \u0627\u0644\u0642\u0631\u0622\u0646.", showMe: "\u0623\u0631\u0646\u064A", listen: "\u0627\u0633\u062A\u0645\u0639", word: "\u0643\u0644\u0645\u0629", ayah: "\u0622\u064A\u0629", compare: (l) => `\u0642\u0627\u0631\u0646 \u0645\u0639 ${l}`, prev: "\u0627\u0644\u0633\u0627\u0628\u0642", next: "\u0627\u0644\u062A\u0627\u0644\u064A", where: "\u0627\u0644\u0645\u062E\u0631\u062C", example: "\u0627\u0633\u062A\u0645\u0639 \u0625\u0644\u0649 \u0645\u062B\u0627\u0644", open: "\u0627\u0641\u062A\u062D \u0627\u0644\u062F\u0631\u0633", lessonFor: "\u062F\u0631\u0633 \u0644\u0647\u0630\u0627 \u0627\u0644\u062E\u0637\u0623", vowelsTitle: "\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0642\u0635\u064A\u0631\u0629", vowelsTip: "\u0631\u0627\u062C\u0639 \u0627\u0644\u062D\u0631\u0643\u0629: \u0627\u0644\u0641\u062A\u062D\u0629 \u0628\u0641\u062A\u062D \u0627\u0644\u0641\u0645\u060C \u0648\u0627\u0644\u0643\u0633\u0631\u0629 \u0628\u062E\u0641\u0636 \u0627\u0644\u0641\u0643\u060C \u0648\u0627\u0644\u0636\u0645\u0629 \u0628\u0636\u0645 \u0627\u0644\u0634\u0641\u062A\u064A\u0646.", pairTitle: (a, b) => `${a} \u0623\u0645 ${b}`, audioFail: "\u0644\u0645 \u064A\u064F\u062D\u0645\u064E\u0651\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.", foot: "\u0631\u0633\u0648\u0645 \u0627\u0644\u0641\u0645 \u0635\u064F\u0646\u0639\u062A \u0644\u0647\u0630\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A: Quran.com. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0622\u064A\u0627\u062A: \u0627\u0644\u062D\u0635\u0631\u064A (\u0627\u0644\u0645\u0639\u0644\u0645) \u0645\u0646 EveryAyah.", fatha: "\u0627\u0644\u0641\u062A\u062D\u0629", kasra: "\u0627\u0644\u0643\u0633\u0631\u0629", damma: "\u0627\u0644\u0636\u0645\u0629", sukun: "\u0627\u0644\u0633\u0643\u0648\u0646", playing: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u0634\u063A\u064A\u0644\u2026", ayahNote: "\u062A\u064F\u062A\u0644\u0649 \u0627\u0644\u0622\u064A\u0629 \u0643\u0627\u0645\u0644\u0629 \u0628\u0628\u0637\u0621. \u0627\u0646\u062A\u0628\u0647 \u0625\u0644\u0649 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0645\u0639\u0644\u0651\u0645\u0629." }
+  en: { title: "Learn", letters: "Letters", harakat: "Harakat", tajweed: "Tajweed", back: "Back", lettersLead: "Tap a letter to see where it comes from and hear it.", harakatLead: "The marks that tell you how to say each letter.", tajweedLead: "The rules for reciting beautifully, each with examples from the Quran.", showMe: "Show me", listen: "Listen", word: "Word", ayah: "Ayah", compare: (l) => `Compare with ${l}`, prev: "Previous", next: "Next", where: "Where it comes from", example: "Hear an example", open: "Open the lesson", lessonFor: "Lesson for this mistake", vowelsTitle: "Short vowels", vowelsTip: "Check the haraka: fatha opens the mouth, kasra lowers the jaw and spreads the lips, damma rounds the lips.", pairTitle: (a, b) => `${a} or ${b}`, audioFail: "The recording didn't load. Check the internet and try again.", foot: "Mouth drawings made for this app. Word recordings: Quran.com. Ayah recordings: al-Husary (teaching), from EveryAyah.", fatha: "Fatha", kasra: "Kasra", damma: "Damma", sukun: "Sukun", playing: "Playing\u2026", ayahNote: "The whole ayah plays, slowly. Listen for the marked words.", wordTitle: "Tajweed in this word", wordNone: "No special tajweed rule in this word. Read each letter with its haraka.", srcRef: "From Quran Lab's tajweed data (quran-tajweed-phonetics), with the app's own reading of the text. It assumes you stop at the end of the ayah.", srcText: "Found by the app from the text, assuming you stop at the end of the ayah. With TajweedFormer on, Quran Lab's tajweed data is used too.", counts: (c) => `Hold for ${c.replace(/\//g, ", ")} counts`, heavy: "Heavy here", light: "Light here", helper: "Automatic help, not a ruling. Check with your teacher." },
+  so: { title: "Baro", letters: "Xarfaha", harakat: "Xarakaadka", tajweed: "Tajwiidka", back: "Dib u noqo", lettersLead: "Taabo xaraf si aad u aragto meesha uu ka soo baxo oo aad u maqasho.", harakatLead: "Calaamadaha kuu sheegaya sida xaraf walba loo dhawaaqo.", tajweedLead: "Xeerarka akhrinta quruxda badan, mid walba tusaalayaal Quraan ah leh.", showMe: "I tus", listen: "Dhageyso", word: "Eray", ayah: "Aayad", compare: (l) => `Barbar dhig ${l}`, prev: "Kii hore", next: "Kan xiga", where: "Meesha uu ka soo baxo", example: "Dhageyso tusaale", open: "Fur casharka", lessonFor: "Cashar khaladkan ku saabsan", vowelsTitle: "Shaqallada gaagaaban", vowelsTip: "Hubi xarakada: fatxadu afka way furtaa, kasradu daanka way hoos u dhigtaa oo bushimaha way kala fidisaa, dummaduna bushimaha way wareejisaa.", pairTitle: (a, b) => `${a} ama ${b}`, audioFail: "Duubistu ma soo degin. Hubi internetka oo isku day mar kale.", foot: "Sawirrada afka waxaa loo sameeyay app-kan. Duubista erayada: Quran.com. Duubista aayadaha: al-Xusari (macallin), EveryAyah.", fatha: "Fatxa", kasra: "Kasra", damma: "Dumma", sukun: "Sukuun", playing: "Waa la shidayaa\u2026", ayahNote: "Aayadda oo dhan ayaa si tartiib ah u socota. Dhageyso erayada calaamadsan.", wordTitle: "Tajwiidka eraygan", wordNone: "Eraygan ma laha xeer tajwiid oo gaar ah. Xaraf walba ku akhri xarakadiisa.", srcRef: "Waxaa laga soo qaatay xogta tajwiidka ee Quran Lab (quran-tajweed-phonetics), iyo akhrinta app-ka ee qoraalka. Waxay u qaadanaysaa inaad ku joogsato dhammaadka aayadda.", srcText: "App-ka ayaa ka helay qoraalka, isagoo u qaadanaya inaad ku joogsato dhammaadka aayadda. Marka TajweedFormer shidan yahay, xogta tajwiidka ee Quran Lab ayaa sidoo kale la isticmaalaa.", counts: (c) => `Hay ${c.replace(/\//g, ", ")} tiro`, heavy: "Halkan waa culus", light: "Halkan waa fudud", helper: "Caawimo toos ah, ma aha fatwo. La xaqiiji macallinkaaga." },
+  ar: { title: "\u062A\u0639\u0644\u0651\u0645", letters: "\u0627\u0644\u062D\u0631\u0648\u0641", harakat: "\u0627\u0644\u062D\u0631\u0643\u0627\u062A", tajweed: "\u0627\u0644\u062A\u062C\u0648\u064A\u062F", back: "\u0631\u062C\u0648\u0639", lettersLead: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u062D\u0631\u0641 \u0644\u062A\u0631\u0649 \u0645\u062E\u0631\u062C\u0647 \u0648\u062A\u0633\u0645\u0639\u0647.", harakatLead: "\u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u0628\u064A\u0651\u0646 \u0643\u064A\u0641 \u064A\u064F\u0646\u0637\u0642 \u0643\u0644 \u062D\u0631\u0641.", tajweedLead: "\u0623\u062D\u0643\u0627\u0645 \u0627\u0644\u062A\u0644\u0627\u0648\u0629\u060C \u0648\u0644\u0643\u0644 \u062D\u0643\u0645 \u0623\u0645\u062B\u0644\u0629 \u0645\u0646 \u0627\u0644\u0642\u0631\u0622\u0646.", showMe: "\u0623\u0631\u0646\u064A", listen: "\u0627\u0633\u062A\u0645\u0639", word: "\u0643\u0644\u0645\u0629", ayah: "\u0622\u064A\u0629", compare: (l) => `\u0642\u0627\u0631\u0646 \u0645\u0639 ${l}`, prev: "\u0627\u0644\u0633\u0627\u0628\u0642", next: "\u0627\u0644\u062A\u0627\u0644\u064A", where: "\u0627\u0644\u0645\u062E\u0631\u062C", example: "\u0627\u0633\u062A\u0645\u0639 \u0625\u0644\u0649 \u0645\u062B\u0627\u0644", open: "\u0627\u0641\u062A\u062D \u0627\u0644\u062F\u0631\u0633", lessonFor: "\u062F\u0631\u0633 \u0644\u0647\u0630\u0627 \u0627\u0644\u062E\u0637\u0623", vowelsTitle: "\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0642\u0635\u064A\u0631\u0629", vowelsTip: "\u0631\u0627\u062C\u0639 \u0627\u0644\u062D\u0631\u0643\u0629: \u0627\u0644\u0641\u062A\u062D\u0629 \u0628\u0641\u062A\u062D \u0627\u0644\u0641\u0645\u060C \u0648\u0627\u0644\u0643\u0633\u0631\u0629 \u0628\u062E\u0641\u0636 \u0627\u0644\u0641\u0643\u060C \u0648\u0627\u0644\u0636\u0645\u0629 \u0628\u0636\u0645 \u0627\u0644\u0634\u0641\u062A\u064A\u0646.", pairTitle: (a, b) => `${a} \u0623\u0645 ${b}`, audioFail: "\u0644\u0645 \u064A\u064F\u062D\u0645\u064E\u0651\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.", foot: "\u0631\u0633\u0648\u0645 \u0627\u0644\u0641\u0645 \u0635\u064F\u0646\u0639\u062A \u0644\u0647\u0630\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A: Quran.com. \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0622\u064A\u0627\u062A: \u0627\u0644\u062D\u0635\u0631\u064A (\u0627\u0644\u0645\u0639\u0644\u0645) \u0645\u0646 EveryAyah.", fatha: "\u0627\u0644\u0641\u062A\u062D\u0629", kasra: "\u0627\u0644\u0643\u0633\u0631\u0629", damma: "\u0627\u0644\u0636\u0645\u0629", sukun: "\u0627\u0644\u0633\u0643\u0648\u0646", playing: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u0634\u063A\u064A\u0644\u2026", ayahNote: "\u062A\u064F\u062A\u0644\u0649 \u0627\u0644\u0622\u064A\u0629 \u0643\u0627\u0645\u0644\u0629 \u0628\u0628\u0637\u0621. \u0627\u0646\u062A\u0628\u0647 \u0625\u0644\u0649 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0645\u0639\u0644\u0651\u0645\u0629.", wordTitle: "\u0627\u0644\u062A\u062C\u0648\u064A\u062F \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629", wordNone: "\u0644\u0627 \u062D\u0643\u0645 \u062A\u062C\u0648\u064A\u062F \u062E\u0627\u0635\u064B\u0627 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629. \u0627\u0642\u0631\u0623 \u0643\u0644 \u062D\u0631\u0641 \u0628\u062D\u0631\u0643\u062A\u0647.", srcRef: "\u0645\u0646 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0648\u064A\u062F \u0644\u062F\u0649 Quran Lab \u200F(quran-tajweed-phonetics) \u0645\u0639 \u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0644\u0644\u0646\u0635\u060C \u0639\u0644\u0649 \u0641\u0631\u0636 \u0627\u0644\u0648\u0642\u0641 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0622\u064A\u0629.", srcText: "\u0627\u0633\u062A\u062E\u0631\u062C\u0647 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0645\u0646 \u0627\u0644\u0646\u0635 \u0639\u0644\u0649 \u0641\u0631\u0636 \u0627\u0644\u0648\u0642\u0641 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0622\u064A\u0629. \u0648\u0639\u0646\u062F \u062A\u0634\u063A\u064A\u0644 TajweedFormer \u062A\u064F\u0633\u062A\u0639\u0645\u0644 \u0628\u064A\u0627\u0646\u0627\u062A Quran Lab \u0623\u064A\u0636\u064B\u0627.", counts: (c) => `\u064A\u064F\u0645\u062F ${c.replace(/\//g, " \u0623\u0648 ")} \u062D\u0631\u0643\u0627\u062A`, heavy: "\u0645\u0641\u062E\u0651\u0645\u0629 \u0647\u0646\u0627", light: "\u0645\u0631\u0642\u0651\u0642\u0629 \u0647\u0646\u0627", helper: "\u0645\u0633\u0627\u0639\u062F\u0629 \u0622\u0644\u064A\u0629 \u0648\u0644\u064A\u0633\u062A \u062D\u0643\u0645\u064B\u0627 \u0634\u0631\u0639\u064A\u064B\u0627. \u0631\u0627\u062C\u0639 \u0645\u0639\u0644\u0651\u0645\u0643." }
 };
 var HARAKA_MARK = { fatha: "\u064E", kasra: "\u0650", damma: "\u064F", sukun: "\u0652" };
 var HAMZA_SEAT = { fatha: "\u0623", kasra: "\u0625", damma: "\u0623", sukun: "\u0623" };
@@ -49844,10 +49974,36 @@ function initLearn({ $: $4, getLang: getLang2, getQuran, show: show2, pauseOther
   }
   $4("lnSheetBg").addEventListener("click", closeSheet);
   $4("lnSheetClose").addEventListener("click", closeSheet);
+  function wordSheet({ ws, k: k2, prevWord, refWord }) {
+    const rules = rulesForWord(ws, k2, prevWord, refWord);
+    const items = rules.map((r) => {
+      const src = r.kind === "haraka" ? HARAKAT.find((x) => x.id === r.id) : RULES[r.id];
+      if (!src) return null;
+      const tt = src[getLang2()] || src.en;
+      const note2 = r.note === "heavy" ? L().heavy : r.note === "light" ? L().light : r.note ? L().counts(r.note) : null;
+      const more = h("div", { class: "lnWordMore" });
+      const btn = h("button", { class: "ic ic-book" }, L().open);
+      btn.addEventListener("click", () => {
+        btn.remove();
+        more.append(r.kind === "haraka" ? harakaCard(src, true) : ruleCard(r.id, true));
+      });
+      return h("div", { class: "lnWordRule" }, h("b", { text: tt[0] }), note2 ? h("span", { class: "lnChip q-h", text: note2 }) : null, h("p", { text: tt[1] }), btn, more);
+    }).filter(Boolean);
+    const body2 = h(
+      "div",
+      { class: "lnWordSheet" },
+      h("p", { class: "lnWordAr", lang: "ar", dir: "rtl", text: ws[k2 - 1] }),
+      ...items.length ? items : [h("p", { text: L().wordNone })],
+      h("p", { class: "hint small", text: refWord ? L().srcRef : L().srcText }),
+      h("p", { class: "hint small", text: L().helper })
+    );
+    sheet(L().wordTitle, body2);
+    return rules;
+  }
   return { open, close() {
     stopAudio();
     stopAnims();
-  }, correctionCard, refresh() {
+  }, correctionCard, wordSheet, refresh() {
     if (!$4("learn").classList.contains("hidden")) home();
   }, stopAudio };
 }
@@ -50123,6 +50279,7 @@ function nextTurn() {
 }
 function renderAyah(a, hide) {
   const ws = words2(S.surah, a);
+  S.shown = a;
   $("ayahRef").textContent = `${SURAHS[S.surah - 1].n} \xB7 ${a}`;
   $("basmala").classList.toggle("hidden", !(a === 1 && S.surah !== 1 && S.surah !== 9));
   $("ayahText").replaceChildren(...ws.map((w, k2) => {
@@ -50285,7 +50442,7 @@ async function endListening(tr) {
   }
   if (S) showResult(tr, list, maybes, tf2);
 }
-var SAME = { missing_shadda: ["missing_shadda"], qalqalah: ["qalqalah"], madd_count: ["madd_natural", "long_vowel", "vowel_length"] };
+var SAME = { missing_shadda: ["missing_shadda"], qalqalah: ["qalqalah"], madd_count: ["madd_natural", "long_vowel", "vowel_length"], ghunna: ["ghunna"] };
 function showResult(tr, list, maybes = [], tf2 = []) {
   const per = /* @__PURE__ */ new Map();
   const maybe = /* @__PURE__ */ new Map();
@@ -50569,6 +50726,18 @@ async function finish2(early) {
     }
   } });
   $("learnBtn").addEventListener("click", () => learn.open({ tab: "letters" }));
+  $("ayahText").addEventListener("click", async (e) => {
+    const el3 = e.target.closest?.(".w");
+    if (!el3 || !S || el3.classList.contains("hide")) return;
+    const k2 = Number(el3.dataset.k), s = S.surah, a = S.shown, ws = words2(s, a);
+    let refWord = null;
+    try {
+      const rw2 = await refWords(s, a);
+      if (rw2 && rw2.length === ws.length) refWord = rw2[k2 - 1];
+    } catch {
+    }
+    learn.wordSheet({ ws, k: k2, prevWord: k2 > 1 ? ws[k2 - 2] : a > 1 ? words2(s, a - 1).at(-1) : "", refWord });
+  });
   picker.attach($("surah"), "surah");
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));

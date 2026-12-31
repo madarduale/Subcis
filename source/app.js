@@ -3,7 +3,7 @@
 // adds a second tajweed check when the learner adds its key), then the reciter recites the next ayah.
 import { createTilawa, prepareMicrophone } from "@tilawa/core/web";
 import { t, label, setLang, getLang, guessLang } from "./i18n.js";
-import { startTf, tfReady, startRecording, judgeTake } from "./tf.js";
+import { startTf, tfReady, startRecording, judgeTake, refWords } from "./tf.js";
 import { initAdhkar } from "./adhkar.js";
 import { initSimilar } from "./similar.js";
 import { celebrate } from "./ui.js";
@@ -236,6 +236,7 @@ function nextTurn() {
 
 function renderAyah(a, hide) {
   const ws = words(S.surah, a);
+  S.shown = a;
   $("ayahRef").textContent = `${SURAHS[S.surah - 1].n} · ${a}`;
   $("basmala").classList.toggle("hidden", !(a === 1 && S.surah !== 1 && S.surah !== 9));
   $("ayahText").replaceChildren(...ws.map((w, k) => {
@@ -345,7 +346,7 @@ async function endListening(tr) {
 }
 
 // Tilawa's class names that a TajweedFormer finding of the same kind would repeat.
-const SAME = { missing_shadda: ["missing_shadda"], qalqalah: ["qalqalah"], madd_count: ["madd_natural", "long_vowel", "vowel_length"] };
+const SAME = { missing_shadda: ["missing_shadda"], qalqalah: ["qalqalah"], madd_count: ["madd_natural", "long_vowel", "vowel_length"], ghunna: ["ghunna"] };
 
 function showResult(tr, list, maybes = [], tf = []) {
   const per = new Map();   // word -> [{kind,label,tip,cls}]
@@ -523,6 +524,14 @@ async function finish(early) {
   // A lesson's recording stops the teacher's correction first, as its Stop button would.
   learn = initLearn({ $, getLang, getQuran: () => QURAN, show, pauseOthers: () => { if (!audio.paused) { audio.pause(); if (fixing) audio.onended?.(); } } });
   $("learnBtn").addEventListener("click", () => learn.open({ tab: "letters" }));
+  // Tap a word of the ayah: its tajweed rules (not while the ayah is hidden for reciting from memory).
+  $("ayahText").addEventListener("click", async (e) => {
+    const el = e.target.closest?.(".w"); if (!el || !S || el.classList.contains("hide")) return;
+    const k = Number(el.dataset.k), s = S.surah, a = S.shown, ws = words(s, a);
+    let refWord = null;
+    try { const rw = await refWords(s, a); if (rw && rw.length === ws.length) refWord = rw[k - 1]; } catch {}
+    learn.wordSheet({ ws, k, prevWord: k > 1 ? ws[k - 2] : (a > 1 ? words(s, a - 1).at(-1) : ""), refWord });
+  });
   picker.attach($("surah"), "surah");
   fillSetup();
   $("surah").addEventListener("change", () => syncRange(1));

@@ -897,3 +897,12 @@ input[type=text]{width:100%;font-size:16px;padding:12px;border-radius:14px;borde
 .lnGroup summary::-webkit-details-marker{display:none}
 .lnGroup summary::after{content:"";width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline:8px 4px;transition:transform .25s var(--ease)}
 .lnGroup[open] summary::after{transform:rotate(-135deg)}
+#ayahText .w:not(.hide){cursor:pointer}
+.tapHint{text-align:center;margin:6px 0 0}
+.lnWordSheet{display:flex;flex-direction:column;gap:8px}
+.lnWordAr{font-family:"Amiri Quran",serif;font-size:40px;text-align:center;margin:0;color:var(--green2)}
+.lnWordRule{background:var(--panel);border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.lnWordRule p{flex-basis:100%;margin:0}
+.lnWordRule>button{min-height:40px;font-size:14px}
+.lnWordMore{flex-basis:100%}
+.lnWordMore .lnCard{margin-top:6px;box-shadow:none}
