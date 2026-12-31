@@ -13,7 +13,7 @@ import { initHifz } from "./hifz.js";
 import { initReminders } from "./reminders.js";
 import { initHalaqa, parseConfig } from "./halaqa.js";
 import { initLearn } from "./learn.js";
-let learn = null, fixing = false;
+let learn = null, fixing = false, ruleIdx = null; // ruleIdx: Quran Lab's MFA rule index, loaded on the first tap
 let halaqa = null;
 // Halaqa groups use the app owner's Firebase project. Its settings are in firebase-config.txt;
 // until they are there, the halaqa part says it isn't set up (the games still work).
@@ -530,7 +530,9 @@ async function finish(early) {
     const k = Number(el.dataset.k), s = S.surah, a = S.shown, ws = words(s, a);
     let refWord = null;
     try { const rw = await refWords(s, a); if (rw && rw.length === ws.length) refWord = rw[k - 1]; } catch {}
-    learn.wordSheet({ ws, k, prevWord: k > 1 ? ws[k - 2] : (a > 1 ? words(s, a - 1).at(-1) : ""), refWord });
+    let idxCodes = null;
+    try { ruleIdx = ruleIdx || fetch("ruleidx.json").then((r) => (r.ok ? r.json() : null)); const ix = await ruleIdx; if (ix?.ayahs) idxCodes = ix.ayahs[`${s}:${a}`] ?? null; } catch { ruleIdx = null; }
+    learn.wordSheet({ ws, k, prevWord: k > 1 ? ws[k - 2] : (a > 1 ? words(s, a - 1).at(-1) : ""), refWord, idxCodes });
   });
   picker.attach($("surah"), "surah");
   fillSetup();

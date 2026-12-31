@@ -84,11 +84,29 @@ export function rulesFromReference(rw, { last = false } = {}) {
   return out;
 }
 
-// Both together: Quran Lab's data first (it knows the madd counts), then what the text adds.
-export function rulesForWord(ws, k, prevWord, refWord) {
+// Quran Lab's MFA rule index (madd and qalqalah per word), as packed by tools/build-ruleidx.py.
+// codes: this ayah's string, like "2N 3N 4A". Returns the word's rules, or null when the ayah isn't there.
+const IDX = { N: ["madd_tabii", "2"], A: ["madd_arid", "2/4/6"], F: ["madd_munfasil", "4/5"], T: ["madd_muttasil", "4/5"], P: ["madd_muttasil", "4/5/6"], L: ["madd_lazim", "6"], Y: ["madd_arid", "2/4/6"] };
+export function rulesFromIndex(codes, k, ws) {
+  if (codes == null) return null;
+  const entry = codes.split(" ").find((x) => parseInt(x, 10) === k);
+  const out = [];
+  for (const c of entry ? entry.replace(/^\d+/, "") : "") {
+    if (c === "Q") out.push({ id: k === ws.length && QALQ.includes(tail(ws[k - 1]).letter) ? "qalqalah_kubra" : "qalqalah", kind: "rule" });
+    else if (IDX[c] && !out.some((x) => x.id === IDX[c][0])) out.push({ id: IDX[c][0], kind: "rule", note: IDX[c][1] });
+  }
+  return out;
+}
+
+// All together: Quran Lab's data first (it knows the madd counts), then what the text adds.
+// When the MFA rule index has the ayah, its madd and qalqalah replace the app's own guesses.
+export function rulesForWord(ws, k, prevWord, refWord, idxCodes) {
   const fromRef = rulesFromReference(refWord, { last: k === ws.length });
-  const fromText = rulesInText(ws, k, prevWord);
+  const fromIdx = rulesFromIndex(idxCodes, k, ws);
+  let fromText = rulesInText(ws, k, prevWord);
+  if (fromIdx) fromText = fromText.filter((r) => !/^(madd_|qalqalah)/.test(r.id));
   const out = [...fromRef];
+  for (const r of fromIdx || []) if (!out.some((x) => x.id === r.id)) out.push(r);
   for (const r of fromText) if (!out.some((x) => x.id === r.id)) out.push(r);
   const order = ["izhar", "idgham_g", "idgham", "iqlab", "ikhfa", "ikhfa_shafawi", "idgham_shafawi", "izhar_shafawi", "ghunnah", "qalqalah", "qalqalah_kubra", "madd_tabii", "madd_muttasil", "madd_munfasil", "madd_lazim", "madd_arid", "tafkheem", "ra", "allah", "shadda"];
   return out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
