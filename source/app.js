@@ -170,7 +170,7 @@ function readSetup() {
 }
 
 // ---------- Tilawa ----------
-let tilawa = null, tilawaFailed = false, prepared = null, tfFailed = false;
+let tilawa = null, tilawaFailed = false, tilawaWhy = "", prepared = null, tfFailed = false;
 const progress = (text, loaded, total, cached) => {
   $("loadText").textContent = text + (cached ? t("savedOnPhone") : "") + "…";
   $("loadBar").style.width = total ? Math.round((loaded / total) * 100) + "%" : "0%";
@@ -188,8 +188,32 @@ async function ensureTilawa() {
     store.set("loadedOnce", true);
   } catch (e) {
     console.error(e);
-    tilawaFailed = true;
+    tilawaFailed = true; tilawaWhy = failWhy(e);
   }
+}
+// A short reason for the screen: the error's kind, the stage that failed and the first line of the cause.
+function failWhy(e) {
+  const parts = []; let x = e, n = 0;
+  while (x && n++ < 4) { const m = String(x.message || x).split("\n")[0].trim(); const nm = x.name && x.name !== "Error" ? x.name : ""; const bit = [nm, m].filter(Boolean).join(": "); if (bit && !parts.some((p) => p.includes(m))) parts.push(bit); x = x.cause; }
+  return parts.join(" ← ").slice(0, 220) || "unknown";
+}
+// Shown in place of checking when Tilawa didn't load: the reason, and a button that tries again without reopening the app.
+function listenFailNotice() {
+  const n = $("notice"); n.replaceChildren();
+  n.append(t("listenFail"), " ");
+  if (tilawaWhy) { const w = document.createElement("span"); w.className = "failWhy"; w.textContent = `${t("failReason")}: ${tilawaWhy}`; n.append(w, " "); }
+  const b = document.createElement("button"); b.type = "button"; b.id = "retryListen"; b.className = "link ic ic-redo"; b.textContent = t("retryListen");
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = t("retrying");
+    tilawaFailed = false; tilawaWhy = "";
+    await ensureTilawa();
+    if (!S) return;
+    show("practice");
+    if (tilawaFailed) { listenFailNotice(); return; }
+    $("notice").textContent = "";
+    if (S.turn && !S.turn.finished && $("card").classList.contains("app") === false) nextTurn();
+  };
+  n.append(b);
 }
 let tfNote = "";
 async function ensureTf(key) {
@@ -222,7 +246,7 @@ async function begin(set, round, carry = {}) {
   S = { ...set, round, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: carry.wordFails || {}, corrections: 0, firstMine: undefined };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
-  $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : tfNote;
+  if (tilawaFailed) listenFailNotice(); else $("notice").textContent = set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : tfNote;
   tfNote = "";
   try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
   nextTurn();

@@ -43204,7 +43204,10 @@ var T = {
     tfRedownload: "TajweedFormer had to download its files again because the phone didn't keep them from last time. In Chrome, check that Settings > Site settings > Third-party cookies isn't set to block, and avoid incognito tabs, since TajweedFormer keeps its files in Quran Lab's part of the page.",
     savedOnPhone: " (saved on your phone)",
     mbOf: (a, b) => `${a} of ${b} MB`,
-    listenFail: "The listening files couldn't load, so this session runs without checking. You can still take turns: recite, then tap \u201CI recited it\u201D. Check your internet and open the app again to retry.",
+    listenFail: "The listening files couldn't load, so this session runs without checking. You can still take turns: recite, then tap \u201CI recited it\u201D. Check your internet, then tap Try again.",
+    retryListen: "Try again",
+    failReason: "Reason",
+    retrying: "Trying again\u2026",
     tfFail: "TajweedFormer couldn't start, so only the main check runs. Check the key, and that it lists this app's address.",
     yourTurn: "Your turn",
     recitersTurn: "Reciter's turn",
@@ -43803,7 +43806,10 @@ var T = {
     tfRedownload: "TajweedFormer wuxuu mar kale soo dejiyay faylashiisa sababtoo ah taleefanku ma kaydin markii hore. Chrome gudihiisa, hubi in Settings > Site settings > Third-party cookies aan la xannibin, kana fogow tabaha incognito, maxaa yeelay TajweedFormer wuxuu faylashiisa ku hayaa qaybta Quran Lab ee bogga.",
     savedOnPhone: " (taleefankaaga ayuu ku kaydsan yahay)",
     mbOf: (a, b) => `${a} ka mid ah ${b} MB`,
-    listenFail: "Faylasha dhageysiga lama soo dejin karin, sidaas darteed fadhigan hubin la'aan ayuu socdaa. Weli waad kala badalan kartaan: akhri, kadibna taabo \u201CWaan akhriyay\u201D. Hubi internetka oo dib u fur barnaamijka.",
+    listenFail: "Faylasha dhageysiga lama soo dejin karin, sidaas darteed fadhigan hubin la'aan ayuu socdaa. Weli waad kala badalan kartaan: akhri, kadibna taabo \u201CWaan akhriyay\u201D. Hubi internetka, kadibna taabo Isku day mar kale.",
+    retryListen: "Isku day mar kale",
+    failReason: "Sababta",
+    retrying: "Mar kale ayaa la isku dayayaa\u2026",
     tfFail: "TajweedFormer ma bilaabmin, sidaas darteed hubinta koowaad oo keliya ayaa socota. Hubi furaha, iyo inuu ku qoran yahay cinwaanka barnaamijkan.",
     yourTurn: "Doorkaaga",
     recitersTurn: "Doorka qaariga",
@@ -44402,7 +44408,10 @@ var T = {
     tfRedownload: "\u0627\u0636\u0637\u0631 TajweedFormer \u0625\u0644\u0649 \u062A\u0646\u0632\u064A\u0644 \u0645\u0644\u0641\u0627\u062A\u0647 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649 \u0644\u0623\u0646 \u0627\u0644\u0647\u0627\u062A\u0641 \u0644\u0645 \u064A\u062D\u062A\u0641\u0638 \u0628\u0647\u0627 \u0645\u0646 \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629. \u0641\u064A Chrome \u062A\u0623\u0643\u062F \u0645\u0646 \u0623\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A > \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0645\u0648\u0627\u0642\u0639 > \u0645\u0644\u0641\u0627\u062A \u062A\u0639\u0631\u064A\u0641 \u0627\u0644\u0627\u0631\u062A\u0628\u0627\u0637 \u0627\u0644\u062A\u0627\u0628\u0639\u0629 \u0644\u062C\u0647\u0627\u062A \u062E\u0627\u0631\u062C\u064A\u0629 \u0644\u064A\u0633\u062A \u0645\u062D\u0638\u0648\u0631\u0629\u060C \u0648\u062A\u062C\u0646\u0651\u0628 \u0639\u0644\u0627\u0645\u0627\u062A \u0627\u0644\u062A\u0635\u0641\u062D \u0627\u0644\u0645\u062A\u062E\u0641\u064A\u060C \u0644\u0623\u0646 TajweedFormer \u064A\u062D\u0641\u0638 \u0645\u0644\u0641\u0627\u062A\u0647 \u062F\u0627\u062E\u0644 \u062C\u0632\u0621 Quran Lab \u0645\u0646 \u0627\u0644\u0635\u0641\u062D\u0629.",
     savedOnPhone: " (\u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643)",
     mbOf: (a, b) => `${a} \u0645\u0646 ${b} \u0645\u064A\u063A\u0627\u0628\u0627\u064A\u062A`,
-    listenFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639\u060C \u0644\u0630\u0627 \u062A\u0639\u0645\u0644 \u0647\u0630\u0647 \u0627\u0644\u062C\u0644\u0633\u0629 \u062F\u0648\u0646 \u062A\u0635\u062D\u064A\u062D. \u0645\u0627 \u0632\u0627\u0644 \u0628\u0625\u0645\u0643\u0627\u0646\u0643\u0645\u0627 \u0627\u0644\u062A\u0646\u0627\u0648\u0628: \u0627\u0642\u0631\u0623 \u062B\u0645 \u0627\u0636\u063A\u0637 \xAB\u0642\u0631\u0623\u062A\u0647\u0627\xBB. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u0623\u0639\u062F \u0641\u062A\u062D \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0644\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u062C\u062F\u062F\u064B\u0627.",
+    listenFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639\u060C \u0644\u0630\u0627 \u062A\u0639\u0645\u0644 \u0647\u0630\u0647 \u0627\u0644\u062C\u0644\u0633\u0629 \u062F\u0648\u0646 \u062A\u0635\u062D\u064A\u062D. \u0645\u0627 \u0632\u0627\u0644 \u0628\u0625\u0645\u0643\u0627\u0646\u0643\u0645\u0627 \u0627\u0644\u062A\u0646\u0627\u0648\u0628: \u0627\u0642\u0631\u0623 \u062B\u0645 \u0627\u0636\u063A\u0637 \xAB\u0642\u0631\u0623\u062A\u0647\u0627\xBB. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u062B\u0645 \u0627\u0636\u063A\u0637 \xAB\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649\xBB.",
+    retryListen: "\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649",
+    failReason: "\u0627\u0644\u0633\u0628\u0628",
+    retrying: "\u062C\u0627\u0631\u064D \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649\u2026",
     tfFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u0634\u063A\u064A\u0644 TajweedFormer\u060C \u0644\u0630\u0627 \u064A\u0639\u0645\u0644 \u0627\u0644\u062A\u0635\u062D\u064A\u062D \u0627\u0644\u0623\u0633\u0627\u0633\u064A \u0641\u0642\u0637. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0648\u0645\u0646 \u0623\u0646\u0647 \u064A\u062A\u0636\u0645\u0646 \u0639\u0646\u0648\u0627\u0646 \u0647\u0630\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642.",
     yourTurn: "\u062F\u0648\u0631\u0643",
     recitersTurn: "\u062F\u0648\u0631 \u0627\u0644\u0642\u0627\u0631\u0626",
@@ -52042,6 +52051,7 @@ function readSetup() {
 }
 var tilawa = null;
 var tilawaFailed = false;
+var tilawaWhy = "";
 var prepared = null;
 var tfFailed = false;
 var progress = (text, loaded, total, cached) => {
@@ -52062,7 +52072,52 @@ async function ensureTilawa() {
   } catch (e) {
     console.error(e);
     tilawaFailed = true;
+    tilawaWhy = failWhy(e);
   }
+}
+function failWhy(e) {
+  const parts = [];
+  let x = e, n = 0;
+  while (x && n++ < 4) {
+    const m = String(x.message || x).split("\n")[0].trim();
+    const nm2 = x.name && x.name !== "Error" ? x.name : "";
+    const bit2 = [nm2, m].filter(Boolean).join(": ");
+    if (bit2 && !parts.some((p) => p.includes(m))) parts.push(bit2);
+    x = x.cause;
+  }
+  return parts.join(" \u2190 ").slice(0, 220) || "unknown";
+}
+function listenFailNotice() {
+  const n = $("notice");
+  n.replaceChildren();
+  n.append(t("listenFail"), " ");
+  if (tilawaWhy) {
+    const w = document.createElement("span");
+    w.className = "failWhy";
+    w.textContent = `${t("failReason")}: ${tilawaWhy}`;
+    n.append(w, " ");
+  }
+  const b = document.createElement("button");
+  b.type = "button";
+  b.id = "retryListen";
+  b.className = "link ic ic-redo";
+  b.textContent = t("retryListen");
+  b.onclick = async () => {
+    b.disabled = true;
+    b.textContent = t("retrying");
+    tilawaFailed = false;
+    tilawaWhy = "";
+    await ensureTilawa();
+    if (!S) return;
+    show("practice");
+    if (tilawaFailed) {
+      listenFailNotice();
+      return;
+    }
+    $("notice").textContent = "";
+    if (S.turn && !S.turn.finished && $("card").classList.contains("app") === false) nextTurn();
+  };
+  n.append(b);
 }
 var tfNote = "";
 async function ensureTf(key) {
@@ -52097,7 +52152,8 @@ async function begin(set, round, carry = {}) {
   S = { ...set, round, i: set.from, mine: 0, perfect: 0, notes: 0, results: [], wordFails: carry.wordFails || {}, corrections: 0, firstMine: void 0 };
   S.useTf = set.tfOn && set.mode !== "words" && tfReady();
   show("practice");
-  $("notice").textContent = tilawaFailed ? t("listenFail") : set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : tfNote;
+  if (tilawaFailed) listenFailNotice();
+  else $("notice").textContent = set.tfOn && set.mode !== "words" && !tfReady() ? t("tfFail") : tfNote;
   tfNote = "";
   try {
     wakeLock = await navigator.wakeLock?.request("screen");

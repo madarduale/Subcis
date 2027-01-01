@@ -955,3 +955,6 @@ input[type=text]{width:100%;font-size:16px;padding:12px;border-radius:14px;borde
 .coMq button{grid-row:1/3;grid-column:2}
 .coMq.on b{color:var(--gold2)}
 #coAgain{margin-top:14px;width:100%}
+/* ---- v37: why listening didn't load ---- */
+.failWhy{display:block;margin-top:4px;font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);word-break:break-word}
+#retryListen{margin-top:6px}
