@@ -1,4 +1,9 @@
+var __create = Object.create;
 var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
   get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
@@ -6,11 +11,410 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   if (typeof require !== "undefined") return require.apply(this, arguments);
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
+var __commonJS = (cb2, mod) => function __require2() {
+  try {
+    return mod || (0, cb2[__getOwnPropNames(cb2)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
+};
 var __export = (target, all) => {
   for (var name2 in all)
     __defProp(target, name2, { get: all[name2], enumerable: true });
 };
+var __copyProps = (to2, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to2, key) && key !== except)
+        __defProp(to2, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to2;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+// node_modules/fft.js/lib/fft.js
+var require_fft = __commonJS({
+  "node_modules/fft.js/lib/fft.js"(exports, module) {
+    "use strict";
+    function FFT2(size) {
+      this.size = size | 0;
+      if (this.size <= 1 || (this.size & this.size - 1) !== 0)
+        throw new Error("FFT size must be a power of two and bigger than 1");
+      this._csize = size << 1;
+      var table = new Array(this.size * 2);
+      for (var i = 0; i < table.length; i += 2) {
+        const angle = Math.PI * i / this.size;
+        table[i] = Math.cos(angle);
+        table[i + 1] = -Math.sin(angle);
+      }
+      this.table = table;
+      var power = 0;
+      for (var t2 = 1; this.size > t2; t2 <<= 1)
+        power++;
+      this._width = power % 2 === 0 ? power - 1 : power;
+      this._bitrev = new Array(1 << this._width);
+      for (var j = 0; j < this._bitrev.length; j++) {
+        this._bitrev[j] = 0;
+        for (var shift = 0; shift < this._width; shift += 2) {
+          var revShift = this._width - shift - 2;
+          this._bitrev[j] |= (j >>> shift & 3) << revShift;
+        }
+      }
+      this._out = null;
+      this._data = null;
+      this._inv = 0;
+    }
+    module.exports = FFT2;
+    FFT2.prototype.fromComplexArray = function fromComplexArray(complex, storage) {
+      var res = storage || new Array(complex.length >>> 1);
+      for (var i = 0; i < complex.length; i += 2)
+        res[i >>> 1] = complex[i];
+      return res;
+    };
+    FFT2.prototype.createComplexArray = function createComplexArray() {
+      const res = new Array(this._csize);
+      for (var i = 0; i < res.length; i++)
+        res[i] = 0;
+      return res;
+    };
+    FFT2.prototype.toComplexArray = function toComplexArray(input, storage) {
+      var res = storage || this.createComplexArray();
+      for (var i = 0; i < res.length; i += 2) {
+        res[i] = input[i >>> 1];
+        res[i + 1] = 0;
+      }
+      return res;
+    };
+    FFT2.prototype.completeSpectrum = function completeSpectrum(spectrum) {
+      var size = this._csize;
+      var half = size >>> 1;
+      for (var i = 2; i < half; i += 2) {
+        spectrum[size - i] = spectrum[i];
+        spectrum[size - i + 1] = -spectrum[i + 1];
+      }
+    };
+    FFT2.prototype.transform = function transform(out, data) {
+      if (out === data)
+        throw new Error("Input and output buffers must be different");
+      this._out = out;
+      this._data = data;
+      this._inv = 0;
+      this._transform4();
+      this._out = null;
+      this._data = null;
+    };
+    FFT2.prototype.realTransform = function realTransform(out, data) {
+      if (out === data)
+        throw new Error("Input and output buffers must be different");
+      this._out = out;
+      this._data = data;
+      this._inv = 0;
+      this._realTransform4();
+      this._out = null;
+      this._data = null;
+    };
+    FFT2.prototype.inverseTransform = function inverseTransform(out, data) {
+      if (out === data)
+        throw new Error("Input and output buffers must be different");
+      this._out = out;
+      this._data = data;
+      this._inv = 1;
+      this._transform4();
+      for (var i = 0; i < out.length; i++)
+        out[i] /= this.size;
+      this._out = null;
+      this._data = null;
+    };
+    FFT2.prototype._transform4 = function _transform4() {
+      var out = this._out;
+      var size = this._csize;
+      var width = this._width;
+      var step = 1 << width;
+      var len = size / step << 1;
+      var outOff;
+      var t2;
+      var bitrev = this._bitrev;
+      if (len === 4) {
+        for (outOff = 0, t2 = 0; outOff < size; outOff += len, t2++) {
+          const off = bitrev[t2];
+          this._singleTransform2(outOff, off, step);
+        }
+      } else {
+        for (outOff = 0, t2 = 0; outOff < size; outOff += len, t2++) {
+          const off = bitrev[t2];
+          this._singleTransform4(outOff, off, step);
+        }
+      }
+      var inv = this._inv ? -1 : 1;
+      var table = this.table;
+      for (step >>= 2; step >= 2; step >>= 2) {
+        len = size / step << 1;
+        var quarterLen = len >>> 2;
+        for (outOff = 0; outOff < size; outOff += len) {
+          var limit = outOff + quarterLen;
+          for (var i = outOff, k2 = 0; i < limit; i += 2, k2 += step) {
+            const A = i;
+            const B = A + quarterLen;
+            const C = B + quarterLen;
+            const D4 = C + quarterLen;
+            const Ar2 = out[A];
+            const Ai = out[A + 1];
+            const Br2 = out[B];
+            const Bi = out[B + 1];
+            const Cr2 = out[C];
+            const Ci = out[C + 1];
+            const Dr2 = out[D4];
+            const Di = out[D4 + 1];
+            const MAr = Ar2;
+            const MAi = Ai;
+            const tableBr = table[k2];
+            const tableBi = inv * table[k2 + 1];
+            const MBr = Br2 * tableBr - Bi * tableBi;
+            const MBi = Br2 * tableBi + Bi * tableBr;
+            const tableCr = table[2 * k2];
+            const tableCi = inv * table[2 * k2 + 1];
+            const MCr = Cr2 * tableCr - Ci * tableCi;
+            const MCi = Cr2 * tableCi + Ci * tableCr;
+            const tableDr = table[3 * k2];
+            const tableDi = inv * table[3 * k2 + 1];
+            const MDr = Dr2 * tableDr - Di * tableDi;
+            const MDi = Dr2 * tableDi + Di * tableDr;
+            const T0r = MAr + MCr;
+            const T0i = MAi + MCi;
+            const T1r = MAr - MCr;
+            const T1i = MAi - MCi;
+            const T2r = MBr + MDr;
+            const T2i = MBi + MDi;
+            const T3r = inv * (MBr - MDr);
+            const T3i = inv * (MBi - MDi);
+            const FAr = T0r + T2r;
+            const FAi = T0i + T2i;
+            const FCr = T0r - T2r;
+            const FCi = T0i - T2i;
+            const FBr = T1r + T3i;
+            const FBi = T1i - T3r;
+            const FDr = T1r - T3i;
+            const FDi = T1i + T3r;
+            out[A] = FAr;
+            out[A + 1] = FAi;
+            out[B] = FBr;
+            out[B + 1] = FBi;
+            out[C] = FCr;
+            out[C + 1] = FCi;
+            out[D4] = FDr;
+            out[D4 + 1] = FDi;
+          }
+        }
+      }
+    };
+    FFT2.prototype._singleTransform2 = function _singleTransform2(outOff, off, step) {
+      const out = this._out;
+      const data = this._data;
+      const evenR = data[off];
+      const evenI = data[off + 1];
+      const oddR = data[off + step];
+      const oddI = data[off + step + 1];
+      const leftR = evenR + oddR;
+      const leftI = evenI + oddI;
+      const rightR = evenR - oddR;
+      const rightI = evenI - oddI;
+      out[outOff] = leftR;
+      out[outOff + 1] = leftI;
+      out[outOff + 2] = rightR;
+      out[outOff + 3] = rightI;
+    };
+    FFT2.prototype._singleTransform4 = function _singleTransform4(outOff, off, step) {
+      const out = this._out;
+      const data = this._data;
+      const inv = this._inv ? -1 : 1;
+      const step2 = step * 2;
+      const step3 = step * 3;
+      const Ar2 = data[off];
+      const Ai = data[off + 1];
+      const Br2 = data[off + step];
+      const Bi = data[off + step + 1];
+      const Cr2 = data[off + step2];
+      const Ci = data[off + step2 + 1];
+      const Dr2 = data[off + step3];
+      const Di = data[off + step3 + 1];
+      const T0r = Ar2 + Cr2;
+      const T0i = Ai + Ci;
+      const T1r = Ar2 - Cr2;
+      const T1i = Ai - Ci;
+      const T2r = Br2 + Dr2;
+      const T2i = Bi + Di;
+      const T3r = inv * (Br2 - Dr2);
+      const T3i = inv * (Bi - Di);
+      const FAr = T0r + T2r;
+      const FAi = T0i + T2i;
+      const FBr = T1r + T3i;
+      const FBi = T1i - T3r;
+      const FCr = T0r - T2r;
+      const FCi = T0i - T2i;
+      const FDr = T1r - T3i;
+      const FDi = T1i + T3r;
+      out[outOff] = FAr;
+      out[outOff + 1] = FAi;
+      out[outOff + 2] = FBr;
+      out[outOff + 3] = FBi;
+      out[outOff + 4] = FCr;
+      out[outOff + 5] = FCi;
+      out[outOff + 6] = FDr;
+      out[outOff + 7] = FDi;
+    };
+    FFT2.prototype._realTransform4 = function _realTransform4() {
+      var out = this._out;
+      var size = this._csize;
+      var width = this._width;
+      var step = 1 << width;
+      var len = size / step << 1;
+      var outOff;
+      var t2;
+      var bitrev = this._bitrev;
+      if (len === 4) {
+        for (outOff = 0, t2 = 0; outOff < size; outOff += len, t2++) {
+          const off = bitrev[t2];
+          this._singleRealTransform2(outOff, off >>> 1, step >>> 1);
+        }
+      } else {
+        for (outOff = 0, t2 = 0; outOff < size; outOff += len, t2++) {
+          const off = bitrev[t2];
+          this._singleRealTransform4(outOff, off >>> 1, step >>> 1);
+        }
+      }
+      var inv = this._inv ? -1 : 1;
+      var table = this.table;
+      for (step >>= 2; step >= 2; step >>= 2) {
+        len = size / step << 1;
+        var halfLen = len >>> 1;
+        var quarterLen = halfLen >>> 1;
+        var hquarterLen = quarterLen >>> 1;
+        for (outOff = 0; outOff < size; outOff += len) {
+          for (var i = 0, k2 = 0; i <= hquarterLen; i += 2, k2 += step) {
+            var A = outOff + i;
+            var B = A + quarterLen;
+            var C = B + quarterLen;
+            var D4 = C + quarterLen;
+            var Ar2 = out[A];
+            var Ai = out[A + 1];
+            var Br2 = out[B];
+            var Bi = out[B + 1];
+            var Cr2 = out[C];
+            var Ci = out[C + 1];
+            var Dr2 = out[D4];
+            var Di = out[D4 + 1];
+            var MAr = Ar2;
+            var MAi = Ai;
+            var tableBr = table[k2];
+            var tableBi = inv * table[k2 + 1];
+            var MBr = Br2 * tableBr - Bi * tableBi;
+            var MBi = Br2 * tableBi + Bi * tableBr;
+            var tableCr = table[2 * k2];
+            var tableCi = inv * table[2 * k2 + 1];
+            var MCr = Cr2 * tableCr - Ci * tableCi;
+            var MCi = Cr2 * tableCi + Ci * tableCr;
+            var tableDr = table[3 * k2];
+            var tableDi = inv * table[3 * k2 + 1];
+            var MDr = Dr2 * tableDr - Di * tableDi;
+            var MDi = Dr2 * tableDi + Di * tableDr;
+            var T0r = MAr + MCr;
+            var T0i = MAi + MCi;
+            var T1r = MAr - MCr;
+            var T1i = MAi - MCi;
+            var T2r = MBr + MDr;
+            var T2i = MBi + MDi;
+            var T3r = inv * (MBr - MDr);
+            var T3i = inv * (MBi - MDi);
+            var FAr = T0r + T2r;
+            var FAi = T0i + T2i;
+            var FBr = T1r + T3i;
+            var FBi = T1i - T3r;
+            out[A] = FAr;
+            out[A + 1] = FAi;
+            out[B] = FBr;
+            out[B + 1] = FBi;
+            if (i === 0) {
+              var FCr = T0r - T2r;
+              var FCi = T0i - T2i;
+              out[C] = FCr;
+              out[C + 1] = FCi;
+              continue;
+            }
+            if (i === hquarterLen)
+              continue;
+            var ST0r = T1r;
+            var ST0i = -T1i;
+            var ST1r = T0r;
+            var ST1i = -T0i;
+            var ST2r = -inv * T3i;
+            var ST2i = -inv * T3r;
+            var ST3r = -inv * T2i;
+            var ST3i = -inv * T2r;
+            var SFAr = ST0r + ST2r;
+            var SFAi = ST0i + ST2i;
+            var SFBr = ST1r + ST3i;
+            var SFBi = ST1i - ST3r;
+            var SA2 = outOff + quarterLen - i;
+            var SB = outOff + halfLen - i;
+            out[SA2] = SFAr;
+            out[SA2 + 1] = SFAi;
+            out[SB] = SFBr;
+            out[SB + 1] = SFBi;
+          }
+        }
+      }
+    };
+    FFT2.prototype._singleRealTransform2 = function _singleRealTransform2(outOff, off, step) {
+      const out = this._out;
+      const data = this._data;
+      const evenR = data[off];
+      const oddR = data[off + step];
+      const leftR = evenR + oddR;
+      const rightR = evenR - oddR;
+      out[outOff] = leftR;
+      out[outOff + 1] = 0;
+      out[outOff + 2] = rightR;
+      out[outOff + 3] = 0;
+    };
+    FFT2.prototype._singleRealTransform4 = function _singleRealTransform4(outOff, off, step) {
+      const out = this._out;
+      const data = this._data;
+      const inv = this._inv ? -1 : 1;
+      const step2 = step * 2;
+      const step3 = step * 3;
+      const Ar2 = data[off];
+      const Br2 = data[off + step];
+      const Cr2 = data[off + step2];
+      const Dr2 = data[off + step3];
+      const T0r = Ar2 + Cr2;
+      const T1r = Ar2 - Cr2;
+      const T2r = Br2 + Dr2;
+      const T3r = inv * (Br2 - Dr2);
+      const FAr = T0r + T2r;
+      const FBr = T1r;
+      const FBi = -T3r;
+      const FCr = T0r - T2r;
+      const FDr = T1r;
+      const FDi = T3r;
+      out[outOff] = FAr;
+      out[outOff + 1] = 0;
+      out[outOff + 2] = FBr;
+      out[outOff + 3] = FBi;
+      out[outOff + 4] = FCr;
+      out[outOff + 5] = 0;
+      out[outOff + 6] = FDr;
+      out[outOff + 7] = FDi;
+    };
+  }
+});
 
 // node_modules/onnxruntime-web/dist/ort.all.bundle.min.mjs
 var ort_all_bundle_min_exports = {};
@@ -30148,12 +30552,12 @@ var DelayedDurations = class {
         continue;
       }
       const unit = s.kind === "madd" ? this.tabii : this.rate;
-      const median = unit.count >= this.minVowels ? unit.median() : null;
+      const median2 = unit.count >= this.minVowels ? unit.median() : null;
       if (s.kind === "madd" && s.maddClass === 1)
         this.tabii.push(frames);
-      if (median === null)
+      if (median2 === null)
         continue;
-      const r = { ...s, frames, ratio: frames / median };
+      const r = { ...s, frames, ratio: frames / median2 };
       if (s.kind === "gem") {
         let gemFrom = s.from;
         if (s.searchFrom !== void 0 && s.searchFrom < s.from) {
@@ -31410,7 +31814,7 @@ function createChecker(index, options = {}) {
     }
     return c;
   };
-  const align2 = () => {
+  const align3 = () => {
     if (lo2 !== costLo || hi2 !== costHi) {
       costLo = lo2;
       costHi = hi2;
@@ -32987,7 +33391,7 @@ function createChecker(index, options = {}) {
     if (anchor === null || !obs.length)
       return;
     setWindow();
-    steps = align2();
+    steps = align3();
     const judged = judge2(steps);
     const beforeGap = pendingGap;
     noteLock();
@@ -33785,14 +34189,14 @@ function seamInsertionMarginal(frames, before, candidate, after, from, to2, inse
       arcs.push({ src, dst, cost, insertion });
     }
   };
-  const connect = (sources, first, cost = 0, insertion = false, repeat = false) => {
-    for (const src of sources)
+  const connect = (sources2, first, cost = 0, insertion = false, repeat = false) => {
+    for (const src of sources2)
       for (const dst of first) {
         if (src !== dst && (repeat || labels[src] === 0 || labels[src] !== labels[dst]))
           arc(src, dst, cost, insertion);
       }
   };
-  const word = (forms, sources, inserted = false) => {
+  const word = (forms, sources2, inserted = false) => {
     const blank = state2(0), first = [], last = [];
     const unique = new Map(forms.map((f) => [JSON.stringify(f), f]));
     for (const form2 of unique.values()) {
@@ -33813,21 +34217,21 @@ function seamInsertionMarginal(frames, before, candidate, after, from, to2, inse
       last.push(prev);
       arc(prev, blank);
     }
-    connect(sources, first, inserted ? insertionCost2 : 0, inserted);
+    connect(sources2, first, inserted ? insertionCost2 : 0, inserted);
     if (repeats)
       connect([...last, blank], first, 0, false, true);
     return { first, last, blank };
   };
-  const side = (forms, sources) => {
+  const side = (forms, sources2) => {
     let first = [], tail2;
     for (const variants of forms) {
-      tail2 = word(variants, sources);
+      tail2 = word(variants, sources2);
       if (!first.length)
         first = tail2.first;
-      sources = [...tail2.last, tail2.blank];
+      sources2 = [...tail2.last, tail2.blank];
     }
     if (repeats)
-      connect(sources, first, 0, false, true);
+      connect(sources2, first, 0, false, true);
     return tail2;
   };
   const left = side(before, [0]);
@@ -36514,10 +36918,10 @@ function createListener(model2, options = {}) {
             snrFrames.push(snr.push(x));
       }
       const total = outputsFor(fbankFrames);
-      const pad4 = new Float32Array(m.fbank.mels).fill(m.fbank.padValue);
+      const pad5 = new Float32Array(m.fbank.mels).fill(m.fbank.padValue);
       while (outFrames < total) {
         while (feats.length - consumed < m.window)
-          feats.push(pad4);
+          feats.push(pad5);
         await step(feats.slice(consumed, consumed + m.window), total - outFrames);
         consumed += m.shift;
       }
@@ -42520,6 +42924,8 @@ var T = {
     hzFinish: "Finish",
     hzPaused: (l) => `Paused \xB7 ${l}`,
     close: "Close",
+    coachBtn: "Voice coach",
+    coachSub: "Compare your voice with a reciter, word by word",
     learnBtn: "Learn letters, harakat and tajweed",
     learnSub: "See and hear how each letter is said",
     tapWordHint: "Tap any word to see its tajweed.",
@@ -43117,6 +43523,8 @@ var T = {
     hzFinish: "Dhammee",
     hzPaused: (l) => `Hakad \xB7 ${l}`,
     close: "Xir",
+    coachBtn: "Tababaraha codka",
+    coachSub: "Codkaaga barbar dhig akhriste, eray eray",
     learnBtn: "Baro xarfaha, xarakaadka iyo tajwiidka",
     learnSub: "Arag oo maqal sida xaraf walba loo dhawaaqo",
     tapWordHint: "Taabo eray kasta si aad u aragto tajwiidkiisa.",
@@ -43714,6 +44122,8 @@ var T = {
     hzFinish: "\u0625\u0646\u0647\u0627\u0621",
     hzPaused: (l) => `\u0645\u062A\u0648\u0642\u0641 \u0645\u0624\u0642\u062A\u064B\u0627 \xB7 ${l}`,
     close: "\u0625\u063A\u0644\u0627\u0642",
+    coachBtn: "\u0645\u062F\u0631\u0651\u0628 \u0627\u0644\u0635\u0648\u062A",
+    coachSub: "\u0642\u0627\u0631\u0646 \u0635\u0648\u062A\u0643 \u0628\u0635\u0648\u062A \u0642\u0627\u0631\u0626\u060C \u0643\u0644\u0645\u0629\u064B \u0643\u0644\u0645\u0629",
     learnBtn: "\u062A\u0639\u0644\u0651\u0645 \u0627\u0644\u062D\u0631\u0648\u0641 \u0648\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0648\u064A\u062F",
     learnSub: "\u0634\u0627\u0647\u062F \u0648\u0627\u0633\u0645\u0639 \u0643\u064A\u0641 \u064A\u064F\u0646\u0637\u0642 \u0643\u0644 \u062D\u0631\u0641",
     tapWordHint: "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0643\u0644\u0645\u0629 \u0644\u062A\u0631\u0649 \u0623\u062D\u0643\u0627\u0645 \u062A\u062C\u0648\u064A\u062F\u0647\u0627.",
@@ -46342,6 +46752,7 @@ var FOLDER = {
   "Abdurrahmaan_As-Sudais_192kbps": "sudais"
 };
 var cache6 = /* @__PURE__ */ new Map();
+var hasTimings = (reciter) => !!FOLDER[reciter];
 function timings(reciter, s) {
   const f = FOLDER[reciter];
   if (!f) return Promise.resolve(null);
@@ -46592,9 +47003,9 @@ function initHifz({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurah
   }
   function renderHome() {
     view("hzHome");
-    const n = totalMem(), pct = n / 6236 * 100;
-    $4("hzRingVal").style.strokeDashoffset = String(251.3 * (1 - pct / 100));
-    $4("hzRingPct").textContent = pct < 10 && pct > 0 ? pct.toFixed(1) + "%" : Math.round(pct) + "%";
+    const n = totalMem(), pct2 = n / 6236 * 100;
+    $4("hzRingVal").style.strokeDashoffset = String(251.3 * (1 - pct2 / 100));
+    $4("hzRingPct").textContent = pct2 < 10 && pct2 > 0 ? pct2.toFixed(1) + "%" : Math.round(pct2) + "%";
     const juz = n / 6236 * 30;
     $4("hzSummary").textContent = !n ? t2("hzMemNone") : juz < 0.1 ? t2("hzMemSum0", n) : t2("hzMemSum", n, juz.toFixed(1));
     const st2 = planStreak();
@@ -49282,7 +49693,7 @@ function sideMouth({ label: label2 = "", small = false } = {}) {
       return moveTo(poseFor(place, heavy));
     },
     // Say it: move there, hold, and come back. Repeats `times`.
-    say(place, { heavy = false, hold = 700, times = 2 } = {}) {
+    say(place, { heavy = false, hold = 700, times: times2 = 2 } = {}) {
       clear();
       setSpot(place);
       let n = 0;
@@ -49290,7 +49701,7 @@ function sideMouth({ label: label2 = "", small = false } = {}) {
         await moveTo(poseFor(place, heavy), 380);
         timers.push(setTimeout(async () => {
           await moveTo(POSES.rest, 380);
-          if (++n < times) timers.push(setTimeout(once, 280));
+          if (++n < times2) timers.push(setTimeout(once, 280));
         }, hold));
       };
       once();
@@ -49386,14 +49797,14 @@ function frontLips({ label: label2 = "", small = false } = {}) {
       clear();
       return moveTo(LIPS[shape] || LIPS.rest);
     },
-    say(shape, { hold = 650, times = 2 } = {}) {
+    say(shape, { hold = 650, times: times2 = 2 } = {}) {
       clear();
       let n = 0;
       const once = async () => {
         await moveTo(LIPS[shape] || LIPS.rest);
         timers.push(setTimeout(async () => {
           await moveTo(LIPS.rest);
-          if (++n < times) timers.push(setTimeout(once, 260));
+          if (++n < times2) timers.push(setTimeout(once, 260));
         }, hold));
       };
       once();
@@ -50090,11 +50501,1349 @@ function initLearn({ $: $4, getLang: getLang2, getQuran, show: show2, pauseOther
   }, stopAudio };
 }
 
+// node_modules/pitchy/index.js
+var import_fft = __toESM(require_fft(), 1);
+var Autocorrelator = class _Autocorrelator {
+  /**
+   * Constructs a new {@link Autocorrelator} able to handle input arrays of the
+   * given length.
+   *
+   * @param inputLength {number} the input array length to support. This
+   * `Autocorrelator` will only support operation on arrays of this length.
+   * @param bufferSupplier {(length: number) => T} the function to use for
+   * creating buffers, accepting the length of the buffer to create and
+   * returning a new buffer of that length. The values of the returned buffer
+   * need not be initialized in any particular way.
+   */
+  constructor(inputLength, bufferSupplier) {
+    /** @private @readonly @type {number} */
+    __publicField(this, "_inputLength");
+    /** @private @type {FFT} */
+    __publicField(this, "_fft");
+    /** @private @type {(size: number) => T} */
+    __publicField(this, "_bufferSupplier");
+    /** @private @type {T} */
+    __publicField(this, "_paddedInputBuffer");
+    /** @private @type {T} */
+    __publicField(this, "_transformBuffer");
+    /** @private @type {T} */
+    __publicField(this, "_inverseBuffer");
+    if (inputLength < 1) {
+      throw new Error(`Input length must be at least one`);
+    }
+    this._inputLength = inputLength;
+    this._fft = new import_fft.default(ceilPow2(2 * inputLength));
+    this._bufferSupplier = bufferSupplier;
+    this._paddedInputBuffer = this._bufferSupplier(this._fft.size);
+    this._transformBuffer = this._bufferSupplier(2 * this._fft.size);
+    this._inverseBuffer = this._bufferSupplier(2 * this._fft.size);
+  }
+  /**
+   * A helper method to create an {@link Autocorrelator} using
+   * {@link Float32Array} buffers.
+   *
+   * @param inputLength {number} the input array length to support
+   * @returns {Autocorrelator<Float32Array>}
+   */
+  static forFloat32Array(inputLength) {
+    return new _Autocorrelator(
+      inputLength,
+      (length) => new Float32Array(length)
+    );
+  }
+  /**
+   * A helper method to create an {@link Autocorrelator} using
+   * {@link Float64Array} buffers.
+   *
+   * @param inputLength {number} the input array length to support
+   * @returns {Autocorrelator<Float64Array>}
+   */
+  static forFloat64Array(inputLength) {
+    return new _Autocorrelator(
+      inputLength,
+      (length) => new Float64Array(length)
+    );
+  }
+  /**
+   * A helper method to create an {@link Autocorrelator} using `number[]`
+   * buffers.
+   *
+   * @param inputLength {number} the input array length to support
+   * @returns {Autocorrelator<number[]>}
+   */
+  static forNumberArray(inputLength) {
+    return new _Autocorrelator(inputLength, (length) => Array(length));
+  }
+  /**
+   * Returns the supported input length.
+   *
+   * @returns {number} the supported input length
+   */
+  get inputLength() {
+    return this._inputLength;
+  }
+  /**
+   * Autocorrelates the given input data.
+   *
+   * @param input {ArrayLike<number>} the input data to autocorrelate
+   * @param output {T} the output buffer into which to write the autocorrelated
+   * data. If not provided, a new buffer will be created.
+   * @returns {T} `output`
+   */
+  autocorrelate(input, output = this._bufferSupplier(input.length)) {
+    if (input.length !== this._inputLength) {
+      throw new Error(
+        `Input must have length ${this._inputLength} but had length ${input.length}`
+      );
+    }
+    for (let i = 0; i < input.length; i++) {
+      this._paddedInputBuffer[i] = input[i];
+    }
+    for (let i = input.length; i < this._paddedInputBuffer.length; i++) {
+      this._paddedInputBuffer[i] = 0;
+    }
+    this._fft.realTransform(this._transformBuffer, this._paddedInputBuffer);
+    this._fft.completeSpectrum(this._transformBuffer);
+    const tb2 = this._transformBuffer;
+    for (let i = 0; i < tb2.length; i += 2) {
+      tb2[i] = tb2[i] * tb2[i] + tb2[i + 1] * tb2[i + 1];
+      tb2[i + 1] = 0;
+    }
+    this._fft.inverseTransform(this._inverseBuffer, this._transformBuffer);
+    for (let i = 0; i < input.length; i++) {
+      output[i] = this._inverseBuffer[2 * i];
+    }
+    return output;
+  }
+};
+function getKeyMaximumIndices(input) {
+  const keyIndices = [];
+  let lookingForMaximum = false;
+  let max = -Infinity;
+  let maxIndex = -1;
+  for (let i = 1; i < input.length - 1; i++) {
+    if (input[i - 1] <= 0 && input[i] > 0) {
+      lookingForMaximum = true;
+      maxIndex = i;
+      max = input[i];
+    } else if (input[i - 1] > 0 && input[i] <= 0) {
+      lookingForMaximum = false;
+      if (maxIndex !== -1) {
+        keyIndices.push(maxIndex);
+      }
+    } else if (lookingForMaximum && input[i] > max) {
+      max = input[i];
+      maxIndex = i;
+    }
+  }
+  return keyIndices;
+}
+function refineResultIndex(index, data) {
+  const [x02, x1, x22] = [index - 1, index, index + 1];
+  const [y02, y1, y2] = [data[x02], data[x1], data[x22]];
+  const a = y02 / 2 - y1 + y2 / 2;
+  const b = -(y02 / 2) * (x1 + x22) + y1 * (x02 + x22) - y2 / 2 * (x02 + x1);
+  const c = y02 * x1 * x22 / 2 - y1 * x02 * x22 + y2 * x02 * x1 / 2;
+  const xMax = -b / (2 * a);
+  const yMax = a * xMax * xMax + b * xMax + c;
+  return [xMax, yMax];
+}
+var PitchDetector = class _PitchDetector {
+  /**
+   * Constructs a new {@link PitchDetector} able to handle input arrays of the
+   * given length.
+   *
+   * @param inputLength {number} the input array length to support. This
+   * `PitchDetector` will only support operation on arrays of this length.
+   * @param bufferSupplier {(inputLength: number) => T} the function to use for
+   * creating buffers, accepting the length of the buffer to create and
+   * returning a new buffer of that length. The values of the returned buffer
+   * need not be initialized in any particular way.
+   */
+  constructor(inputLength, bufferSupplier) {
+    /** @private @type {Autocorrelator<T>} */
+    __publicField(this, "_autocorrelator");
+    /** @private @type {T} */
+    __publicField(this, "_nsdfBuffer");
+    /** @private @type {number} */
+    __publicField(this, "_clarityThreshold", 0.9);
+    /** @private @type {number} */
+    __publicField(this, "_minVolumeAbsolute", 0);
+    /** @private @type {number} */
+    __publicField(this, "_maxInputAmplitude", 1);
+    this._autocorrelator = new Autocorrelator(inputLength, bufferSupplier);
+    this._nsdfBuffer = bufferSupplier(inputLength);
+  }
+  /**
+   * A helper method to create an {@link PitchDetector} using {@link Float32Array} buffers.
+   *
+   * @param inputLength {number} the input array length to support
+   * @returns {PitchDetector<Float32Array>}
+   */
+  static forFloat32Array(inputLength) {
+    return new _PitchDetector(inputLength, (length) => new Float32Array(length));
+  }
+  /**
+   * A helper method to create an {@link PitchDetector} using {@link Float64Array} buffers.
+   *
+   * @param inputLength {number} the input array length to support
+   * @returns {PitchDetector<Float64Array>}
+   */
+  static forFloat64Array(inputLength) {
+    return new _PitchDetector(inputLength, (length) => new Float64Array(length));
+  }
+  /**
+   * A helper method to create an {@link PitchDetector} using `number[]` buffers.
+   *
+   * @param inputLength {number} the input array length to support
+   * @returns {PitchDetector<number[]>}
+   */
+  static forNumberArray(inputLength) {
+    return new _PitchDetector(inputLength, (length) => Array(length));
+  }
+  /**
+   * Returns the supported input length.
+   *
+   * @returns {number} the supported input length
+   */
+  get inputLength() {
+    return this._autocorrelator.inputLength;
+  }
+  /**
+   * Sets the clarity threshold used when identifying the correct pitch (the constant
+   * `k` from the MPM paper). The value must be between 0 (exclusive) and 1
+   * (inclusive), with the most suitable range being between 0.8 and 1.
+   *
+   * @param threshold {number} the clarity threshold
+   */
+  set clarityThreshold(threshold) {
+    if (!Number.isFinite(threshold) || threshold <= 0 || threshold > 1) {
+      throw new Error("clarityThreshold must be a number in the range (0, 1]");
+    }
+    this._clarityThreshold = threshold;
+  }
+  /**
+   * Sets the minimum detectable volume, as an absolute number between 0 and
+   * `maxInputAmplitude`, inclusive, to consider in a sample when detecting the
+   * pitch. If a sample fails to meet this minimum volume, `findPitch` will
+   * return a clarity of 0.
+   *
+   * Volume is calculated as the RMS (root mean square) of the input samples.
+   *
+   * @param volume {number} the minimum volume as an absolute amplitude value
+   */
+  set minVolumeAbsolute(volume) {
+    if (!Number.isFinite(volume) || volume < 0 || volume > this._maxInputAmplitude) {
+      throw new Error(
+        `minVolumeAbsolute must be a number in the range [0, ${this._maxInputAmplitude}]`
+      );
+    }
+    this._minVolumeAbsolute = volume;
+  }
+  /**
+   * Sets the minimum volume using a decibel measurement. Must be less than or
+   * equal to 0: 0 indicates the loudest possible sound (see
+   * `maxInputAmplitude`), -10 is a sound with a tenth of the volume of the
+   * loudest possible sound, etc.
+   *
+   * Volume is calculated as the RMS (root mean square) of the input samples.
+   *
+   * @param db {number} the minimum volume in decibels, with 0 being the loudest
+   * sound
+   */
+  set minVolumeDecibels(db2) {
+    if (!Number.isFinite(db2) || db2 > 0) {
+      throw new Error("minVolumeDecibels must be a number <= 0");
+    }
+    this._minVolumeAbsolute = this._maxInputAmplitude * 10 ** (db2 / 10);
+  }
+  /**
+   * Sets the maximum amplitude of an input reading. Must be greater than 0.
+   *
+   * @param amplitude {number} the maximum amplitude (absolute value) of an input reading
+   */
+  set maxInputAmplitude(amplitude) {
+    if (!Number.isFinite(amplitude) || amplitude <= 0) {
+      throw new Error("maxInputAmplitude must be a number > 0");
+    }
+    this._maxInputAmplitude = amplitude;
+  }
+  /**
+   * Returns the pitch detected using McLeod Pitch Method (MPM) along with a
+   * measure of its clarity.
+   *
+   * The clarity is a value between 0 and 1 (potentially inclusive) that
+   * represents how "clear" the pitch was. A clarity value of 1 indicates that
+   * the pitch was very distinct, while lower clarity values indicate less
+   * definite pitches.
+   *
+   * @param input {ArrayLike<number>} the time-domain input data
+   * @param sampleRate {number} the sample rate at which the input data was
+   * collected
+   * @returns {[number, number]} the detected pitch, in Hz, followed by the
+   * clarity. If a pitch cannot be determined from the input, such as if the
+   * volume is too low (see `minVolumeAbsolute` and `minVolumeDecibels`), this
+   * will be `[0, 0]`.
+   */
+  findPitch(input, sampleRate) {
+    if (this._belowMinimumVolume(input)) return [0, 0];
+    this._nsdf(input);
+    const keyMaximumIndices = getKeyMaximumIndices(this._nsdfBuffer);
+    if (keyMaximumIndices.length === 0) {
+      return [0, 0];
+    }
+    const nMax = Math.max(...keyMaximumIndices.map((i) => this._nsdfBuffer[i]));
+    const resultIndex = keyMaximumIndices.find(
+      (i) => this._nsdfBuffer[i] >= this._clarityThreshold * nMax
+    );
+    const [refinedResultIndex, clarity] = refineResultIndex(
+      // @ts-expect-error resultIndex is guaranteed to be defined
+      resultIndex,
+      this._nsdfBuffer
+    );
+    return [sampleRate / refinedResultIndex, Math.min(clarity, 1)];
+  }
+  /**
+   * Returns whether the input audio data is below the minimum volume allowed by
+   * the pitch detector.
+   *
+   * @private
+   * @param input {ArrayLike<number>}
+   * @returns {boolean}
+   */
+  _belowMinimumVolume(input) {
+    if (this._minVolumeAbsolute === 0) return false;
+    let squareSum = 0;
+    for (let i = 0; i < input.length; i++) {
+      squareSum += input[i] ** 2;
+    }
+    return Math.sqrt(squareSum / input.length) < this._minVolumeAbsolute;
+  }
+  /**
+   * Computes the NSDF of the input and stores it in the internal buffer. This
+   * is equation (9) in the McLeod pitch method paper.
+   *
+   * @private
+   * @param input {ArrayLike<number>}
+   */
+  _nsdf(input) {
+    this._autocorrelator.autocorrelate(input, this._nsdfBuffer);
+    let m = 2 * this._nsdfBuffer[0];
+    let i;
+    for (i = 0; i < this._nsdfBuffer.length && m > 0; i++) {
+      this._nsdfBuffer[i] = 2 * this._nsdfBuffer[i] / m;
+      m -= input[i] ** 2 + input[input.length - i - 1] ** 2;
+    }
+    for (; i < this._nsdfBuffer.length; i++) {
+      this._nsdfBuffer[i] = 0;
+    }
+  }
+};
+function ceilPow2(v) {
+  v--;
+  v |= v >> 1;
+  v |= v >> 2;
+  v |= v >> 4;
+  v |= v >> 8;
+  v |= v >> 16;
+  v++;
+  return v;
+}
+
+// src/coach-core.js
+var RATE = 16e3;
+var HOP2 = 320;
+var WIN2 = 512;
+var FRAME_MS = 20;
+function resample(x, from, to2 = RATE) {
+  if (from === to2) return x instanceof Float32Array ? x : Float32Array.from(x);
+  const n = Math.floor(x.length * to2 / from), out = new Float32Array(n), r = from / to2;
+  for (let i = 0; i < n; i++) {
+    const p = i * r, j = Math.floor(p), f = p - j;
+    out[i] = (x[j] || 0) * (1 - f) + (x[j + 1] || 0) * f;
+  }
+  return out;
+}
+function fft2(re2, im) {
+  const n = re2.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit2 = n >> 1;
+    for (; j & bit2; bit2 >>= 1) j ^= bit2;
+    j ^= bit2;
+    if (i < j) {
+      [re2[i], re2[j]] = [re2[j], re2[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, wr2 = Math.cos(a), wi2 = Math.sin(a);
+    for (let i = 0; i < n; i += len) {
+      let cr2 = 1, ci = 0;
+      for (let k2 = 0; k2 < len / 2; k2++) {
+        const ur2 = re2[i + k2], ui = im[i + k2], vr2 = re2[i + k2 + len / 2] * cr2 - im[i + k2 + len / 2] * ci, vi2 = re2[i + k2 + len / 2] * ci + im[i + k2 + len / 2] * cr2;
+        re2[i + k2] = ur2 + vr2;
+        im[i + k2] = ui + vi2;
+        re2[i + k2 + len / 2] = ur2 - vr2;
+        im[i + k2 + len / 2] = ui - vi2;
+        const t2 = cr2 * wr2 - ci * wi2;
+        ci = cr2 * wi2 + ci * wr2;
+        cr2 = t2;
+      }
+    }
+  }
+}
+var NMEL = 24;
+var NCEP = 13;
+var MEL = null;
+var HANN = null;
+function melBank2() {
+  if (MEL) return MEL;
+  const mel2 = (f) => 2595 * Math.log10(1 + f / 700), inv = (m) => 700 * (10 ** (m / 2595) - 1);
+  const lo2 = mel2(80), hi2 = mel2(5e3), pts = Array.from({ length: NMEL + 2 }, (_, i) => inv(lo2 + (hi2 - lo2) * i / (NMEL + 1)));
+  const bins = pts.map((f) => Math.floor((WIN2 + 1) * f / RATE));
+  MEL = Array.from({ length: NMEL }, (_, m) => {
+    const w = new Float32Array(WIN2 / 2 + 1);
+    for (let k2 = bins[m]; k2 < bins[m + 1]; k2++) w[k2] = (k2 - bins[m]) / (bins[m + 1] - bins[m] || 1);
+    for (let k2 = bins[m + 1]; k2 < bins[m + 2]; k2++) w[k2] = (bins[m + 2] - k2) / (bins[m + 2] - bins[m + 1] || 1);
+    return w;
+  });
+  HANN = Float32Array.from({ length: WIN2 }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (WIN2 - 1)));
+  return MEL;
+}
+function features(x) {
+  melBank2();
+  const n = Math.max(0, Math.floor((x.length - WIN2) / HOP2) + 1);
+  const db2 = new Float32Array(n), cep = [], pitch = new Float32Array(n).fill(NaN);
+  const re2 = new Float64Array(WIN2), im = new Float64Array(WIN2), lm2 = new Float64Array(NMEL);
+  const PW = 1024, det = PitchDetector.forFloat32Array(PW), pbuf = new Float32Array(PW);
+  for (let f = 0; f < n; f++) {
+    const o = f * HOP2;
+    let e = 0;
+    for (let i = 0; i < WIN2; i++) {
+      const v = x[o + i] || 0;
+      e += v * v;
+      re2[i] = v * HANN[i];
+      im[i] = 0;
+    }
+    db2[f] = 10 * Math.log10(e / WIN2 + 1e-10);
+    fft2(re2, im);
+    for (let m = 0; m < NMEL; m++) {
+      let s = 0;
+      const w = MEL[m];
+      for (let k2 = 0; k2 <= WIN2 / 2; k2++) if (w[k2]) s += w[k2] * (re2[k2] * re2[k2] + im[k2] * im[k2]);
+      lm2[m] = Math.log(s + 1e-8);
+    }
+    const c = new Float32Array(NCEP);
+    for (let q = 1; q <= NCEP; q++) {
+      let s = 0;
+      for (let m = 0; m < NMEL; m++) s += lm2[m] * Math.cos(Math.PI * q * (m + 0.5) / NMEL);
+      c[q - 1] = s;
+    }
+    cep.push(c);
+    const po2 = o + WIN2 / 2 - PW / 2;
+    if (po2 >= 0 && po2 + PW <= x.length) {
+      pbuf.set(x.subarray(po2, po2 + PW));
+      const [hz, clarity] = det.findPitch(pbuf, RATE);
+      if (clarity > 0.8 && hz > 65 && hz < 650) pitch[f] = 12 * Math.log2(hz / 440);
+    }
+  }
+  const top = Math.max(...db2, -100), floor = pct([...db2], 0.1), gate2 = Math.max(top - 35, floor + 6);
+  for (let f = 0; f < n; f++) if (db2[f] < gate2) pitch[f] = NaN;
+  cleanPitch(pitch);
+  const mean = new Float32Array(NCEP);
+  let cnt = 0;
+  for (let f = 0; f < n; f++) if (db2[f] > top - 40) {
+    for (let q = 0; q < NCEP; q++) mean[q] += cep[f][q];
+    cnt++;
+  }
+  if (cnt) for (let q = 0; q < NCEP; q++) mean[q] /= cnt;
+  for (const c of cep) for (let q = 0; q < NCEP; q++) c[q] -= mean[q];
+  return { n, db: db2, cep, pitch, top };
+}
+var median = (a) => {
+  if (!a.length) return NaN;
+  const s = [...a].sort((p, q) => p - q), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+var pct = (a, p) => {
+  if (!a.length) return NaN;
+  const s = [...a].sort((x, y) => x - y);
+  return s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))];
+};
+function cleanPitch(p) {
+  const n = p.length, v = [];
+  for (let f = 0; f < n; f++) if (!Number.isNaN(p[f])) v.push(p[f]);
+  const mid = median(v);
+  for (let f = 0; f < n; f++) if (!Number.isNaN(p[f])) {
+    while (p[f] - mid > 14) p[f] -= 12;
+    while (mid - p[f] > 14) p[f] += 12;
+  }
+  for (let f = 1; f < n - 1; f++) {
+    if (Number.isNaN(p[f])) continue;
+    const nb2 = [p[f - 1], p[f + 1]].filter((v2) => !Number.isNaN(v2));
+    if (!nb2.length) continue;
+    const m = median(nb2);
+    if (Math.abs(p[f] - 12 - m) < 1.5) p[f] -= 12;
+    else if (Math.abs(p[f] + 12 - m) < 1.5) p[f] += 12;
+  }
+  const out = Float32Array.from(p);
+  for (let f = 0; f < n; f++) {
+    if (Number.isNaN(p[f])) continue;
+    const w = [];
+    for (let k2 = f - 2; k2 <= f + 2; k2++) if (k2 >= 0 && k2 < n && !Number.isNaN(p[k2])) w.push(p[k2]);
+    out[f] = median(w);
+  }
+  p.set(out);
+}
+function speechSpan(F2) {
+  const floor = pct([...F2.db], 0.1), th = Math.max(F2.top - 30, floor + 10);
+  let a = 0, b = F2.n - 1;
+  while (a < F2.n && F2.db[a] < th) a++;
+  while (b > a && F2.db[b] < th) b--;
+  return [a, Math.max(a, b)];
+}
+function align2(FA2, a02, a1, FB, b02, b1) {
+  const step = Math.max(1, Math.ceil(Math.max(a1 - a02 + 1, b1 - b02 + 1) / 1200));
+  const N2 = Math.floor((a1 - a02) / step) + 1, M = Math.floor((b1 - b02) / step) + 1;
+  const dist = (i2, j2) => {
+    const x = FA2.cep[a02 + i2 * step], y = FB.cep[b02 + j2 * step];
+    let s = 0;
+    for (let q = 0; q < NCEP; q++) {
+      const d = x[q] - y[q];
+      s += d * d;
+    }
+    return Math.sqrt(s);
+  };
+  const R = Math.max(25, Math.ceil(0.3 * Math.max(N2, M)));
+  const W = 2 * R + 1, INF3 = 1e30, D4 = new Float32Array(N2 * W).fill(INF3), B = new Uint8Array(N2 * W);
+  const c02 = (i2) => Math.round(i2 * (M - 1) / Math.max(1, N2 - 1)) - R;
+  const at2 = (i2, j2) => {
+    if (i2 < 0) return INF3;
+    const k2 = j2 - c02(i2);
+    return k2 < 0 || k2 >= W ? INF3 : D4[i2 * W + k2];
+  };
+  for (let i2 = 0; i2 < N2; i2++) {
+    const s = c02(i2);
+    for (let k2 = 0; k2 < W; k2++) {
+      const j2 = s + k2;
+      if (j2 < 0 || j2 >= M) continue;
+      const d = dist(i2, j2);
+      if (i2 === 0 && j2 === 0) {
+        D4[k2] = d;
+        continue;
+      }
+      const diag = at2(i2 - 1, j2 - 1), up = at2(i2 - 1, j2), left = k2 > 0 ? D4[i2 * W + k2 - 1] : INF3;
+      let best = diag, b = 0;
+      if (up < best) {
+        best = up;
+        b = 1;
+      }
+      if (left < best) {
+        best = left;
+        b = 2;
+      }
+      if (best >= INF3) continue;
+      D4[i2 * W + k2] = best + d * (b === 0 ? 1 : 1.2);
+      B[i2 * W + k2] = b;
+    }
+  }
+  if (at2(N2 - 1, M - 1) >= INF3) return null;
+  const map = new Int32Array(a1 - a02 + 1).fill(-1), hi2 = new Int32Array(a1 - a02 + 1).fill(-1);
+  let i = N2 - 1, j = M - 1;
+  while (i >= 0 && j >= 0) {
+    for (let r = i * step; r < Math.min((i + 1) * step, a1 - a02 + 1); r++) {
+      const jj = b02 + j * step;
+      if (map[r] < 0 || jj < map[r]) map[r] = jj;
+      if (jj + step - 1 > hi2[r]) hi2[r] = Math.min(b1, jj + step - 1);
+    }
+    if (i === 0 && j === 0) break;
+    const b = B[i * W + (j - c02(i))];
+    if (b === 0) {
+      i--;
+      j--;
+    } else if (b === 1) i--;
+    else j--;
+  }
+  for (let r = 1; r < map.length; r++) {
+    if (map[r] < 0) map[r] = map[r - 1];
+    if (hi2[r] < 0) hi2[r] = hi2[r - 1];
+  }
+  map.hi = hi2;
+  return map;
+}
+function wordStats(F2, s, e, mid) {
+  const v = [];
+  for (let f = Math.max(0, s); f <= Math.min(F2.n - 1, e); f++) if (!Number.isNaN(F2.pitch[f])) v.push(F2.pitch[f] - mid);
+  const m = median(v);
+  let sd = NaN;
+  if (v.length > 3) {
+    const a = v.reduce((x, y) => x + y, 0) / v.length;
+    sd = Math.sqrt(v.reduce((x, y) => x + (y - a) ** 2, 0) / v.length);
+  }
+  return { s, e, dur: (e - s + 1) * FRAME_MS, voiced: v.length, rel: m, sd, last: v.length ? median(v.slice(-Math.max(3, v.length >> 2))) : NaN };
+}
+var allPitch = (F2, a, b) => {
+  const v = [];
+  for (let f = a; f <= b; f++) if (!Number.isNaN(F2.pitch[f])) v.push(F2.pitch[f]);
+  return v;
+};
+function compare(FR, segs, FL, { nWords, madd = {} } = {}) {
+  if (!segs?.length) return { ok: false, reason: "no_timings" };
+  const [l02, l1] = speechSpan(FL);
+  if (l1 - l02 < 20) return { ok: false, reason: "too_short" };
+  const r02 = Math.max(0, Math.floor(segs[0][2] / FRAME_MS)), r1 = Math.min(FR.n - 1, Math.ceil(segs[segs.length - 1][3] / FRAME_MS));
+  const map = align2(FR, r02, r1, FL, l02, l1);
+  if (!map) return { ok: false, reason: "no_match" };
+  const at2 = (rf2) => Math.max(0, Math.min(map.length - 1, rf2 - r02)), toL = (rf2) => map[at2(rf2)], toLEnd = (rf2) => map.hi[at2(rf2)];
+  const rp = allPitch(FR, r02, r1), lp = allPitch(FL, l02, l1);
+  if (lp.length < 15) return { ok: false, reason: "no_voice" };
+  const rMid = median(rp), lMid = median(lp);
+  const rRange = pct(rp, 0.9) - pct(rp, 0.1), lRange = pct(lp, 0.9) - pct(lp, 0.1);
+  const words3 = [];
+  for (const sg2 of segs) {
+    const rs2 = Math.floor(sg2[2] / FRAME_MS), re2 = Math.max(rs2, Math.ceil(sg2[3] / FRAME_MS) - 1);
+    const ls2 = toL(rs2), le2 = Math.max(ls2, toLEnd(re2));
+    words3.push({ k: sg2[0], k2: sg2[1], r: wordStats(FR, rs2, re2, rMid), l: wordStats(FL, ls2, le2, lMid) });
+  }
+  const rTot = words3.reduce((a, w) => a + w.r.dur, 0), lTot = words3.reduce((a, w) => a + w.l.dur, 0);
+  const tempo = lTot / rTot;
+  const notes = [];
+  const add2 = (w, kind, amount, group = "style") => notes.push({ k: w.k, k2: w.k2, kind, amount: Math.round(amount * 10) / 10, group, sure: Math.abs(amount) > 0 && w.l.voiced >= 8 && w.r.voiced >= 8 });
+  for (const w of words3) {
+    const ratio = w.l.dur / w.r.dur / tempo;
+    let maddCls = null;
+    for (let q = w.k; q < w.k2; q++) if (madd[q + 1] && madd[q + 1] !== "N") maddCls = madd[q + 1];
+    if (w.r.dur >= 240 && ratio < 0.62) {
+      if (maddCls) add2(w, "madd", ratio, "tajweed");
+      else add2(w, "longer", ratio);
+    } else if (w.r.dur >= 240 && ratio > 1.7) add2(w, "shorter", ratio);
+    if (w.l.voiced >= 5 && w.r.voiced >= 5) {
+      const d = w.l.rel - w.r.rel;
+      if (d < -2.5) add2(w, "higher", d);
+      else if (d > 2.5) add2(w, "lower", d);
+      if (w.l.sd > Math.max(2.5, (w.r.sd || 0) + 1.8)) add2(w, "steadier", w.l.sd);
+    }
+  }
+  const lastW = words3[words3.length - 1];
+  if (lastW && lastW.r.last < -1 && lastW.l.last > 0.5) add2(lastW, "fall", lastW.l.last - lastW.r.last);
+  for (const n of notes) {
+    const w = words3.find((x) => x.k === n.k);
+    if (!w || w.l.voiced < 8 || w.r.voiced < 8) n.sure = false;
+    if (n.kind === "longer" || n.kind === "madd") n.sure = n.sure && n.amount < 0.5;
+    else if (n.kind === "shorter") n.sure = n.sure && n.amount > 2.1;
+    else if (n.kind === "higher" || n.kind === "lower") n.sure = n.sure && Math.abs(n.amount) > 3.5;
+  }
+  const weight = (n) => (n.group === "tajweed" ? 10 : 0) + (n.sure ? 5 : 0) + (n.kind === "longer" || n.kind === "madd" ? 1 / Math.max(0.2, n.amount) : n.kind === "shorter" ? n.amount : Math.abs(n.amount) / 2);
+  notes.sort((a, b) => weight(b) - weight(a));
+  const overall = { tempo: Math.round(tempo * 100) / 100, rRange: Math.round(rRange * 10) / 10, lRange: Math.round(lRange * 10) / 10, flat: lRange < Math.min(3, rRange * 0.55), fast: tempo < 0.75, slow: tempo > 1.6, lMid, rMid };
+  return { ok: true, words: words3, notes, overall, map, spans: { r0: r02, r1, l0: l02, l1 } };
+}
+var MAQAMAT = {
+  bayat: [0, 3, 6, 10, 14, 16, 20],
+  rast: [0, 4, 7, 10, 14, 18, 21],
+  hijaz: [0, 2, 8, 10, 14, 16, 20],
+  saba: [0, 3, 6, 8, 14, 16, 20],
+  nahawand: [0, 4, 6, 10, 14, 16, 20],
+  kurd: [0, 2, 6, 10, 14, 16, 20],
+  ajam: [0, 4, 8, 10, 14, 18, 22],
+  sikah: [0, 3, 7, 11, 14, 17, 21]
+};
+function finalNote(v) {
+  const run = [];
+  let miss = 0;
+  for (let i = v.length - 1; i >= 0 && miss < 4; i--) {
+    if (!run.length || Math.abs(v[i] - median(run)) < 0.8) {
+      run.push(v[i]);
+      miss = 0;
+    } else {
+      miss++;
+      if (run.length >= 6) break;
+    }
+    if (run.length > 60) break;
+  }
+  return median(run.length >= 4 ? run : v.slice(-8));
+}
+function maqamOf(F2, a = 0, b = F2.n - 1) {
+  const v = allPitch(F2, a, b);
+  if (v.length < 40) return null;
+  const tEnd = finalNote(v);
+  const h4 = new Float64Array(96);
+  for (const s of v) h4[(Math.round((s - tEnd) * 8) % 96 + 96) % 96]++;
+  const peaks = [...h4.keys()].sort((x, y) => h4[y] - h4[x]).slice(0, 6).map((k2) => tEnd + k2 / 8);
+  const fit = (t2, T4) => {
+    let sum = 0;
+    for (const s of v) {
+      const q = ((s - t2) * 2 % 24 + 24) % 24;
+      let d = 24;
+      for (const p of T4) d = Math.min(d, Math.abs(q - p), 24 - Math.abs(q - p));
+      sum += Math.exp(-((d / 0.45) ** 2)) - 0.35;
+    }
+    return sum / v.length;
+  };
+  const scores = [];
+  for (const [name2, T4] of Object.entries(MAQAMAT)) {
+    let best = fit(tEnd, T4), bt2 = tEnd;
+    for (const t2 of peaks) {
+      const sc2 = fit(t2, T4) - 0.15;
+      if (sc2 > best) {
+        best = sc2;
+        bt2 = t2;
+      }
+    }
+    scores.push({ name: name2, score: Math.round(best * 1e3) / 1e3, tonic: bt2 });
+  }
+  scores.sort((x, y) => y.score - x.score);
+  const [b1, b2] = scores, margin = b1.score - b2.score;
+  return { name: b1.name, second: b2.name, tonic: b1.tonic, level: margin > 0.08 ? "medium" : "low", margin: Math.round(margin * 100) / 100, scores };
+}
+
+// src/coach.js
+var pad3 = (n) => String(n).padStart(3, "0");
+var CDN = { Alafasy_128kbps: "ar.alafasy", Husary_128kbps: "ar.husary", Minshawy_Murattal_128kbps: "ar.minshawi", Abdul_Basit_Murattal_192kbps: "ar.abdulbasitmurattal", "Abdurrahmaan_As-Sudais_192kbps": "ar.abdurrahmaansudais" };
+var sources = (reciter, s, a, globalNo) => [
+  { url: `https://everyayah.com/data/${reciter}/${pad3(s)}${pad3(a)}.mp3`, name: "EveryAyah" },
+  ...CDN[reciter] && globalNo ? [{ url: `https://cdn.islamic.network/quran/audio/128/${CDN[reciter]}/${globalNo}.mp3`, name: "alquran.cloud", other: true }] : []
+];
+var MADD_COUNTS = { A: "2/4/6", F: "4/5", T: "4/5", P: "4/5/6", L: "6", Y: "2/4/6" };
+var orList2 = (c, or) => {
+  const p = String(c).split("/");
+  return p.length > 1 ? `${p.slice(0, -1).join(", ")} ${or} ${p.at(-1)}` : p[0];
+};
+var times = (x) => x >= 2.75 ? "3" : x >= 2.25 ? "2\xBD" : x >= 1.75 ? "2" : "1\xBD";
+var NAMES = {
+  en: { bayat: "Bayati", rast: "Rast", hijaz: "Hijaz", saba: "Saba", nahawand: "Nahawand", kurd: "Kurd", ajam: "Ajam", sikah: "Sikah" },
+  ar: { bayat: "\u0628\u064A\u0627\u062A\u064A", rast: "\u0631\u0633\u062A", hijaz: "\u062D\u062C\u0627\u0632", saba: "\u0635\u0628\u0627", nahawand: "\u0646\u0647\u0627\u0648\u0646\u062F", kurd: "\u0643\u0631\u062F", ajam: "\u0639\u062C\u0645", sikah: "\u0633\u064A\u0643\u0627\u0647" }
+};
+var ABOUT = {
+  en: { bayat: "Warm and calm. Many reciters open and close with it.", rast: "Bright and steady. Its third note sits between a Western major and minor third.", hijaz: "A wide gap between its second and third notes gives it a longing sound.", saba: "Its low fourth note gives it a tender, sad sound.", nahawand: "Close to the Western minor scale. Soft and gentle.", kurd: "Begins with a small half step. Plain and heartfelt.", ajam: "Close to the Western major scale. Bright and clear.", sikah: "Begins on a note between two piano keys. Often used for short, moving phrases." },
+  so: { bayat: "Diiran oo deggan. Akhristayaal badan ayaa ku bilaaba kuna dhammeeya.", rast: "Ifaya oo deggan. Codkiisa saddexaad wuxuu u dhexeeyaa weyn iyo yar.", hijaz: "Farqiga ballaaran ee u dhexeeya codka labaad iyo saddexaad ayaa siiya dareen xiiso iyo tiiraanyo leh.", saba: "Codkiisa afraad oo hooseeya ayaa siiya dhawaaq jilicsan oo murugo leh.", nahawand: "Wuxuu u dhow yahay miisaanka yar ee reer galbeedka. Jilicsan oo degan.", kurd: "Wuxuu ku bilaabmaa tallaabo yar. Fudud oo qalbiga ka imaanaya.", ajam: "Wuxuu u dhow yahay miisaanka weyn ee reer galbeedka. Ifaya oo cad.", sikah: "Wuxuu ku bilaabmaa cod u dhexeeya laba fure. Inta badan erayo gaagaaban oo dareen leh." },
+  ar: { bayat: "\u062F\u0627\u0641\u0626 \u0647\u0627\u062F\u0626\u060C \u0648\u064A\u0641\u062A\u062A\u062D \u0628\u0647 \u0643\u062B\u064A\u0631 \u0645\u0646 \u0627\u0644\u0642\u0631\u0651\u0627\u0621 \u0648\u064A\u062E\u062A\u0645\u0648\u0646.", rast: "\u0645\u0634\u0631\u0642 \u062B\u0627\u0628\u062A\u060C \u0648\u062B\u0627\u0644\u062B\u062A\u0647 \u0628\u064A\u0646 \u0627\u0644\u0643\u0628\u064A\u0631\u0629 \u0648\u0627\u0644\u0635\u063A\u064A\u0631\u0629.", hijaz: "\u0628\u064F\u0639\u062F \u0648\u0627\u0633\u0639 \u0628\u064A\u0646 \u062F\u0631\u062C\u062A\u0647 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0648\u0627\u0644\u062B\u0627\u0644\u062B\u0629 \u064A\u0639\u0637\u064A\u0647 \u0635\u0648\u062A \u0627\u0644\u062D\u0646\u064A\u0646.", saba: "\u0631\u0627\u0628\u0639\u062A\u0647 \u0627\u0644\u0645\u0646\u062E\u0641\u0636\u0629 \u062A\u0639\u0637\u064A\u0647 \u0635\u0648\u062A\u064B\u0627 \u0631\u0642\u064A\u0642\u064B\u0627 \u062D\u0632\u064A\u0646\u064B\u0627.", nahawand: "\u0642\u0631\u064A\u0628 \u0645\u0646 \u0627\u0644\u0633\u0644\u0651\u0645 \u0627\u0644\u0635\u063A\u064A\u0631 \u0627\u0644\u063A\u0631\u0628\u064A\u060C \u0644\u064A\u0651\u0646 \u0647\u0627\u062F\u0626.", kurd: "\u064A\u0628\u062F\u0623 \u0628\u0646\u0635\u0641 \u062F\u0631\u062C\u0629 \u0635\u063A\u064A\u0631\u0629\u060C \u0628\u0633\u064A\u0637 \u0635\u0627\u062F\u0642.", ajam: "\u0642\u0631\u064A\u0628 \u0645\u0646 \u0627\u0644\u0633\u0644\u0651\u0645 \u0627\u0644\u0643\u0628\u064A\u0631 \u0627\u0644\u063A\u0631\u0628\u064A\u060C \u0645\u0634\u0631\u0642 \u0648\u0627\u0636\u062D.", sikah: "\u064A\u0628\u062F\u0623 \u0645\u0646 \u062F\u0631\u062C\u0629 \u0628\u064A\u0646 \u0645\u0641\u062A\u0627\u062D\u064A\u0646\u060C \u0648\u064A\u064F\u0633\u062A\u0639\u0645\u0644 \u063A\u0627\u0644\u0628\u064B\u0627 \u0641\u064A \u0627\u0644\u062C\u0645\u0644 \u0627\u0644\u0642\u0635\u064A\u0631\u0629 \u0627\u0644\u0645\u0624\u062B\u0631\u0629." }
+};
+var STR2 = {
+  en: {
+    title: "Voice coach",
+    back: "Back",
+    lead: "Recite one ayah, then see word by word where your length, pitch and pace differ from the reciter's. Your voice stays on your phone.",
+    surah: "Surah",
+    ayah: "Ayah",
+    reciter: "Compare with",
+    hear: "Hear the reciter",
+    rec: "Record my recitation",
+    stop: "Stop and check",
+    again: "Try again",
+    demo: (n) => `See an example with ${n}'s voice`,
+    loading: "Getting the reciter's recording\u2026",
+    measuring: "Measuring\u2026",
+    listening: "Recording. Recite the ayah, then tap Stop and check.",
+    noMic: "The microphone didn't start. Allow it for this site and try again.",
+    noLoad: "The reciter's recording couldn't be measured here. Check the internet and try again.",
+    tooShort: "That was too short to measure. Recite the whole ayah.",
+    noVoice: "I couldn't hear a clear voice. Recite a little louder, close to the phone, in a quiet place.",
+    noMatch: "Your recitation didn't line up with the reciter's. Check that it's the same ayah.",
+    noTimings: "This ayah has no word times for this reciter yet. Pick another reciter or ayah.",
+    tajweed: "Tajweed (right or wrong)",
+    style: "Style (closer to the reciter)",
+    overall: "Overall",
+    none: "Your length, pitch and pace are close to the reciter's on every word I could measure.",
+    longer: (x) => `Hold this word longer. The reciter takes about ${x} times as long, after allowing for your pace.`,
+    shorter: (x) => `Move through this word faster. You take about ${x} times as long as the reciter.`,
+    madd: (c) => `This word has a madd (${c} counts). You held it much shorter than the reciter, so check that you give it its full length.`,
+    higher: (a) => `Say this word ${a} higher, compared with the rest of your recitation.`,
+    lower: (a) => `Say this word ${a} lower, compared with the rest of your recitation.`,
+    little: "a little",
+    more: "",
+    much: "much",
+    steadier: "Keep the note steadier on this word. Your voice wavers more than the reciter's.",
+    fall: "Let your voice come down at the end of the ayah, as the reciter does.",
+    fast: "You recited faster than the reciter. Slow down and give each madd its time.",
+    slow: "You recited much slower than the reciter. That's fine while learning; the word notes allow for it.",
+    flat: "The reciter's voice rises and falls more than yours. Let yours move with the words.",
+    maybe: "Not sure",
+    hearR: "Reciter",
+    hearMe: "You",
+    chart: "Pitch of each voice, word by word",
+    chartR: "Reciter",
+    chartMe: "You",
+    maqam: "Maqam (an estimate)",
+    mqR: (n) => `The reciter's notes fit ${n}.`,
+    mqMe: (n) => `Yours fit ${n}.`,
+    mqSame: "You are in the same maqam as the reciter.",
+    mqOr: (a, b) => `${a} or ${b}`,
+    mqShort: "Too little to tell.",
+    mqHow: "Judged from the notes used and the note the ayah ends on. It can be wrong, above all on short ayahs and when the ayah doesn't end on the main note.",
+    mqAbout: "About the maqamat",
+    mqScale: "Hear the scale",
+    mqNote: "Scholars differ on learning recitation by maqamat. Those who allow it set a condition: the letters, harakat and tajweed must never change for the melody. Ask your teacher.",
+    src: (n) => `Reciter's recording from ${n}, measured on your phone.`,
+    srcOther: "The word times were made on EveryAyah's copy, so they may be slightly off on this one.",
+    helper: "Automatic help, not a ruling. Tajweed notes are checks, not verdicts.",
+    demoNote: (n) => `Example: ${n}'s recitation is shown in place of yours.`
+  },
+  so: {
+    title: "Tababaraha codka",
+    back: "Dib u noqo",
+    lead: "Akhri hal aayad, kadibna eray eray u arag meesha dhererka, heerka codka iyo xawaaraha aad kaga duwan tahay akhristaha. Codkaagu taleefankaaga ayuu ku jiraa.",
+    surah: "Suurad",
+    ayah: "Aayad",
+    reciter: "Barbar dhig",
+    hear: "Dhageyso akhristaha",
+    rec: "Duub akhrintayda",
+    stop: "Jooji oo hubi",
+    again: "Isku day mar kale",
+    demo: (n) => `Tusaale ku arag codka ${n}`,
+    loading: "Waxaa la soo qaadayaa duubista akhristaha\u2026",
+    measuring: "Waa la cabbirayaa\u2026",
+    listening: "Waa la duubayaa. Akhri aayadda, kadibna taabo Jooji oo hubi.",
+    noMic: "Makarafoonku ma shidmin. U oggolow boggan oo isku day mar kale.",
+    noLoad: "Duubista akhristaha halkan laguma cabbiri karo. Hubi internetka oo isku day mar kale.",
+    tooShort: "Aad bay u gaaban tahay in la cabbiro. Akhri aayadda oo dhan.",
+    noVoice: "Cod cad ma maqlin. Si yar kor ugu akhri, taleefanka u dhow, meel deggan.",
+    noMatch: "Akhrintaadu lama jaan qaadin tan akhristaha. Hubi inay tahay isla aayaddii.",
+    noTimings: "Aayaddan weli ma laha waqtiyada erayada ee akhristahan. Dooro akhriste ama aayad kale.",
+    tajweed: "Tajwiid (sax ama khalad)",
+    style: "Qaab (si aad ugu dhowaato akhristaha)",
+    overall: "Guud ahaan",
+    none: "Dhererkaaga, heerka codkaaga iyo xawaarahaagu waxay u dhow yihiin kuwa akhristaha eray kasta oo aan cabbiri karay.",
+    longer: (x) => `Eraygan dheeree. Akhristuhu qiyaastii ${x} jeer ayuu ka dheeraystaa, marka xawaarahaaga la tixgeliyo.`,
+    shorter: (x) => `Eraygan si dhakhso ah u dhaaf. Waxaad qaadataa qiyaastii ${x} jeer inta akhristuhu qaato.`,
+    madd: (c) => `Eraygan madd ayuu leeyahay (${c} tiro). Aad ayaad uga gaabisay akhristaha, ee hubi inaad siiso dhererkiisa oo dhan.`,
+    higher: (a) => `Eraygan ${a} kor ugu qaad, marka loo eego inta kale ee akhrintaada.`,
+    lower: (a) => `Eraygan ${a} hoos ugu dhig, marka loo eego inta kale ee akhrintaada.`,
+    little: "wax yar",
+    more: "",
+    much: "aad",
+    steadier: "Eraygan codka ku xasili. Codkaagu wuu ka gariiraa kan akhristaha.",
+    fall: "Codka hoos u dhig dhammaadka aayadda, sida akhristuhu sameeyo.",
+    fast: "Waxaad u akhriday si ka dhakhso badan akhristaha. Tartiib u akhri oo madd kasta sii waqtigiisa.",
+    slow: "Aad ayaad uga tartiib badnayd akhristaha. Taasi waa caadi marka la baranayo; faallooyinka erayadu way tixgeliyaan.",
+    flat: "Codka akhristuhu wuu kaa kor iyo hoos badan yahay. Codkaaga u dhaqaaji erayada.",
+    maybe: "Lama hubo",
+    hearR: "Akhristaha",
+    hearMe: "Adiga",
+    chart: "Heerka cod kasta, eray eray",
+    chartR: "Akhristaha",
+    chartMe: "Adiga",
+    maqam: "Maqaam (qiyaas)",
+    mqR: (n) => `Codadka akhristuhu waxay ku habboon yihiin ${n}.`,
+    mqMe: (n) => `Kuwaaguna waxay ku habboon yihiin ${n}.`,
+    mqSame: "Adiga iyo akhristuhu isku maqaam baad tihiin.",
+    mqOr: (a, b) => `${a} ama ${b}`,
+    mqShort: "Aad bay u yar tahay in la kala sheego.",
+    mqHow: "Waxaa laga qiyaasay codadka la isticmaalay iyo codka aayaddu ku dhammaato. Wuu khaldami karaa, gaar ahaan aayadaha gaagaaban iyo marka aayaddu aanay ku dhammaan codka ugu muhiimsan.",
+    mqAbout: "Ku saabsan maqaamaadka",
+    mqScale: "Dhageyso miisaanka",
+    mqNote: "Culimadu way ku kala duwan yihiin barashada akhrinta maqaamaadka. Kuwa oggolaadaa waxay shardi ka dhigaan in xarfaha, xarakaadka iyo tajwiidka aan waligood loo beddelin laxanka. Weydii macallinkaaga.",
+    src: (n) => `Duubista akhristaha waxaa laga keenay ${n}, waxaana lagu cabbiray taleefankaaga.`,
+    srcOther: "Waqtiyada erayada waxaa lagu sameeyay nuqulka EveryAyah, markaa waxay noqon karaan kuwo yara khaldan halkan.",
+    helper: "Caawimo toos ah, ma aha fatwo. Faallooyinka tajwiidku waa hubin, ma aha go'aan.",
+    demoNote: (n) => `Tusaale: akhrinta ${n} ayaa halkii taada lagu muujiyay.`
+  },
+  ar: {
+    title: "\u0645\u062F\u0631\u0651\u0628 \u0627\u0644\u0635\u0648\u062A",
+    back: "\u0631\u062C\u0648\u0639",
+    lead: "\u0627\u0642\u0631\u0623 \u0622\u064A\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u062B\u0645 \u0627\u0646\u0638\u0631 \u0643\u0644\u0645\u0629\u064B \u0643\u0644\u0645\u0629 \u0623\u064A\u0646 \u064A\u062E\u062A\u0644\u0641 \u0637\u0648\u0644\u0643 \u0648\u0637\u0628\u0642\u0629 \u0635\u0648\u062A\u0643 \u0648\u0633\u0631\u0639\u062A\u0643 \u0639\u0646 \u0627\u0644\u0642\u0627\u0631\u0626. \u064A\u0628\u0642\u0649 \u0635\u0648\u062A\u0643 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643.",
+    surah: "\u0627\u0644\u0633\u0648\u0631\u0629",
+    ayah: "\u0627\u0644\u0622\u064A\u0629",
+    reciter: "\u0642\u0627\u0631\u0646 \u0645\u0639",
+    hear: "\u0627\u0633\u062A\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0642\u0627\u0631\u0626",
+    rec: "\u0633\u062C\u0651\u0644 \u062A\u0644\u0627\u0648\u062A\u064A",
+    stop: "\u0623\u0648\u0642\u0641 \u0648\u0627\u0641\u062D\u0635",
+    again: "\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649",
+    demo: (n) => `\u0634\u0627\u0647\u062F \u0645\u062B\u0627\u0644\u064B\u0627 \u0628\u0635\u0648\u062A ${n}`,
+    loading: "\u062C\u0627\u0631\u064D \u062C\u0644\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0642\u0627\u0631\u0626\u2026",
+    measuring: "\u062C\u0627\u0631\u064D \u0627\u0644\u0642\u064A\u0627\u0633\u2026",
+    listening: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u0633\u062C\u064A\u0644. \u0627\u0642\u0631\u0623 \u0627\u0644\u0622\u064A\u0629 \u062B\u0645 \u0627\u0636\u063A\u0637 \u0623\u0648\u0642\u0641 \u0648\u0627\u0641\u062D\u0635.",
+    noMic: "\u0644\u0645 \u064A\u0639\u0645\u0644 \u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646. \u0627\u0633\u0645\u062D \u0628\u0647 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0642\u0639 \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.",
+    noLoad: "\u062A\u0639\u0630\u0651\u0631 \u0642\u064A\u0627\u0633 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0642\u0627\u0631\u0626 \u0647\u0646\u0627. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.",
+    tooShort: "\u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u064A\u064F\u0642\u0627\u0633. \u0627\u0642\u0631\u0623 \u0627\u0644\u0622\u064A\u0629 \u0643\u0627\u0645\u0644\u0629.",
+    noVoice: "\u0644\u0645 \u0623\u0633\u0645\u0639 \u0635\u0648\u062A\u064B\u0627 \u0648\u0627\u0636\u062D\u064B\u0627. \u0627\u0642\u0631\u0623 \u0628\u0635\u0648\u062A \u0623\u0639\u0644\u0649 \u0642\u0644\u064A\u0644\u064B\u0627 \u0648\u0642\u0631\u064A\u0628\u064B\u0627 \u0645\u0646 \u0627\u0644\u0647\u0627\u062A\u0641 \u0641\u064A \u0645\u0643\u0627\u0646 \u0647\u0627\u062F\u0626.",
+    noMatch: "\u0644\u0645 \u062A\u062A\u0637\u0627\u0628\u0642 \u062A\u0644\u0627\u0648\u062A\u0643 \u0645\u0639 \u062A\u0644\u0627\u0648\u0629 \u0627\u0644\u0642\u0627\u0631\u0626. \u062A\u0623\u0643\u062F \u0623\u0646\u0647\u0627 \u0627\u0644\u0622\u064A\u0629 \u0646\u0641\u0633\u0647\u0627.",
+    noTimings: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0623\u0648\u0642\u0627\u062A \u0643\u0644\u0645\u0627\u062A \u0644\u0647\u0630\u0647 \u0627\u0644\u0622\u064A\u0629 \u0639\u0646\u062F \u0647\u0630\u0627 \u0627\u0644\u0642\u0627\u0631\u0626 \u0628\u0639\u062F. \u0627\u062E\u062A\u0631 \u0642\u0627\u0631\u0626\u064B\u0627 \u0623\u0648 \u0622\u064A\u0629 \u0623\u062E\u0631\u0649.",
+    tajweed: "\u0627\u0644\u062A\u062C\u0648\u064A\u062F (\u0635\u0648\u0627\u0628 \u0623\u0648 \u062E\u0637\u0623)",
+    style: "\u0627\u0644\u0623\u0633\u0644\u0648\u0628 (\u0644\u0644\u0627\u0642\u062A\u0631\u0627\u0628 \u0645\u0646 \u0627\u0644\u0642\u0627\u0631\u0626)",
+    overall: "\u0628\u0634\u0643\u0644 \u0639\u0627\u0645",
+    none: "\u0637\u0648\u0644\u0643 \u0648\u0637\u0628\u0642\u0629 \u0635\u0648\u062A\u0643 \u0648\u0633\u0631\u0639\u062A\u0643 \u0642\u0631\u064A\u0628\u0629 \u0645\u0646 \u0627\u0644\u0642\u0627\u0631\u0626 \u0641\u064A \u0643\u0644 \u0643\u0644\u0645\u0629 \u0627\u0633\u062A\u0637\u0639\u062A \u0642\u064A\u0627\u0633\u0647\u0627.",
+    longer: (x) => `\u0623\u0637\u0650\u0644 \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629. \u064A\u0633\u062A\u063A\u0631\u0642 \u0627\u0644\u0642\u0627\u0631\u0626 \u0646\u062D\u0648 ${x} \u0623\u0636\u0639\u0627\u0641 \u0648\u0642\u062A\u0643\u060C \u0628\u0639\u062F \u0645\u0631\u0627\u0639\u0627\u0629 \u0633\u0631\u0639\u062A\u0643.`,
+    shorter: (x) => `\u0623\u0633\u0631\u0650\u0639 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629. \u062A\u0633\u062A\u063A\u0631\u0642 \u0646\u062D\u0648 ${x} \u0623\u0636\u0639\u0627\u0641 \u0648\u0642\u062A \u0627\u0644\u0642\u0627\u0631\u0626.`,
+    madd: (c) => `\u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629 \u0645\u062F\u0651 (${c} \u062D\u0631\u0643\u0627\u062A). \u0645\u062F\u062F\u062A\u0647 \u0623\u0642\u0635\u0631 \u0628\u0643\u062B\u064A\u0631 \u0645\u0646 \u0627\u0644\u0642\u0627\u0631\u0626\u060C \u0641\u062A\u0623\u0643\u062F \u0623\u0646\u0643 \u062A\u0639\u0637\u064A\u0647 \u062D\u0642\u0647.`,
+    higher: (a) => `\u0627\u0631\u0641\u0639 \u0635\u0648\u062A\u0643 ${a} \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629\u060C \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0628\u0642\u064A\u0629 \u062A\u0644\u0627\u0648\u062A\u0643.`,
+    lower: (a) => `\u0627\u062E\u0641\u0636 \u0635\u0648\u062A\u0643 ${a} \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629\u060C \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0628\u0642\u064A\u0629 \u062A\u0644\u0627\u0648\u062A\u0643.`,
+    little: "\u0642\u0644\u064A\u0644\u064B\u0627",
+    more: "",
+    much: "\u0643\u062B\u064A\u0631\u064B\u0627",
+    steadier: "\u062B\u0628\u0651\u062A \u0627\u0644\u0646\u063A\u0645\u0629 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629\u060C \u0641\u0635\u0648\u062A\u0643 \u064A\u0647\u062A\u0632 \u0623\u0643\u062B\u0631 \u0645\u0646 \u0635\u0648\u062A \u0627\u0644\u0642\u0627\u0631\u0626.",
+    fall: "\u0627\u062E\u0641\u0636 \u0635\u0648\u062A\u0643 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0622\u064A\u0629 \u0643\u0645\u0627 \u064A\u0641\u0639\u0644 \u0627\u0644\u0642\u0627\u0631\u0626.",
+    fast: "\u0642\u0631\u0623\u062A \u0623\u0633\u0631\u0639 \u0645\u0646 \u0627\u0644\u0642\u0627\u0631\u0626. \u062A\u0645\u0647\u0651\u0644 \u0648\u0623\u0639\u0637\u0650 \u0643\u0644 \u0645\u062F\u0651 \u062D\u0642\u0647.",
+    slow: "\u0642\u0631\u0623\u062A \u0623\u0628\u0637\u0623 \u0628\u0643\u062B\u064A\u0631 \u0645\u0646 \u0627\u0644\u0642\u0627\u0631\u0626\u060C \u0648\u0644\u0627 \u0628\u0623\u0633 \u0628\u0630\u0644\u0643 \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u062A\u0639\u0644\u0651\u0645\u060C \u0641\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u062A\u0631\u0627\u0639\u064A\u0647.",
+    flat: "\u0635\u0648\u062A \u0627\u0644\u0642\u0627\u0631\u0626 \u064A\u0639\u0644\u0648 \u0648\u064A\u0646\u062E\u0641\u0636 \u0623\u0643\u062B\u0631 \u0645\u0646 \u0635\u0648\u062A\u0643. \u062F\u0639 \u0635\u0648\u062A\u0643 \u064A\u062A\u062D\u0631\u0643 \u0645\u0639 \u0627\u0644\u0643\u0644\u0645\u0627\u062A.",
+    maybe: "\u063A\u064A\u0631 \u0645\u0624\u0643\u062F",
+    hearR: "\u0627\u0644\u0642\u0627\u0631\u0626",
+    hearMe: "\u0623\u0646\u062A",
+    chart: "\u0637\u0628\u0642\u0629 \u0643\u0644 \u0635\u0648\u062A\u060C \u0643\u0644\u0645\u0629\u064B \u0643\u0644\u0645\u0629",
+    chartR: "\u0627\u0644\u0642\u0627\u0631\u0626",
+    chartMe: "\u0623\u0646\u062A",
+    maqam: "\u0627\u0644\u0645\u0642\u0627\u0645 (\u062A\u0642\u062F\u064A\u0631)",
+    mqR: (n) => `\u0646\u063A\u0645\u0627\u062A \u0627\u0644\u0642\u0627\u0631\u0626 \u062A\u0648\u0627\u0641\u0642 ${n}.`,
+    mqMe: (n) => `\u0648\u0646\u063A\u0645\u0627\u062A\u0643 \u062A\u0648\u0627\u0641\u0642 ${n}.`,
+    mqSame: "\u0623\u0646\u062A \u0639\u0644\u0649 \u0645\u0642\u0627\u0645 \u0627\u0644\u0642\u0627\u0631\u0626 \u0646\u0641\u0633\u0647.",
+    mqOr: (a, b) => `${a} \u0623\u0648 ${b}`,
+    mqShort: "\u0627\u0644\u0642\u062F\u0631 \u0623\u0642\u0644 \u0645\u0646 \u0623\u0646 \u064A\u064F\u062D\u0643\u0645 \u0639\u0644\u064A\u0647.",
+    mqHow: "\u064A\u064F\u0642\u062F\u064E\u0651\u0631 \u0645\u0646 \u0627\u0644\u0646\u063A\u0645\u0627\u062A \u0627\u0644\u0645\u0633\u062A\u0639\u0645\u0644\u0629 \u0648\u0645\u0646 \u0627\u0644\u0646\u063A\u0645\u0629 \u0627\u0644\u062A\u064A \u062A\u0646\u062A\u0647\u064A \u0628\u0647\u0627 \u0627\u0644\u0622\u064A\u0629. \u0648\u0642\u062F \u064A\u062E\u0637\u0626\u060C \u062E\u0627\u0635\u0629 \u0641\u064A \u0627\u0644\u0622\u064A\u0627\u062A \u0627\u0644\u0642\u0635\u064A\u0631\u0629 \u0648\u0625\u0630\u0627 \u0644\u0645 \u062A\u0646\u062A\u0647\u0650 \u0627\u0644\u0622\u064A\u0629 \u0639\u0644\u0649 \u062F\u0631\u062C\u0629 \u0627\u0644\u0642\u0631\u0627\u0631.",
+    mqAbout: "\u0639\u0646 \u0627\u0644\u0645\u0642\u0627\u0645\u0627\u062A",
+    mqScale: "\u0627\u0633\u062A\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0651\u0645",
+    mqNote: "\u0627\u062E\u062A\u0644\u0641 \u0627\u0644\u0639\u0644\u0645\u0627\u0621 \u0641\u064A \u062A\u0639\u0644\u0651\u0645 \u0627\u0644\u062A\u0644\u0627\u0648\u0629 \u0628\u0627\u0644\u0645\u0642\u0627\u0645\u0627\u062A\u060C \u0648\u0645\u0646 \u0623\u062C\u0627\u0632\u0647 \u0627\u0634\u062A\u0631\u0637 \u0623\u0644\u0627 \u062A\u062A\u063A\u064A\u0631 \u0627\u0644\u062D\u0631\u0648\u0641 \u0648\u0627\u0644\u062D\u0631\u0643\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0648\u064A\u062F \u0644\u0623\u062C\u0644 \u0627\u0644\u0644\u062D\u0646. \u0627\u0633\u0623\u0644 \u0645\u0639\u0644\u0651\u0645\u0643.",
+    src: (n) => `\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0642\u0627\u0631\u0626 \u0645\u0646 ${n}\u060C \u0648\u064A\u064F\u0642\u0627\u0633 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643.`,
+    srcOther: "\u0635\u064F\u0646\u0639\u062A \u0623\u0648\u0642\u0627\u062A \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0639\u0644\u0649 \u0646\u0633\u062E\u0629 EveryAyah\u060C \u0641\u0642\u062F \u062A\u0646\u062D\u0631\u0641 \u0642\u0644\u064A\u0644\u064B\u0627 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0646\u0633\u062E\u0629.",
+    helper: "\u0645\u0633\u0627\u0639\u062F\u0629 \u0622\u0644\u064A\u0629 \u0648\u0644\u064A\u0633\u062A \u062D\u0643\u0645\u064B\u0627. \u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u062A\u062C\u0648\u064A\u062F \u0644\u0644\u062A\u0646\u0628\u064A\u0647 \u0644\u0627 \u0644\u0644\u062D\u0643\u0645.",
+    demoNote: (n) => `\u0645\u062B\u0627\u0644: \u062A\u064F\u0639\u0631\u0636 \u062A\u0644\u0627\u0648\u0629 ${n} \u0645\u0643\u0627\u0646 \u062A\u0644\u0627\u0648\u062A\u0643.`
+  }
+};
+async function decodeUrl(url) {
+  const r = await fetch(url, { mode: "cors" });
+  if (!r.ok) throw new Error("http " + r.status);
+  const buf = await r.arrayBuffer();
+  const AC2 = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC2();
+  try {
+    const ab2 = await ctx.decodeAudioData(buf);
+    return { samples: resample(ab2.getChannelData(0), ab2.sampleRate), rate: RATE };
+  } finally {
+    ctx.close?.().catch?.(() => {
+    });
+  }
+}
+async function loadReciter(reciter, s, a, globalNo, decode2 = decodeUrl) {
+  let err = null;
+  for (const src of sources(reciter, s, a, globalNo)) {
+    try {
+      const d = await decode2(src.url);
+      return { ...d, src };
+    } catch (e) {
+      err = e;
+    }
+  }
+  throw err || new Error("no source");
+}
+function initCoach({ $: $4, getLang: getLang2, getQuran, getSurahs, surahName: surahName2, show: show2, reciterOptions, getRuleIdx, startRecording: startRecording2, pauseOthers = () => {
+}, decode: decode2, backTo = "setup" }) {
+  const L = () => STR2[getLang2()] || STR2.en;
+  const mqName = (k2) => (NAMES[getLang2()] || NAMES.en)[k2] || k2;
+  const root = $4("coach");
+  const player = new Audio();
+  player.preload = "auto";
+  let S4 = { s: 1, a: 1, reciter: null, demo: null }, rec = null, last = null, stopFollow3 = null, playCtx = null, tok = 0, stopTimer = 0;
+  const cache7 = /* @__PURE__ */ new Map();
+  const globalNo = (s, a) => {
+    const su2 = getSurahs();
+    if (!su2) return 0;
+    let n = 0;
+    for (let i = 0; i < s - 1; i++) n += su2[i].c;
+    return n + a;
+  };
+  const words3 = () => (getQuran()?.[S4.s - 1]?.[S4.a - 1] || "").split(" ");
+  const recitersWithTimes = () => reciterOptions().filter((o) => hasTimings(o.value));
+  const nameOf = (v) => recitersWithTimes().find((o) => o.value === v)?.label || v;
+  function stopAll2() {
+    player.pause();
+    stopFollow3?.();
+    stopFollow3 = null;
+    clearTimeout(stopTimer);
+    try {
+      playCtx?.close();
+    } catch {
+    }
+    playCtx = null;
+  }
+  function close() {
+    stopAll2();
+    rec?.cancel?.();
+    rec = null;
+  }
+  function msg(text, kind = "") {
+    const m = $4("coMsg");
+    m.textContent = text || "";
+    m.className = "coMsg " + kind;
+  }
+  function wordSpans() {
+    return [...$4("coAyah").querySelectorAll(".w")];
+  }
+  function drawAyah() {
+    $4("coAyah").replaceChildren(...words3().flatMap((w, k2) => [h("span", { class: "w", "data-k": k2 }, w), " "]));
+  }
+  function fillPickers() {
+    const su2 = getSurahs() || [];
+    $4("coSurah").replaceChildren(...su2.map((x, i) => h("option", { value: i + 1 }, getLang2() === "ar" ? `${i + 1}. ${x.n}` : `${i + 1}. ${x.en} \xB7 ${x.n}`)));
+    $4("coSurah").value = S4.s;
+    fillAyahs();
+    const rs2 = recitersWithTimes();
+    $4("coReciter").replaceChildren(...rs2.map((o) => h("option", { value: o.value }, o.label)));
+    if (!S4.reciter || !rs2.some((o) => o.value === S4.reciter)) S4.reciter = rs2[0]?.value;
+    $4("coReciter").value = S4.reciter;
+    const other = rs2.find((o) => o.value !== S4.reciter);
+    $4("coDemo").textContent = L().demo(other?.label || "");
+    $4("coDemo").dataset.r = other?.value || "";
+  }
+  function fillAyahs() {
+    const n = getSurahs()?.[S4.s - 1]?.c || 7;
+    $4("coAyahNo").replaceChildren(...Array.from({ length: n }, (_, i) => h("option", { value: i + 1 }, String(i + 1))));
+    if (S4.a > n) S4.a = 1;
+    $4("coAyahNo").value = S4.a;
+  }
+  function labels() {
+    const l = L();
+    $4("coTitle").textContent = l.title;
+    $4("coBack").textContent = l.back;
+    $4("coLead").textContent = l.lead;
+    $4("coSurahL").textContent = l.surah;
+    $4("coAyahL").textContent = l.ayah;
+    $4("coReciterL").textContent = l.reciter;
+    $4("coHear").textContent = l.hear;
+    $4("coRec").textContent = rec ? l.stop : l.rec;
+    $4("coHelper").textContent = l.helper;
+  }
+  async function reciterData(reciter) {
+    const key = `${reciter}/${S4.s}/${S4.a}`;
+    if (!cache7.has(key)) cache7.set(key, (async () => {
+      const [segsAll, audio2] = await Promise.all([timings(reciter, S4.s), loadReciter(reciter, S4.s, S4.a, globalNo(S4.s, S4.a), decode2)]);
+      const F2 = features(audio2.samples);
+      let segs = segsAll?.[S4.a] || null;
+      if (segs && audio2.src.other) {
+        const f02 = firstLoud(F2);
+        const shift = f02 * FRAME_MS - segs[0][2];
+        if (Math.abs(shift) > 250) segs = segs.map((g) => [g[0], g[1], g[2] + shift, g[3] + shift]);
+      }
+      return { F: F2, segs, samples: audio2.samples, src: audio2.src };
+    })().catch((e) => {
+      cache7.delete(key);
+      throw e;
+    }));
+    return cache7.get(key);
+  }
+  const firstLoud = (F2) => {
+    let f = 0;
+    while (f < F2.n && F2.db[f] < F2.top - 30) f++;
+    return f;
+  };
+  function hear() {
+    pauseOthers();
+    stopAll2();
+    player.src = sources(S4.reciter, S4.s, S4.a, globalNo(S4.s, S4.a))[0].url;
+    player.play().catch(() => {
+    });
+    stopFollow3 = follow(player, S4.reciter, S4.s, S4.a, wordSpans);
+  }
+  function playReciterWord(seg) {
+    pauseOthers();
+    stopAll2();
+    const u = sources(S4.reciter, S4.s, S4.a, globalNo(S4.s, S4.a))[0].url;
+    const go2 = () => {
+      player.currentTime = Math.max(0, seg[2] / 1e3 - 0.05);
+      player.play().catch(() => {
+      });
+      stopTimer = setTimeout(() => player.pause(), seg[3] - seg[2] + 250);
+    };
+    if (player.src !== u) {
+      player.src = u;
+      player.addEventListener("loadedmetadata", go2, { once: true });
+      player.load?.();
+    } else go2();
+  }
+  function playMine(samples, rate, s02, s1) {
+    pauseOthers();
+    stopAll2();
+    const AC2 = window.AudioContext || window.webkitAudioContext;
+    if (!AC2) return;
+    playCtx = new AC2();
+    const part = samples.subarray(Math.max(0, s02), Math.min(samples.length, s1));
+    const b = playCtx.createBuffer(1, Math.max(1, part.length), rate);
+    b.getChannelData(0).set(part);
+    const n = playCtx.createBufferSource();
+    n.buffer = b;
+    n.connect(playCtx.destination);
+    n.start();
+  }
+  async function toggleRec() {
+    if (rec) return finishRec();
+    pauseOthers();
+    stopAll2();
+    S4.demo = null;
+    try {
+      rec = await startRecording2();
+    } catch {
+      rec = null;
+      msg(L().noMic, "bad");
+      return;
+    }
+    $4("coRec").textContent = L().stop;
+    $4("coRec").classList.add("on");
+    $4("coResult").replaceChildren();
+    msg(L().listening);
+    reciterData(S4.reciter).catch(() => {
+    });
+  }
+  async function finishRec() {
+    const r = rec;
+    rec = null;
+    $4("coRec").textContent = L().rec;
+    $4("coRec").classList.remove("on");
+    const take = await r.stop();
+    await analyse({ samples: resample(take.samples, take.rate), rate: RATE });
+  }
+  async function demo() {
+    const other = $4("coDemo").dataset.r;
+    if (!other) return;
+    stopAll2();
+    msg(L().loading);
+    try {
+      const d = await reciterData(other);
+      S4.demo = other;
+      await analyse({ samples: d.samples, rate: RATE }, nameOf(other));
+    } catch {
+      msg(L().noLoad, "bad");
+    }
+  }
+  async function analyse(take, demoName = null) {
+    const my2 = ++tok;
+    msg(L().loading);
+    let R;
+    try {
+      R = await reciterData(S4.reciter);
+    } catch {
+      if (my2 === tok) msg(L().noLoad, "bad");
+      return;
+    }
+    if (my2 !== tok) return;
+    if (!R.segs) {
+      msg(L().noTimings, "bad");
+      return;
+    }
+    msg(L().measuring);
+    await new Promise((r) => setTimeout(r, 30));
+    const FL = features(take.samples);
+    const codes2 = await getRuleIdx?.(S4.s, S4.a).catch?.(() => null);
+    const madd = {};
+    for (const c of String(codes2 || "").split(/\s+/)) {
+      const m = /^(\d+)([A-Z])$/.exec(c);
+      if (m) madd[+m[1]] = m[2];
+    }
+    const res = compare(R.F, R.segs, FL, { nWords: words3().length, madd });
+    if (my2 !== tok) return;
+    if (!res.ok) {
+      msg(L()[{ too_short: "tooShort", no_voice: "noVoice", no_match: "noMatch", no_timings: "noTimings" }[res.reason]] || L().noMatch, "bad");
+      return;
+    }
+    msg("");
+    const mq = { r: maqamOf(R.F, res.spans.r0, res.spans.r1), me: maqamOf(FL, res.spans.l0, res.spans.l1) };
+    last = { res, R, FL, take, madd, mq, demoName };
+    render();
+  }
+  function amountWord(d) {
+    const a = Math.abs(d);
+    return a > 7 ? L().much : a > 4 ? L().more : L().little;
+  }
+  function noteText(n) {
+    const l = L();
+    if (n.kind === "longer") return l.longer(times(1 / Math.max(0.2, n.amount)));
+    if (n.kind === "shorter") return l.shorter(times(n.amount));
+    if (n.kind === "madd") {
+      let c = "2";
+      for (let q = n.k; q < n.k2; q++) if (last.madd[q + 1] && MADD_COUNTS[last.madd[q + 1]]) c = MADD_COUNTS[last.madd[q + 1]];
+      return l.madd(orList2(c, getLang2() === "ar" ? "\u0623\u0648" : getLang2() === "so" ? "ama" : "or"));
+    }
+    if (n.kind === "higher") return l.higher(amountWord(n.amount)).replace(/\s+/g, " ");
+    if (n.kind === "lower") return l.lower(amountWord(n.amount)).replace(/\s+/g, " ");
+    if (n.kind === "steadier") return l.steadier;
+    if (n.kind === "fall") return l.fall;
+    return "";
+  }
+  function wordOf(n) {
+    const ws = words3();
+    return ws.slice(n.k, n.k2).join(" ");
+  }
+  function noteRow(n) {
+    const l = L(), { res, take } = last;
+    const w = res.words.find((x) => x.k === n.k);
+    const seg = [w.k, w.k2, w.r.s * FRAME_MS, (w.r.e + 1) * FRAME_MS];
+    const mine = h("button", { class: "coPlay ic ic-mic", type: "button" }, l.hearMe);
+    mine.onclick = () => playMine(take.samples, take.rate, w.l.s * HOP2, (w.l.e + 1) * HOP2 + WIN2);
+    const theirs = h("button", { class: "coPlay ic ic-headphones", type: "button" }, l.hearR);
+    theirs.onclick = () => playReciterWord(seg);
+    const row = h(
+      "div",
+      { class: "coNote" + (n.sure ? "" : " unsure"), "data-kind": n.kind, "data-k": n.k },
+      h("div", { class: "coWord", lang: "ar", dir: "rtl" }, wordOf(n)),
+      h("p", {}, n.sure ? null : h("b", { class: "coMaybe" }, l.maybe + ": "), noteText(n)),
+      h("div", { class: "coBtns" }, theirs, mine)
+    );
+    row.addEventListener("mouseenter", () => mark(n.k, n.k2));
+    return row;
+  }
+  function mark(k2, k22) {
+    wordSpans().forEach((el3, i) => el3.classList.toggle("coOn", i >= k2 && i < k22));
+  }
+  function render() {
+    if (!last) return;
+    const l = L(), { res, mq } = last;
+    const taj = res.notes.filter((n) => n.group === "tajweed");
+    const sty = res.notes.filter((n) => n.group === "style").slice(0, 5);
+    const spans = wordSpans();
+    spans.forEach((el3) => el3.classList.remove("coT", "coS"));
+    for (const n of taj) for (let q = n.k; q < n.k2; q++) spans[q]?.classList.add("coT");
+    for (const n of sty) for (let q = n.k; q < n.k2; q++) spans[q]?.classList.add("coS");
+    const ov = [];
+    if (res.overall.fast) ov.push(l.fast);
+    else if (res.overall.slow) ov.push(l.slow);
+    if (res.overall.flat) ov.push(l.flat);
+    const again = h("button", { class: "ic ic-redo", type: "button", id: "coAgain" }, l.again);
+    again.onclick = () => {
+      $4("coResult").replaceChildren();
+      last = null;
+      spans.forEach((el3) => el3.classList.remove("coT", "coS", "coOn"));
+      toggleRec();
+    };
+    $4("coResult").replaceChildren(...[
+      last.demoName ? h("p", { class: "hint small coDemoNote" }, l.demoNote(last.demoName)) : null,
+      taj.length ? h("h3", {}, l.tajweed) : null,
+      ...taj.map(noteRow),
+      sty.length ? h("h3", {}, l.style) : null,
+      ...sty.map(noteRow),
+      ov.length ? h("h3", {}, l.overall) : null,
+      ...ov.map((t2) => h("p", { class: "coOver" }, t2)),
+      !taj.length && !sty.length && !ov.length ? h("p", { class: "coGood" }, l.none) : null,
+      chart(),
+      maqamBox(mq),
+      h("p", { class: "hint small" }, l.src(last.R.src.name) + (last.R.src.other ? " " + l.srcOther : "")),
+      again
+    ].filter(Boolean));
+  }
+  function chart() {
+    const { res, R, FL } = last, { r0: r02, r1 } = res.spans, W = 320, H2 = 120, top = 8, rng = 9;
+    const x = (f) => (f - r02) / Math.max(1, r1 - r02) * W, y = (st2) => H2 / 2 - Math.max(-rng, Math.min(rng, st2)) / rng * (H2 / 2 - top);
+    const line = (get) => {
+      let d = "", pen = false;
+      for (let f = r02; f <= r1; f += 2) {
+        const v = get(f);
+        if (Number.isNaN(v)) {
+          pen = false;
+          continue;
+        }
+        d += (pen ? "L" : "M") + x(f).toFixed(1) + " " + y(v).toFixed(1);
+        pen = true;
+      }
+      return d;
+    };
+    const NS2 = "http://www.w3.org/2000/svg", el3 = (t2, a) => {
+      const e = document.createElementNS(NS2, t2);
+      for (const [k2, v] of Object.entries(a)) e.setAttribute(k2, v);
+      return e;
+    };
+    const svg = el3("svg", { viewBox: `0 0 ${W} ${H2}`, class: "coChart", role: "img", "aria-label": L().chart });
+    for (const w of res.words) svg.append(el3("line", { x1: x(w.r.s), x2: x(w.r.s), y1: 0, y2: H2, class: "coGrid" }));
+    svg.append(el3("path", { d: line((f) => R.F.pitch[f] - res.overall.rMid), class: "coLineR" }));
+    svg.append(el3("path", { d: line((f) => FL.pitch[res.map[f - r02]] - res.overall.lMid), class: "coLineMe" }));
+    return h("figure", { class: "coFig" }, h("figcaption", {}, L().chart, " ", h("span", { class: "coKeyR" }, L().chartR), " ", h("span", { class: "coKeyMe" }, L().chartMe)), svg);
+  }
+  function maqamBox(mq) {
+    const l = L();
+    const say = (m) => !m ? l.mqShort : m.level === "low" ? l.mqOr(mqName(m.name), mqName(m.second)) : mqName(m.name);
+    const lines = [h("p", {}, l.mqR(say(mq.r)), " ", mq.me ? l.mqMe(say(mq.me)) : "")];
+    if (mq.r && mq.me && mq.r.name === mq.me.name) lines.push(h("p", {}, l.mqSame));
+    const keys = [...new Set([mq.r?.name, mq.me?.name].filter(Boolean))];
+    const tonicMe = mq.me ? 440 * 2 ** (mq.me.tonic / 12) : null, tonicR = mq.r ? 440 * 2 ** (mq.r.tonic / 12) : null;
+    const about = h(
+      "details",
+      { class: "coAbout" },
+      h("summary", {}, l.mqAbout),
+      ...Object.keys(MAQAMAT).map((k2) => {
+        const b = h("button", { class: "coPlay ic ic-play", type: "button" }, l.mqScale);
+        b.onclick = () => playScale(k2, tonicMe || tonicR || 196);
+        return h("div", { class: "coMq" + (keys.includes(k2) ? " on" : ""), "data-m": k2 }, h("b", {}, mqName(k2)), h("p", {}, (ABOUT[getLang2()] || ABOUT.en)[k2]), b);
+      }),
+      h("p", { class: "hint small" }, l.mqNote)
+    );
+    return h("div", { class: "coMaqam" }, h("h3", {}, l.maqam), ...lines, h("p", { class: "hint small" }, l.mqHow), about);
+  }
+  function playScale(k2, tonicHz) {
+    pauseOthers();
+    stopAll2();
+    const AC2 = window.AudioContext || window.webkitAudioContext;
+    if (!AC2) return;
+    while (tonicHz > 330) tonicHz /= 2;
+    while (tonicHz < 110) tonicHz *= 2;
+    playCtx = new AC2();
+    const c = playCtx, T4 = [...MAQAMAT[k2], 24], t02 = c.currentTime + 0.05;
+    T4.forEach((q, i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "triangle";
+      o.frequency.value = tonicHz * 2 ** (q / 24);
+      g.gain.setValueAtTime(0, t02 + i * 0.5);
+      g.gain.linearRampToValueAtTime(0.25, t02 + i * 0.5 + 0.04);
+      g.gain.linearRampToValueAtTime(0, t02 + i * 0.5 + 0.48);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t02 + i * 0.5);
+      o.stop(t02 + i * 0.5 + 0.5);
+    });
+  }
+  function change() {
+    stopAll2();
+    tok++;
+    last = null;
+    $4("coResult").replaceChildren();
+    msg("");
+    drawAyah();
+  }
+  $4("coBack").addEventListener("click", () => {
+    close();
+    show2(backTo);
+  });
+  $4("coSurah").addEventListener("change", () => {
+    S4.s = +$4("coSurah").value;
+    S4.a = 1;
+    fillAyahs();
+    change();
+  });
+  $4("coAyahNo").addEventListener("change", () => {
+    S4.a = +$4("coAyahNo").value;
+    change();
+  });
+  $4("coReciter").addEventListener("change", () => {
+    S4.reciter = $4("coReciter").value;
+    fillPickers();
+    change();
+  });
+  $4("coHear").addEventListener("click", hear);
+  $4("coRec").addEventListener("click", toggleRec);
+  $4("coDemo").addEventListener("click", demo);
+  return {
+    open({ s, a, reciter } = {}) {
+      if (s) S4.s = s;
+      if (a) S4.a = a;
+      if (reciter && hasTimings(reciter)) S4.reciter = reciter;
+      labels();
+      fillPickers();
+      change();
+      show2("coach");
+    },
+    close,
+    refresh() {
+      if (root && !root.classList.contains("hidden")) {
+        labels();
+        fillPickers();
+        drawAyah();
+        render();
+      }
+    },
+    _state: () => ({ S: S4, last })
+  };
+}
+
 // src/app.js
 var stopFollow2 = () => {
 };
 var ayahWordEls = () => [...document.querySelectorAll("#ayahText .w")];
 var learn = null;
+var coach = null;
 var fixing = false;
 var ruleIdx = null;
 var halaqa = null;
@@ -50173,6 +51922,7 @@ function applyLang(l) {
   asbabRefresh();
   hifzRefresh();
   learn?.refresh();
+  coach?.refresh();
   picker?.refresh();
 }
 var simRefresh = () => {
@@ -50183,7 +51933,8 @@ var hifzRefresh = () => {
 };
 var show = (id) => {
   if (id !== "learn") learn?.close();
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa", "learn"]) $(x).classList.toggle("hidden", x !== id);
+  if (id !== "coach") coach?.close();
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa", "learn", "coach"]) $(x).classList.toggle("hidden", x !== id);
   $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab", "hifz", "halaqa"].includes(id));
   $("tabAdhkar").classList.toggle("on", id === "adhkar");
   $("tabHifz").classList.toggle("on", id === "hifz");
@@ -50683,7 +52434,7 @@ function playCorrection(a, focus, after) {
     audio.pause();
     finish3();
   }]]);
-  audio.src = `${AUDIO_BASE3}${TEACHER}/${pad3(S.surah)}${pad3(a)}.mp3`;
+  audio.src = `${AUDIO_BASE3}${TEACHER}/${pad4(S.surah)}${pad4(a)}.mp3`;
   stopFollow2();
   stopFollow2 = follow(audio, TEACHER, S.surah, a, ayahWordEls);
   audio.onended = () => {
@@ -50700,8 +52451,8 @@ function playCorrection(a, focus, after) {
 }
 var audio = new Audio();
 audio.preload = "auto";
-var pad3 = (n) => String(n).padStart(3, "0");
-var ayahUrl2 = (s, a) => `${AUDIO_BASE3}${S.reciter}/${pad3(s)}${pad3(a)}.mp3`;
+var pad4 = (n) => String(n).padStart(3, "0");
+var ayahUrl2 = (s, a) => `${AUDIO_BASE3}${S.reciter}/${pad4(s)}${pad4(a)}.mp3`;
 function appTurn(a) {
   renderAyah(a, false);
   setTurn("app");
@@ -50825,6 +52576,30 @@ async function finish2(early) {
     }
   } });
   $("learnBtn").addEventListener("click", () => learn.open({ tab: "letters" }));
+  const loadRuleIdx = () => ruleIdx = ruleIdx || fetch("ruleidx.json").then((r) => r.ok ? r.json() : null).catch(() => {
+    ruleIdx = null;
+    return null;
+  });
+  coach = initCoach({
+    $,
+    getLang,
+    getQuran: () => QURAN,
+    getSurahs: () => SURAHS,
+    surahName,
+    show,
+    startRecording,
+    reciterOptions: () => [...$("reciter").options].map((o) => ({ value: o.value, label: o.textContent })),
+    getRuleIdx: async (s, a) => (await loadRuleIdx())?.ayahs?.[`${s}:${a}`] ?? null,
+    pauseOthers: () => {
+      if (!audio.paused) {
+        audio.pause();
+        if (fixing) audio.onended?.();
+      }
+      learn?.stopAudio?.();
+    },
+    decode: window.__coachDecode
+  });
+  $("coachBtn").addEventListener("click", () => coach.open({ s: +$("surah").value || 1, a: 1, reciter: $("reciter").value }));
   $("ayahText").addEventListener("click", async (e) => {
     const el3 = e.target.closest?.(".w");
     if (!el3 || !S || el3.classList.contains("hide")) return;

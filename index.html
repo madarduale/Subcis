@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 <header class="top">
@@ -62,6 +62,7 @@
       </svg>
     </div>
     <button id="learnBtn" class="lnOpen ic ic-learn"><span><b data-i18n="learnBtn">Learn letters, harakat and tajweed</b><small data-i18n="learnSub">See and hear how each letter is said</small></span></button>
+    <button id="coachBtn" class="lnOpen coOpen ic ic-mic"><span><b data-i18n="coachBtn">Voice coach</b><small data-i18n="coachSub">Compare your voice with a reciter, word by word</small></span></button>
     <h2 data-i18n="todays">Today's practice</h2>
     <p class="hint" id="resumeNote"></p>
 
@@ -168,6 +169,27 @@
     <div class="pkTabs lnTabs" id="lnTabs"></div>
     <div id="lnBody"></div>
     <p class="hint small" id="lnFoot"></p>
+  </section>
+
+  <section id="coach" class="hidden">
+    <div class="turnbar"><button id="coBack" class="link back">Back</button><span class="prog" id="coTitle"></span></div>
+    <div class="panel coPanel">
+      <p class="hint" id="coLead"></p>
+      <div class="coPick">
+        <label><span id="coSurahL"></span><select id="coSurah"></select></label>
+        <label><span id="coAyahL"></span><select id="coAyahNo"></select></label>
+        <label><span id="coReciterL"></span><select id="coReciter"></select></label>
+      </div>
+      <p id="coAyah" class="ayah coAyah" lang="ar" dir="rtl"></p>
+      <div class="coActions">
+        <button id="coHear" class="ic ic-headphones" type="button"></button>
+        <button id="coRec" class="primary ic ic-rec" type="button"></button>
+      </div>
+      <button id="coDemo" class="link coDemo" type="button"></button>
+      <p id="coMsg" class="coMsg" aria-live="polite"></p>
+      <div id="coResult"></div>
+      <p class="hint small" id="coHelper"></p>
+    </div>
   </section>
 
   <section id="adhkar" class="hidden">
@@ -610,7 +632,7 @@
 
 <footer class="foot" data-i18n="foot"></footer>
 
-<script type="module" src="app.js?v=34"></script>
+<script type="module" src="app.js?v=35"></script>
 <div id="hzSheet" class="pkSheet hidden" role="dialog" aria-modal="true">
   <div class="pkBackdrop" id="hzSheetBg"></div>
   <div class="pkPanel hzSheetPanel">

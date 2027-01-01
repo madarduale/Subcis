@@ -14,9 +14,10 @@ import { initReminders } from "./reminders.js";
 import { initHalaqa, parseConfig } from "./halaqa.js";
 import { initLearn } from "./learn.js";
 import { follow } from "./follow.js";
+import { initCoach } from "./coach.js";
 let stopFollow = () => {};
 const ayahWordEls = () => [...document.querySelectorAll("#ayahText .w")];
-let learn = null, fixing = false, ruleIdx = null; // ruleIdx: Quran Lab's MFA rule index, loaded on the first tap
+let learn = null, coach = null, fixing = false, ruleIdx = null; // ruleIdx: Quran Lab's MFA rule index, loaded on the first tap
 let halaqa = null;
 // Halaqa groups use the app owner's Firebase project. Its settings are in firebase-config.txt;
 // until they are there, the halaqa part says it isn't set up (the games still work).
@@ -73,7 +74,7 @@ function applyLang(l) {
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   renderStreak();
   if (SURAHS) fillLists();
-  simRefresh(); asbabRefresh(); hifzRefresh(); learn?.refresh();
+  simRefresh(); asbabRefresh(); hifzRefresh(); learn?.refresh(); coach?.refresh();
   picker?.refresh();
 }
 let simRefresh = () => {}, asbabRefresh = () => {}, hifzRefresh = () => {};
@@ -81,7 +82,8 @@ let simRefresh = () => {}, asbabRefresh = () => {}, hifzRefresh = () => {};
 // ---------- UI helpers ----------
 const show = (id) => {
   if (id !== "learn") learn?.close();
-  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa", "learn"]) $(x).classList.toggle("hidden", x !== id);
+  if (id !== "coach") coach?.close();
+  for (const x of ["setup", "loading", "practice", "done", "adhkar", "similar", "asbab", "hifz", "halaqa", "learn", "coach"]) $(x).classList.toggle("hidden", x !== id);
   $("tabQuran").classList.toggle("on", !["adhkar", "similar", "asbab", "hifz", "halaqa"].includes(id)); $("tabAdhkar").classList.toggle("on", id === "adhkar");
   $("tabHifz").classList.toggle("on", id === "hifz"); $("tabHalaqa").classList.toggle("on", id === "halaqa");
   $("tabSimilar").classList.toggle("on", id === "similar"); $("tabAsbab").classList.toggle("on", id === "asbab");
@@ -531,6 +533,14 @@ async function finish(early) {
   // A lesson's recording stops the teacher's correction first, as its Stop button would.
   learn = initLearn({ $, getLang, getQuran: () => QURAN, show, pauseOthers: () => { if (!audio.paused) { audio.pause(); if (fixing) audio.onended?.(); } } });
   $("learnBtn").addEventListener("click", () => learn.open({ tab: "letters" }));
+  // Voice coach: compares the learner's voice with a reciter's, word by word, on the phone.
+  const loadRuleIdx = () => (ruleIdx = ruleIdx || fetch("ruleidx.json").then((r) => (r.ok ? r.json() : null)).catch(() => { ruleIdx = null; return null; }));
+  coach = initCoach({ $, getLang, getQuran: () => QURAN, getSurahs: () => SURAHS, surahName, show, startRecording,
+    reciterOptions: () => [...$("reciter").options].map((o) => ({ value: o.value, label: o.textContent })),
+    getRuleIdx: async (s, a) => (await loadRuleIdx())?.ayahs?.[`${s}:${a}`] ?? null,
+    pauseOthers: () => { if (!audio.paused) { audio.pause(); if (fixing) audio.onended?.(); } learn?.stopAudio?.(); },
+    decode: window.__coachDecode });
+  $("coachBtn").addEventListener("click", () => coach.open({ s: +$("surah").value || 1, a: 1, reciter: $("reciter").value }));
   // Tap a word of the ayah: its tajweed rules (not while the ayah is hidden for reciting from memory).
   $("ayahText").addEventListener("click", async (e) => {
     const el = e.target.closest?.(".w"); if (!el || !S || el.classList.contains("hide")) return;
