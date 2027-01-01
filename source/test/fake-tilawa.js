@@ -1,6 +1,7 @@
 // Fake Tilawa: simulates a reciter reading all words, with one tajweed note on word 2 and a missed word 4 if ayah has >=4 words.
 export function prepareMicrophone() { return { release() {} }; }
 export async function createTilawa(o) {
+  if (globalThis.__failTilawa > 0) { globalThis.__failTilawa--; const c = new Error("404 fetching https://tilawa.dev/v6/models/x/model.onnx"); const e = new Error("Could not load the model: " + c.message, { cause: c }); e.name = "TilawaLoadError"; throw e; }
   o.onProgress?.({ stage: "model", loaded: 5e6, total: 25e6, fraction: 0.2, fromCache: false });
   return {
     startMemorization(p, policy) {

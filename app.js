@@ -25123,21 +25123,25 @@ var ModelBudgetError = class extends Error {
 };
 var ModelIntegrityError = class extends Error {
 };
-var keyOf = (t2) => `${t2.id}@${t2.version}/${t2.manifest.file}`;
+var modelKey = (t2) => `${t2.id}@${t2.version}/${t2.manifest.file}`;
+var verifierKey = (v) => `${v.id}@${v.version}/${v.file}`;
 async function fetchModel(o) {
   const tier = o.registry.tiers.find((t2) => t2.tier === o.tier);
   if (!tier)
     throw new Error(`No ${o.tier} tier in the model registry`);
-  const key = keyOf(tier);
+  const key = modelKey(tier);
   const budget = o.budgetBytes ?? MODEL_BUDGET_BYTES;
   const others = o.registry.tiers.filter((t2) => t2.tier !== o.tier);
   const held = (await o.storage.keys()).filter((k2) => k2 !== key);
-  const heldOther = others.filter((t2) => held.includes(keyOf(t2))).reduce((n, t2) => n + t2.bytes, 0);
+  const heldOther = others.filter((t2) => held.includes(modelKey(t2))).reduce((n, t2) => n + t2.bytes, 0);
   if (!o.allowOverBudget && tier.bytes + heldOther > budget)
     throw new ModelBudgetError(`${tier.id}@${tier.version} (${mb2(tier.bytes)}) plus cached tiers (${mb2(heldOther)}) exceeds the ${mb2(budget)} model budget`);
   const cached = await o.storage.get(key);
-  if (cached && cached.length === tier.bytes)
-    return { tier, bytes: cached, fromCache: true };
+  if (cached && cached.length === tier.bytes) {
+    const cachedDigest = await sha256(cached);
+    if (cachedDigest === null || cachedDigest === tier.sha256)
+      return { tier, bytes: cached, fromCache: true };
+  }
   if (cached)
     await o.storage.delete(key);
   const fetchFn = o.fetch ?? ((u) => fetch(u));
@@ -25155,6 +25159,33 @@ async function fetchModel(o) {
       await o.storage.delete(k2);
   await o.storage.put(key, bytes);
   return { tier, bytes, fromCache: false };
+}
+async function fetchV6Verifier(o) {
+  const v = o.verifier;
+  const key = verifierKey(v);
+  const cached = await o.storage.get(key);
+  if (cached && cached.length === v.bytes) {
+    const cachedDigest = await sha256(cached);
+    if (cachedDigest === null || cachedDigest === v.sha256)
+      return { verifier: v, bytes: cached, fromCache: true };
+  }
+  if (cached)
+    await o.storage.delete(key);
+  const fetchFn = o.fetch ?? ((u) => fetch(u));
+  const res = await fetchFn(v.base + v.file);
+  if (!res.ok)
+    throw new Error(`${res.status} fetching ${v.base + v.file}`);
+  const bytes = await readAll(res, v.bytes, o.onProgress);
+  if (bytes.length !== v.bytes)
+    throw new ModelIntegrityError(`Truncated ${key}: ${bytes.length} of ${v.bytes} bytes`);
+  const digest = await sha256(bytes);
+  if (digest !== null && digest !== v.sha256)
+    throw new ModelIntegrityError(`Checksum mismatch for ${key}`);
+  const held = (await o.storage.keys()).filter((k2) => k2 !== key && k2.startsWith(`${v.id}@`));
+  for (const k2 of held)
+    await o.storage.delete(k2);
+  await o.storage.put(key, bytes);
+  return { verifier: v, bytes, fromCache: false };
 }
 var mb2 = (n) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 async function readAll(res, total, onProgress) {
@@ -25182,31 +25213,6 @@ async function sha256(bytes) {
   const d = new Uint8Array(await subtle.digest("SHA-256", bytes));
   return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-var verifierKey = (v) => `${v.id}@${v.version}/${v.file}`;
-async function fetchWordVerifier(o) {
-  const v = o.verifier;
-  const key = verifierKey(v);
-  const cached = await o.storage.get(key);
-  if (cached && cached.length === v.bytes)
-    return { verifier: v, bytes: cached, fromCache: true };
-  if (cached)
-    await o.storage.delete(key);
-  const fetchFn = o.fetch ?? ((u) => fetch(u));
-  const res = await fetchFn(v.base + v.file);
-  if (!res.ok)
-    throw new Error(`${res.status} fetching ${v.base + v.file}`);
-  const bytes = await readAll(res, v.bytes, o.onProgress);
-  if (bytes.length !== v.bytes)
-    throw new ModelIntegrityError(`Truncated ${key}: ${bytes.length} of ${v.bytes} bytes`);
-  const digest = await sha256(bytes);
-  if (digest !== null && digest !== v.sha256)
-    throw new ModelIntegrityError(`Checksum mismatch for ${key}`);
-  const held = (await o.storage.keys()).filter((k2) => k2 !== key && k2.startsWith(`${v.id}@`));
-  for (const k2 of held)
-    await o.storage.delete(k2);
-  await o.storage.put(key, bytes);
-  return { verifier: v, bytes, fromCache: false };
-}
 function memoryStorage() {
   const m = /* @__PURE__ */ new Map();
   return {
@@ -25216,6 +25222,159 @@ function memoryStorage() {
     keys: async () => [...m.keys()]
   };
 }
+
+// node_modules/@tilawa/core/dist/runtime/audio.js
+var gcd = (a, b) => b ? gcd(b, a % b) : a;
+var _Resampler = class _Resampler {
+  constructor(from, to2) {
+    __publicField(this, "from");
+    __publicField(this, "to");
+    __publicField(this, "cutoff");
+    __publicField(this, "taps");
+    /** from / to, in lowest terms when they're whole. */
+    __publicField(this, "up");
+    __publicField(this, "down");
+    /** One filter per phase. When they'd take too much room, each is computed in `scratch` as it's needed. */
+    __publicField(this, "keep");
+    __publicField(this, "kernels", []);
+    __publicField(this, "scratch");
+    __publicField(this, "history", new Float32Array(0));
+    /** Input position of the next output sample, relative to `history[0]`. */
+    __publicField(this, "at", 0);
+    __publicField(this, "phase", 0);
+    this.from = from;
+    this.to = to2;
+    if (!Number.isFinite(from) || from <= 0) {
+      throw new RangeError(`sampleRate (from) must be a finite number above 0, got ${from}`);
+    }
+    if (!Number.isFinite(to2) || to2 <= 0) {
+      throw new RangeError(`sampleRate (to) must be a finite number above 0, got ${to2}`);
+    }
+    this.cutoff = Math.min(1, to2 / from) * 0.95;
+    this.taps = Math.ceil(_Resampler.TAPS / this.cutoff);
+    const whole = Number.isInteger(from) && Number.isInteger(to2);
+    const g = whole ? gcd(from, to2) : 1;
+    this.up = to2 / g;
+    this.down = from / g;
+    this.keep = whole && this.up * 2 * this.taps <= _Resampler.MAX_KEPT;
+  }
+  /** The filter around `at` for this phase, its sum 1. */
+  kernel(phase) {
+    const known = this.keep && this.kernels[phase];
+    if (known)
+      return known;
+    const { taps, cutoff } = this;
+    const h4 = this.keep ? this.kernels[phase] = new Float64Array(2 * taps) : this.scratch ?? (this.scratch = new Float64Array(2 * taps));
+    let norm5 = 0;
+    for (let j = 0; j < h4.length; j++) {
+      const d = j - taps + 1 - phase / this.up;
+      const x = d * cutoff;
+      const w = 0.5 + 0.5 * Math.cos(Math.PI * d / (taps + 1));
+      h4[j] = (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)) * w;
+      norm5 += h4[j];
+    }
+    for (let j = 0; j < h4.length; j++)
+      h4[j] /= norm5;
+    return h4;
+  }
+  push(input) {
+    if (this.from === this.to)
+      return input;
+    const buf = new Float32Array(this.history.length + input.length);
+    buf.set(this.history);
+    buf.set(input, this.history.length);
+    const { taps, up } = this;
+    const out = [];
+    while (this.at + taps < buf.length) {
+      const h4 = this.kernel(this.phase);
+      const first = this.at - taps + 1;
+      let s = 0;
+      for (let j = Math.max(0, -first); j < h4.length; j++)
+        s += buf[first + j] * h4[j];
+      out.push(s);
+      const next = this.phase + this.down;
+      this.phase = next % up;
+      this.at += Math.round((next - this.phase) / up);
+    }
+    const keep = Math.max(0, this.at - taps);
+    this.history = buf.slice(keep);
+    this.at -= keep;
+    return Float32Array.from(out);
+  }
+  /** The samples still held back for the filter's right side. */
+  flush() {
+    return this.from === this.to ? new Float32Array(0) : this.push(new Float32Array(this.taps + 1));
+  }
+};
+__publicField(_Resampler, "TAPS", 16);
+/** Coefficients kept at most, half a megabyte. 11.025 kHz to 16 kHz, the most of the usual rates, needs 21,760. */
+__publicField(_Resampler, "MAX_KEPT", 65536);
+var Resampler = _Resampler;
+var _Vad = class _Vad {
+  constructor(options = {}) {
+    __publicField(this, "floorDb", -60);
+    __publicField(this, "speaking", false);
+    __publicField(this, "silentMs", 0);
+    __publicField(this, "pre", []);
+    __publicField(this, "rest", new Float32Array(0));
+    __publicField(this, "margin");
+    __publicField(this, "hang");
+    __publicField(this, "preRoll");
+    this.margin = options.marginDb ?? 12;
+    this.hang = options.hangMs ?? 4e3;
+    this.preRoll = options.preRollMs ?? 300;
+  }
+  get active() {
+    return this.speaking;
+  }
+  /** Returns the audio to pass on: speech plus pre-roll and hangover, in order. */
+  push(samples) {
+    const buf = new Float32Array(this.rest.length + samples.length);
+    buf.set(this.rest);
+    buf.set(samples, this.rest.length);
+    const out = [];
+    let off = 0;
+    for (; off + _Vad.FRAME <= buf.length; off += _Vad.FRAME) {
+      const f = buf.subarray(off, off + _Vad.FRAME);
+      let e = 0;
+      for (let i = 0; i < f.length; i++)
+        e += f[i] * f[i];
+      const db2 = 10 * Math.log10(e / f.length + 1e-12);
+      const loud = db2 > this.floorDb + this.margin;
+      if (!loud)
+        this.floorDb += (db2 - this.floorDb) * (db2 < this.floorDb ? 0.2 : 0.01);
+      if (loud) {
+        if (!this.speaking)
+          out.push(...this.pre);
+        this.pre = [];
+        this.speaking = true;
+        this.silentMs = 0;
+      } else if (this.speaking) {
+        this.silentMs += 20;
+        if (this.silentMs > this.hang)
+          this.speaking = false;
+      }
+      if (this.speaking)
+        out.push(f.slice());
+      else {
+        this.pre.push(f.slice());
+        if (this.pre.length * 20 > this.preRoll)
+          this.pre.shift();
+      }
+    }
+    this.rest = buf.slice(off);
+    const n = out.reduce((a, b) => a + b.length, 0);
+    const res = new Float32Array(n);
+    let o = 0;
+    for (const f of out) {
+      res.set(f, o);
+      o += f.length;
+    }
+    return res;
+  }
+};
+__publicField(_Vad, "FRAME", 320);
+var Vad = _Vad;
 
 // node_modules/@tilawa/core/dist/runtime/ort.js
 async function ortBackend(ort, model2, name2, options = {}) {
@@ -25283,13 +25442,8 @@ var EvidenceError = class extends Error {
 // node_modules/@tilawa/core/dist/engine/ctc.js
 var MIN_P = 1e-6;
 var PosteriorFrames = class {
-  /**
-   * `boundaryId`: a word-boundary token (`ref-v3` `|`) whose probability is merged into blank, exactly, in every
-   * row. Label sequences never carry it, so its mass is timing, not identity. Omitted, rows are unchanged.
-   */
-  constructor(size, boundaryId) {
+  constructor(size) {
     __publicField(this, "size");
-    __publicField(this, "boundaryId");
     __publicField(this, "ids", []);
     __publicField(this, "probs", []);
     __publicField(this, "k", 0);
@@ -25302,7 +25456,6 @@ var PosteriorFrames = class {
      */
     __publicField(this, "chains", /* @__PURE__ */ new Map());
     this.size = size;
-    this.boundaryId = boundaryId;
   }
   get startFrame() {
     return this.start;
@@ -25377,11 +25530,6 @@ var PosteriorFrames = class {
       if (p[i] === 0)
         p[i] = rest;
       total += p[i];
-    }
-    const b = this.boundaryId;
-    if (b !== void 0 && b > 0 && b <= this.size) {
-      p[0] += p[b];
-      p[b] = 0;
     }
     row = new Float64Array(this.size + 1);
     for (let i = 0; i <= this.size; i++)
@@ -25464,15 +25612,15 @@ function repeatBack(repeats, L) {
   for (const [start, end] of repeats) {
     if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end >= L)
       continue;
-    const add2 = (state2) => {
-      if (state2 < 0 || state2 >= S4 || state2 === 2 * start + 1 || seen[start].has(state2))
+    const add = (state) => {
+      if (state < 0 || state >= S4 || state === 2 * start + 1 || seen[start].has(state))
         return;
-      seen[start].add(state2);
-      lists[start].push(state2);
+      seen[start].add(state);
+      lists[start].push(state);
       any = true;
     };
-    add2(2 * end + 1);
-    add2(2 * end + 2);
+    add(2 * end + 1);
+    add(2 * end + 2);
   }
   return any ? lists.map((xs) => Int32Array.from(xs)) : null;
 }
@@ -25489,22 +25637,39 @@ var UNIT = 10;
 var LENGTH_CHANGE = 2;
 var CONFUSABLE = 5;
 var SHORT_VOWEL = 5;
-var MADD_LETTERS = /* @__PURE__ */ new Set(["\u0627", "\u06E6", "\u06E5", "A", "I", "U", "aa", "ii", "uu"]);
-var SHORT_VOWELS = /* @__PURE__ */ new Set(["\u064E", "\u064F", "\u0650", "a", "i", "u"]);
-var WORD_BOUNDARY = "|";
+var MADD_LETTERS = /* @__PURE__ */ new Set(["\u0101", "\u012B", "\u016B"]);
+var SHORT_VOWELS = /* @__PURE__ */ new Set(["a", "i", "u"]);
 var CONFUSABLE_PAIRS = ["\u0647\u062D", "\u0639\u0621", "\u0635\u0633", "\u0636\u062F", "\u0637\u062A", "\u0642\u0643", "\u0630\u0632", "\u062B\u0633"];
 var confusable = new Set(CONFUSABLE_PAIRS.flatMap(([a, b]) => [a + b, b + a]));
-var CONSONANTS = new Set("\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A");
+var ALLOPHONE_BASE = {
+  "\u026B": "\u0644",
+  "\u0280": "\u0631",
+  "\u014B": "\u0646",
+  "\u0271": "\u0645",
+  Q: "\u0642",
+  T: "\u0637",
+  B: "\u0628",
+  J: "\u062C",
+  D: "\u062F"
+};
+var CONSONANTS = new Set("\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u026B\u0280QTBJD");
+var V6_LONG_TO_SHORT = { "\u0101": "a", "\u012B": "i", "\u016B": "u" };
 function subCost(ref, obs) {
   if (ref === obs)
     return 0;
-  if (confusable.has(ref + obs))
+  const rb2 = ALLOPHONE_BASE[ref] ?? ref;
+  const ob2 = ALLOPHONE_BASE[obs] ?? obs;
+  if (rb2 === ob2)
+    return 0;
+  if (confusable.has(rb2 + ob2))
     return CONFUSABLE;
   if (SHORT_VOWELS.has(ref) && SHORT_VOWELS.has(obs))
     return SHORT_VOWEL;
+  if ((V6_LONG_TO_SHORT[ref] ?? ref) === (V6_LONG_TO_SHORT[obs] ?? obs))
+    return SHORT_VOWEL;
   return UNIT;
 }
-var GHUNNA_RUNS = /* @__PURE__ */ new Set(["\u06BA", "\u06FE"]);
+var GHUNNA_RUNS = /* @__PURE__ */ new Set(["\u014B", "\u0271"]);
 var GHUNNA_DOUBLED = /* @__PURE__ */ new Set(["\u0646", "\u0645"]);
 function isLengthening(p, run) {
   if (MADD_LETTERS.has(p) || GHUNNA_RUNS.has(p))
@@ -25531,8 +25696,6 @@ function collapseHeld(tokens) {
 }
 function indelCost(p, lengthening) {
   if (lengthening)
-    return LENGTH_CHANGE;
-  if (p === WORD_BOUNDARY)
     return LENGTH_CHANGE;
   if (SHORT_VOWELS.has(p))
     return SHORT_VOWEL;
@@ -25802,25 +25965,25 @@ function spanLogP(heard, written, ch2) {
         continue;
       if (i < n) {
         const h4 = hi2[i];
-        const add2 = h4 < 0 ? Math.log(ALPHA / (ALPHA * ch2.phones.length)) : ch2.logIns[h4];
+        const add = h4 < 0 ? Math.log(ALPHA / (ALPHA * ch2.phones.length)) : ch2.logIns[h4];
         const to2 = at2(i + 1, j);
-        if (cur + add2 > dp[to2])
-          dp[to2] = cur + add2;
+        if (cur + add > dp[to2])
+          dp[to2] = cur + add;
       }
       if (j < m) {
         const wr2 = wi2[j];
-        const add2 = wr2 < 0 ? Math.log(ALPHA / (ALPHA * (ch2.phones.length + 1))) : ch2.logDel[wr2];
+        const add = wr2 < 0 ? Math.log(ALPHA / (ALPHA * (ch2.phones.length + 1))) : ch2.logDel[wr2];
         const to2 = at2(i, j + 1);
-        if (cur + add2 > dp[to2])
-          dp[to2] = cur + add2;
+        if (cur + add > dp[to2])
+          dp[to2] = cur + add;
       }
       if (i < n && j < m) {
         const h4 = hi2[i];
         const wr2 = wi2[j];
-        const add2 = h4 < 0 || wr2 < 0 ? Math.log(ALPHA / (ALPHA * (ch2.phones.length + 1))) : ch2.logSub[wr2][h4];
+        const add = h4 < 0 || wr2 < 0 ? Math.log(ALPHA / (ALPHA * (ch2.phones.length + 1))) : ch2.logSub[wr2][h4];
         const to2 = at2(i + 1, j + 1);
-        if (cur + add2 > dp[to2])
-          dp[to2] = cur + add2;
+        if (cur + add > dp[to2])
+          dp[to2] = cur + add;
       }
     }
   }
@@ -25828,115 +25991,104 @@ function spanLogP(heard, written, ch2) {
 }
 
 // node_modules/@tilawa/core/dist/engine/listener-channel.js
-var LISTENER_CHANNEL = { "phones": ["\u0621", "\u0628", "\u062A", "\u062B", "\u062C", "\u062D", "\u062E", "\u062F", "\u0630", "\u0631", "\u0632", "\u0633", "\u0634", "\u0635", "\u0636", "\u0637", "\u0638", "\u0639", "\u063A", "\u0641", "\u0642", "\u0643", "\u0644", "\u0645", "\u0646", "\u0647", "\u0648", "\u064A", "\u0627", "\u06E6", "\u06E5", "\u064E", "\u064F", "\u0650", "\u06EA", "\u0640", "\u0672", "\u0687", "\u06BA", "\u06FE", "\u06DC", "\u0619"], "sub": [[155, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 246, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0], [0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [2, 2, 0, 0, 0, 42, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 2, 0, 0, 0, 87, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 2, 7, 0, 0, 0, 2, 87, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 139, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 130, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 179, 0, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 94, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 87, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 102, 5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 92, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 528, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 97, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 44, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 162, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 176, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 152, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1422, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1, 402, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "del": [35, 23, 0, 0, 2, 5, 2, 28, 5, 19, 0, 9, 0, 7, 0, 6, 0, 6, 0, 7, 9, 0, 17, 4, 1, 12, 32, 9, 41, 8, 6, 134, 12, 27, 0, 0, 0, 0, 0, 0, 0, 0], "ins": [0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 6, 0, 1, 2, 1, 0, 0, 0, 0, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], "nWritten": 5246, "cut": 11.784810472510289 };
+var LISTENER_CHANNEL = {
+  phones: [],
+  sub: [],
+  del: [],
+  ins: [],
+  nWritten: 0,
+  cut: 0
+};
+
+// node_modules/@tilawa/core/dist/engine/return-search.js
+var BACK_AYAHS = 2;
+var AHEAD_WORDS = 2;
+var MIN_HEARD = 8;
+var MAX_COST = 0.25;
+var MIN_LAST = 4;
+var LAST_LEAD = 2;
+var MIN_LEAD = 2.5;
+function createReturnSearch(index, home, last = -1) {
+  const { words: words3, phonemes: ref } = index;
+  const opens = (i2) => i2 === 0 || words3[i2].ayah !== words3[i2 - 1].ayah || words3[i2].surah !== words3[i2 - 1].surah;
+  const starts = /* @__PURE__ */ new Set();
+  let i = home;
+  for (; i > 0 && !opens(i); i--)
+    starts.add(words3[i].start);
+  starts.add(words3[i].start);
+  for (let back = 0; back < BACK_AYAHS && i > 0; back++) {
+    for (i--; !opens(i); )
+      i--;
+    starts.add(words3[i].start);
+  }
+  const lo2 = words3[i].start;
+  let ahead = home;
+  for (let n = 0; n < AHEAD_WORDS && ahead + 1 < words3.length; ) {
+    if (words3[++ahead].end === words3[ahead].start)
+      continue;
+    starts.add(words3[ahead].start);
+    n++;
+  }
+  let next = home + 1;
+  while (next < last && words3[next].end === words3[next].start)
+    next++;
+  const rest = next <= last ? { from: words3[next].start, to: words3[last].end } : null;
+  const hi2 = Math.min(ref.length, words3[ahead].end + 48);
+  const gain = (s) => s.heard * MAX_COST * UNIT - s.cost;
+  let row = new Array(hi2 - lo2 + 1).fill(null);
+  return {
+    step(p, strayCost) {
+      const next2 = new Array(row.length).fill(null);
+      let found = null;
+      for (let k2 = 0; k2 < row.length; k2++) {
+        const at2 = lo2 + k2;
+        let best = null;
+        const offer = (from, cost, heard) => {
+          const s2 = { cost: from.cost + cost, heard: from.heard + heard, stray: from.stray + heard * strayCost, offset: from.offset };
+          if (gain(s2) > -2 * UNIT && (!best || gain(s2) > gain(best)))
+            best = s2;
+        };
+        if (row[k2])
+          offer(row[k2], insertionCost(ref, at2, p), 1);
+        if (k2 > 0) {
+          const sub = subCost(ref[at2 - 1], p);
+          if (row[k2 - 1])
+            offer(row[k2 - 1], sub, 1);
+          if (starts.has(at2 - 1))
+            offer({ cost: 0, heard: 0, stray: 0, offset: at2 - 1 }, sub, 1);
+          if (next2[k2 - 1])
+            offer(next2[k2 - 1], deletionCost(ref, at2 - 1), 0);
+        }
+        next2[k2] = best;
+        const s = best;
+        const ending = s && at2 === rest?.to && s.offset === rest.from && s.cost === 0 && s.heard >= MIN_LAST;
+        if (s && (ending || s.heard >= MIN_HEARD) && gain(s) >= 0 && s.stray - s.cost / UNIT >= (ending ? LAST_LEAD : MIN_LEAD) && (!found || gain(s) >= gain(found)))
+          found = s;
+      }
+      row = next2;
+      return found && { offset: found.offset, heard: found.heard };
+    }
+  };
+}
 
 // node_modules/@tilawa/core/dist/engine/gap-decode.js
 var GAP_PAD_S = 0.3;
-var GAP_MIN_CONF = 0.6;
 var CONSONANTS2 = new Set("\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A");
-var MIN_ADDED = 3;
 function minGapFrames(frameMs) {
   return Math.max(1, Math.round(GAP_PAD_S * 1e3 / frameMs));
-}
-function placeGap(phonemes, gap, kept) {
-  const placed = kept.map((p) => ({
-    ...p,
-    start: Math.max(gap.fromFrame, Math.min(gap.toFrame - 1, p.start)),
-    end: Math.max(gap.fromFrame, Math.min(gap.toFrame - 1, Math.max(p.start, p.end)))
-  }));
-  return [
-    ...phonemes.filter((p) => (p.start + p.end) / 2 < gap.fromFrame || (p.start + p.end) / 2 >= gap.toFrame),
-    ...placed
-  ].sort((a, b) => a.start - b.start || a.end - b.end);
-}
-function gapCarriesAddition(phones) {
-  if (phones.length < MIN_ADDED)
-    return false;
-  let consonants2 = 0;
-  for (const ph of phones)
-    if (CONSONANTS2.has(ph.p))
-      consonants2++;
-  return consonants2 >= 2;
-}
-function recoverGapPhonemes(decoded, gapStart, gapEnd, left, right) {
-  const mid = decoded.filter((p) => {
-    const centre = (p.start + p.end) / 2;
-    return centre >= gapStart && centre < gapEnd;
-  });
-  let a = 0;
-  const leftChars = [...left];
-  for (let k2 = Math.min(mid.length, leftChars.length); k2 > 0; k2--) {
-    if (left.endsWith(mid.slice(0, k2).map((p) => p.p).join(""))) {
-      a = k2;
-      break;
-    }
-  }
-  const last = leftChars.at(-1);
-  while (a < mid.length && last !== void 0 && mid[a].p === last)
-    a++;
-  let b = mid.length;
-  const rightChars = [...right];
-  for (let k2 = Math.min(b - a, rightChars.length); k2 > 0; k2--) {
-    if (right.startsWith(mid.slice(b - k2, b).map((p) => p.p).join(""))) {
-      b -= k2;
-      break;
-    }
-  }
-  const first = rightChars[0];
-  while (b > a && first !== void 0 && mid[b - 1].p === first)
-    b--;
-  return mid.slice(a, b);
-}
-function interWordGaps(args) {
-  const { phonemes, from, to: to2, wordAt, wordText, obs, minFrames } = args;
-  const minConf = args.minConf ?? GAP_MIN_CONF;
-  if (!obs.length || to2 <= from)
-    return [];
-  const path = align(phonemes.slice(from, to2), obs.map((p) => p.p).join(""));
-  const segs = [];
-  for (const op of path) {
-    if (op.op !== "match" && op.op !== "sub")
-      continue;
-    const wi2 = wordAt(from + op.refAt);
-    const ph = obs[op.obsAt];
-    const tail2 = segs.at(-1);
-    if (!tail2 || tail2.wi !== wi2)
-      segs.push({ wi: wi2, first: ph.start, last: ph.end, confident: ph.conf >= minConf });
-    else {
-      tail2.last = ph.end;
-      if (ph.conf >= minConf)
-        tail2.confident = true;
-    }
-  }
-  const gaps = [];
-  for (let i = 0; i < segs.length - 1; i++) {
-    const left = segs[i];
-    const right = segs[i + 1];
-    if (right.wi !== left.wi + 1 || !left.confident || !right.confident)
-      continue;
-    const fromFrame = left.last + 1;
-    const toFrame = right.first;
-    if (toFrame - fromFrame < minFrames)
-      continue;
-    const leftText = wordText(left.wi);
-    const rightText = wordText(right.wi);
-    if (!leftText || !rightText)
-      continue;
-    gaps.push({ fromFrame, toFrame, left: leftText, right: rightText });
-  }
-  return gaps;
 }
 
 // node_modules/@tilawa/core/dist/engine/local.js
 var JUMP_COST = 2 * UNIT;
 var JUMP_DISTANCE = 1e-3;
-var BACK_AYAHS = 2;
+var BACK_AYAHS2 = 2;
 var AHEAD_AYAHS = 2;
 var SURAH_ENTRY = 3 * UNIT;
 var RECENT = 16;
 function createLocalSearch(index, start, options = {}) {
   const counting = options.countMatches !== false;
   const consonants2 = options.countConsonants === true && counting;
+  let keepHistory = options.openingContest === true;
   const passage = options.passage;
   const ref = index.phonemes;
   const ayahOfWord = [];
@@ -25962,6 +26114,11 @@ function createLocalSearch(index, start, options = {}) {
   let matches = new Int32Array(0);
   let consonantHits = new Int32Array(0);
   let previous = new Int32Array(0);
+  let matched = new Int32Array(0);
+  let covered = new Int32Array(0);
+  let previousMatched = new Int32Array(0);
+  let previousCovered = new Int32Array(0);
+  let history = [];
   let best = start.offset;
   let ayah = -1;
   const recent = [];
@@ -25970,7 +26127,7 @@ function createLocalSearch(index, start, options = {}) {
     if (a === ayah)
       return;
     ayah = a;
-    const newLo = ayahStart[Math.max(0, a - BACK_AYAHS)];
+    const newLo = ayahStart[Math.max(0, a - BACK_AYAHS2)];
     const newHi = ayahEnd[Math.min(ayahEnd.length - 1, a + AHEAD_AYAHS)];
     const c = new Float64Array(newHi - newLo + 1).fill(Infinity);
     const o = new Int32Array(c.length);
@@ -25978,6 +26135,11 @@ function createLocalSearch(index, start, options = {}) {
     const m = new Int32Array(counting ? c.length : 0);
     const q = new Int32Array(consonants2 ? c.length : 0);
     const r = new Int32Array(consonants2 ? c.length : 0);
+    const h4 = new Int32Array(c.length);
+    const exact = new Int32Array(c.length);
+    const pm = new Int32Array(c.length);
+    const ph = new Int32Array(c.length);
+    const past = keepHistory ? new Array(c.length) : [];
     for (let i = 0; i < c.length; i++) {
       const old = newLo + i - lo2;
       if (old >= 0 && old < cost.length) {
@@ -25986,6 +26148,12 @@ function createLocalSearch(index, start, options = {}) {
         e[i] = edits[old];
         if (counting)
           m[i] = matches[old];
+        h4[i] = covered[old];
+        exact[i] = matched[old];
+        pm[i] = previousMatched[old];
+        ph[i] = previousCovered[old];
+        if (keepHistory)
+          past[i] = history[old];
         if (consonants2) {
           q[i] = consonantHits[old];
           r[i] = previous[old];
@@ -25999,15 +26167,40 @@ function createLocalSearch(index, start, options = {}) {
     matches = m;
     consonantHits = q;
     previous = r;
+    covered = h4;
+    matched = exact;
+    previousMatched = pm;
+    previousCovered = ph;
+    history = past;
   };
   recentre(start.offset);
   cost[start.offset - lo2] = 0;
   origin[start.offset - lo2] = start.origin;
   edits[start.offset - lo2] = start.edits;
+  const initialWord = index.wordAt(Math.max(0, start.offset - 1));
+  const previousWord = (word) => {
+    const offset = index.words[word].start;
+    return offset > 0 ? index.wordAt(offset - 1) : -1;
+  };
+  const initial = start.support?.get(initialWord);
+  const prior = start.support?.get(previousWord(initialWord));
   if (counting)
     matches[start.offset - lo2] = start.wordMatches ?? 0;
+  matched[start.offset - lo2] = initial?.matched ?? 0;
+  covered[start.offset - lo2] = initial?.covered ?? 0;
+  previousMatched[start.offset - lo2] = prior?.matched ?? 0;
+  previousCovered[start.offset - lo2] = prior?.covered ?? 0;
   if (consonants2)
     consonantHits[start.offset - lo2] = start.consonantMatches ?? 0;
+  if (keepHistory) {
+    let earlier;
+    for (const [word, support] of start.support ?? []) {
+      if (word < initialWord)
+        earlier = { word, matched: support.matched, covered: support.covered, earlier };
+    }
+    history[start.offset - lo2] = earlier;
+  }
+  const remember = (at2, nMatched, nCovered, earlier) => keepHistory && at2 > 1 ? { word: index.wordAt(at2 - 2), matched: nMatched, covered: nCovered, earlier } : earlier;
   return {
     step(p) {
       const n = cost.length;
@@ -26019,6 +26212,11 @@ function createLocalSearch(index, start, options = {}) {
       const m = new Int32Array(counting ? n : 0);
       const q = new Int32Array(consonants2 ? n : 0);
       const r = new Int32Array(consonants2 ? n : 0);
+      const h4 = new Int32Array(n);
+      const exact = new Int32Array(n);
+      const pm = new Int32Array(n);
+      const ph = new Int32Array(n);
+      const past = keepHistory ? new Array(n) : [];
       for (let i = 0; i < n; i++) {
         const at2 = lo2 + i;
         let bc2 = cost[i] + insertionCost(ref, at2, p);
@@ -26027,6 +26225,11 @@ function createLocalSearch(index, start, options = {}) {
         let bm2 = counting ? matches[i] : 0;
         let bq = consonants2 ? consonantHits[i] : 0;
         let br2 = consonants2 ? previous[i] : 0;
+        let bh2 = covered[i];
+        let bExact = matched[i];
+        let bpm = previousMatched[i];
+        let bph = previousCovered[i];
+        let earlier = history[i];
         if (i > 0) {
           const s = subCost(ref[at2 - 1], p) + entry(at2 - 1);
           const edit = ref[at2 - 1] === p ? 0 : 1;
@@ -26038,6 +26241,11 @@ function createLocalSearch(index, start, options = {}) {
             be2 = edits[i - 1] + edit;
             if (counting)
               bm2 = (opens ? 0 : matches[i - 1]) + 1 - edit;
+            bh2 = (opens ? 0 : covered[i - 1]) + 1;
+            bExact = (opens ? 0 : matched[i - 1]) + 1 - edit;
+            bpm = opens ? matched[i - 1] : previousMatched[i - 1];
+            bph = opens ? covered[i - 1] : previousCovered[i - 1];
+            earlier = opens && keepHistory && Number.isFinite(bc2) ? remember(at2, bpm, bph, history[i - 1]) : history[i - 1];
             if (consonants2) {
               bq = (opens ? 0 : consonantHits[i - 1]) + hit;
               br2 = opens ? matches[i - 1] : previous[i - 1];
@@ -26054,6 +26262,11 @@ function createLocalSearch(index, start, options = {}) {
               bm2 = 1 - edit;
               bq = hit;
               br2 = 0;
+              bh2 = 1;
+              bExact = 1 - edit;
+              bpm = 0;
+              bph = 0;
+              earlier = void 0;
             }
           }
           const d = c[i - 1] + deletionCost(ref, at2 - 1) + entry(at2 - 1);
@@ -26063,6 +26276,11 @@ function createLocalSearch(index, start, options = {}) {
             be2 = e[i - 1] + 1;
             if (counting)
               bm2 = opens ? 0 : m[i - 1];
+            bh2 = opens ? 0 : h4[i - 1];
+            bExact = opens ? 0 : exact[i - 1];
+            bpm = opens ? exact[i - 1] : pm[i - 1];
+            bph = opens ? h4[i - 1] : ph[i - 1];
+            earlier = opens && keepHistory && Number.isFinite(bc2) ? remember(at2, bpm, bph, past[i - 1]) : past[i - 1];
             if (consonants2) {
               bq = opens ? 0 : q[i - 1];
               br2 = opens ? m[i - 1] : r[i - 1];
@@ -26074,6 +26292,12 @@ function createLocalSearch(index, start, options = {}) {
         e[i] = be2;
         if (counting)
           m[i] = bm2;
+        h4[i] = bh2;
+        exact[i] = bExact;
+        pm[i] = bpm;
+        ph[i] = bph;
+        if (keepHistory)
+          past[i] = earlier;
         if (consonants2) {
           q[i] = bq;
           r[i] = br2;
@@ -26096,6 +26320,11 @@ function createLocalSearch(index, start, options = {}) {
       matches = m;
       consonantHits = q;
       previous = r;
+      covered = h4;
+      matched = exact;
+      previousMatched = pm;
+      previousCovered = ph;
+      history = past;
       best = lo2 + k2;
       recentre(best);
     },
@@ -26113,38 +26342,76 @@ function createLocalSearch(index, start, options = {}) {
         previousMatches: consonants2 ? previous[i] : 0
       };
     },
+    support(word) {
+      const w = index.words[word];
+      const i = best - lo2;
+      if (!w || w.end <= w.start || w.end <= origin[i] || w.start >= best)
+        return void 0;
+      const length = w.end - w.start;
+      const current = index.wordAt(best - 1);
+      if (word === current)
+        return { matched: matched[i], covered: covered[i], length };
+      if (word === previousWord(current))
+        return { matched: previousMatched[i], covered: previousCovered[i], length };
+      for (let entry2 = history[i]; entry2; entry2 = entry2.earlier) {
+        if (entry2.word === word)
+          return { matched: entry2.matched, covered: entry2.covered, length };
+      }
+      return void 0;
+    },
+    endSupportHistory() {
+      keepHistory = false;
+      history = [];
+    },
     // Steps replace the arrays rather than writing into them, so a saved state can share them.
-    save: () => ({ lo: lo2, cost, origin, edits, matches, consonantHits, previous, best, ayah, recent: [...recent] }),
-    restore(state2) {
-      const s = state2;
-      ({ lo: lo2, cost, origin, edits, matches, consonantHits, previous, best, ayah } = s);
+    save: () => ({
+      lo: lo2,
+      cost,
+      origin,
+      edits,
+      matches,
+      consonantHits,
+      previous,
+      matched,
+      covered,
+      previousMatched,
+      previousCovered,
+      history,
+      best,
+      ayah,
+      recent: [...recent]
+    }),
+    restore(state) {
+      const s = state;
+      ({ lo: lo2, cost, origin, edits, matches, consonantHits, previous, matched, covered, previousMatched, previousCovered, best, ayah } = s);
+      history = keepHistory ? s.history : [];
       recent.splice(0, recent.length, ...s.recent);
     }
   };
 }
 
 // node_modules/@tilawa/core/dist/engine/reference.js
-var WORD_BOUNDARY2 = "|";
-var LEGACY_TO_ATOMIC = {
+var PHRASE_DIACRITIC_TO_V6 = {
   "\u064E": "a",
   "\u0650": "i",
   "\u064F": "u",
-  "\u0627": "A",
-  "\u06E6": "I",
-  "\u06E5": "U",
+  "\u0627": "\u0101",
+  "\u06E6": "\u012B",
+  "\u06E5": "\u016B",
   "\u0672": "\u0621",
   "\u06FE": "\u0645",
-  "\u06EA": "A",
-  "\u0640": "A"
+  "\u06EA": "\u0101",
+  "\u0640": "\u0101"
 };
-var SHORT_FOR_LONG = { A: "a", I: "i", U: "u" };
+var SHORT_FOR_LONG = { "\u0101": "a", "\u012B": "i", "\u016B": "u" };
 function normalizePhonemesForReference(phonemes, index) {
-  if (index.inventoryId !== "tilawa-atomic-v3" || [...phonemes].every((p) => index.tokens.has(p)))
+  const isV62 = index.inventoryId.startsWith("tilawa-hafs-v6");
+  if (!isV62 || [...phonemes].every((p) => index.tokens.has(p)))
     return phonemes;
   const out = [];
   for (const raw of phonemes) {
-    const p = LEGACY_TO_ATOMIC[raw] ?? raw;
-    if (!index.tokens.has(p) || p === index.boundary)
+    const p = PHRASE_DIACRITIC_TO_V6[raw] ?? raw;
+    if (!index.tokens.has(p))
       continue;
     if (SHORT_FOR_LONG[p] && out.at(-1) === SHORT_FOR_LONG[p])
       out.pop();
@@ -26199,8 +26466,8 @@ function dedupForms(connected, waqf, iso, wasl) {
   return out;
 }
 function loadReferenceIndex(asset) {
-  if (isV3(asset))
-    return loadV3(asset);
+  if (isV6(asset))
+    return loadV6(asset);
   const words3 = [];
   const wordForms = [];
   const isolatedWordForms = [];
@@ -26237,8 +26504,8 @@ function loadReferenceIndex(asset) {
   }
   return finish(asset.version, asset.inventory.id, asset.inventory.tokens, pParts.join(""), words3, { wordForms, isolatedWordForms, wordText });
 }
-var isV3 = (a) => "compact_tokens" in a.inventory;
-function loadV3(asset) {
+var isV6 = (a) => "capabilities" in a && a.inventory.id.startsWith("tilawa-hafs-v6");
+function loadV6(asset) {
   const words3 = [];
   const wordForms = [];
   const isolatedWordForms = [];
@@ -26247,63 +26514,117 @@ function loadV3(asset) {
   const waqfMadd = [];
   const wordText = [];
   const pParts = [];
-  const auxGem = [];
-  const auxMadd = [];
-  const auxTafkheem = [];
-  const auxGhunna = [];
-  const auxQalqalah = [];
+  const hGem = [];
+  const hNasal = [];
+  const hMadd = [];
+  const hQalq = [];
+  const hTaf = [];
   let offset = 0;
-  for (let ai = 0; ai < asset.ayahs.length; ai++) {
-    const ayah = asset.ayahs[ai];
-    const w = ayah.w;
-    const o = ayah.o;
-    const p = ayah.p;
-    const aWaqf = ayah.waqf;
-    const aIso = ayah.iso;
-    const aWm = ayah.wm;
-    const aAux = ayah.aux;
-    const wLen = w.length;
-    for (let i = 0; i < wLen; i++) {
-      const oStart = o[i];
-      const oEnd = i + 1 < o.length ? o[i + 1] - 1 : p.length;
-      const connected = p.slice(oStart, oEnd);
-      const start = offset;
-      offset += connected.length;
-      pParts.push(connected);
-      auxGem.push(aAux.gem.slice(oStart, oEnd));
-      auxMadd.push(aAux.madd.slice(oStart, oEnd));
-      auxTafkheem.push(aAux.tafkheem.slice(oStart, oEnd));
-      auxGhunna.push(aAux.ghunna.slice(oStart, oEnd));
-      auxQalqalah.push(aAux.qalqalah.slice(oStart, oEnd));
-      words3.push({ surah: ayah.s, ayah: ayah.a, word: i + 1, start, end: offset });
-      const last = i === wLen - 1;
-      const wasl = last && ayah.we && ayah.we !== connected ? ayah.we : void 0;
-      const wq = aWaqf[i];
-      const is2 = aIso[i];
-      wordForms.push(dedupForms(connected, wq, is2, wasl));
-      isolatedWordForms.push(is2?.[0] ?? connected);
-      waqfForms.push(wq ?? EMPTY_STRINGS);
-      waslForms.push(wasl);
-      waqfMadd.push(aWm?.[i] ?? 0);
-      wordText.push(w[i]);
+  if (asset.dict && asset.packedAyahs) {
+    if (!Array.isArray(asset.dict) || asset.dict.length === 0 || !Array.isArray(asset.packedAyahs) || asset.packedAyahs.length === 0) {
+      throw new Error("Invalid ref-v6 asset: packed dict/packedAyahs must be non-empty arrays");
     }
+    const dict = asset.dict;
+    const packed = asset.packedAyahs;
+    const zerosCache = [""];
+    const zerosOf = (n) => {
+      while (zerosCache.length <= n)
+        zerosCache.push("0".repeat(zerosCache.length));
+      return zerosCache[n];
+    };
+    for (let ai = 0; ai < packed.length; ai++) {
+      const row = packed[ai];
+      const surah = row[0];
+      const ayahNum = row[1];
+      const wIndices = row[2];
+      const we2 = row[3] ?? "";
+      const wLen = wIndices.length;
+      for (let i = 0; i < wLen; i++) {
+        const rec = dict[wIndices[i]];
+        const wText = rec[0];
+        const connected = rec[1];
+        const n = connected.length;
+        const z2 = zerosOf(n);
+        const start = offset;
+        offset += n;
+        pParts.push(connected);
+        hGem.push(rec[2] || z2);
+        hNasal.push(rec[3] || z2);
+        hMadd.push(rec[4] || z2);
+        hQalq.push(rec[5] || z2);
+        hTaf.push(rec[6] || z2);
+        words3.push({ surah, ayah: ayahNum, word: i + 1, start, end: offset });
+        const last = i === wLen - 1;
+        const wasl = last && we2 && we2 !== connected ? we2 : void 0;
+        const wqEnc = rec[7];
+        const isoEnc = rec[8];
+        const wq = !wqEnc ? [connected] : wqEnc;
+        const is2 = !isoEnc ? wq : isoEnc === 1 ? [connected] : isoEnc;
+        wordForms.push(dedupForms(connected, wq, is2, wasl));
+        isolatedWordForms.push(is2[0] ?? connected);
+        waqfForms.push(wq);
+        waslForms.push(wasl);
+        waqfMadd.push(rec[9] ?? 0);
+        wordText.push(wText);
+      }
+    }
+  } else if (Array.isArray(asset.ayahs) && asset.ayahs.length > 0) {
+    const ayahs = asset.ayahs;
+    for (let ai = 0; ai < ayahs.length; ai++) {
+      const ayah = ayahs[ai];
+      const w = ayah.w;
+      const o = ayah.o;
+      const p = ayah.p;
+      const aHolds = ayah.holds;
+      const wLen = w.length;
+      for (let i = 0; i < wLen; i++) {
+        const oStart = o[i];
+        const oEnd = i + 1 < o.length ? o[i + 1] : p.length;
+        const connected = p.slice(oStart, oEnd);
+        const start = offset;
+        offset += connected.length;
+        pParts.push(connected);
+        hGem.push(aHolds.gem.slice(oStart, oEnd));
+        hNasal.push(aHolds.nasal.slice(oStart, oEnd));
+        hMadd.push(aHolds.madd.slice(oStart, oEnd));
+        hQalq.push(aHolds.qalqalah_ctx.slice(oStart, oEnd));
+        hTaf.push(aHolds.tafkheem_ctx.slice(oStart, oEnd));
+        words3.push({ surah: ayah.s, ayah: ayah.a, word: i + 1, start, end: offset });
+        const last = i === wLen - 1;
+        const wasl = last && ayah.we && ayah.we !== connected ? ayah.we : void 0;
+        const wq = ayah.waqf[i];
+        const is2 = ayah.iso[i];
+        wordForms.push(dedupForms(connected, wq, is2, wasl));
+        isolatedWordForms.push(is2?.[0] ?? connected);
+        waqfForms.push(wq ?? EMPTY_STRINGS);
+        waslForms.push(wasl);
+        waqfMadd.push(ayah.wm?.[i] ?? 0);
+        wordText.push(w[i]);
+      }
+    }
+  } else {
+    throw new Error("Invalid ref-v6 asset: missing both packed (dict/packedAyahs) and unpacked (ayahs) tables");
   }
-  const aux = {
-    gem: auxGem.join(""),
-    madd: auxMadd.join(""),
-    tafkheem: auxTafkheem.join(""),
-    ghunna: auxGhunna.join(""),
-    qalqalah: auxQalqalah.join("")
+  if (words3.length === 0) {
+    throw new Error("Invalid ref-v6 asset: reference contains zero words");
+  }
+  const holds = {
+    gem: hGem.join(""),
+    nasal: hNasal.join(""),
+    madd: hMadd.join(""),
+    qalqalah_ctx: hQalq.join(""),
+    tafkheem_ctx: hTaf.join("")
   };
   return finish(asset.version, asset.inventory.id, asset.inventory.compact_tokens, pParts.join(""), words3, {
     wordForms,
     isolatedWordForms,
     wordText,
-    boundary: WORD_BOUNDARY2,
     waqfForms,
     waslForms,
     waqfMadd,
-    aux
+    holds,
+    capabilities: { ...asset.capabilities },
+    baseFold: asset.inventory.base_fold ? { ...asset.inventory.base_fold } : void 0
   });
 }
 var loaderBuilt = /* @__PURE__ */ new WeakSet();
@@ -26581,7 +26902,7 @@ function fatihaMeta(index) {
 var PHRASE_SWITCH = 4;
 var PHRASE_PEAK = 0.1;
 var PHRASE = 4;
-var MARKS = new Set("\u064E\u064F\u0650\u06EA\u06E6\u06E5\u0627\u0640\u06DC\u0619");
+var MARKS = new Set("aiu\u0101\u012B\u016B\xA7");
 function letterSkeleton(word) {
   const n = word.length;
   let out = "";
@@ -26949,6 +27270,38 @@ function wordSubstringCost(word, heard, tail2 = false) {
     return null;
   return { edits: best / UNIT, phones, end };
 }
+function continuationSupport(word, heard) {
+  const width = heard.length + 1;
+  const cost = new Float64Array((word.length + 1) * width).fill(Infinity);
+  cost[0] = 0;
+  for (let i2 = 1; i2 <= word.length; i2++) {
+    const row = i2 * width;
+    cost[row] = cost[row - width] + deletionCost(word, i2 - 1);
+    for (let j2 = 1; j2 < width; j2++) {
+      const h4 = heard[j2 - 1];
+      cost[row + j2] = Math.min(cost[row - width + j2 - 1] + subCost(word[i2 - 1], h4), cost[row - width + j2] + deletionCost(word, i2 - 1), cost[row + j2 - 1] + insertionCost(word, i2, h4, word.length));
+    }
+  }
+  let matched = 0;
+  let covered = 0;
+  let i = word.length;
+  let j = heard.length;
+  while (i > 0 && j > 0) {
+    const at2 = i * width + j;
+    if (cost[at2] === cost[at2 - width - 1] + subCost(word[i - 1], heard[j - 1])) {
+      if (word[i - 1] === heard[j - 1])
+        matched++;
+      covered++;
+      i--;
+      j--;
+    } else if (cost[at2] === cost[at2 - width] + deletionCost(word, i - 1)) {
+      i--;
+    } else {
+      j--;
+    }
+  }
+  return { matched, covered, length: word.length };
+}
 function continuationDecision(heard, candidates, current, margin, maxCost) {
   if (heard.length < 4 || candidates.length < 2)
     return null;
@@ -26959,7 +27312,7 @@ function continuationDecision(heard, candidates, current, margin, maxCost) {
     const fit = wordSubstringCost(c.phonemes, heard, true);
     if (!fit)
       return null;
-    scored.push({ id: c.id, edits: fit.edits, phones: fit.phones, per: fit.edits / c.phonemes.length });
+    scored.push({ id: c.id, edits: fit.edits, phones: fit.phones, per: fit.edits / c.phonemes.length, end: fit.end, word: c.phonemes });
   }
   const cur = scored.find((s) => s.id === current);
   if (!cur)
@@ -26969,8 +27322,10 @@ function continuationDecision(heard, candidates, current, margin, maxCost) {
     return { id: current, edits: cur.edits, phones: cur.phones };
   }
   const winners = scored.filter((s) => s.id !== current && s.per <= maxCost && beats(s, cur) && scored.every((o) => o.id === s.id || beats(s, o)));
-  if (cur.per > maxCost && winners.length === 1)
-    return { id: winners[0].id, edits: winners[0].edits, phones: winners[0].phones };
+  if (cur.per > maxCost && winners.length === 1) {
+    const { id, edits, phones, end, word } = winners[0];
+    return { id, edits, phones, support: continuationSupport(word, heard.slice(end - phones, end)) };
+  }
   return null;
 }
 
@@ -27037,313 +27392,6 @@ var Hypotheses = class {
   }
 };
 
-// node_modules/@tilawa/core/dist/engine/multihead.js
-function mergeBoundaryIntoBlank(row, boundaryId) {
-  const out = Float64Array.from(row);
-  if (boundaryId <= 0 || boundaryId >= out.length)
-    return out;
-  out[0] = logAdd(out[0], out[boundaryId]);
-  out[boundaryId] = -Infinity;
-  let lse = -Infinity;
-  for (let i = 0; i < out.length; i++)
-    lse = logAdd(lse, out[i]);
-  if (Number.isFinite(lse) && lse !== 0)
-    for (let i = 0; i < out.length; i++)
-      out[i] -= lse;
-  return out;
-}
-function rowEntropy(row) {
-  let h4 = 0;
-  for (let i = 0; i < row.length; i++) {
-    const lp = row[i];
-    if (lp > -Infinity)
-      h4 -= Math.exp(lp) * lp;
-  }
-  return h4;
-}
-function splitBoundaries(evidence, boundary) {
-  if (!boundary || !evidence.phonemes.some((p) => p.p === boundary))
-    return { evidence, boundaries: [] };
-  const phonemes = [];
-  const boundaries = [];
-  for (const p of evidence.phonemes)
-    p.p === boundary ? boundaries.push(p.start) : phonemes.push(p);
-  return { evidence: { ...evidence, phonemes }, boundaries };
-}
-var THREE_CLASS = ["speechState", "tafkheem", "ghunna", "qalqalah"];
-var HeadFrames = class {
-  constructor(boundaryId) {
-    __publicField(this, "boundaryId");
-    __publicField(this, "inter1", /* @__PURE__ */ new Map());
-    __publicField(this, "inter1Chains", /* @__PURE__ */ new Map());
-    __publicField(this, "snr", /* @__PURE__ */ new Map());
-    __publicField(this, "conf", /* @__PURE__ */ new Map());
-    __publicField(this, "gem", /* @__PURE__ */ new Map());
-    __publicField(this, "boundary", /* @__PURE__ */ new Map());
-    __publicField(this, "timing", /* @__PURE__ */ new Map());
-    __publicField(this, "three", { speechState: /* @__PURE__ */ new Map(), tafkheem: /* @__PURE__ */ new Map(), ghunna: /* @__PURE__ */ new Map(), qalqalah: /* @__PURE__ */ new Map() });
-    __publicField(this, "vocab", 0);
-    /** Which heads the session has carried; sticky, so dropping old rows never turns a feature off. */
-    __publicField(this, "seen", { inter1: false, conf: false, snr: false, timing: false, gem: false, speechState: false, articulatory: false });
-    /** Latest aux (20 ms) frame + 1 seen; the right edge delayed duration checks wait on. */
-    __publicField(this, "auxEnd", 0);
-    __publicField(this, "end", 0);
-    this.boundaryId = boundaryId;
-  }
-  get hasInter1() {
-    return this.seen.inter1;
-  }
-  get hasConf() {
-    return this.seen.conf;
-  }
-  get hasSnr() {
-    return this.seen.snr;
-  }
-  get hasTiming() {
-    return this.seen.timing;
-  }
-  get hasSpeechState() {
-    return this.seen.speechState;
-  }
-  /** Any of the `tafkheem`, `ghunna`, `qalqalah` heads. */
-  get hasArticulatory() {
-    return this.seen.articulatory;
-  }
-  get hasAny() {
-    return Object.values(this.seen).some(Boolean);
-  }
-  append(h4) {
-    if (this.vocab && h4.vocab !== this.vocab)
-      throw new EvidenceError(`Head vocab changed from ${this.vocab} to ${h4.vocab} within a session`);
-    this.vocab = h4.vocab;
-    const V = h4.vocab;
-    if (h4.inter1?.length)
-      this.seen.inter1 = true;
-    if (h4.snr?.length)
-      this.seen.snr = true;
-    if (h4.aux?.conf?.length)
-      this.seen.conf = true;
-    if (h4.aux?.timing?.length)
-      this.seen.timing = true;
-    if (h4.aux?.gem?.length)
-      this.seen.gem = true;
-    if (h4.aux?.speechState?.length)
-      this.seen.speechState = true;
-    if (h4.aux?.tafkheem?.length || h4.aux?.ghunna?.length || h4.aux?.qalqalah?.length)
-      this.seen.articulatory = true;
-    if (h4.inter1 && h4.inter1.length !== h4.nFrames * V)
-      throw new EvidenceError(`inter1 holds ${h4.inter1.length} values, expected nFrames x vocab = ${h4.nFrames * V}`);
-    for (let t2 = 0; t2 < h4.nFrames; t2++) {
-      const f = h4.startFrame + t2;
-      if (h4.inter1) {
-        if (this.inter1.has(f))
-          this.inter1Chains.clear();
-        const row = new Float64Array(V);
-        for (let i = 0; i < V; i++)
-          row[i] = h4.inter1[t2 * V + i];
-        this.inter1.set(f, this.boundaryId === void 0 ? row : mergeBoundaryIntoBlank(row, this.boundaryId));
-      }
-      if (h4.snr && t2 < h4.snr.length)
-        this.snr.set(f, h4.snr[t2]);
-    }
-    this.end = Math.max(this.end, h4.startFrame + h4.nFrames);
-    const a = h4.aux;
-    if (!a)
-      return;
-    for (let t2 = 0; t2 < a.nFrames; t2++) {
-      const f = a.startFrame + t2;
-      if (a.conf && t2 < a.conf.length)
-        this.conf.set(f, a.conf[t2]);
-      if (a.gem && t2 < a.gem.length)
-        this.gem.set(f, a.gem[t2]);
-      if (a.boundary && t2 < a.boundary.length)
-        this.boundary.set(f, a.boundary[t2]);
-      if (a.timing && a.timing.length >= (t2 + 1) * V) {
-        const row = new Float64Array(V);
-        for (let i = 0; i < V; i++)
-          row[i] = a.timing[t2 * V + i];
-        this.timing.set(f, row);
-      }
-      for (const k2 of THREE_CLASS) {
-        const v = a[k2];
-        if (v && v.length >= (t2 + 1) * 3)
-          this.three[k2].set(f, Float32Array.of(v[3 * t2], v[3 * t2 + 1], v[3 * t2 + 2]));
-      }
-    }
-    this.auxEnd = Math.max(this.auxEnd, a.startFrame + a.nFrames);
-  }
-  /** Forget 40 ms rows before `frame` (and their 20 ms rows). */
-  dropBefore(frame) {
-    for (const m of [this.inter1, this.snr])
-      for (const f of m.keys())
-        if (f < frame)
-          m.delete(f);
-    for (const [k2, c] of this.inter1Chains)
-      if (c.from < frame)
-        this.inter1Chains.delete(k2);
-    for (const m of [this.conf, this.gem, this.boundary, this.timing, ...Object.values(this.three)])
-      for (const f of m.keys())
-        if (f < 2 * frame)
-          m.delete(f);
-  }
-  /** Early-layer row with `|` merged into blank; null when absent. */
-  inter1Row(frame) {
-    return this.inter1.get(frame) ?? null;
-  }
-  /** CTC NLL on the early-layer head over `[from, to)`; null when any row is missing. */
-  inter1Nll(labels, from, to2) {
-    const key = `${from} ${to2} ${Array.prototype.join.call(labels, ",")}`;
-    const known = this.inter1Chains.get(key);
-    if (known)
-      return known.nll;
-    for (let f = from; f < to2; f++)
-      if (!this.inter1.has(f))
-        return null;
-    const nll = ctcNll((f) => this.inter1.get(f), labels, from, to2);
-    if (this.inter1Chains.size >= 4096)
-      this.inter1Chains.clear();
-    this.inter1Chains.set(key, { from, nll });
-    return nll;
-  }
-  timingRow(auxFrame) {
-    return this.timing.get(auxFrame) ?? null;
-  }
-  gemAt(auxFrame) {
-    return this.gem.get(auxFrame) ?? null;
-  }
-  /** P(word boundary / unit onset) at a 20 ms frame. */
-  boundaryAt(auxFrame) {
-    return this.boundary.get(auxFrame) ?? null;
-  }
-  /** `[pSilence, pSpeech, pNonSpeech]` at a 20 ms frame. */
-  speechStateAt(auxFrame) {
-    return this.three.speechState.get(auxFrame) ?? null;
-  }
-  /** `ref-v3` `aux_schema` class probabilities at a 20 ms frame: tafkheem `[moraqaq, low_mofakham, mofakham]`. */
-  tafkheemAt(auxFrame) {
-    return this.three.tafkheem.get(auxFrame) ?? null;
-  }
-  /** `[none, nasal, held]`. */
-  ghunnaAt(auxFrame) {
-    return this.three.ghunna.get(auxFrame) ?? null;
-  }
-  /** `[none, sughra, kubra]`. */
-  qalqalahAt(auxFrame) {
-    return this.three.qalqalah.get(auxFrame) ?? null;
-  }
-  /**
-   * Longest run of contiguous 20 ms frames with `P(silence) >= silenceThreshold` inside the 40 ms frames
-   * `[from, to)`, in ms. A frame without a row breaks the run. Null without the `speech_state` head.
-   */
-  maxSilenceSpanMs(from, to2, silenceThreshold = 0.6) {
-    if (!this.seen.speechState)
-      return null;
-    let best = 0, run = 0;
-    for (let f = 2 * from; f < 2 * to2; f++) {
-      const r = this.three.speechState.get(f);
-      run = r && r[0] >= silenceThreshold ? run + 1 : 0;
-      best = Math.max(best, run);
-    }
-    return best * 20;
-  }
-  /** `conf`, SNR and `speech_state` over the 40 ms frames `[from, to)`; fields stay undefined where the head is absent. */
-  stats(from, to2) {
-    const out = {};
-    let n = 0, sum = 0, min = Infinity;
-    for (let f = 2 * from; f < 2 * to2; f++) {
-      const c = this.conf.get(f);
-      if (c === void 0)
-        continue;
-      n++;
-      sum += c;
-      min = Math.min(min, c);
-    }
-    if (n) {
-      out.confMean = sum / n;
-      out.confMin = min;
-    }
-    let m = 0, s = 0;
-    for (let f = from; f < to2; f++) {
-      const v = this.snr.get(f);
-      if (v === void 0)
-        continue;
-      m++;
-      s += v;
-    }
-    if (m)
-      out.snr = s / m;
-    let k2 = 0;
-    const ss2 = [0, 0, 0];
-    for (let f = 2 * from; f < 2 * to2; f++) {
-      const r = this.three.speechState.get(f);
-      if (!r)
-        continue;
-      k2++;
-      for (let i = 0; i < 3; i++)
-        ss2[i] += r[i];
-    }
-    if (k2)
-      [out.silenceMean, out.speechMean, out.nonSpeechMean] = ss2.map((v) => v / k2);
-    return out;
-  }
-};
-var AUX_WIDTH = { timing: "vocab", gem: 1, boundary: 1, conf: 1, speechState: 3, tafkheem: 3, ghunna: 3, qalqalah: 3 };
-var HeadsBuffer = class {
-  constructor() {
-    __publicField(this, "startFrame", -1);
-    __publicField(this, "vocab", 0);
-    __publicField(this, "inter1", null);
-    __publicField(this, "snr", null);
-    __publicField(this, "aux", {});
-    __publicField(this, "frames", 0);
-  }
-  get length() {
-    return this.frames;
-  }
-  add(h4) {
-    var _a2;
-    if (this.startFrame < 0)
-      this.startFrame = h4.startFrame;
-    this.vocab = h4.vocab;
-    if (h4.inter1)
-      (this.inter1 ?? (this.inter1 = [])).push(...Array.from(h4.inter1));
-    if (h4.snr)
-      (this.snr ?? (this.snr = [])).push(...Array.from(h4.snr));
-    if (h4.aux)
-      for (const k2 of Object.keys(AUX_WIDTH)) {
-        const v = h4.aux[k2];
-        if (v)
-          ((_a2 = this.aux)[k2] ?? (_a2[k2] = [])).push(...Array.from(v));
-      }
-    this.frames += h4.nFrames;
-  }
-  /** The first `n` 40 ms frames (fewer if not held), removed from the buffer; null when nothing is held. */
-  take(n) {
-    if (this.startFrame < 0 || !this.frames)
-      return null;
-    n = Math.max(0, Math.min(n, this.frames));
-    const V = this.vocab;
-    const out = { startFrame: this.startFrame, nFrames: n, vocab: V };
-    if (this.inter1)
-      out.inter1 = this.inter1.splice(0, n * V);
-    if (this.snr)
-      out.snr = this.snr.splice(0, n);
-    const keys = Object.keys(this.aux).filter((k2) => this.aux[k2]);
-    if (keys.length) {
-      out.aux = { startFrame: 2 * this.startFrame, nFrames: 2 * n };
-      for (const k2 of keys) {
-        const w = AUX_WIDTH[k2] === "vocab" ? V : AUX_WIDTH[k2];
-        const rows = this.aux[k2].splice(0, 2 * n * w);
-        out.aux[k2] = rows;
-        out.aux.nFrames = Math.min(out.aux.nFrames, rows.length / w);
-      }
-    }
-    this.startFrame += n;
-    this.frames -= n;
-    return out;
-  }
-};
-
 // node_modules/@tilawa/core/dist/engine/tracker.js
 var MAX_BASMALA_PER = 0.25;
 var MAX_PRIOR_BONUS = UNIT / 2;
@@ -27359,6 +27407,7 @@ var LEAD_AYAHS = NEAR_AYAHS;
 var WEAK_LAG = 8;
 var CONFIRM = 3;
 var CONFIRM_COST = 0.34;
+var STRAY_COST = 0.5;
 var DECLARED_MIN = 5;
 var FIT_REACH = 2 * WINDOW;
 var DISTINCT = UNIT / 2;
@@ -27402,10 +27451,12 @@ function commitMargin(n, minSeparation = COMMIT_MIN_SEPARATION, separationScale 
   return Math.max(minSeparation, separationScale / Math.max(1, n));
 }
 function anchorFitCost(reference, heard) {
+  return anchorFit(reference, heard)?.cost ?? null;
+}
+function anchorFit(reference, heard) {
   if (!reference || !heard)
     return null;
-  const fit = alignSubstring(reference, 0, reference.length, heard, (offset) => offset === 0, { strictStart: true });
-  return fit ? fit.cost : null;
+  return alignSubstring(reference, 0, reference.length, heard, (offset) => offset === 0, { strictStart: true });
 }
 function issueDropFit(written, edited, heard, maxCost = MISFIT_MAX_COST, minSeparation = COMMIT_MIN_SEPARATION, separationScale = COMMIT_SEPARATION_SCALE) {
   const uneditedCost = anchorFitCost(written, heard);
@@ -27500,6 +27551,7 @@ function createTracker(index, options = {}) {
   const rivalHold = refine.rivalHold !== false;
   const passageWindow = memorization && refine.passageWindow !== false;
   const restartNoEntry = refine.restartNoEntry !== false;
+  const passageHold = memorization && !!passage && refine.passageHold !== false;
   const bounds = passageWindow && passage && passage.from >= 0 && passage.to >= passage.from ? { from: passage.from, to: passage.to, phonemes: { from: index.words[passage.from].start, to: index.words[passage.to].end } } : null;
   const boundedAt = (offset) => !!bounds && offset >= bounds.phonemes.from && offset <= bounds.phonemes.to;
   const isWordStart = wordStartFn(index);
@@ -27509,16 +27561,16 @@ function createTracker(index, options = {}) {
   let observedConf = [];
   const observedFrames = [];
   const tokenIds = new Map([...index.tokens].map((t2, i) => [t2, i + 1]));
-  const boundaryToken = index.boundary;
-  const boundaryId = boundaryToken ? tokenIds.get(boundaryToken) : void 0;
-  const boundaryCost = options.boundaryCost ?? UNIT / 4;
-  let boundaryFrames = [];
-  const hyps = options.hypotheses === false || !options.hypotheses && !boundaryToken ? null : new Hypotheses(typeof options.hypotheses === "object" ? options.hypotheses : {});
+  const supportsHyps = Boolean(index.capabilities?.competingHypotheses);
+  const hyps = options.hypotheses === false || !options.hypotheses && !supportsHyps ? null : new Hypotheses(typeof options.hypotheses === "object" ? options.hypotheses : {});
   let posteriors = null;
   let decodedOnly = false;
   let withPosteriors = false;
   let frameMs = null;
   let lastFrame = 0;
+  let audioFrame;
+  let speechFrame = 0;
+  let previousPhoneEnd = -1;
   let last = null;
   let local = null;
   let lockedOn = null;
@@ -27544,6 +27596,8 @@ function createTracker(index, options = {}) {
   let rawConf = [];
   let onsetCut = 0;
   let frozen = null;
+  let home = null;
+  let returning = null;
   let steady = null;
   const expectedHistory = [];
   const stepCosts = [];
@@ -27723,6 +27777,26 @@ function createTracker(index, options = {}) {
   const fitCost = (m) => Math.min(m.cost, m.decodedCost ?? m.cost) / UNIT / observed.length;
   const firstWord = (m) => index.wordAt(m.offset);
   const lastWord = (m) => index.wordAt(m.offset + Math.max(0, m.length - 1));
+  const supportFromPath = (path, offset, wi2) => {
+    const w = index.words[wi2];
+    if (!w || w.end <= w.start)
+      return void 0;
+    let matched = 0;
+    let covered = 0;
+    for (const op of path) {
+      if (op.op !== "match" && op.op !== "sub")
+        continue;
+      const r = offset + op.refAt;
+      if (r < w.start || r >= w.end)
+        continue;
+      covered++;
+      if (op.op === "match")
+        matched++;
+    }
+    return { matched, covered, length: w.end - w.start };
+  };
+  const matchSupport = (m, wi2) => supportFromPath(m.path, m.offset, wi2);
+  const withSupport = (candidate, support) => support ? { ...candidate, support } : candidate;
   const toCandidate = (m, confidence) => {
     const end = ref(lockWord(m, observedAt));
     return { word: end, span: { start: ref(firstWord(m)), end }, confidence, cost: normCost(m), per: m.per, ...m.basmala ? { prefix: "basmala" } : {} };
@@ -27758,50 +27832,6 @@ function createTracker(index, options = {}) {
       best = Math.max(best, d === 0 ? 1 : d === 1 ? 0.5 : 0);
     }
     return Math.max(bonus, best * MAX_PRIOR_BONUS * Math.min(1, Math.max(0, prior.weight)));
-  };
-  const boundaryObs = () => {
-    const out = /* @__PURE__ */ new Set();
-    let j = 0;
-    for (let k2 = 1; k2 < observedFrames.length; k2++) {
-      const a = observedFrames[k2 - 1].end, b = observedFrames[k2].start;
-      while (j < boundaryFrames.length && boundaryFrames[j] <= a)
-        j++;
-      if (j < boundaryFrames.length && boundaryFrames[j] <= b)
-        out.add(k2);
-    }
-    return out;
-  };
-  const boundaryPenalty = (m, heard2) => {
-    let n = 0;
-    for (const op of m.path)
-      if ((op.op === "match" || op.op === "sub") && heard2.has(op.obsAt) && !isWordStart(m.offset + op.refAt))
-        n++;
-    return n * boundaryCost;
-  };
-  const hasAcquisitionFlanks = (m, boundaries) => {
-    if (!isWordStart(m.offset))
-      return false;
-    let left = 0, right = 0, rightBoundary = false;
-    for (const op of m.path) {
-      if (op.op !== "match")
-        break;
-      left++;
-    }
-    if (left < index.gramSize)
-      return false;
-    for (let i = left + 1; i < m.path.length; i++) {
-      const op = m.path[i];
-      if (op.op !== "match") {
-        right = 0;
-        rightBoundary = false;
-        continue;
-      }
-      right++;
-      rightBoundary || (rightBoundary = isWordStart(m.offset + op.refAt) && boundaries.has(op.obsAt));
-      if (rightBoundary && right >= index.gramSize && left + right >= minPhonemes)
-        return true;
-    }
-    return false;
   };
   const sameLocation = (a, b) => a.offset <= b.offset + b.length && b.offset <= a.offset + a.length;
   const ayahOrigin = (offset) => {
@@ -27879,8 +27909,7 @@ function createTracker(index, options = {}) {
     const frames = posteriors;
     const self2 = frames ? frames.nll(toIds([...observed]), observedFrames[0].start, observedFrames.at(-1).end + 1) : 0;
     const matches = frames ? locate().map((m) => ({ ...m, cost: posteriorCost(frames, m, self2), decodedCost: m.cost })) : locate();
-    const heardBoundaries = boundaryFrames.length ? boundaryObs() : null;
-    const scored = matches.map((m) => ({ m, score: m.cost - priorBonus(m) + (heardBoundaries ? boundaryPenalty(m, heardBoundaries) : 0) })).sort((a, b) => a.score - b.score || a.m.offset - b.m.offset);
+    const scored = matches.map((m) => ({ m, score: m.cost - priorBonus(m) })).sort((a, b) => a.score - b.score || a.m.offset - b.m.offset);
     const distinct = [];
     for (const c of scored)
       if (!distinct.some((k2) => sameLocation(k2.m, c.m)))
@@ -27900,10 +27929,8 @@ function createTracker(index, options = {}) {
       const separated = top !== void 0 && (resolved || lead(top) >= required);
       const terms = (c) => {
         const perFit = Math.max(0, 1 - c.m.per / maxPer);
-        const flankSupport = !everLocked && heardBoundaries && hasAcquisitionFlanks(c.m, heardBoundaries);
         return {
-          // The weighted cost cap still applies. Exact flanks keep one error from shrinking confidence twice.
-          fit: perFit * (flankSupport ? 1 : Math.max(0, 1 - fitCost(c.m) / maxCost)),
+          fit: perFit * Math.max(0, 1 - fitCost(c.m) / maxCost),
           separation: Math.min(1, Math.max(0, 0.5 + lead(c) / (2 * required)))
         };
       };
@@ -27912,7 +27939,7 @@ function createTracker(index, options = {}) {
         return t2.fit * t2.separation;
       };
       const enough = n >= minPhonemes && top !== void 0 && lastWord(top.m) - firstWord(top.m) + 1 >= minWords && confidence(top) >= minLockConfidence;
-      const state2 = !top ? "lost" : !separated ? "ambiguous" : !enough ? "acquiring" : "locked";
+      const state = !top ? "lost" : !separated ? "ambiguous" : !enough ? "acquiring" : "locked";
       const shown = !top ? [] : separated ? [top] : pool.filter((c) => c.score - top.score < required);
       const candidates = shown.map((c) => toCandidate(c.m, confidence(c)));
       const event = {
@@ -27920,9 +27947,9 @@ function createTracker(index, options = {}) {
         v: EVENT_SCHEMA_VERSION,
         timeMs: lastFrame * (frameMs ?? 0),
         referenceVersion: index.version,
-        expected: state2 === "locked" ? candidates[0].word : null,
+        expected: state === "locked" ? candidates[0].word : null,
         observed: candidates,
-        state: state2
+        state
       };
       const trace = (from) => ({
         shortlist: scored.map(({ m }) => ({
@@ -27933,11 +27960,11 @@ function createTracker(index, options = {}) {
           cost: normCost(m),
           per: m.per
         })),
-        transition: { from, to: state2 },
+        transition: { from, to: state },
         path: scored[0]?.m.path ?? null,
         decision: top ? { ...terms(top), leadEdits: lead(top) / UNIT, requiredEdits: required / UNIT } : null
       });
-      return { event, lock: state2 === "locked" ? top.m : null, trace, top: top && n >= minPhonemes && confidence(top) > 0 ? top.m : null, state: state2 };
+      return { event, lock: state === "locked" ? top.m : null, trace, top: top && n >= minPhonemes && confidence(top) > 0 ? top.m : null, state };
     };
     let decision = decide(fitting);
     if (hyps) {
@@ -27979,9 +28006,9 @@ function createTracker(index, options = {}) {
     return lo2;
   };
   const settled = (event) => {
-    if (!event.withdrawn)
+    if (!event.withdrawn && !event.previousWordSupport)
       return event;
-    const { withdrawn: _, ...rest } = event;
+    const { withdrawn: _, previousWordSupport: __2, ...rest } = event;
     return rest;
   };
   const emit = (event, trace) => {
@@ -27990,11 +28017,14 @@ function createTracker(index, options = {}) {
     if (openingContest)
       pageLit(openingContest, out);
     last = out;
-    return options.trace ? { ...out, trace: trace(from) } : out;
+    const stamped = { ...out, speechMs: speechFrame * (frameMs ?? 0) };
+    return options.trace ? { ...stamped, trace: trace(from) } : stamped;
   };
+  const emitMatch = (event, trace, m) => emit(m ? { ...event, observed: event.observed.map((c) => withSupport(c, matchSupport(m, wordOf(c.word)))) } : event, trace);
+  const freeRun = (event) => ({ ...event, speechMs: speechFrame * (frameMs ?? 0), freeRun: true });
   const bare = (event) => {
-    const { spanHold: _, timeMs: __2, trace: ___, withdrawn: ____, ...rest } = event;
-    return JSON.stringify(rest);
+    const { spanHold: _, timeMs: __2, trace: ___, withdrawn: ____, previousWordSupport: _____, ...rest } = event;
+    return JSON.stringify(rest, (key, value) => key === "support" ? void 0 : value);
   };
   const unchanged = (event) => !!last && bare(last) === bare(event);
   const evaluate = (final) => {
@@ -28007,7 +28037,7 @@ function createTracker(index, options = {}) {
       return [];
     if (a.lock && !final)
       lockedOn = a.lock;
-    const out = emit(a.event, a.trace);
+    const out = emitMatch(a.event, a.trace, a.lock);
     if (noLostBeforeLock && !everLocked && out.state === "lost" && !final) {
       return [{ ...out, state: "acquiring", ...out.trace && { trace: { ...out.trace, transition: { ...out.trace.transition, to: "acquiring" } } } }];
     }
@@ -28019,7 +28049,16 @@ function createTracker(index, options = {}) {
     path: null,
     decision: null
   });
+  const observeSpeech = (ph) => {
+    if (ph.end <= previousPhoneEnd)
+      return;
+    const isBreath = previousPhoneEnd >= 0 && isPause(previousPhoneEnd, ph.start) && ph.conf < BREATH_CONFIDENCE;
+    previousPhoneEnd = ph.end;
+    if (!isBreath)
+      speechFrame = ph.end + 1;
+  };
   const observe = (ph) => {
+    observeSpeech(ph);
     breath = heardEnd >= 0 && isPause(heardEnd, ph.start) && ph.conf < BREATH_CONFIDENCE;
     heardEnd = ph.end;
     observedFrames.push({ start: ph.start, end: ph.end });
@@ -28047,12 +28086,12 @@ function createTracker(index, options = {}) {
     observedConf = observedConf.slice(drop);
     observedFrames.splice(0, drop);
   };
-  const hear = (p, state2, cost) => {
+  const hear = (p, state, cost) => {
     if (!phraseList.length)
       return null;
     heard += p;
     heardCost.push(cost);
-    heardState.push(state2);
+    heardState.push(state);
     if (heard.length > HEARD) {
       heard = heard.slice(1);
       heardCost = heardCost.slice(1);
@@ -28204,16 +28243,26 @@ function createTracker(index, options = {}) {
     }
     return last2;
   };
-  const startLocal = (m, heardAt = observedAt) => {
+  const startLocal = (m, heardAt = observedAt, contest = false) => {
     openingContest = null;
     rejudge = null;
     const entry = (consonantConfirm || rivalHold) && m.length > 0 ? lockEntry(m, heardAt) : { matches: 0, consonants: 0, weak: false };
     runWord = m.length > 0 ? lastWord(m) : index.wordAt(Math.max(0, m.offset - 1));
     weakEntry = consonantConfirm && entry.weak;
     wordHeard = { word: runWord, heard: (consonantConfirm || rivalHold) && m.length > 0 ? heardIn(m, runWord) : "" };
-    local = createLocalSearch(index, { offset: m.offset + m.length, origin: m.offset, edits: Math.round(m.per * m.length), wordMatches: entry.matches, consonantMatches: entry.consonants }, {
+    const support = /* @__PURE__ */ new Map();
+    if (m.length > 0) {
+      const from = contest ? firstWord(m) : Math.max(firstWord(m), spokenStep(runWord, -1));
+      for (let wi2 = from; wi2 <= runWord; wi2++) {
+        const own = matchSupport(m, wi2);
+        if (own)
+          support.set(wi2, own);
+      }
+    }
+    local = createLocalSearch(index, { offset: m.offset + m.length, origin: m.offset, edits: Math.round(m.per * m.length), wordMatches: entry.matches, consonantMatches: entry.consonants, support }, {
       countMatches: consonantConfirm || rivalHold,
       countConsonants: consonantConfirm || rivalHold,
+      openingContest: contest,
       restartNoEntry,
       ...bounds && { passage: bounds.phonemes }
     });
@@ -28237,7 +28286,11 @@ function createTracker(index, options = {}) {
     twin = null;
     keepLast(0);
   };
-  const expectedFor = (word) => frozen ?? word;
+  const expectedFor = (word) => {
+    if (passageHold && frozen && nearWord(frozen, word))
+      frozen = null;
+    return frozen ?? word;
+  };
   const expectedWhileLost = () => frozen ?? steady;
   const near = (m, offset) => {
     if (boundedAt(offset) && lastWord(m) > bounds.to)
@@ -28319,13 +28372,13 @@ function createTracker(index, options = {}) {
     }
     if (memorization)
       frozen ?? (frozen = steady);
-    const anchor = settled(last);
+    const anchor = refreshPositionSupport(settled(last));
     holding2 = anchor;
     local = null;
     weak = false;
     pending = null;
     reacquiring = true;
-    const event = { ...anchor, timeMs: lastFrame * (frameMs ?? 0), hold: "start" };
+    const event = { ...anchor, hold: "start" };
     return options.trace ? { ...event, trace: quietTrace(anchor.state, "locked") } : event;
   };
   const lostEvent = (timeMs, trace) => emit({ type: "position", v: EVENT_SCHEMA_VERSION, timeMs, referenceVersion: index.version, expected: expectedWhileLost(), observed: [], state: "lost" }, trace);
@@ -28370,9 +28423,9 @@ function createTracker(index, options = {}) {
     const span = longestSpanAt(allSpans, destWi);
     if (span) {
       const dest = span.starts.find((st2) => destWi >= st2 && destWi < st2 + span.length);
-      const home = span.starts.find((st2) => fromWi >= st2 && fromWi < st2 + span.length);
-      if (dest !== void 0 && home !== void 0 && dest !== home) {
-        excursion = { home, dest, length: span.length, entry: Math.max(0, Math.min(span.length - 1, at2 - dest)), phones: "", trimmed: false };
+      const home2 = span.starts.find((st2) => fromWi >= st2 && fromWi < st2 + span.length);
+      if (dest !== void 0 && home2 !== void 0 && dest !== home2) {
+        excursion = { home: home2, dest, length: span.length, entry: Math.max(0, Math.min(span.length - 1, at2 - dest)), phones: "", trimmed: false };
         return;
       }
     }
@@ -28401,18 +28454,19 @@ function createTracker(index, options = {}) {
     const from = ex2.entry;
     const homeText = phonesBetween(ex2.home + from, ex2.home + ex2.length);
     const destText = phonesBetween(ex2.dest + from, ex2.dest + ex2.length);
-    const homeCost = anchorFitCost(homeText, ex2.phones);
+    const homeFit = anchorFit(homeText, ex2.phones);
     const destCost = anchorFitCost(destText, ex2.phones);
-    if (homeCost === null || destCost === null || homeCost > destCost)
+    if (!homeFit || destCost === null || homeFit.cost > destCost)
       return null;
     const end = ex2.home + ex2.length - 1;
+    const support = supportFromPath(homeFit.path, index.words[ex2.home + from].start + homeFit.start, end);
     const event = {
       type: "position",
       v: EVENT_SCHEMA_VERSION,
       timeMs: lastFrame * (frameMs ?? 0),
       referenceVersion: index.version,
       expected: expectedFor(ref(ex2.home)),
-      observed: [{ word: ref(end), span: { start: ref(ex2.home), end: ref(end) }, confidence: 1, cost: 0, per: 0 }],
+      observed: [withSupport({ word: ref(end), span: { start: ref(ex2.home), end: ref(end) }, confidence: 1, cost: 0, per: 0 }, support)],
       state: "locked",
       relocated: { from: ref(ex2.dest), to: ref(ex2.home) }
     };
@@ -28480,7 +28534,7 @@ function createTracker(index, options = {}) {
         timeMs: lastFrame * (frameMs ?? 0),
         referenceVersion: index.version,
         expected: expectedFor(word2),
-        observed: [{ word: word2, span: { start: ref(index.wordAt(pos.origin)), end: word2 }, confidence: 1, cost: pos.recentCost, per: 0 }],
+        observed: [withSupport({ word: word2, span: { start: ref(index.wordAt(pos.origin)), end: word2 }, confidence: 1, cost: pos.recentCost, per: 0 }, local?.support(wi2))],
         state: "locked",
         relocated: { from: ref(fromWi2), to: ref(fromWi2) }
       }, (from) => quietTrace(from, "locked"));
@@ -28500,13 +28554,13 @@ function createTracker(index, options = {}) {
       timeMs: lastFrame * (frameMs ?? 0),
       referenceVersion: index.version,
       expected: expectedFor(word),
-      observed: [{
+      observed: [withSupport({
         word,
         span: { start: ref(origin), end: word },
         confidence: 1,
         cost: pos.recentCost,
         per: 0
-      }],
+      }, toWi === fromWi ? local?.support(wi2) : pick2.support)],
       state: "locked",
       relocated: { from: ref(fromWi), to: ref(toWi) }
     };
@@ -28520,6 +28574,41 @@ function createTracker(index, options = {}) {
     }
     return emit(event, (from) => quietTrace(from, "locked"));
   };
+  const comeBack = (ph) => {
+    const to2 = home ?? frozen;
+    if (!passageHold || !to2)
+      return returning = null;
+    if (!returning || refOrder(returning.to, to2) !== 0)
+      returning = { to: to2, search: createReturnSearch(index, wordOf(to2), passage.to), heard: [] };
+    returning.heard.push(ph);
+    if (returning.heard.length > WINDOW)
+      returning.heard.shift();
+    const back = returning.search.step(ph.p, local ? local.position().stepCost : STRAY_COST);
+    if (!back || back.heard > returning.heard.length)
+      return null;
+    const run = returning.heard.slice(-back.heard);
+    const text = run.map((h4) => h4.p).join("");
+    const a = fitAt(back.offset, text);
+    if (!a || a.start !== back.offset || a.per > maxPer)
+      return null;
+    const heardAt = (j) => run[j];
+    const m = { offset: a.start, length: a.end - a.start, cost: a.cost, per: a.per, votes: 0, path: a.path };
+    const end = ref(lockWord(m, heardAt));
+    const cost = m.cost / UNIT / text.length;
+    const confidence = Math.max(0, 1 - m.per / maxPer) * Math.max(0, 1 - cost / maxCost);
+    home = frozen = returning = excursion = null;
+    forget();
+    startLocal(m, heardAt);
+    return emitMatch({
+      type: "position",
+      v: EVENT_SCHEMA_VERSION,
+      timeMs: lastFrame * (frameMs ?? 0),
+      referenceVersion: index.version,
+      expected: end,
+      observed: [{ word: end, span: { start: ref(firstWord(m)), end }, confidence, cost, per: m.per }],
+      state: "locked"
+    }, (from) => quietTrace(from, "locked"), m);
+  };
   const opensAyah = (wi2) => spoken(ayahStartOf(wi2)) === wi2;
   const consonantsOf2 = (wi2) => {
     const w = index.words[wi2];
@@ -28531,6 +28620,28 @@ function createTracker(index, options = {}) {
   };
   const unconfirmed = (wi2, pos) => consonantConfirm && weakEntry && pos.consonantMatches < Math.min(CONFIRM_CONSONANTS, consonantsOf2(wi2)) && wordHeard.word === wi2 && fitsElsewhere(wi2, wordHeard.heard, false);
   const contested = (wi2, pos) => rivalHold && pos.wordMatches < Math.min(RIVAL_MATCHES, index.words[wi2].end - index.words[wi2].start) && wordHeard.word === wi2 && fitsElsewhere(wi2, wordHeard.heard, true);
+  const localReportSupport = (wi2) => {
+    const support = local?.support(wi2);
+    if (support || !openingContest || wi2 < declaredFirst || wi2 > openingContest.shows)
+      return support;
+    const fit = fitAt(declaredOffset, openingContest.text);
+    return fit ? supportFromPath(fit.path, fit.start, wi2) : void 0;
+  };
+  const refreshedSupport = (candidate) => {
+    if (!local || refOrder(candidate.span.start, ref(index.wordAt(local.position().origin))) !== 0)
+      return void 0;
+    const support = localReportSupport(wordOf(candidate.word));
+    if (support && (support.matched !== candidate.support?.matched || support.covered !== candidate.support?.covered))
+      return support;
+    return void 0;
+  };
+  const refreshPositionSupport = (event) => {
+    if (event.state !== "locked")
+      return event;
+    const [candidate, ...others] = event.observed;
+    const support = refreshedSupport(candidate);
+    return support ? { ...event, observed: [withSupport(candidate, support), ...others] } : event;
+  };
   const localEvent = (shortlist) => {
     const pos = local.position();
     const at2 = index.wordAt(pos.offset - 1);
@@ -28562,14 +28673,16 @@ function createTracker(index, options = {}) {
         return null;
       observed2 = { ...candidate, word: ref(before), span: { ...candidate.span, end: ref(before) } };
     }
+    const previousSupport = last.state === "locked" && !newRun && refOrder(observed2.word, prev.word) > 0 ? refreshedSupport(prev) : void 0;
     const event = {
       type: "position",
       v: EVENT_SCHEMA_VERSION,
       timeMs: lastFrame * (frameMs ?? 0),
       referenceVersion: index.version,
       expected: expectedFor(observed2.word),
-      observed: [observed2],
-      state: "locked"
+      observed: [withSupport(observed2, localReportSupport(wordOf(observed2.word)))],
+      state: "locked",
+      ...previousSupport && { previousWordSupport: { word: prev.word, support: previousSupport } }
     };
     emittedSinceLock = true;
     return emit(event, (from) => quietTrace(from, "locked", shortlist));
@@ -28603,7 +28716,7 @@ function createTracker(index, options = {}) {
         const fromWi = anchorWi >= 0 ? anchorWi : -1;
         const rebind = fromWi >= 0 ? takeJump(fromWi, a.lock) : null;
         startLocal(a.lock);
-        return [...released, ...rebind ? [rebind] : [], emit({ ...a.event, expected: expectedFor(a.event.observed[0].word) }, a.trace)];
+        return [...released, ...rebind ? [rebind] : [], emitMatch({ ...a.event, expected: expectedFor(a.event.observed[0].word) }, a.trace, a.lock)];
       }
     }
     if (afterBasmala && ++afterBasmala.held < WINDOW)
@@ -28611,8 +28724,7 @@ function createTracker(index, options = {}) {
     if (a.event.state === "lost")
       keepLast(LOOKBACK);
     if (holding2) {
-      const event2 = { ...holding2, timeMs: lastFrame * (frameMs ?? 0) };
-      return unchanged(event2) ? [] : [emit(event2, (from) => quietTrace(from, "locked"))];
+      return unchanged(holding2) ? [] : [emit(holding2, (from) => quietTrace(from, "locked"))];
     }
     const event = { ...a.event, expected: expectedWhileLost() };
     return unchanged(event) ? [] : [emit(event, a.trace)];
@@ -28635,6 +28747,8 @@ function createTracker(index, options = {}) {
       if (openingContest) {
         const contest = openingContest;
         const rival = hearContest(ph);
+        if (!openingContest)
+          local?.endSupportHistory();
         if (rival !== null) {
           local = null;
           weak = false;
@@ -28655,6 +28769,11 @@ function createTracker(index, options = {}) {
         }
       }
       if (!local) {
+        const back2 = comeBack(ph);
+        if (back2) {
+          events.push(back2);
+          continue;
+        }
         const heardPhrase2 = hear(ph.p, null, NaN);
         if (heardPhrase2) {
           forget();
@@ -28665,11 +28784,17 @@ function createTracker(index, options = {}) {
             fatihaNext = true;
           continue;
         }
-        events.push(...reacquire());
+        const positions = reacquire();
+        events.push(...holding2 ? positions.map(freeRun) : positions);
         continue;
       }
       const before = local.save();
       local.step(ph.p);
+      const back = comeBack(ph);
+      if (back) {
+        events.push(back);
+        continue;
+      }
       if (consonantConfirm || rivalHold) {
         const w = index.wordAt(Math.max(0, local.position().offset - 1));
         wordHeard = w === wordHeard.word ? { word: w, heard: wordHeard.heard + ph.p } : { word: w, heard: ph.p };
@@ -28741,7 +28866,7 @@ function createTracker(index, options = {}) {
             events.push(rebind);
           startLocal(pending.m);
         } else if (!pending && a.event.state === "lost" && pos.recentCost > maxCost && observed.length >= LOST_AFTER) {
-          events.push(beginHold());
+          events.push(freeRun(beginHold()));
           continue;
         }
       }
@@ -28765,7 +28890,7 @@ function createTracker(index, options = {}) {
       surahStart = true;
     if (takbirHeard)
       fatihaNext = true;
-    const keep = last?.state === "lost" && (!boundaryToken || everLocked) ? LOOKBACK : MAX_HISTORY;
+    const keep = last?.state === "lost" ? LOOKBACK : MAX_HISTORY;
     if (observed.length <= keep)
       return;
     keepLast(keep);
@@ -28783,7 +28908,7 @@ function createTracker(index, options = {}) {
       lockedOn = a.lock;
       if (!everLocked && longestSpanAt(allSpans, lastWord(a.lock)) !== null)
         arm = true;
-      return [emit(a.event, a.trace)];
+      return [emitMatch(a.event, a.trace, a.lock)];
     }
     observed = saved.observed;
     observedConf = saved.observedConf;
@@ -28818,13 +28943,13 @@ function createTracker(index, options = {}) {
     const timeMs = lastFrame * (frameMs ?? 0);
     if (holding2) {
       holding2 = null;
-      return [lostEvent(timeMs, (from) => quietTrace(from, "lost"))];
+      return [freeRun(lostEvent(timeMs, (from) => quietTrace(from, "lost")))];
     }
+    const event = settled(local && !emittedSinceLock ? lockEvent : last);
+    const final = freeRun({ ...refreshPositionSupport(event), timeMs });
     if (local && !emittedSinceLock) {
-      const e = { ...settled(lockEvent), timeMs };
-      return [e.trace ? { ...e, trace: { ...e.trace, transition: { from: "locked", to: "locked" } } } : e];
+      return [final.trace ? { ...final, trace: { ...final.trace, transition: { from: "locked", to: "locked" } } } : final];
     }
-    const final = { ...settled(last), timeMs };
     return [options.trace ? { ...final, trace: quietTrace(final.state, final.state) } : final];
   };
   let cell = [];
@@ -29124,7 +29249,7 @@ function createTracker(index, options = {}) {
       timeMs: lastFrame * (frameMs ?? 0),
       referenceVersion: index.version,
       expected: expectedFor(end),
-      observed: [{ word: end, span: { start: ref(firstWord(m)), end }, confidence, cost, per: m.per }],
+      observed: [withSupport({ word: end, span: { start: ref(firstWord(m)), end }, confidence, cost, per: m.per }, matchSupport(m, shown))],
       state: "locked"
     };
     if (longestSpanAt(allSpans, lastWord(m)) !== null)
@@ -29132,7 +29257,7 @@ function createTracker(index, options = {}) {
     hyps?.reset();
     const out = emit(event, (from) => quietTrace(from, "locked"));
     lockEvent = out;
-    startLocal(m, heardAt);
+    startLocal(m, heardAt, contest !== null);
     openingContest = contest;
     if (contest)
       pageLit(contest, out);
@@ -29170,7 +29295,7 @@ function createTracker(index, options = {}) {
       timeMs: lastFrame * (frameMs ?? 0),
       referenceVersion: index.version,
       expected: expectedFor(end),
-      observed: [{ word: end, span: { start: ref(firstWord(m)), end }, confidence, cost, per: m.per }],
+      observed: [withSupport({ word: end, span: { start: ref(firstWord(m)), end }, confidence, cost, per: m.per }, matchSupport(m, word))],
       state: "locked",
       ...withdrawn.length && { withdrawn }
     };
@@ -29210,19 +29335,24 @@ function createTracker(index, options = {}) {
     for (let wi2 = wordOf(c.span.start); wi2 >= 0 && wi2 <= wordOf(c.word); wi2 = spokenStep(wi2, 1))
       contest.lit.add(wi2);
   }
+  const stamp = (events) => {
+    if (!events.length || frameMs === null || audioFrame === void 0)
+      return events;
+    const audioMs = audioFrame * frameMs;
+    return events.map((event) => event.type === "position" ? { ...event, audioMs } : event);
+  };
   return {
-    push: pushPhonemes,
-    end: endTake
+    awaitReturn(word) {
+      home = word;
+    },
+    push: (evidence) => stamp(pushPhonemes(evidence)),
+    end: () => stamp(endTake())
   };
   function pushPhonemes(evidence) {
-    if (boundaryToken) {
-      const split = splitBoundaries(evidence, boundaryToken);
-      evidence = split.evidence;
-      if (split.boundaries.length)
-        boundaryFrames = [...boundaryFrames, ...split.boundaries].slice(-512);
-    }
     validate(evidence);
     frameMs = evidence.frameMs;
+    if (evidence.decodedTo !== void 0)
+      audioFrame = Math.max(audioFrame ?? 0, evidence.decodedTo);
     if (evidence.posteriors)
       withPosteriors = true;
     else
@@ -29230,7 +29360,7 @@ function createTracker(index, options = {}) {
     if (local || reacquiring)
       return follow2(evidence);
     if (evidence.posteriors)
-      (posteriors ?? (posteriors = new PosteriorFrames(index.tokens.size, boundaryId))).append(evidence.posteriors);
+      (posteriors ?? (posteriors = new PosteriorFrames(index.tokens.size))).append(evidence.posteriors);
     const opens = declaredOffset >= 0 && !everLocked;
     const events = [];
     const phs = evidence.phonemes;
@@ -29246,6 +29376,7 @@ function createTracker(index, options = {}) {
           return [...events, ...follow2({ ...evidence, phonemes: phs.slice(i), posteriors: void 0 })];
       }
       if (opens && !everLocked) {
+        observeSpeech(phs[i]);
         hearOpening(phs[i]);
         const lock = declaredLock();
         if (lock) {
@@ -29271,29 +29402,21 @@ function createTracker(index, options = {}) {
     if (!local && !reacquiring) {
       const events = cell.length ? acquire(cell) : [];
       cell = [];
-      return [...events, ...local ? endLocal() : evaluate(true)];
+      return [...events, ...local ? endLocal() : evaluate(true).map(freeRun)];
     }
     return endLocal();
   }
 }
 
 // node_modules/@tilawa/core/dist/engine/checker-lexical.js
-var CONSONANT_CHARS = "\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A";
-var CONSONANTS3 = new Set(CONSONANT_CHARS);
-var CONSONANT_MASK = new Uint8Array(64);
-for (let i = 0; i < CONSONANT_CHARS.length; i++)
-  CONSONANT_MASK[CONSONANT_CHARS.charCodeAt(i) - 1568] = 1;
-function isConsonantCode(c) {
-  return c >= 1568 && c < 1632 && CONSONANT_MASK[c - 1568] === 1;
+function isConsonant(ch2) {
+  return CONSONANTS.has(ch2);
 }
 function isHeldCode(c) {
-  return c === 65 || c === 73 || c === 85 || c === 1575 || c === 1766 || c === 1765 || c === 1722 || c === 1790;
+  return c === 257 || c === 299 || c === 363 || c === 331 || c === 625;
 }
 function isGhunnaDoubledCode(c) {
   return c === 1606 || c === 1605;
-}
-function isMarkCode(c) {
-  return c === 1671 || c === 1756 || c === 1561;
 }
 function form(s) {
   const n = s.length;
@@ -29331,26 +29454,12 @@ function form(s) {
   return out;
 }
 function norm(s) {
-  let hasMark = false;
-  for (let i = 0; i < s.length; i++) {
-    if (isMarkCode(s.charCodeAt(i))) {
-      hasMark = true;
-      break;
-    }
-  }
-  if (!hasMark)
-    return form(s);
-  let stripped = "";
-  for (let i = 0; i < s.length; i++) {
-    if (!isMarkCode(s.charCodeAt(i)))
-      stripped += s[i];
-  }
-  return form(stripped);
+  return form(s);
 }
 function consonantsOf(s) {
   let out = "";
   for (let i = 0; i < s.length; i++) {
-    if (isConsonantCode(s.charCodeAt(i)))
+    if (isConsonant(s[i]))
       out += s[i];
   }
   return out;
@@ -29392,7 +29501,7 @@ function hardConsonantEdits(expected, observed) {
     const out = [];
     let run = -1;
     for (let i = 0; i < s.length; i++)
-      if (CONSONANTS3.has(s[i])) {
+      if (CONSONANTS.has(s[i])) {
         if (!i || s[i - 1] !== s[i])
           run++;
         out.push({ at: i, run });
@@ -29400,19 +29509,19 @@ function hardConsonantEdits(expected, observed) {
     return out;
   };
   const r = consonants2(a), o = consonants2(b), width = o.length + 1;
-  const cell = (i, j, state2) => (i * width + j) * 5 + state2;
+  const cell = (i, j, state) => (i * width + j) * 5 + state;
   const cost = new Float64Array((r.length + 1) * width * 5).fill(Infinity);
   const closed = new Float64Array(cost.length).fill(Infinity);
   cost[0] = closed[0] = 0;
   for (let i = 0; i <= r.length; i++)
     for (let j = 0; j <= o.length; j++)
-      for (let state2 = 0; state2 < 5; state2++) {
-        const from = cell(i, j, state2);
+      for (let state = 0; state < 5; state++) {
+        const from = cell(i, j, state);
         if (!Number.isFinite(cost[from]))
           continue;
         const step = (di, dj, charge) => {
-          let activeR = state2 === 1 || state2 >= 3, activeO = state2 === 2 || state2 >= 3;
-          let joined = state2 === 4;
+          let activeR = state === 1 || state >= 3, activeO = state === 2 || state >= 3;
+          let joined = state === 4;
           if (charge >= UNIT) {
             if (di)
               activeR = true;
@@ -29441,10 +29550,10 @@ function hardConsonantEdits(expected, observed) {
       }
   return closed[cell(r.length, o.length, 0)];
 }
-var N_ENDINGS = ["U", "I", "A", "ay"];
+var N_ENDINGS = ["\u016B", "\u012B", "\u0101", "ay"];
 var VERB_PREFIXES = ["\u064A", "\u062A", "\u0646", "\u0621"];
-var VERB_PROCLITICS_ATOMIC = ["", "\u0648a", "\u0641a", "\u0644a", "\u0644i", "\u0633a", "\u0648a\u0644a", "\u0641a\u0644a", "\u0648a\u0633a", "\u0641a\u0633a"];
-var PROCLITICS_ATOMIC = [
+var VERB_PROCLITICS = ["", "\u0648a", "\u0641a", "\u0644a", "\u0644i", "\u0633a", "\u0648a\u0644a", "\u0641a\u0644a", "\u0648a\u0633a", "\u0641a\u0633a"];
+var PROCLITICS = [
   "\u0644",
   "\u0621a\u0644",
   "\u0648a",
@@ -29468,64 +29577,33 @@ var PROCLITICS_ATOMIC = [
   "\u0648a\u0644i\u0644",
   "\u0641a\u0644i\u0644"
 ];
-var PROCLITICS_LEGACY = [
-  "\u0644",
-  "\u0621\u064E\u0644",
-  "\u0648\u064E",
-  "\u0641\u064E",
-  "\u0628\u0650",
-  "\u0644\u0650",
-  "\u0643\u064E",
-  "\u0648\u064E\u0644",
-  "\u0641\u064E\u0644",
-  "\u0628\u0650\u0644",
-  "\u0644\u0650\u0644",
-  "\u0643\u064E\u0644",
-  "\u0648\u064E\u0621\u064E\u0644",
-  "\u0641\u064E\u0621\u064E\u0644",
-  "\u0648\u064E\u0628\u0650",
-  "\u0641\u064E\u0628\u0650",
-  "\u0648\u064E\u0644\u0650",
-  "\u0641\u064E\u0644\u0650",
-  "\u0648\u064E\u0628\u0650\u0644",
-  "\u0641\u064E\u0628\u0650\u0644",
-  "\u0648\u064E\u0644\u0650\u0644",
-  "\u0641\u064E\u0644\u0650\u0644"
-];
-var RE_N_ATOMIC = /^(.*?)(U|I|A|aي)\u0646([aiu])?$/;
-var RE_N_LEGACY = /^(.*?)(\u064f\u06e5+|\u0650\u06e6+|\u064e\u0627+|\u064e\u064a)\u0646([\u064e\u0650\u064f])?$/;
-function endingKind(raw, atomic) {
-  if (atomic)
-    return raw === "a\u064A" ? "ay" : raw;
-  if (raw === "\u064E\u064A")
-    return "ay";
-  return raw[0] === "\u064F" ? "U" : raw[0] === "\u0650" ? "I" : "A";
+var RE_N_ENDING = /^(.*?)(ū|ī|ā|aي)\u0646([aiu])?$/;
+function endingKind(raw) {
+  return raw === "a\u064A" ? "ay" : raw;
 }
-function expectedTrailVowel(kind, atomic) {
-  return atomic ? kind === "U" || kind === "I" ? "a" : "i" : kind === "U" || kind === "I" ? "\u064E" : "\u0650";
+function expectedTrailVowel(kind) {
+  return kind === "\u016B" || kind === "\u012B" ? "a" : "i";
 }
-function matchEnding(s, atomic) {
-  const m = (atomic ? RE_N_ATOMIC : RE_N_LEGACY).exec(s);
+function matchEnding(s) {
+  const m = RE_N_ENDING.exec(s);
   if (!m)
     return null;
-  const kind = endingKind(m[2], atomic);
-  if (m[3] && m[3] !== expectedTrailVowel(kind, atomic))
+  const kind = endingKind(m[2]);
+  if (m[3] && m[3] !== expectedTrailVowel(kind))
     return null;
-  const maddLen = atomic ? 1 : kind === "ay" ? 2 : m[2].length - 1;
-  return { stem: m[1], kind, trail: Boolean(m[3]), maddLen };
+  return { stem: m[1], kind, trail: Boolean(m[3]) };
 }
-function renderEnding(kind, trail, maddLen, atomic) {
-  const core = atomic ? kind === "ay" ? "a\u064A" : kind : kind === "ay" ? "\u064E\u064A" : kind === "U" ? "\u064F" + "\u06E5".repeat(Math.max(1, maddLen)) : kind === "I" ? "\u0650" + "\u06E6".repeat(Math.max(1, maddLen)) : "\u064E" + "\u0627".repeat(Math.max(1, maddLen));
+function renderEnding(kind, trail) {
+  const core = kind === "ay" ? "a\u064A" : kind;
   if (!trail)
     return `${core}\u0646`;
-  return `${core}\u0646${expectedTrailVowel(kind, atomic)}`;
+  return `${core}\u0646${expectedTrailVowel(kind)}`;
 }
-function stripTrailVowel(s, atomic) {
+function stripTrailVowel(s) {
   if (!s.length)
     return s;
   const last = s[s.length - 1];
-  const isTrail = atomic ? last === "a" || last === "i" || last === "u" : last === "\u064E" || last === "\u0650" || last === "\u064F";
-  return isTrail ? s.slice(0, -1) : s;
+  return last === "a" || last === "i" || last === "u" ? s.slice(0, -1) : s;
 }
 var cache3 = /* @__PURE__ */ new WeakMap();
 function build(index) {
@@ -29533,24 +29611,23 @@ function build(index) {
   const phonemes = index.phonemes;
   const wordForms = index.wordForms;
   const isolatedWordForms = index.isolatedWordForms;
-  const atomic = index.tokens.has("U") || index.tokens.has("I") || index.tokens.has("A");
-  const proclitics = atomic ? PROCLITICS_ATOMIC : PROCLITICS_LEGACY;
+  const proclitics = PROCLITICS;
   const word = (wi2) => phonemes.slice(words3[wi2].start, words3[wi2].end);
   const formsOf = (wi2) => {
     const w = words3[wi2];
     const out = [];
-    const add2 = (raw) => {
+    const add = (raw) => {
       if (!raw)
         return;
       const f = form(raw);
       if (f && out.indexOf(f) < 0)
         out.push(f);
     };
-    add2(phonemes.slice(w.start, w.end));
+    add(phonemes.slice(w.start, w.end));
     const wf2 = wordForms?.[wi2];
     if (wf2)
       for (let i = 0; i < wf2.length; i++)
-        add2(wf2[i]);
+        add(wf2[i]);
     return out;
   };
   const wordNormsOf = (wi2, includeIso = false) => {
@@ -29723,10 +29800,10 @@ function build(index) {
   const tajweedVariants = (own) => {
     const out = new Set(own);
     for (const f of own) {
-      if (f.includes("\u06BA") || f.includes("\u06FE")) {
-        out.add(f.replace(/[ں۾]/g, "\u0646"));
-        if (f.includes("\u06FE"))
-          out.add(f.replace(/ں/g, "\u0646").replace(/۾/g, "\u0645"));
+      if (f.includes("\u014B") || f.includes("\u0271")) {
+        out.add(f.replace(/[ŋɱ]/g, "\u0646"));
+        if (f.includes("\u0271"))
+          out.add(f.replace(/ŋ/g, "\u0646").replace(/ɱ/g, "\u0645"));
       }
     }
     return [...out];
@@ -29816,7 +29893,7 @@ function build(index) {
     for (let i = 0; i < a.length; i++) {
       if (a[i] === b[i])
         continue;
-      if (CONSONANTS3.has(a[i]) || CONSONANTS3.has(b[i]) || subCost(a[i], b[i]) >= UNIT)
+      if (CONSONANTS.has(a[i]) || CONSONANTS.has(b[i]) || subCost(a[i], b[i]) >= UNIT)
         return false;
     }
     return true;
@@ -29880,8 +29957,8 @@ function build(index) {
     return null;
   };
   const hasMismatchedTrail = (raw) => {
-    const m = (atomic ? RE_N_ATOMIC : RE_N_LEGACY).exec(raw);
-    return Boolean(m?.[3]) && matchEnding(raw, atomic) === null;
+    const m = RE_N_ENDING.exec(raw);
+    return Boolean(m?.[3]) && matchEnding(raw) === null;
   };
   const getAttestedBare = () => {
     if (attestedBareCache)
@@ -29891,14 +29968,14 @@ function build(index) {
       const own = ownRawOf(i);
       if (!own.length)
         continue;
-      if (!own.some((raw) => matchEnding(form(raw), atomic) !== null))
+      if (!own.some((raw) => matchEnding(form(raw)) !== null))
         continue;
       if (own.some((raw) => hasMismatchedTrail(form(raw))))
         continue;
       for (const raw of own) {
-        const m = matchEnding(form(raw), atomic);
+        const m = matchEnding(form(raw));
         if (m)
-          out.add(m.stem + renderEnding(m.kind, false, 1, atomic));
+          out.add(m.stem + renderEnding(m.kind, false));
       }
     }
     attestedBareCache = out;
@@ -29907,22 +29984,22 @@ function build(index) {
   const ownRawOf = (wi2) => {
     const w = words3[wi2];
     const out = [];
-    const add2 = (raw) => {
+    const add = (raw) => {
       if (raw && out.indexOf(raw) < 0)
         out.push(raw);
     };
-    add2(phonemes.slice(w.start, w.end));
+    add(phonemes.slice(w.start, w.end));
     for (const raw of index.waqfForms?.[wi2] ?? [])
-      add2(raw);
-    add2(index.waslForms?.[wi2]);
+      add(raw);
+    add(index.waslForms?.[wi2]);
     for (const raw of wordForms?.[wi2] ?? [])
-      add2(raw);
+      add(raw);
     return out;
   };
   const isCaseAttested = (stem, kind) => {
     const bare = getAttestedBare();
     const fStem = form(stem);
-    const tail2 = renderEnding(kind, false, 1, atomic);
+    const tail2 = renderEnding(kind, false);
     if (consonantsOf(fStem).length >= 2 && bare.has(fStem + tail2))
       return true;
     for (const prefix of proclitics) {
@@ -29942,7 +30019,7 @@ function build(index) {
       caseSwapCache.set(wi2, null);
       return null;
     }
-    const primary = matchEnding(ownRaw[0], atomic);
+    const primary = matchEnding(ownRaw[0]);
     if (!primary || consonantsOf(primary.stem).length < 2) {
       caseSwapCache.set(wi2, null);
       return null;
@@ -29951,20 +30028,20 @@ function build(index) {
       caseSwapCache.set(wi2, null);
       return null;
     }
-    const ownBare = new Set(ownRaw.map((raw) => stripTrailVowel(norm(raw), atomic)));
+    const ownBare = new Set(ownRaw.map((raw) => stripTrailVowel(norm(raw))));
     const swaps = [];
     for (const alt of N_ENDINGS) {
       if (alt === primary.kind)
         continue;
-      const altBare = form(primary.stem) + renderEnding(alt, false, 1, atomic);
+      const altBare = form(primary.stem) + renderEnding(alt, false);
       if (ownBare.has(altBare) || !isCaseAttested(primary.stem, alt))
         continue;
       const forms = [];
       for (const raw of ownRaw) {
-        const m = matchEnding(raw, atomic);
+        const m = matchEnding(raw);
         if (!m || m.kind !== primary.kind)
           continue;
-        const swapped = m.stem + renderEnding(alt, m.trail, m.maddLen, atomic);
+        const swapped = m.stem + renderEnding(alt, m.trail);
         if (forms.indexOf(swapped) < 0)
           forms.push(swapped);
       }
@@ -29977,11 +30054,11 @@ function build(index) {
   };
   const caseVowelSwaps = (wi2) => {
     const w = words3[wi2], next = words3[wi2 + 1];
-    if (!atomic || !next || next.surah !== w.surah || next.ayah !== w.ayah)
+    if (!next || next.surah !== w.surah || next.ayah !== w.ayah)
       return null;
     const raw = word(wi2);
     const tanwin = /[\u064b-\u064d\u08f0-\u08f2]/.test(index.wordText?.[wi2] ?? "");
-    const pos = "aiu".includes(raw.at(-1) ?? "") ? raw.length - 1 : tanwin && raw.length > 2 && "\u0646\u06BA".includes(raw.at(-1)) && "aiu".includes(raw.at(-2)) ? raw.length - 2 : -1;
+    const pos = "aiu".includes(raw.at(-1) ?? "") ? raw.length - 1 : tanwin && raw.length > 2 && "\u0646\u014B".includes(raw.at(-1)) && "aiu".includes(raw.at(-2)) ? raw.length - 2 : -1;
     if (pos < 0 || consonantsOf(form(raw)).length < 2)
       return null;
     const written = ownRawOf(wi2);
@@ -29994,7 +30071,7 @@ function build(index) {
       return attestedWordsBareCache;
     const out = /* @__PURE__ */ new Set();
     for (const f of getAttested()) {
-      const bare = stripTrailVowel(norm(f), atomic);
+      const bare = stripTrailVowel(norm(f));
       if (bare)
         out.add(bare);
     }
@@ -30002,8 +30079,6 @@ function build(index) {
     return out;
   };
   const prefixSwaps = (wi2) => {
-    if (!atomic)
-      return null;
     if (prefixSwapCache.has(wi2))
       return prefixSwapCache.get(wi2);
     const ownRaw = ownRawOf(wi2);
@@ -30015,7 +30090,7 @@ function build(index) {
     let proclitic = "";
     let prefix = "";
     let tail2 = "";
-    for (const p of VERB_PROCLITICS_ATOMIC) {
+    for (const p of VERB_PROCLITICS) {
       if (!primary.startsWith(p))
         continue;
       const rest = primary.slice(p.length);
@@ -30033,9 +30108,9 @@ function build(index) {
       prefixSwapCache.set(wi2, null);
       return null;
     }
-    const ownBare = new Set(ownRaw.map((raw) => stripTrailVowel(norm(raw), true)));
+    const ownBare = new Set(ownRaw.map((raw) => stripTrailVowel(norm(raw))));
     const attestedBare = getAttestedWordsBare();
-    const tailBare = stripTrailVowel(norm(tail2), true);
+    const tailBare = stripTrailVowel(norm(tail2));
     const swaps = [];
     for (const alt of VERB_PREFIXES) {
       if (alt === prefix)
@@ -30188,7 +30263,7 @@ function absenceMargin(frames, idOf, ayahs, drop, from, to2) {
 
 // node_modules/@tilawa/core/dist/engine/seam-excision.js
 function surplusNasal(raw) {
-  return raw.replace(/([^ۦۥں۾ڇؙۜ])ں+/gu, "$1\u0646");
+  return raw.replace(/([^āīūŋɱ§])ŋ+/gu, "$1\u0646");
 }
 function excisedNeighbourMargins(frames, idOf, forms, from, to2, cut) {
   if (forms.length !== 3 || forms.some((f) => !f.length) || from < frames.startFrame || to2 > frames.endFrame || cut[0] < from || cut[1] > to2 || cut[1] <= cut[0])
@@ -30217,17 +30292,17 @@ function excisedNeighbourMargins(frames, idOf, forms, from, to2, cut) {
 }
 
 // node_modules/@tilawa/core/dist/engine/madd-drops.js
-var MADD = /* @__PURE__ */ new Set(["\u0627", "\u06E6", "\u06E5", "A", "I", "U"]);
-var CONSONANTS4 = new Set("\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A");
+var MADD = /* @__PURE__ */ new Set(["\u0101", "\u012B", "\u016B"]);
+var CONSONANTS3 = new Set("\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u026B\u0280QTBJD");
 var isMaddLetter = (p) => MADD.has(p);
 function isMaddCode(c) {
-  return c === 1575 || c === 1766 || c === 1765 || c === 65 || c === 73 || c === 85;
+  return c === 257 || c === 299 || c === 363;
 }
 function stemConsonant(phonemes, start, end) {
   let i = end - 1;
   while (i >= start && MADD.has(phonemes[i]))
     i--;
-  while (i >= start && !CONSONANTS4.has(phonemes[i]))
+  while (i >= start && !CONSONANTS3.has(phonemes[i]))
     i--;
   return i;
 }
@@ -30365,10 +30440,10 @@ function formulaSlots(index) {
   return slots;
 }
 
-// node_modules/@tilawa/core/dist/engine/boundary-windows.js
+// node_modules/@tilawa/core/dist/engine/legal-forms.js
 function legalForms(index, wi2) {
   const own = index.phonemes.slice(index.words[wi2].start, index.words[wi2].end);
-  if (!index.boundary)
+  if (!index.capabilities?.legalVariants)
     return [own];
   const wasl = index.waslForms?.[wi2];
   return [.../* @__PURE__ */ new Set([own, ...index.waqfForms?.[wi2] ?? [], ...wasl ? [wasl] : [], ...index.wordForms?.[wi2] ?? []])];
@@ -30389,467 +30464,6 @@ function legalReadings(index, ws, vary, cap = 12) {
   }
   return [...out].slice(0, cap);
 }
-function boundaryWindows(f02, f1, boundaries, snap, max, lo2, hi2) {
-  const to2 = (f) => {
-    let best = f, gap = snap + 1;
-    for (const b of boundaries)
-      if (Math.abs(b - f) < gap)
-        gap = Math.abs(b - f), best = b;
-    return best;
-  };
-  const s02 = to2(f02), s1 = to2(f1);
-  const out = [[f02, f1]];
-  for (const w of [[s02, s1], [Math.max(f02, s02), Math.min(f1, s1)]]) {
-    if (out.length >= max)
-      break;
-    if (w[1] - w[0] < 2 || w[0] < lo2 || w[1] > hi2)
-      continue;
-    if (!out.some(([a, b]) => a === w[0] && b === w[1]))
-      out.push(w);
-  }
-  return out;
-}
-
-// node_modules/@tilawa/core/dist/engine/gating.js
-var DEFAULT_ALPHA = {
-  wrong_word: 0.5,
-  omitted_word: 0.8,
-  skipped_passage: 0.8,
-  added_word: 0.8
-};
-function ramp(x, good, bad) {
-  if (x === void 0 || !Number.isFinite(x) || good === bad)
-    return 0;
-  const t2 = Math.min(1, Math.max(0, (x - good) / (bad - good)));
-  return t2 * t2 * (3 - 2 * t2);
-}
-function uncertainty(stats, cfg = {}, cls) {
-  const e = cfg.entropy ?? { clean: 0.5, noisy: 1.5 };
-  const c = cfg.conf ?? { clean: 0.85, noisy: 0.45 };
-  const s = cfg.snr ?? { clean: 25, noisy: 5 };
-  const entropy = ramp(stats.entropy, e.clean, e.noisy);
-  const mean = ramp(stats.confMean, c.clean, c.noisy);
-  const snr = ramp(stats.snr, s.clean, s.noisy);
-  if (cfg.absenceSpanQuality && (cls === "omitted_word" || cls === "skipped_passage")) {
-    return Math.max(entropy, Number.isFinite(stats.confMean) ? mean : snr);
-  }
-  const cm = cfg.confMin ?? { clean: 0.6, noisy: 0.15 };
-  const min = ramp(stats.confMin, cm.clean, cm.noisy);
-  return 1 - (1 - entropy) * (1 - mean) * (1 - min) * (1 - snr);
-}
-function gate(input, cfg = {}) {
-  const alpha = cfg.alpha?.[input.cls] ?? DEFAULT_ALPHA[input.cls];
-  const inter1 = input.llrInter1 !== null && Number.isFinite(input.llrInter1) ? input.llrInter1 : null;
-  const fused = inter1 === null || !Number.isFinite(input.llrFinal) ? input.llrFinal : alpha * input.llrFinal + (1 - alpha) * inter1;
-  const { speechMean, nonSpeechMean } = input.stats;
-  const wideGap = input.gapMs === void 0 || input.gapMs >= (cfg.shortOmissionMinGapMs ?? 160);
-  const spokenGap = input.cls === "omitted_word" && input.shortWord && wideGap && speechMean !== void 0 && speechMean >= (cfg.shortOmissionSpeechAbove ?? 0.55);
-  const u = spokenGap ? Math.max(uncertainty(input.stats, cfg, input.cls), 0.5) : uncertainty(input.stats, cfg, input.cls);
-  const nonSpeech = nonSpeechMean !== void 0 && nonSpeechMean >= (cfg.nonSpeechSuppressAbove ?? 0.65);
-  const required = input.need * (1 + (cfg.marginGain ?? 1) * u);
-  const agree = u <= (cfg.agreeAbove ?? 0.35) || inter1 === null || inter1 >= (cfg.agreeShare ?? 0.5) * input.need;
-  const pass = !nonSpeech && u < (cfg.suppressAbove ?? 0.95) && fused >= required && agree;
-  return { pass, fused, required, uncertainty: u, agree };
-}
-
-// node_modules/@tilawa/core/dist/engine/duration.js
-var GEM_TIMING_MIN = 0.15;
-var IDGHAM_PAUSE_FRAMES = 8;
-var RunningMedian = class {
-  constructor(window2 = 64) {
-    __publicField(this, "window");
-    __publicField(this, "values", []);
-    this.window = window2;
-  }
-  get count() {
-    return this.values.length;
-  }
-  push(v) {
-    if (!Number.isFinite(v) || v <= 0)
-      return;
-    this.values.push(v);
-    if (this.values.length > this.window)
-      this.values.shift();
-  }
-  median() {
-    if (!this.values.length)
-      return null;
-    const s = [...this.values].sort((a, b) => a - b);
-    const m = s.length >> 1;
-    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-  }
-};
-function occupancy(heads, token, from, to2) {
-  let n = 0;
-  for (let f = from; f < to2; f++) {
-    const row = heads.timingRow(f);
-    if (!row)
-      return null;
-    n += Math.exp(row[token]);
-  }
-  return n;
-}
-function spokenSpan(heads, from, to2, silenceThreshold = 0.6) {
-  let spoken = 0;
-  let silentRun = 0;
-  for (let f = from; f < to2; f++) {
-    const ss2 = heads.speechStateAt(f);
-    if (!ss2)
-      return null;
-    if (ss2[0] >= silenceThreshold) {
-      silentRun++;
-      if (silentRun >= 2)
-        break;
-    } else {
-      if (silentRun === 1)
-        spoken++;
-      silentRun = 0;
-      spoken++;
-    }
-  }
-  return spoken;
-}
-var DelayedDurations = class {
-  constructor(heads, cfg = {}) {
-    __publicField(this, "heads");
-    __publicField(this, "pending", /* @__PURE__ */ new Map());
-    __publicField(this, "done", /* @__PURE__ */ new Set());
-    __publicField(this, "rate");
-    __publicField(this, "tabii");
-    __publicField(this, "results", []);
-    __publicField(this, "rightContext");
-    __publicField(this, "minVowels");
-    this.heads = heads;
-    this.rate = new RunningMedian(cfg.window ?? 64);
-    this.tabii = new RunningMedian(cfg.window ?? 64);
-    this.rightContext = cfg.rightContext ?? 10;
-    this.minVowels = cfg.minVowels ?? 5;
-  }
-  /** Queue a site; the same reference phoneme at the same onset is queued once. */
-  add(site) {
-    const key = `${site.ref}@${site.from}`;
-    if (this.done.has(key) || this.pending.has(key) || site.to <= site.from)
-      return;
-    this.pending.set(key, site);
-  }
-  /** Median short vowel, in 20 ms frames, so far. */
-  get median() {
-    return this.rate.count >= this.minVowels ? this.rate.median() : null;
-  }
-  /** Measure every site whose right context has landed, oldest first. Short vowels update the rate before later sites. */
-  flush() {
-    const edge = this.heads.auxEnd - this.rightContext;
-    const ready = [...this.pending.entries()].filter(([, s]) => s.to <= edge).sort((a, b) => a[1].from - b[1].from);
-    const out = [];
-    for (const [key, s] of ready) {
-      this.pending.delete(key);
-      this.done.add(key);
-      const frames = s.kind === "madd" ? s.to - s.from : this.heads.hasSpeechState ? spokenSpan(this.heads, s.from, s.to) : occupancy(this.heads, s.token, s.from, s.to);
-      if (frames === null || frames <= 0)
-        continue;
-      if (s.kind === "short") {
-        this.rate.push(frames);
-        continue;
-      }
-      const unit = s.kind === "madd" ? this.tabii : this.rate;
-      const median2 = unit.count >= this.minVowels ? unit.median() : null;
-      if (s.kind === "madd" && s.maddClass === 1)
-        this.tabii.push(frames);
-      if (median2 === null)
-        continue;
-      const r = { ...s, frames, ratio: frames / median2 };
-      if (s.kind === "gem") {
-        let gemFrom = s.from;
-        if (s.searchFrom !== void 0 && s.searchFrom < s.from) {
-          for (let f = s.from - 1; f >= s.searchFrom; f--) {
-            const row = this.heads.timingRow(f);
-            if (!row || Math.exp(row[s.token]) < GEM_TIMING_MIN)
-              break;
-            gemFrom = f;
-          }
-        }
-        if (s.disconnectedIdgham && this.heads.hasSpeechState && s.searchFrom !== void 0) {
-          let silentRun = 0;
-          let paused = false;
-          for (let f = s.searchFrom; f < gemFrom; f++) {
-            const ss2 = this.heads.speechStateAt(f);
-            silentRun = ss2 && ss2[0] >= 0.6 ? silentRun + 1 : 0;
-            if (silentRun >= IDGHAM_PAUSE_FRAMES) {
-              paused = true;
-              break;
-            }
-          }
-          if (paused)
-            continue;
-        }
-        let n = 0, sum = 0, peak = 0;
-        for (let f = gemFrom; f < s.to; f++) {
-          if (f > s.from) {
-            const ss2 = this.heads.speechStateAt(f);
-            if (ss2 && ss2[0] >= 0.6 && n > 0)
-              break;
-          }
-          const g = this.heads.gemAt(f);
-          if (g !== null) {
-            n++;
-            sum += g;
-            if (g > peak)
-              peak = g;
-          }
-        }
-        if (n)
-          r.gemProb = this.heads.hasSpeechState ? peak : sum / n;
-      }
-      out.push(r);
-      this.results.push(r);
-    }
-    return out;
-  }
-  all() {
-    return this.results;
-  }
-};
-
-// node_modules/@tilawa/core/dist/engine/pronunciation.js
-var MAKHARIJ_TABLE = [
-  { sounds: "\u0642\u0643", errorClass: "consonant_qaf_kaf" },
-  { sounds: "\u0635\u0633", errorClass: "consonant_sad_sin" },
-  { sounds: "\u0636\u062F", errorClass: "consonant_dad_dal" },
-  { sounds: "\u0637\u062A", errorClass: "consonant_ta_ta" },
-  { sounds: "\u062D\u0647", errorClass: "consonant_h_ha" },
-  { sounds: "\u0639\u0621", errorClass: "consonant_ain_hamza" },
-  { sounds: "\u0630\u0632\u062F", errorClass: "consonant_dhal_zay" },
-  { sounds: "\u062B\u0633\u062A", errorClass: "consonant_tha_sin" },
-  { sounds: "\u0638\u0630\u0632\u0636", errorClass: "consonant_zha_dhal" },
-  { sounds: "\u062E\u062D\u063A", errorClass: "consonant_kha_ha" },
-  { sounds: "\u0634\u0633", errorClass: "consonant_shin_sin" },
-  { sounds: "aiu", errorClass: "short_vowel" },
-  { sounds: "AIU", errorClass: "long_vowel" },
-  { sounds: "Aa", errorClass: "vowel_length" },
-  { sounds: "Ii", errorClass: "vowel_length" },
-  { sounds: "Uu", errorClass: "vowel_length" }
-];
-var CONFUSION = /* @__PURE__ */ new Map();
-for (const { sounds, errorClass } of MAKHARIJ_TABLE) {
-  for (const a of sounds) {
-    for (const b of sounds) {
-      if (a !== b && !CONFUSION.has(a + b))
-        CONFUSION.set(a + b, errorClass);
-    }
-  }
-}
-var confusionClass = (expected, heard) => CONFUSION.get(expected + heard) ?? null;
-var MADD_HARAKAT = {
-  1: { name: "tabii", min: 2, max: 2 },
-  2: { name: "munfasil", min: 2, max: 5 },
-  3: { name: "muttasil", min: 4, max: 5 },
-  4: { name: "lazim", min: 6, max: 6 },
-  5: { name: "aarid", min: 2, max: 6 },
-  6: { name: "leen", min: 2, max: 6 },
-  7: { name: "muttasil_waqf", min: 4, max: 6 }
-};
-var MADD_SHORT_RATIO = {
-  3: 1.6,
-  4: 2.5,
-  5: 0.82,
-  7: 1.6
-};
-var ARTICULATORY_CLASSES = {
-  tafkheem: ["moraqaq", "low_mofakham", "mofakham"],
-  ghunna: ["none", "nasal", "held"],
-  qalqalah: ["none", "sughra", "kubra"]
-};
-var state = (conf, cfg) => conf !== void 0 && conf >= (cfg.minConf ?? 0.75) ? "confirmed" : "uncertain";
-var VOWEL_CLASSES = /* @__PURE__ */ new Set(["short_vowel", "long_vowel", "vowel_length"]);
-function scorePhonemeSlip(input, cfg = {}) {
-  const { expected, heard } = input;
-  if (expected.length !== heard.length)
-    return null;
-  const at2 = [...expected].flatMap((p, i) => p !== heard[i] ? [i] : []);
-  if (at2.length === 0 || at2.length > 2)
-    return null;
-  const classes = at2.map((i) => confusionClass(expected[i], heard[i]));
-  if (classes.some((c) => !c))
-    return null;
-  if (at2.length === 2 && !classes.every((c) => VOWEL_CLASSES.has(c)))
-    return null;
-  const errorClass = classes[0];
-  const alpha = cfg.alpha ?? 0.5, need = cfg.slipNeed ?? 5;
-  const inter1 = input.llrInter1 !== null && Number.isFinite(input.llrInter1) ? input.llrInter1 : null;
-  const fused = inter1 === null ? input.llrFinal : alpha * input.llrFinal + (1 - alpha) * inter1;
-  if (!(fused > 0))
-    return null;
-  const clears = fused >= need && (inter1 === null || inter1 >= (cfg.agreeShare ?? 0.5) * need);
-  return {
-    errorClass,
-    state: clears ? state(input.conf, cfg) : "uncertain",
-    confidence: input.conf ?? 0,
-    score: fused,
-    expected,
-    observed: heard
-  };
-}
-function scoreDurationSlip(r, conf, cfg = {}) {
-  if (r.kind === "madd") {
-    if (r.maddClass === void 0)
-      return null;
-    const band = cfg.maddHarakat?.[r.maddClass] ?? MADD_HARAKAT[r.maddClass];
-    if (!band)
-      return null;
-    const override = cfg.maddShortByClass?.[r.maddClass];
-    let minRatio;
-    if (override !== void 0) {
-      minRatio = override;
-    } else if (r.maddClass === 5) {
-      minRatio = MADD_SHORT_RATIO[5];
-    } else if (band.min >= 6) {
-      minRatio = MADD_SHORT_RATIO[r.maddClass] ?? MADD_SHORT_RATIO[4];
-    } else if (band.min > 2) {
-      minRatio = cfg.maddShort ?? MADD_SHORT_RATIO[r.maddClass] ?? MADD_SHORT_RATIO[3];
-    } else {
-      minRatio = null;
-    }
-    if (minRatio === null || minRatio <= 0)
-      return null;
-    if (!(r.ratio < minRatio))
-      return null;
-    return {
-      errorClass: "madd_natural",
-      state: state(conf, cfg),
-      confidence: conf ?? 0,
-      score: r.ratio,
-      madd: {
-        held: Math.round(r.ratio * 20) / 10,
-        expected: { min: band.min, max: band.max },
-        direction: "short",
-        rule: MADD_HARAKAT[r.maddClass]?.name ?? "madd"
-      }
-    };
-  }
-  if (r.kind === "gem" && r.gemProb !== void 0) {
-    const dropped = r.gemProb < (cfg.gemProbBelow ?? 0.25) && r.ratio < (cfg.gemRatioBelow ?? 0.85);
-    return dropped ? { errorClass: "missing_shadda", state: state(conf, cfg), confidence: conf ?? 0, score: 1 - r.gemProb } : null;
-  }
-  return null;
-}
-var IDGHAM_GHUNNA = "\u064A\u0646\u0645\u0648";
-function effectiveArticulatoryClass(index, head, wi2, refPos, boundary) {
-  const aux = index.aux;
-  if (!aux)
-    return null;
-  const w = index.words[wi2];
-  if (!w || refPos < w.start || refPos >= w.end)
-    return null;
-  const raw = Number(aux[head][refPos]);
-  const isWordFirst = refPos === w.start;
-  const isWordLast = refPos === w.end - 1;
-  const layout = ayahLayout(index);
-  const ai = layout.ayahOf[wi2];
-  const isAyahFirst = wi2 === layout.ayahFirst[ai];
-  const isAyahLast = wi2 === layout.ayahLast[ai];
-  if (head === "ghunna") {
-    if (raw === 2) {
-      if (!isAyahLast && isWordLast && aux.gem[refPos] !== "1" && boundary.pausedAfter)
-        return null;
-      return 2;
-    }
-    if (isAyahFirst && isWordFirst && !boundary.pausedBefore && wi2 > 0) {
-      const prev = index.words[wi2 - 1];
-      if (prev.surah === w.surah) {
-        const prevForm = index.waslForms?.[wi2 - 1] ?? index.phonemes.slice(prev.start, prev.end);
-        const prevLast = prevForm.at(-1);
-        const ch2 = index.phonemes[refPos];
-        if (prevLast === "\u0646" && IDGHAM_GHUNNA.includes(ch2) || prevLast === "\u0645" && ch2 === "\u0645")
-          return 2;
-      }
-    }
-    return null;
-  }
-  if (!raw)
-    return null;
-  if (head === "qalqalah" && raw === 2 && isAyahLast && isWordLast) {
-    const wasl = index.waslForms?.[wi2];
-    const connected = index.phonemes.slice(w.start, w.end);
-    const expectedVowel = wasl && wasl.startsWith(connected) ? wasl[connected.length] : void 0;
-    if (expectedVowel && boundary.waslVowel === expectedVowel)
-      return null;
-    if (!boundary.pausedAfter)
-      return wasl && wasl.length > connected.length ? null : 1;
-  }
-  if (head === "tafkheem" && raw === 2 && isAyahLast && isWordLast && index.phonemes[refPos] === "\u0631") {
-    const wasl = index.waslForms?.[wi2];
-    const connected = index.phonemes.slice(w.start, w.end);
-    if (wasl && wasl.startsWith(connected) && wasl[connected.length] === "i" && (boundary.waslVowel === "i" || !boundary.pausedAfter)) {
-      return null;
-    }
-  }
-  return raw;
-}
-function isPausalMaddSite(index, wi2, refPos) {
-  const wm2 = index.waqfMadd?.[wi2];
-  if (wm2 !== 5 && wm2 !== 7)
-    return false;
-  const w = index.words[wi2];
-  const layout = ayahLayout(index);
-  if (!w || wi2 === layout.ayahLast[layout.ayahOf[wi2]])
-    return false;
-  let lastLong = -1;
-  for (let i = w.start; i < w.end - 1; i++)
-    if ("AIU".includes(index.phonemes[i]))
-      lastLong = i;
-  if (refPos !== lastLong)
-    return false;
-  const raw = Number(index.aux?.madd[refPos] ?? 0);
-  return wm2 === 5 && raw === 1 || wm2 === 7 && raw === 3;
-}
-function effectiveMaddClass(index, wi2, refPos, pausedAfter, waslVowel) {
-  const raw = Number(index.aux?.madd[refPos] ?? 0);
-  if (isPausalMaddSite(index, wi2, refPos))
-    return pausedAfter ? index.waqfMadd[wi2] : raw;
-  if (raw === 5) {
-    const w = index.words[wi2];
-    const layout = ayahLayout(index);
-    if (w && wi2 === layout.ayahLast[layout.ayahOf[wi2]]) {
-      const wasl = index.waslForms?.[wi2];
-      const connected = index.phonemes.slice(w.start, w.end);
-      const expectedVowel = wasl && wasl.startsWith(connected) ? wasl[connected.length] : void 0;
-      if (!pausedAfter || expectedVowel && waslVowel === expectedVowel)
-        return 1;
-    }
-  }
-  return raw;
-}
-function scoreArticulatorySite(heads, head, expected, from20, to20, cfg = {}) {
-  if (to20 <= from20)
-    return null;
-  const at2 = { tafkheem: heads.tafkheemAt, ghunna: heads.ghunnaAt, qalqalah: heads.qalqalahAt }[head].bind(heads);
-  const mean = [0, 0, 0];
-  let active = 0;
-  let peak = 0;
-  for (let f = from20; f < to20; f++) {
-    const row = at2(f);
-    if (!row)
-      return null;
-    const ss2 = heads.speechStateAt(f);
-    if (ss2 && ss2[0] >= 0.6 && active > 0)
-      break;
-    active++;
-    if (row[expected] > peak)
-      peak = row[expected];
-    for (let i = 0; i < 3; i++)
-      mean[i] += row[i];
-  }
-  if (!active)
-    return null;
-  for (let i = 0; i < 3; i++)
-    mean[i] /= active;
-  if (peak >= (cfg.articulatoryBelow ?? 0.2))
-    return null;
-  const heard = mean.indexOf(Math.max(...mean));
-  const conf = heads.stats(from20 >> 1, from20 + active + 1 >> 1).confMean;
-  const names = ARTICULATORY_CLASSES[head];
-  return { errorClass: head, state: state(conf, cfg), confidence: conf ?? 0, score: 1 - peak, expected: names[expected], observed: names[heard] };
-}
 
 // node_modules/@tilawa/core/dist/engine/checker.js
 var JUMP = 2 * UNIT;
@@ -30859,7 +30473,7 @@ var WRONG = 0.3;
 var SOFT = 3;
 var HELD3 = 2;
 var MIN_HARD = 2;
-var MIN_ADDED2 = 3;
+var MIN_ADDED = 3;
 var MIN_COVERAGE = 0.5;
 var ONSET = 3;
 var HISTORY = 160;
@@ -30875,10 +30489,12 @@ var UNSURE = 0.8;
 var MANNER = {
   "\u0646": "nasal",
   "\u0645": "nasal",
-  "\u06BA": "nasal",
-  "\u06FE": "nasal",
+  "\u014B": "nasal",
+  "\u0271": "nasal",
   "\u0631": "liquid",
   "\u0644": "liquid",
+  "\u0280": "liquid",
+  "\u026B": "liquid",
   "\u0648": "glide",
   "\u064A": "glide",
   "\u0621": "obstruent",
@@ -30902,13 +30518,15 @@ var MANNER = {
   "\u0641": "obstruent",
   "\u0642": "obstruent",
   "\u0643": "obstruent",
-  "\u0647": "obstruent"
+  "\u0647": "obstruent",
+  Q: "obstruent",
+  T: "obstruent",
+  B: "obstruent",
+  J: "obstruent",
+  D: "obstruent"
 };
-var PAUSE_TOKEN = new Set("\u06DC\u0619");
+var PAUSE_TOKEN = new Set("\xA7");
 var SUFFIX_HOLD_MS = (1 + 2) * 2 * 40;
-var CASE_NEED = 5;
-var CASE_FINAL_FLOOR = 5;
-var CASE_INTER1_LAG = 4;
 var INF2 = Infinity;
 var OP_START = 0;
 var OP_INS = 1;
@@ -30966,28 +30584,21 @@ function copyTextOf(index) {
 function createChecker(index, options = {}) {
   const policy = options.policy ?? {};
   const confirm = policy.confirm ?? { after: "delay", ms: 2500 };
+  const afterOmissionWords = policy.confirmOmission?.afterWords;
+  if (policy.confirmOmission !== void 0 && (afterOmissionWords === void 0 || !Number.isSafeInteger(afterOmissionWords) || afterOmissionWords < 1)) {
+    throw new RangeError("confirmOmission.afterWords must be a positive integer");
+  }
   const refine = policy.refinements ?? {};
   const omissionDue = refine.omissionDue !== false;
   const minConfidence = policy.minConfidence ?? 0.6;
   const tokenId = new Map([...index.tokens].map((t2, i) => [t2, i + 1]));
-  const boundaryToken = index.boundary;
-  const boundaryId = boundaryToken ? tokenId.get(boundaryToken) : void 0;
-  const frames = policy.localWindow ?? true ? new PosteriorFrames(index.tokens.size, boundaryId) : null;
+  const frames = policy.localWindow ?? true ? new PosteriorFrames(index.tokens.size) : null;
   const support = typeof policy.localWindow === "object" ? policy.localWindow.nats : SUPPORT;
-  const v2 = options.v2 ?? {};
-  const v32 = !!boundaryToken;
-  const heads = new HeadFrames(boundaryId);
-  const gating = { ...v2.gating, absenceSpanQuality: v2.gating?.absenceSpanQuality ?? v32 };
-  const gatingOn = () => gating.enabled === true || (gating.enabled ?? "auto") === "auto" && heads.hasAny;
-  const windowsCfg = v2.boundaryWindows ?? v32;
-  const snapFrames = typeof windowsCfg === "object" ? windowsCfg.snapFrames ?? 3 : 3;
-  const maxWindows = typeof windowsCfg === "object" ? windowsCfg.maxWindows ?? 3 : 3;
-  const verifySkips = () => v2.verifySkips ?? (v32 || heads.hasAny);
-  const flankAnchor = v2.declaredFlankAnchor ?? v32;
-  const occurrencesOn = v2.occurrences ?? v32;
-  const durationsCfg = v2.durations ?? v32;
-  const durations = durationsCfg && index.aux ? new DelayedDurations(heads, typeof durationsCfg === "object" ? durationsCfg : {}) : null;
-  let boundaryFrames = [];
+  const feat = options.features ?? {};
+  const modernRef = Boolean(index.capabilities?.legalVariants);
+  const verifySkips = () => feat.verifySkips ?? modernRef;
+  const flankAnchor = feat.declaredFlankAnchor ?? (index.capabilities?.declaredFlankAnchor ?? modernRef);
+  const occurrencesOn = feat.occurrences ?? (index.capabilities?.occurrences ?? modernRef);
   let occurrence = 1;
   const omissionChannel = channelFromCounts(options.channel ?? LISTENER_CHANNEL);
   const rankOmission = omissionChannel.phones.length > 0;
@@ -31007,6 +30618,7 @@ function createChecker(index, options = {}) {
   let cursor = -1;
   const readAyah = /* @__PURE__ */ new Map();
   const lockedAyah = /* @__PURE__ */ new Map();
+  const readEnds = /* @__PURE__ */ new Map();
   let settled = -1;
   let lockSurah = -1;
   let pendingGap = null;
@@ -31047,6 +30659,7 @@ function createChecker(index, options = {}) {
   let frameMs = 0;
   let nowMs = 0;
   let trackerLocked = false;
+  let placed = false;
   let declared = !!passage;
   let obs = [];
   const pastMadd = [];
@@ -31144,7 +30757,7 @@ function createChecker(index, options = {}) {
   const overlapsConfirmedSkip = (word, last) => confirmedSkips.some((s) => word <= s.last && s.word <= last);
   const emitted = [];
   let seq = 0;
-  const event = (o, state2, confidence) => {
+  const event = (o, state, confidence) => {
     const { issue } = o;
     const conf = confidence ?? clarity(issue);
     const e = {
@@ -31152,14 +30765,14 @@ function createChecker(index, options = {}) {
       v: EVENT_SCHEMA_VERSION,
       id: o.id,
       timeMs: nowMs,
-      state: state2,
+      state,
       errorClass: issue.cls,
-      location: toRef(issue.word),
-      expected: ref.slice(words3[issue.word].start, words3[issue.last].end),
+      location: toRef(issue.shownFrom ?? issue.word),
+      expected: ref.slice(words3[issue.shownFrom ?? issue.word].start, words3[issue.last].end),
       ...issue.heardUnion ? { observed: issue.heardUnion.observed } : issue.observed !== void 0 ? { observed: issue.observed } : {},
       confidence: conf,
       ...occurrencesOn ? { occurrence: o.occurrence ?? occurrence } : {},
-      ...o.due && state2 === "suspected" && { due: true }
+      ...o.due && state === "suspected" && { due: true }
     };
     emitted.push(e);
     return e;
@@ -31170,105 +30783,25 @@ function createChecker(index, options = {}) {
     const span = issue.cls === "omitted_word" || issue.cls === "skipped_passage" ? obs.slice(Math.max(0, from - 3), to2 + 3) : obs.slice(from, to2);
     return span.length ? span.reduce((a, p) => a + p.conf, 0) / span.length : 0;
   };
-  const decide = (o, out, state2) => {
+  const decide = (o, out, state) => {
     open.delete(o.issue.word);
     decided.add(o.issue.word);
     if (o.issue.cls === "skipped_passage" && overlapsConfirmedSkip(o.issue.word, o.issue.last)) {
       out.push(event(o, "resolved"));
       return;
     }
-    const finalState = state2 ?? (sureOf(o) ? "confirmed" : "uncertain");
+    const finalState = state ?? (sureOf(o) ? "confirmed" : "uncertain");
     if (o.issue.cls === "skipped_passage" && finalState === "confirmed") {
       confirmedSkips.push({ word: o.issue.word, last: o.issue.last });
     }
     out.push(event(o, finalState));
   };
   let steps = [];
-  const minNll = (fn, forms) => {
-    let best = null;
-    for (const labels of forms) {
-      const v = fn(labels);
-      if (v === null)
-        return null;
-      best = best === null ? v : Math.min(best, v);
-    }
-    return best;
-  };
-  const inter1EndFrame = (obsTo, wordEnd, b02) => {
-    const cap = Math.min(heads.end, wordEnd + CASE_INTER1_LAG);
-    if (cap <= b02)
-      return Math.min(heads.end, b02);
-    let nextCons;
-    for (let k2 = obsTo; k2 < obs.length && k2 <= obsTo + 1; k2++) {
-      if (CONSONANTS.has(obs[k2].p)) {
-        nextCons = obs[k2];
-        break;
-      }
-    }
-    if (!nextCons)
-      return cap;
-    const nextId = tokenId.get(nextCons.p);
-    if (!nextId)
-      return Math.min(cap, nextCons.start);
-    const hiFrame = Math.min(heads.end, nextCons.start + CASE_INTER1_LAG + 1);
-    for (let f = nextCons.start; f < hiFrame; f++) {
-      const row = heads.inter1Row(f);
-      if (!row)
-        break;
-      let best = 0;
-      for (let i = 1; i < row.length; i++)
-        if (row[i] > row[best])
-          best = i;
-      if (best === nextId)
-        return Math.min(cap, f);
-    }
-    return Math.min(cap, Math.max(b02, nextCons.start));
-  };
-  const scoreCaseEnding = (issue, requireFinite = false, margin) => {
-    const ce2 = issue.caseEnding;
-    if (!ce2 || !frames || frames.startFrame < 0 || !heads.hasInter1)
-      return null;
-    if (issue.obsFrom < 0 || issue.obsTo <= issue.obsFrom || issue.obsTo > obs.length)
-      return null;
-    const a02 = obs[issue.obsFrom].start;
-    const wordEnd = obs[issue.obsTo - 1].end + 1;
-    const b02 = Math.min(frames.endFrame, wordEnd);
-    if (a02 < frames.startFrame || b02 <= a02)
-      return null;
-    const ids = (s) => [...s].map((p) => tokenId.get(p) ?? 0);
-    const written = ce2.written.map(ids), swapped = ce2.swapped.map(ids);
-    const wFinal = minNll((x) => frames.nll(x, a02, b02), written);
-    const sFinal = minNll((x) => frames.nll(x, a02, b02), swapped);
-    const llrFinal = wFinal - sFinal;
-    if (!Number.isFinite(llrFinal))
-      return requireFinite ? null : { pass: false, score: -Infinity };
-    const need = margin ?? CASE_NEED;
-    if (clears(issue, written, swapped, a02, b02, llrFinal, need))
-      return { pass: true, score: llrFinal };
-    const b1 = inter1EndFrame(issue.obsTo, wordEnd, b02);
-    if (b1 <= a02)
-      return { pass: false, score: llrFinal };
-    const wEarly = minNll((x) => heads.inter1Nll(x, a02, b1), written);
-    const sEarly = minNll((x) => heads.inter1Nll(x, a02, b1), swapped);
-    if (wEarly === null || sEarly === null)
-      return { pass: false, score: llrFinal };
-    const llrEarly = wEarly - sEarly;
-    if (!Number.isFinite(llrEarly))
-      return { pass: false, score: llrFinal };
-    const stats = { ...heads.stats(a02, b02), entropy: meanEntropy(a02, b02) };
-    const nonSpeech = stats.nonSpeechMean !== void 0 && stats.nonSpeechMean >= (gating.nonSpeechSuppressAbove ?? 0.65);
-    const u = uncertainty(stats, gating, issue.cls);
-    const earlyNeed = need * (1 + 0.5 * (gating.marginGain ?? 1) * u);
-    const pass = !nonSpeech && u < (gating.suppressAbove ?? 0.95) && llrEarly >= earlyNeed && llrFinal >= -CASE_FINAL_FLOOR;
-    return { pass, score: llrEarly };
-  };
   const supported = (issue, requireFinite = false, margin) => {
     if (issue.lexicon)
       return null;
     if (issue.madd)
       return null;
-    if (issue.caseEnding)
-      return scoreCaseEnding(issue, requireFinite, margin)?.pass ?? null;
     if (!frames || frames.startFrame < 0 || issue.cls === "skipped_passage" && !verifySkips())
       return null;
     const heardAt = (wi2) => steps.filter((s) => s.op === "diag" && index.wordAt(s.ref) === wi2).map((s) => s.obs);
@@ -31291,7 +30824,7 @@ function createChecker(index, options = {}) {
       const expectedNll2 = frames.nll(ids(word), a02, b02), observedNll2 = frames.nll(ids(issue.observed ?? ""), a02, b02);
       if (requireFinite && (!Number.isFinite(expectedNll2) || !Number.isFinite(observedNll2)))
         return null;
-      return clears(issue, [ids(word)], [ids(issue.observed ?? "")], a02, b02, expectedNll2 - observedNll2, need2);
+      return expectedNll2 - observedNll2 >= need2;
     }
     if (issue.pair && issue.supportRange && issue.supportRange[1] > issue.supportRange[0]) {
       const a02 = obs[issue.supportRange[0]].start, b02 = obs[issue.supportRange[1] - 1].end + 1;
@@ -31303,7 +30836,7 @@ function createChecker(index, options = {}) {
       const expectedNll2 = frames.nll(ids(writtenPair), a02, b02), observedNll2 = frames.nll(ids(issue.pair), a02, b02);
       if (requireFinite && (!Number.isFinite(expectedNll2) || !Number.isFinite(observedNll2)))
         return null;
-      return clears(issue, [ids(writtenPair)], [ids(issue.pair)], a02, b02, expectedNll2 - observedNll2, need2);
+      return expectedNll2 - observedNll2 >= need2;
     }
     if (!at2.length)
       return null;
@@ -31312,12 +30845,12 @@ function createChecker(index, options = {}) {
     if (f02 < frames.startFrame || f1 > frames.endFrame)
       return null;
     if (issue.phrase && issue.supportRange) {
-      const collapse2 = (t2) => collapseHeld([...t2]).join("");
-      const altNll = frames.nll(ids(collapse2(issue.phrase.alt)), f02, f1);
+      const collapse = (t2) => collapseHeld([...t2]).join("");
+      const altNll = frames.nll(ids(collapse(issue.phrase.alt)), f02, f1);
       if (!Number.isFinite(altNll))
         return requireFinite ? null : false;
-      const writtenIds = ids(collapse2(issue.phrase.written));
-      return clears(issue, [writtenIds], [ids(collapse2(issue.phrase.alt))], f02, f1, frames.nll(writtenIds, f02, f1) - altNll, issue.phrase.need);
+      const writtenIds = ids(collapse(issue.phrase.written));
+      return frames.nll(writtenIds, f02, f1) - altNll >= issue.phrase.need;
     }
     const span = (a, b) => a < b ? ref.slice(words3[a].start, words3[b - 1].end) : "";
     const written = ref.slice(words3[from].start, words3[to2].end);
@@ -31328,8 +30861,8 @@ function createChecker(index, options = {}) {
     const expectedNll = nll(ids(written), f02, f1), observedNll = nll(ids(decoded), f02, f1);
     if (requireFinite && (!Number.isFinite(expectedNll) || !Number.isFinite(observedNll)))
       return null;
-    if (!windowsCfg)
-      return clears(issue, [ids(written)], [ids(decoded)], f02, f1, expectedNll - observedNll, need);
+    if (!modernRef)
+      return expectedNll - observedNll >= need;
     const leftWords = wordRange(from, issue.word);
     const rightWords = issue.cls === "added_word" ? wordRange(issue.word, to2 + 1) : wordRange(issue.last + 1, to2 + 1);
     const middle = issue.cls === "added_word" ? [] : wordRange(issue.word, issue.last + 1);
@@ -31338,48 +30871,11 @@ function createChecker(index, options = {}) {
     const rightForms = legalReadings(index, rightWords, new Set(rightWords), 3);
     const middleSaid = issue.cls === "omitted_word" || issue.cls === "skipped_passage" ? "" : observed;
     const decodedForms = [...new Set(leftForms.flatMap((l) => rightForms.map((r) => l + middleSaid + r)))].map(ids);
-    for (const [a, b] of boundaryWindows(f02, f1, boundaryFrames, snapFrames, maxWindows, frames.startFrame, frames.endFrame)) {
-      const e = Math.min(...writtenForms.map((w) => nll(w, a, b)));
-      const o = Math.min(...decodedForms.map((d) => nll(d, a, b)));
-      if (!clears(issue, writtenForms, decodedForms, a, b, e - o, need))
-        return false;
-    }
-    return true;
+    const e = Math.min(...writtenForms.map((w) => nll(w, f02, f1)));
+    const o = Math.min(...decodedForms.map((d) => nll(d, f02, f1)));
+    return e - o >= need;
   };
   const wordRange = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, i) => a + i);
-  const meanEntropy = (f02, f1) => {
-    if (!frames || f1 <= f02)
-      return void 0;
-    let h4 = 0;
-    for (let f = f02; f < f1; f++)
-      h4 += rowEntropy(frames.row(f));
-    return h4 / (f1 - f02);
-  };
-  const clears = (issue, written, decoded, f02, f1, llr, need) => {
-    if (!gatingOn())
-      return llr >= need;
-    const best = (xs) => {
-      let m = null;
-      for (const x of xs) {
-        const v = heads.inter1Nll(x, f02, f1);
-        if (v === null)
-          return null;
-        m = m === null ? v : Math.min(m, v);
-      }
-      return m;
-    };
-    const w = best(written), d = best(decoded);
-    const llrInter1 = w !== null && d !== null ? w - d : null;
-    const absent = issue.cls === "omitted_word" || issue.cls === "skipped_passage";
-    const a = obs[absent ? issue.obsFrom - 1 : issue.obsFrom], b = obs[absent ? issue.obsFrom : issue.obsTo - 1];
-    const gapFrom = a && b ? absent ? a.end + 1 : a.start : 0;
-    const gapTo = a && b ? absent ? b.start : b.end + 1 : 0;
-    const { silenceMean, speechMean, nonSpeechMean } = a && b ? heads.stats(gapFrom, gapTo) : {};
-    const stats = { ...heads.stats(f02, f1), entropy: meanEntropy(f02, f1), silenceMean, speechMean, nonSpeechMean };
-    const shortWord = issue.cls === "omitted_word" && words3[issue.last].end - words3[issue.word].start <= 3;
-    const gapMs = absent && a && b && frameMs > 0 ? Math.max(0, gapTo - gapFrom) * frameMs : void 0;
-    return gate({ cls: issue.cls, llrFinal: llr, llrInter1, need, stats, shortWord, gapMs }, gating).pass;
-  };
   const flankHeld = (issue) => {
     if (!flankAnchor || trackerLocked || !declared || !passage)
       return true;
@@ -31397,7 +30893,7 @@ function createChecker(index, options = {}) {
     const flanks = [before < issue.word ? before : -1, after < words3.length ? after : -1].filter((wi2) => wi2 >= 0 && inside(wi2));
     return flanks.length > 0 && flanks.every(anchored);
   };
-  const waqfEdge = new Set("\u06E6\u06E5\u06BA\u06FE\u0687\u06DC\u0619");
+  const waqfEdge = new Set("\u014B\u0271\xA7");
   const stripEdge = (s) => {
     let a = 0, b = s.length;
     while (a < b && waqfEdge.has(s[a]))
@@ -31635,6 +31131,7 @@ function createChecker(index, options = {}) {
   const clearLedger = () => {
     readAyah.clear();
     lockedAyah.clear();
+    readEnds.clear();
     settled = -1;
     lockSurah = -1;
     pendingGap = null;
@@ -31650,6 +31147,43 @@ function createChecker(index, options = {}) {
       h4.frameFrom = Math.min(h4.frameFrom, frameFrom);
       h4.frameTo = Math.max(h4.frameTo, frameTo);
     }
+  };
+  const noteRead = (word, end) => {
+    const ends = readEnds.get(word);
+    if (!ends)
+      return void readEnds.set(word, [end]);
+    if (ends.includes(end))
+      return;
+    ends.push(end);
+    ends.sort((x, y) => x - y);
+    if (ends.length > 8)
+      ends.shift();
+  };
+  const saidBefore = (word, by2, past) => {
+    const ends = readEnds.get(word);
+    let end = -1;
+    if (ends) {
+      for (const e of ends)
+        if (e <= by2)
+          end = e;
+    }
+    if (end < 0)
+      return false;
+    let onPast = Infinity;
+    for (const [w, later] of readEnds) {
+      if (w <= past)
+        continue;
+      const next = readEnds.get(nextWord(w));
+      for (const e of later)
+        if (e > end && e < onPast && next?.some((f) => f > e && f <= by2))
+          onPast = e;
+    }
+    if (onPast === Infinity)
+      return true;
+    for (const [w, later] of readEnds)
+      if (w <= word && later.some((e) => e > onPast && e <= by2))
+        return false;
+    return true;
   };
   const ayahText = (ayah) => {
     const ws = wordSkeletons(index);
@@ -31715,6 +31249,11 @@ function createChecker(index, options = {}) {
       ledgerDone.add(a);
       if (margin === null || margin < PHRASE_SWITCH)
         continue;
+      let shown = ayahFirst[a];
+      while (shown <= ayahLast[a] && saidBefore(shown, boundary, ayahLast[a]))
+        shown++;
+      if (shown > ayahLast[a])
+        continue;
       const wi2 = ayahFirst[a];
       if (decided.has(wi2) || heldSlot(wi2) || overlapsConfirmedSkip(wi2, ayahLast[a]))
         continue;
@@ -31734,7 +31273,7 @@ function createChecker(index, options = {}) {
         open.delete(wi2);
         out.push(event(openIssue, "resolved"));
       }
-      const issue = { cls: "skipped_passage", word: wi2, last: ayahLast[a], obsFrom: at2, obsTo: at2 };
+      const issue = { cls: "skipped_passage", word: wi2, last: ayahLast[a], obsFrom: at2, obsTo: at2, ...shown > wi2 && { shownFrom: shown } };
       ledgerIssues.set(wi2, issue);
       ledgerSpans.set(wi2, issue.last);
       issues.set(wi2, issue);
@@ -31751,6 +31290,12 @@ function createChecker(index, options = {}) {
       const now2 = issues.get(wi2);
       if (!now2 || now2.cls === "wrong_word" || now2.cls === "omitted_word")
         issues.set(wi2, issue);
+      const from = issue.shownFrom;
+      if (from !== void 0 && issues.get(wi2) === issue) {
+        const misfiled = issues.get(from);
+        if (misfiled && (misfiled.cls === "wrong_word" || misfiled.cls === "omitted_word"))
+          issues.delete(from);
+      }
     }
   };
   const ayahFinished = (ayah) => (lockedAyah.get(ayah)?.wordTo ?? -1) >= ayahLast[ayah] || (readAyah.get(ayah)?.wordTo ?? -1) >= ayahLast[ayah];
@@ -31950,10 +31495,13 @@ function createChecker(index, options = {}) {
       dp.junk[j2] = !!obs[j2].junk;
     }
     dp.rows = m;
+    const start = declared && !latched && passage ? words3[passage.from].start - lo2 : -1;
     let i = 0;
-    for (let k2 = 1; k2 <= n; k2++)
-      if (d[m * w + k2] < d[m * w + i])
+    for (let k2 = 1; k2 <= n; k2++) {
+      const v = d[m * w + k2], best = d[m * w + i];
+      if (v < best || v === best && i <= start && k2 > start)
         i = k2;
+    }
     const steps2 = [];
     let j = m;
     for (; ; ) {
@@ -32132,7 +31680,7 @@ function createChecker(index, options = {}) {
     const now2 = edgeFit(v.word, keep, after)[keep.length];
     const fit = edgeFit(v.word, heard, after);
     let best = -1;
-    for (let s = 0; s + MIN_ADDED2 + 1 <= heard.length; s++) {
+    for (let s = 0; s + MIN_ADDED + 1 <= heard.length; s++) {
       if (heard.slice(s).filter((p) => CONSONANTS.has(p)).length < 2)
         continue;
       if (best < 0 || fit[s] < fit[best])
@@ -32289,7 +31837,7 @@ function createChecker(index, options = {}) {
       const v = cur;
       if (!v || !inner.length)
         return void (inner = []);
-      if (inner.length >= MIN_ADDED2 + 1 && inner.filter((k2) => CONSONANTS.has(obs[k2.obs].p)).length >= 2) {
+      if (inner.length >= MIN_ADDED + 1 && inner.filter((k2) => CONSONANTS.has(obs[k2.obs].p)).length >= 2) {
         const w = words3[v.word];
         const after = inner[0].at - w.start >= (w.end - w.start) / 2;
         const word = after ? nextWord(v.word) : v.word;
@@ -32334,7 +31882,7 @@ function createChecker(index, options = {}) {
       if (!cur || cur.word !== wi2) {
         const prev = cur;
         close();
-        if (block.length >= MIN_ADDED2 && block.filter((k2) => CONSONANTS.has(obs[k2].p)).length >= 2 && prev && nextWord(prev.word) === wi2) {
+        if (block.length >= MIN_ADDED && block.filter((k2) => CONSONANTS.has(obs[k2].p)).length >= 2 && prev && nextWord(prev.word) === wi2) {
           const text = block.map((k2) => obs[k2].p).join("");
           added.push({ cls: "added_word", word: wi2, last: wi2, obsFrom: block[0], obsTo: block.at(-1) + 1, observed: text });
         }
@@ -32375,6 +31923,7 @@ function createChecker(index, options = {}) {
       if (!counts(v) || wrong(v) || v.word < anchor || v.obsFrom < 0 || v.obsTo <= v.obsFrom)
         continue;
       growSpan(readAyah, ayahOf[v.word], v.word, obs[v.obsFrom].start, obs[v.obsTo - 1].end + 1);
+      noteRead(v.word, obs[v.obsTo - 1].end + 1);
     }
     if (recoverAdditions) {
       const original = visits.filter((v) => counts(v) && !wrong(v));
@@ -32413,7 +31962,7 @@ function createChecker(index, options = {}) {
           continue;
         const phones = heard2.map((p) => p.p), n = phones.length;
         const leftLength = words3[left.word].end - words3[left.word].start, rightLength = words3[right2.word].end - words3[right2.word].start;
-        if (n < leftLength + rightLength + MIN_ADDED2)
+        if (n < leftLength + rightLength + MIN_ADDED)
           continue;
         const leftNow = phones.slice(0, left.obsTo - from), rightNow = phones.slice(right2.obsFrom - from).reverse();
         const leftLimit = Math.min(WRONG * weight(left.word), edgeFit(left.word, leftNow, true, true)[leftNow.length]);
@@ -32426,10 +31975,10 @@ function createChecker(index, options = {}) {
         for (const p of phones)
           consonants2.push(consonants2.at(-1) + Number(CONSONANTS.has(p)));
         let best = null;
-        for (let a2 = 1; a2 + MIN_ADDED2 < n; a2++) {
+        for (let a2 = 1; a2 + MIN_ADDED < n; a2++) {
           if (l[a2] > leftLimit)
             continue;
-          for (let b2 = a2 + MIN_ADDED2; b2 < n; b2++) {
+          for (let b2 = a2 + MIN_ADDED; b2 < n; b2++) {
             if (consonants2[b2] - consonants2[a2] < 2 || r[n - b2] > rightLimit)
               continue;
             const cost = l[a2] + r[n - b2];
@@ -32458,16 +32007,24 @@ function createChecker(index, options = {}) {
     if (!seen.length)
       return null;
     const first = Math.min(...seen) + (fromLock ? 1 : 0);
-    const reached = Math.max(...seen.filter((wi2) => right.has(wi2)), first);
+    const reached = Math.min(Math.max(...seen.filter((wi2) => right.has(wi2)), first), words3.length - 1);
     let gap = null;
     const flush = (after) => {
       if (!gap)
         return;
-      const said = after ? obs.slice(gap.obsFrom, after.obsFrom) : [];
       const expected = words3[gap.last].end - words3[gap.word].start;
-      if (said.length >= Math.max(MIN_ADDED2, expected / 2) && said.some((p) => CONSONANTS.has(p.p))) {
+      const enough = Math.max(MIN_ADDED, expected / 2);
+      let from = gap.obsFrom;
+      const left = last.get(prevWord(gap.word));
+      if (gap.word === gap.last && after && after.obsFrom - from < enough && left && right.has(left.word) && left.obsTo < from) {
+        const between = visits.filter((v) => counts(v) && v.obsFrom >= left.obsTo && v.obsTo <= after.obsFrom);
+        if (between.length === 1 && between[0].word < left.word)
+          from = left.obsTo;
+      }
+      const said = after ? obs.slice(from, after.obsFrom) : [];
+      if (said.length >= enough && said.some((p) => CONSONANTS.has(p.p))) {
         if (wrong(scoreGap(gap.word, gap.last, said), gap.last)) {
-          issues.set(gap.word, { ...gap, cls: "wrong_word", obsTo: after.obsFrom, observed: said.map((p) => p.p).join(""), stringPath: true });
+          issues.set(gap.word, { ...gap, cls: "wrong_word", obsFrom: from, obsTo: after.obsFrom, observed: said.map((p) => p.p).join(""), stringPath: true });
         }
         gap = null;
         return;
@@ -32478,14 +32035,14 @@ function createChecker(index, options = {}) {
       if (rankOmission && gap.word === gap.last && after && !said.length && !issues.has(prevWord(gap.word))) {
         const y = gap.word;
         const x = prevWord(y);
-        const left = prevWord(x);
+        const left2 = prevWord(x);
         const seg = last.get(x);
-        const leftV = last.get(left);
-        if (ayahOf[x] === ayahOf[y] && seg && right.has(x) && seg.obsTo === gap.obsFrom && seg.obsFrom >= 0 && seg.stepFrom !== void 0 && seg.stepTo !== void 0 && leftV && right.has(left) && leftV.obsTo >= 0 && after.word === nextWord(y)) {
-          const from = leftV.obsTo;
+        const leftV = last.get(left2);
+        if (ayahOf[x] === ayahOf[y] && seg && right.has(x) && seg.obsTo === gap.obsFrom && seg.obsFrom >= 0 && seg.stepFrom !== void 0 && seg.stepTo !== void 0 && leftV && right.has(left2) && leftV.obsTo >= 0 && after.word === nextWord(y)) {
+          const from2 = leftV.obsTo;
           const to2 = seg.obsTo;
           const budget = words3[x].end - words3[x].start + (words3[y].end - words3[y].start);
-          const heard2 = to2 > from && to2 - from <= budget ? collapseHeld(obs.slice(from, to2).filter((p) => !p.junk).map((p) => p.p)) : [];
+          const heard2 = to2 > from2 && to2 - from2 <= budget ? collapseHeld(obs.slice(from2, to2).filter((p) => !p.junk).map((p) => p.p)) : [];
           const written = (wi2) => collapseHeld([...ref.slice(words3[wi2].start, words3[wi2].end)]);
           if (heard2.length && spanLogP(heard2, written(y), omissionChannel) > spanLogP(heard2, written(x), omissionChannel)) {
             const dels = [];
@@ -32498,7 +32055,7 @@ function createChecker(index, options = {}) {
               const o = s.op === "diag" || s.op === "ins" || s.op === "lead" ? s.obs : -1;
               const at2 = s.op === "diag" || s.op === "del" ? s.ref : s.op === "ins" ? s.at : -1;
               const w = at2 >= 0 ? index.wordAt(at2) : -1;
-              if (o >= from && o < to2 || w === x || w === y) {
+              if (o >= from2 && o < to2 || w === x || w === y) {
                 lo3 = Math.min(lo3, k2);
                 hi3 = Math.max(hi3, k2 + 1);
               }
@@ -32512,9 +32069,9 @@ function createChecker(index, options = {}) {
               if (at2 >= 0 && index.wordAt(at2) === after.word)
                 hi3++;
             }
-            stepEdits.push({ lo: lo3, hi: hi3, path: [...dels, ...chargeAlign(y, from, to2)] });
+            stepEdits.push({ lo: lo3, hi: hi3, path: [...dels, ...chargeAlign(y, from2, to2)] });
             right.delete(x);
-            issues.set(x, { cls: "omitted_word", word: x, last: x, obsFrom: from, obsTo: from });
+            issues.set(x, { cls: "omitted_word", word: x, last: x, obsFrom: from2, obsTo: from2 });
             gap = null;
             return;
           }
@@ -32542,11 +32099,11 @@ function createChecker(index, options = {}) {
         }
         return out;
       };
-      const blankOwned = (from, to2) => {
-        if (!frames || frames.startFrame < 0 || from < frames.startFrame || to2 > frames.endFrame)
+      const blankOwned = (from2, to2) => {
+        if (!frames || frames.startFrame < 0 || from2 < frames.startFrame || to2 > frames.endFrame)
           return true;
         const owns = Math.log(0.5);
-        for (let f = from; f < to2; f++)
+        for (let f = from2; f < to2; f++)
           if (frames.row(f)[0] < owns)
             return false;
         return true;
@@ -32565,8 +32122,18 @@ function createChecker(index, options = {}) {
         const pauseSeam = onStart(today2) ? void 0 : slide(alike).find((i) => onStart(i) && anchored(i));
         gap = pauseSeam ?? today2;
       }
+      const start = obs[0]?.start ?? 0;
+      const past = gap.last;
+      const readBefore = (w) => saidBefore(w, start, past);
+      let shown = gap.word;
+      while (shown <= gap.last && readBefore(shown))
+        shown = nextWord(shown);
+      while (gap.last > shown && readBefore(gap.last))
+        gap.last = prevWord(gap.last);
+      if (shown > gap.last)
+        return void (gap = null);
       const n = words3.slice(gap.word, gap.last + 1).filter((x) => x.end > x.start).length;
-      issues.set(gap.word, { ...gap, cls: n >= 3 ? "skipped_passage" : "omitted_word" });
+      issues.set(gap.word, { ...gap, cls: n >= 3 ? "skipped_passage" : "omitted_word", ...shown > gap.word && { shownFrom: shown } });
       gap = null;
     };
     for (let wi2 = first, top = Math.max(...seen); wi2 <= top; wi2++) {
@@ -32662,31 +32229,6 @@ function createChecker(index, options = {}) {
         wordLocal: true
       });
     }
-    if (heads.hasInter1)
-      for (let i = 0; i < settled2.length; i++) {
-        const v = settled2[i], wi2 = v.word;
-        if (v.covered !== length(wi2) || v.obsTo <= v.obsFrom || decided.has(wi2) || issues.has(wi2) || candidates.some((c) => c.word === wi2))
-          continue;
-        if (obs.slice(v.obsFrom, v.obsTo).some((p) => p.junk))
-          continue;
-        if (settled2.some((o) => o !== v && o.word === wi2 && lexical.matches(wi2, heard(o))))
-          continue;
-        for (const group of [lexical.caseEndingSwaps(wi2), lexical.caseVowelSwaps(wi2), lexical.prefixSwaps(wi2)]) {
-          if (!group)
-            continue;
-          for (const swap of group.swaps) {
-            candidates.push({
-              cls: "wrong_word",
-              word: wi2,
-              last: wi2,
-              obsFrom: v.obsFrom,
-              obsTo: v.obsTo,
-              observed: swap.observed,
-              caseEnding: { written: group.written, swapped: swap.forms }
-            });
-          }
-        }
-      }
     for (let i = 0; i < settled2.length - 1; i++) {
       const left = settled2[i], right2 = settled2[i + 1];
       if (nextWord(left.word) !== right2.word || left.obsTo > right2.obsFrom || right2.stepFrom < left.stepTo)
@@ -32841,8 +32383,8 @@ function createChecker(index, options = {}) {
       });
     }
     const formed = (s) => collapseHeld([...s]).join("");
-    const vowel = new Set("\u064E\u064F\u0650\u0627\u06E6\u06E5\u06EA");
-    const residueConsonant = /* @__PURE__ */ new Set([...CONSONANTS, "\u0687", "\u06BA", "\u06FE"]);
+    const vowel = new Set("aiu\u0101\u012B\u016B");
+    const residueConsonant = /* @__PURE__ */ new Set([...CONSONANTS, "\u014B", "\u0271"]);
     const inventory = [...index.tokens];
     const gapBlank = (from, to2) => {
       if (!frames || frames.startFrame < 0 || from < frames.startFrame || to2 > frames.endFrame)
@@ -33227,7 +32769,7 @@ function createChecker(index, options = {}) {
         n++;
     return n >= Math.min(ONSET, words3[next].end - words3[next].start);
   };
-  const readOnPast = (o, visits) => {
+  const readOnPast = (o, visits, minimumWords = 2) => {
     const skip = o.issue.cls === "skipped_passage";
     const tail2 = visits.at(-1);
     if (!tail2 || tail2.word <= o.issue.last)
@@ -33246,12 +32788,27 @@ function createChecker(index, options = {}) {
       const delay2 = confirm.after === "delay" && !trackerPast ? Math.min(confirm.ms, 500) : 0;
       if (nowMs - o.sinceMs < delay2)
         return false;
-      return after.size >= 2 && sureOf(o);
+      return after.size >= minimumWords && sureOf(o);
     }
     const delay = confirm.after === "delay" ? Math.min(confirm.ms, 300) : 0;
     if (nowMs - o.sinceMs < delay)
       return false;
-    return after.size >= 2 && (afterSince.size >= 1 || trackerPast) && sureOf(o);
+    return after.size >= minimumWords && (afterSince.size >= 1 || trackerPast) && sureOf(o);
+  };
+  const phraseMayContinue = (o, visits) => {
+    let from = Infinity;
+    for (const v of visits)
+      if (v.word > o.issue.last && v.obsFrom >= 0 && !wrong(v))
+        from = Math.min(from, v.obsFrom);
+    if (!Number.isFinite(from))
+      return false;
+    const heard = obs.slice(from).filter((p) => !p.junk).map((p) => p.p).join("");
+    if (!heard)
+      return false;
+    return phrases.some((p) => {
+      const a = alignSubstring(p, 0, p.length, heard, () => true);
+      return a !== null && a.cost / UNIT / heard.length <= PHRASE_MAX_COST2;
+    });
   };
   const parallelCandidates = (aligned) => {
     if (!frames || frames.startFrame < 0 || !parallels.size)
@@ -33315,11 +32872,11 @@ function createChecker(index, options = {}) {
       }
       return entryDiag && exitDiag && to2 > from ? { from, to: to2 } : null;
     };
-    const collapse2 = (t2) => collapseHeld([...t2]).join("");
+    const collapse = (t2) => collapseHeld([...t2]).join("");
     const switchedClarity = (path, span) => {
       const heard = obs.slice(span.from, span.to);
       const said = heard.map((p) => p.p).join("");
-      const wCol = collapse2(path.written), aCol = collapse2(path.alt), sCol = collapse2(said);
+      const wCol = collapse(path.written), aCol = collapse(path.alt), sCol = collapse(said);
       const off = new Set(align(path.written, said).flatMap((o) => o.op === "sub" || o.op === "ins" ? [o.obsAt] : []));
       const on = align(path.alt, said).flatMap((o) => o.op === "match" && off.has(o.obsAt) ? [heard[o.obsAt].conf] : []);
       if (on.length)
@@ -33342,7 +32899,7 @@ function createChecker(index, options = {}) {
         const f1 = obs[span.to - 1].end + 1;
         if (f1 - f02 < 4 || f02 < frames.startFrame || f1 > frames.endFrame)
           continue;
-        const altNll = frames.nll(ids(collapse2(path.alt)), f02, f1);
+        const altNll = frames.nll(ids(collapse(path.alt)), f02, f1);
         if (!Number.isFinite(altNll))
           continue;
         let speech = 0;
@@ -33361,7 +32918,7 @@ function createChecker(index, options = {}) {
         }
         if (heard < 4 || speech / heard < PHRASE_PEAK)
           continue;
-        const margin = frames.nll(ids(collapse2(path.written)), f02, f1) - altNll;
+        const margin = frames.nll(ids(collapse(path.written)), f02, f1) - altNll;
         const need = switchedClarity(path, span) < UNSURE ? 2 * support : PHRASE_SWITCH;
         if (!(margin >= need) || best && margin <= best.margin)
           continue;
@@ -33433,16 +32990,9 @@ function createChecker(index, options = {}) {
     const reached = judged?.furthest ?? cursor;
     const right = judged?.right ?? /* @__PURE__ */ new Set();
     if (judged) {
-      const bestCaseScore = /* @__PURE__ */ new Map();
       for (const candidate of judged.lexical) {
-        if (candidate.caseEnding) {
-          const r = scoreCaseEnding(candidate, true);
-          if (!r?.pass || r.score <= (bestCaseScore.get(candidate.word) ?? -Infinity))
-            continue;
-          bestCaseScore.set(candidate.word, r.score);
-        } else if (supported(candidate, true) !== true) {
+        if (supported(candidate, true) !== true)
           continue;
-        }
         issues.set(candidate.word, candidate);
         right.delete(candidate.word);
       }
@@ -33517,16 +33067,20 @@ function createChecker(index, options = {}) {
       const omission = issue.cls === "omitted_word" || issue.cls === "skipped_passage";
       const followed = issue.pairOnset || onset(steps, issue);
       const past = head !== issue.word || issue.pairOnset === true && final;
-      const due = omission ? final || ayahOf[reached] >= ayahOf[issue.last] + 2 : past && followed && (confirm.after === "next-word" || nowMs - o.sinceMs >= confirm.ms || final && declared && (!latched || (policy.finaliseFree ?? true)) && [...right].some((wi2) => wi2 > issue.last));
+      const due = omission ? final || placed && ayahOf[reached] >= ayahOf[issue.last] + 2 : past && followed && (confirm.after === "next-word" || nowMs - o.sinceMs >= confirm.ms || final && declared && (!latched || (policy.finaliseFree ?? true)) && [...right].some((wi2) => wi2 > issue.last));
       if (heldSlot(issue.word))
         continue;
       if (due)
         decide(o, out);
       else if (final)
         decide(o, out, "uncertain");
-      else if (omission && omissionDue && !o.due && declared && !latched && judged && readOnPast(o, judged.visits)) {
-        o.due = true;
-        out.push(event(o, "suspected"));
+      else if (omission && declared && !latched && judged) {
+        if (afterOmissionWords !== void 0 && readOnPast(o, judged.visits, afterOmissionWords) && !phraseMayContinue(o, judged.visits)) {
+          decide(o, out);
+        } else if (omissionDue && !o.due && readOnPast(o, judged.visits)) {
+          o.due = true;
+          out.push(event(o, "suspected"));
+        }
       }
     }
     if (latched && passage) {
@@ -33586,7 +33140,7 @@ function createChecker(index, options = {}) {
         continue;
       const p = e;
       if (p.relocated) {
-        trackerLocked = true;
+        trackerLocked = placed = true;
         const from = wordIndex(p.relocated.from);
         const to2 = wordIndex(p.relocated.to);
         resolveWatching();
@@ -33622,7 +33176,7 @@ function createChecker(index, options = {}) {
         next = null;
         continue;
       }
-      trackerLocked = true;
+      trackerLocked = placed = true;
       const start = wordIndex(p.observed[0].span.start);
       const end = wordIndex(p.observed[0].word);
       if (latched && !passage) {
@@ -33674,404 +33228,6 @@ function createChecker(index, options = {}) {
       if (a >= ayahOf[from])
         ledgerDone.delete(a);
   };
-  const isPausedBetween = (alignedObs, fromObs, toObs, minSilMs, minGapMs) => {
-    const a = alignedObs[fromObs], b = alignedObs[toObs];
-    if (!a || !b || toObs <= fromObs)
-      return false;
-    let prevEnd = a.end + 1;
-    let maxGap = 0;
-    for (let k2 = fromObs + 1; k2 <= toObs; k2++) {
-      const p = alignedObs[k2];
-      if (p.p === "|" || p.junk)
-        continue;
-      const gap = (p.start - prevEnd) * frameMs;
-      if (gap > maxGap)
-        maxGap = gap;
-      prevEnd = p.end + 1;
-    }
-    const silMs = heads.maxSilenceSpanMs(a.end + 1, b.start);
-    return silMs !== null ? silMs >= minSilMs && maxGap >= minGapMs : maxGap >= minGapMs;
-  };
-  const waslVowelAfter = (alignedObs, lastObs) => {
-    const a = alignedObs[lastObs];
-    if (!a)
-      return void 0;
-    let next = lastObs + 1;
-    while (next < alignedObs.length && (alignedObs[next].p === "|" || alignedObs[next].junk))
-      next++;
-    const b = alignedObs[next];
-    if (!b || !"aiu".includes(b.p))
-      return void 0;
-    if ((b.start - (a.end + 1)) * frameMs > 80)
-      return void 0;
-    const silMs = heads.maxSilenceSpanMs(a.end + 1, b.start);
-    return silMs !== null && silMs >= 80 ? void 0 : b.p;
-  };
-  const stepWordSpans = (alignedObs) => {
-    const diagSteps = [];
-    const wordSpans = /* @__PURE__ */ new Map();
-    let prevWi = -1;
-    let prevLastObs = -1;
-    for (const s of steps) {
-      if (s.op !== "diag" || s.obs >= alignedObs.length)
-        continue;
-      const wi2 = index.wordAt(s.ref);
-      diagSteps.push({ ref: s.ref, obs: s.obs, wi: wi2 });
-      let span = wordSpans.get(wi2);
-      if (!span) {
-        if (prevWi >= 0 && prevWi < wi2) {
-          const prev = wordSpans.get(prevWi);
-          if (prev && prev.nextFirstObs < 0)
-            prev.nextFirstObs = s.obs;
-        }
-        span = { firstObs: s.obs, lastObs: s.obs, lastRef: s.ref, prevLastObs: prevWi === wi2 - 1 ? prevLastObs : -1, nextFirstObs: -1 };
-        wordSpans.set(wi2, span);
-      } else {
-        span.lastObs = s.obs;
-        if (s.ref > span.lastRef)
-          span.lastRef = s.ref;
-      }
-      prevWi = wi2;
-      prevLastObs = s.obs;
-    }
-    return { diagSteps, wordSpans };
-  };
-  const articulatoryWindowStart = (alignedObs, obsIdx) => {
-    const from = 2 * alignedObs[obsIdx].start;
-    let prevObs = obsIdx - 1;
-    while (prevObs >= 0 && (alignedObs[prevObs].p === "|" || alignedObs[prevObs].junk))
-      prevObs--;
-    if (prevObs < 0)
-      return from;
-    const prevEnd = 2 * (alignedObs[prevObs].end + 1);
-    if (prevEnd >= from)
-      return from;
-    const mid = prevEnd + from >> 1;
-    if (!heads.hasSpeechState)
-      return from - prevEnd <= 8 ? mid : from;
-    let winFrom = from;
-    while (winFrom > mid) {
-      const ss2 = heads.speechStateAt(winFrom - 1);
-      if (!ss2 || ss2[0] >= 0.6)
-        break;
-      winFrom--;
-    }
-    return winFrom;
-  };
-  const measureDurations = (alignedObs, final = false) => {
-    if (!durations || !heads.hasTiming || !index.aux)
-      return [];
-    const aux = index.aux;
-    const { wordSpans } = stepWordSpans(alignedObs);
-    for (let k2 = 0; k2 < steps.length; k2++) {
-      const s = steps[k2];
-      if (s.op !== "diag" || ref[s.ref] !== alignedObs[s.obs]?.p || s.obs + 1 >= alignedObs.length)
-        continue;
-      let nextObs = s.obs + 1;
-      while (nextObs < alignedObs.length && (alignedObs[nextObs].p === "|" || alignedObs[nextObs].junk))
-        nextObs++;
-      if (nextObs >= alignedObs.length)
-        continue;
-      const p = ref[s.ref];
-      const token = tokenId.get(p);
-      if (!token)
-        continue;
-      const wi2 = index.wordAt(s.ref);
-      const from = 2 * alignedObs[s.obs].start, to2 = 2 * alignedObs[nextObs].start;
-      const madd2 = "AIU".includes(p) && aux.madd[s.ref] !== "0" && s.ref !== words3[wi2].end - 1;
-      const kind = "aiu".includes(p) && aux.madd[s.ref] === "0" ? "short" : madd2 ? "madd" : aux.gem[s.ref] === "1" ? "gem" : null;
-      if (!kind)
-        continue;
-      if (kind === "gem") {
-        let prevObs = s.obs - 1;
-        while (prevObs >= 0 && (alignedObs[prevObs].p === "|" || alignedObs[prevObs].junk))
-          prevObs--;
-        const crossWordIdgham = s.ref === words3[wi2].start && (index.isolatedWordForms?.[wi2]?.startsWith(p) ?? false);
-        if (crossWordIdgham && prevObs < 0)
-          continue;
-        let pk = k2 - 1;
-        while (pk >= 0) {
-          const ps = steps[pk];
-          if (ps.op !== "ins" || !alignedObs[ps.obs]?.junk)
-            break;
-          pk--;
-        }
-        const prevStep = pk >= 0 ? steps[pk] : void 0;
-        const prevConnected = prevObs >= 0 && prevStep?.op === "diag" && prevStep.ref === s.ref - 1 && prevStep.obs === prevObs && ref[s.ref - 1] === alignedObs[prevObs].p;
-        const searchFrom = prevObs >= 0 ? Math.min(from, 2 * (alignedObs[prevObs].end + 1)) : 0;
-        durations.add({ kind, ref: s.ref, token, from, to: to2, searchFrom, ...crossWordIdgham && !prevConnected ? { disconnectedIdgham: true } : {} });
-      } else if (kind === "madd") {
-        let pausedAfter = true;
-        let waslVowel;
-        if (isPausalMaddSite(index, wi2, s.ref)) {
-          const span = wordSpans.get(wi2);
-          if (!span)
-            continue;
-          if (span.lastRef >= words3[wi2].end - 1) {
-            pausedAfter = false;
-          } else if (span.nextFirstObs < 0) {
-            if (!final)
-              continue;
-          } else {
-            pausedAfter = isPausedBetween(alignedObs, span.lastObs, span.nextFirstObs, 160, 200);
-          }
-        } else if (aux.madd[s.ref] === "5" && wi2 === ayahLast[ayahOf[wi2]]) {
-          const span = wordSpans.get(wi2);
-          if (span) {
-            waslVowel = waslVowelAfter(alignedObs, span.lastObs);
-            if (span.nextFirstObs >= 0) {
-              pausedAfter = isPausedBetween(alignedObs, span.lastObs, span.nextFirstObs, 80, 160);
-            } else if (!final && heads.auxEnd < 2 * (alignedObs[span.lastObs].end + 1) + 10) {
-              continue;
-            }
-          }
-        }
-        durations.add({ kind, ref: s.ref, token, from, to: to2, maddClass: effectiveMaddClass(index, wi2, s.ref, pausedAfter, waslVowel) });
-      } else {
-        durations.add({ kind, ref: s.ref, token, from, to: to2 });
-      }
-    }
-    return durations.flush();
-  };
-  const pronunciationCfg = options.mode === "pronunciation" ? options.pronunciation ?? {} : null;
-  const externalPronVerifier = !!(pronunciationCfg && options.externalPronunciationVerifier);
-  const allowedPronunciation = pronunciationCfg?.classes ? new Set(pronunciationCfg.classes) : null;
-  const vowelIds = [..."aiuAIU"].map((ch2) => tokenId.get(ch2) ?? 0);
-  const minDropMargin = 2;
-  const internalVowelDrops = (wi2, from, to2) => {
-    if (!heads.hasInter1 || vowelIds.includes(0) || allowedPronunciation && !allowedPronunciation.has("short_vowel"))
-      return;
-    const { start, end } = words3[wi2];
-    const text = ref.slice(start, end);
-    const drops = [];
-    for (let i = 2; i + 2 < text.length; i++) {
-      if (!"aiu".includes(text[i]) || !"aiu".includes(text[i - 2]) || !"aiu".includes(text[i + 2]))
-        continue;
-      if (!CONSONANTS.has(text[i - 1]) || !CONSONANTS.has(text[i + 1]))
-        continue;
-      if (index.aux?.gem[start + i - 1] === "1" || index.aux?.gem[start + i + 1] === "1")
-        continue;
-      const ids = [...text].map((ch2) => tokenId.get(ch2) ?? 0);
-      if (ids.includes(0))
-        continue;
-      const dropped = heads.inter1Nll(ids.filter((_, j) => j !== i), from, to2);
-      if (dropped === null || !Number.isFinite(dropped))
-        continue;
-      const written = heads.inter1Nll(ids, from, to2);
-      if (written === null || !Number.isFinite(written) || written - dropped < minDropMargin)
-        continue;
-      const alternatives = vowelIds.filter((id) => id !== ids[i]).map((id) => ids.map((v, j) => j === i ? id : v));
-      const other = minNll((form2) => heads.inter1Nll(form2, from, to2), alternatives);
-      if (other === null || !Number.isFinite(other))
-        continue;
-      const llr = Math.min(written, other) - dropped;
-      if (llr >= minDropMargin)
-        drops.push({ position: i, llr });
-    }
-    return drops.length ? drops : void 0;
-  };
-  const judgedSites = /* @__PURE__ */ new Set();
-  const queuedPronWords = /* @__PURE__ */ new Set();
-  const pendingPronWords = [];
-  const emitPronJudgment = (out, wi2, occ, key, j) => {
-    const fullKey = `${occ}:${key}`;
-    if (judgedSites.has(fullKey) || open.has(wi2) || decided.has(wi2))
-      return;
-    judgedSites.add(fullKey);
-    if (!j || allowedPronunciation && !allowedPronunciation.has(j.errorClass))
-      return;
-    const e = {
-      type: "checker",
-      v: EVENT_SCHEMA_VERSION,
-      id: `${words3[wi2].surah}:${words3[wi2].ayah}:${words3[wi2].word}#${++seq}`,
-      timeMs: nowMs,
-      state: j.state,
-      errorClass: j.errorClass,
-      location: toRef(wi2),
-      expected: j.expected ?? ref.slice(words3[wi2].start, words3[wi2].end),
-      ...j.observed !== void 0 ? { observed: j.observed } : {},
-      confidence: j.confidence,
-      ...occurrencesOn ? { occurrence: occ } : {},
-      ...j.madd ? { madd: j.madd } : {}
-    };
-    emitted.push(e);
-    out.push(e);
-  };
-  const judgePronunciation = (out, measured, final, alignedObs) => {
-    const cfg = pronunciationCfg;
-    const report = (wi2, key, judge3) => {
-      const fullKey = `${occurrence}:${key}`;
-      if (judgedSites.has(fullKey) || open.has(wi2) || decided.has(wi2))
-        return;
-      emitPronJudgment(out, wi2, occurrence, key, judge3());
-    };
-    for (const r of measured) {
-      if (externalPronVerifier && r.kind !== "madd")
-        continue;
-      report(index.wordAt(r.ref), `d${r.ref}@${r.from}`, () => scoreDurationSlip(r, heads.stats(r.from >> 1, r.to + 1 >> 1).confMean, cfg));
-    }
-    const heardAt = /* @__PURE__ */ new Map();
-    const broken = /* @__PURE__ */ new Set();
-    let reached = -1;
-    for (const s of steps) {
-      if (s.op === "diag") {
-        const wi2 = index.wordAt(s.ref);
-        (heardAt.get(wi2) ?? heardAt.set(wi2, []).get(wi2)).push(s.obs);
-        reached = Math.max(reached, s.ref);
-      } else if (s.op === "del")
-        broken.add(index.wordAt(s.ref));
-      else if (s.op === "ins" && s.at < ref.length && words3[index.wordAt(s.at)].start < s.at)
-        broken.add(index.wordAt(s.at));
-    }
-    if (externalPronVerifier) {
-      const { wordSpans: wordSpans2 } = stepWordSpans(alignedObs);
-      for (const [wi2, at2] of heardAt) {
-        if (!at2.length || open.has(wi2) || decided.has(wi2))
-          continue;
-        const nextWordReady = wi2 + 1 < words3.length && words3[wi2 + 1].surah === words3[wi2].surah && heardAt.has(wi2 + 1) && reached >= words3[wi2 + 1].end - 1;
-        if (!final && !nextWordReady && reached < words3[wi2].end + 2)
-          continue;
-        const qk = `${occurrence}:wv:${wi2}`;
-        if (queuedPronWords.has(qk))
-          continue;
-        const span = wordSpans2.get(wi2);
-        if (!span)
-          continue;
-        const ai = ayahOf[wi2];
-        const isAyahFirst = wi2 === ayahFirst[ai];
-        const isAyahLast = wi2 === ayahLast[ai];
-        const boundary = {
-          pausedBefore: span.prevLastObs < 0 || isPausedBetween(alignedObs, span.prevLastObs, span.firstObs, isAyahFirst ? 80 : 160, isAyahFirst ? 160 : 200),
-          pausedAfter: span.nextFirstObs < 0 ? final : isPausedBetween(alignedObs, span.lastObs, span.nextFirstObs, isAyahLast ? 80 : 160, isAyahLast ? 160 : 200),
-          waslVowel: waslVowelAfter(alignedObs, span.lastObs)
-        };
-        const prevAt = !boundary.pausedBefore && wi2 > 0 && words3[wi2 - 1].surah === words3[wi2].surah ? heardAt.get(wi2 - 1) : void 0;
-        const nextAt = !boundary.pausedAfter && wi2 + 1 < words3.length && words3[wi2 + 1].surah === words3[wi2].surah ? heardAt.get(wi2 + 1) : void 0;
-        const prevWi = prevAt?.length ? wi2 - 1 : null;
-        const nextWi = nextAt?.length ? wi2 + 1 : null;
-        const firstObsIdx = prevAt?.length ? prevAt[0] : at2[0];
-        const lastObsIdx = nextAt?.length ? nextAt[nextAt.length - 1] : at2[at2.length - 1];
-        const cropStartFrame40 = alignedObs[firstObsIdx].start;
-        const cropEndFrame40 = alignedObs[lastObsIdx + 1]?.start ?? alignedObs[lastObsIdx].end + 1;
-        const f02 = alignedObs[at2[0]].start, f1 = alignedObs[at2.at(-1) + 1]?.start ?? alignedObs[at2.at(-1)].end + 1;
-        const confidence = heads.stats(f02, f1).confMean ?? at2.reduce((a, k2) => a + alignedObs[k2].conf, 0) / at2.length;
-        queuedPronWords.add(qk);
-        pendingPronWords.push({
-          wi: wi2,
-          prevWi,
-          nextWi,
-          cropStartFrame40,
-          cropEndFrame40,
-          confidence,
-          boundary,
-          occurrence,
-          internalVowelDrops: internalVowelDrops(wi2, f02, f1),
-          isExactForm: (heard) => lexical.isExactForm(wi2, heard)
-        });
-      }
-      return;
-    }
-    const ids = (t2) => [...t2].map((p) => tokenId.get(p) ?? 0);
-    for (const [wi2, at2] of heardAt) {
-      const expected = ref.slice(words3[wi2].start, words3[wi2].end);
-      const heard = at2.map((k2) => alignedObs[k2].p).join("");
-      if (!frames || broken.has(wi2) || at2.length !== expected.length || !(final || reached >= words3[wi2].end))
-        continue;
-      const f02 = alignedObs[at2[0]].start, f1 = alignedObs[at2.at(-1) + 1]?.start ?? alignedObs[at2.at(-1)].end + 1;
-      if (f02 < frames.startFrame || f1 > frames.endFrame)
-        continue;
-      if (heard !== expected && !lexical.isExactForm(wi2, heard)) {
-        report(wi2, `w${wi2}`, () => {
-          const e = heads.inter1Nll(ids(expected), f02, f1), h4 = heads.inter1Nll(ids(heard), f02, f1);
-          const conf = heads.stats(f02, f1).confMean ?? at2.reduce((a, k2) => a + alignedObs[k2].conf, 0) / at2.length;
-          return scorePhonemeSlip({
-            expected,
-            heard,
-            conf,
-            llrFinal: frames.nll(ids(expected), f02, f1) - frames.nll(ids(heard), f02, f1),
-            llrInter1: e !== null && h4 !== null ? e - h4 : null
-          }, cfg);
-        });
-      } else if (heads.hasInter1 && (!allowedPronunciation || allowedPronunciation.has("short_vowel"))) {
-        report(wi2, `w${wi2}`, () => {
-          const conf = heads.stats(f02, f1).confMean ?? at2.reduce((a, k2) => a + alignedObs[k2].conf, 0) / at2.length;
-          if (conf < (cfg.minConf ?? 0.75))
-            return null;
-          const b1 = Math.min(heads.end, f1 + CASE_INTER1_LAG);
-          if (b1 <= f02)
-            return null;
-          const wEarly = heads.inter1Nll(ids(expected), f02, b1);
-          if (wEarly === null || !Number.isFinite(wEarly))
-            return null;
-          const wFinal = frames.nll(ids(expected), f02, f1);
-          if (!Number.isFinite(wFinal))
-            return null;
-          const need = cfg.slipNeed ?? 5;
-          let best = null;
-          for (let pos = 1; pos < expected.length - 1; pos++) {
-            const ch2 = expected[pos];
-            if (ch2 !== "a" && ch2 !== "i" && ch2 !== "u")
-              continue;
-            for (const v of ["a", "i", "u"]) {
-              if (v === ch2)
-                continue;
-              const alt = expected.slice(0, pos) + v + expected.slice(pos + 1);
-              const altIds = ids(alt);
-              const sEarly = heads.inter1Nll(altIds, f02, b1);
-              if (sEarly === null || !Number.isFinite(sEarly))
-                continue;
-              const llrEarly = wEarly - sEarly;
-              if (llrEarly < need)
-                continue;
-              const sFinal = frames.nll(altIds, f02, f1);
-              if (!Number.isFinite(sFinal) || wFinal - sFinal < -CASE_FINAL_FLOOR)
-                continue;
-              if (!best || llrEarly > best.llrEarly)
-                best = { alt, llrEarly };
-            }
-          }
-          if (!best)
-            return null;
-          return {
-            errorClass: "short_vowel",
-            state: "confirmed",
-            confidence: conf,
-            score: best.llrEarly,
-            expected,
-            observed: best.alt
-          };
-        });
-      }
-    }
-    if (!heads.hasArticulatory || !index.aux)
-      return;
-    const edge = final ? Infinity : heads.auxEnd - 10;
-    const { diagSteps, wordSpans } = stepWordSpans(alignedObs);
-    for (let k2 = 0; k2 < diagSteps.length; k2++) {
-      const s = diagSteps[k2];
-      if (ref[s.ref] !== alignedObs[s.obs]?.p)
-        continue;
-      const nextDiagObs = k2 + 1 < diagSteps.length ? diagSteps[k2 + 1].obs : -1;
-      const to2 = nextDiagObs >= 0 ? 2 * alignedObs[nextDiagObs].start : final ? heads.auxEnd : -1;
-      if (to2 < 0 || to2 > edge)
-        continue;
-      const winFrom = articulatoryWindowStart(alignedObs, s.obs);
-      const span = wordSpans.get(s.wi);
-      const ai = ayahOf[s.wi];
-      const isAyahFirst = s.wi === ayahFirst[ai];
-      const isAyahLast = s.wi === ayahLast[ai];
-      const boundary = {
-        pausedBefore: span.prevLastObs < 0 || isPausedBetween(alignedObs, span.prevLastObs, span.firstObs, isAyahFirst ? 80 : 160, isAyahFirst ? 160 : 200),
-        pausedAfter: span.nextFirstObs < 0 ? final : isPausedBetween(alignedObs, span.lastObs, span.nextFirstObs, isAyahLast ? 80 : 160, isAyahLast ? 160 : 200),
-        waslVowel: waslVowelAfter(alignedObs, span.lastObs)
-      };
-      for (const head of ["tafkheem", "ghunna", "qalqalah"]) {
-        const label2 = effectiveArticulatoryClass(index, head, s.wi, s.ref, boundary);
-        if (label2)
-          report(s.wi, `${head}${s.ref}`, () => scoreArticulatorySite(heads, head, label2, winFrom, to2, cfg));
-      }
-    }
-  };
   const anchorOn = (next, events) => {
     if (anchor === null && next === null && declared && obs.length) {
       anchor = passage.from;
@@ -34087,19 +33243,11 @@ function createChecker(index, options = {}) {
       const span = words3[endWord].end - words3[next].start;
       lead = Math.max(0, obs.length - span - 4);
       fromLock = true;
-      furthest = v32 ? Math.max(next, endWord) : -1;
+      furthest = modernRef ? Math.max(next, endWord) : -1;
     }
   };
   return {
     push(evidence, events) {
-      if (boundaryToken) {
-        const split = splitBoundaries(evidence, boundaryToken);
-        evidence = split.evidence;
-        if (split.boundaries.length)
-          boundaryFrames = [...boundaryFrames, ...split.boundaries].slice(-512);
-      }
-      if (evidence.heads)
-        heads.append(evidence.heads);
       for (const p of evidence.phonemes)
         for (const m of p.seamInsertions ?? []) {
           if (Number.isFinite(m.marginal) && m.marginal >= 0 && m.marginal <= 1 && Number.isInteger(m.fromFrame) && m.toFrame > m.fromFrame) {
@@ -34124,17 +33272,11 @@ function createChecker(index, options = {}) {
         if (obs.length > HISTORY)
           obs = obs.slice(-HISTORY);
       } else {
-        const window2 = obs;
         evaluate(out, false);
-        const measured = measureDurations(window2);
-        if (pronunciationCfg)
-          judgePronunciation(out, measured, false, window2);
       }
       if (frames && obs.length) {
         const floor = ledgerFloor();
         frames.dropBefore(floor === null ? obs[0].start : Math.min(obs[0].start, floor));
-        if (heads.hasAny)
-          heads.dropBefore(floor === null ? obs[0].start : Math.min(obs[0].start, floor));
       }
       return out;
     },
@@ -34142,2351 +33284,2052 @@ function createChecker(index, options = {}) {
       const out = [];
       const next = track(events, out);
       anchorOn(next, events);
-      const window2 = obs;
       evaluate(out, true);
-      const measured = anchor !== null && window2.length ? measureDurations(window2, true) : [];
-      if (pronunciationCfg && anchor !== null && window2.length)
-        judgePronunciation(out, measured, true, window2);
       return out;
     },
     mistakes() {
       return emitted.filter((e) => e.state === "confirmed" || policy.countResolved && e.state === "resolved");
-    },
-    durations() {
-      return durations?.all() ?? [];
-    },
-    drainPronunciationWords() {
-      return pendingPronWords.splice(0, pendingPronWords.length);
-    },
-    applyPronunciationJudgments(judgments) {
-      const out = [];
-      for (const item of judgments)
-        emitPronJudgment(out, item.wi, item.occurrence, item.siteKey, item.judgment);
-      return out;
     }
   };
 }
 
-// node_modules/@tilawa/core/dist/engine/seam-insertion.js
-var add = (a, b) => a === -Infinity ? b : b === -Infinity ? a : Math.max(a, b) + Math.log1p(Math.exp(-Math.abs(a - b)));
-function seamInsertionMarginal(frames, before, candidate, after, from, to2, insertionCost2, repeats = true) {
-  if (!before.length || !after.length || !candidate.length || !Number.isFinite(insertionCost2) || from < frames.startFrame || to2 > frames.endFrame || to2 <= from)
-    return null;
-  const groups = [...before, candidate, ...after];
-  if (groups.some((g) => !g.length || g.some((f) => !f.length || f.some((p) => !Number.isInteger(p) || p <= 0))))
-    return null;
-  const labels = [0];
-  const arcs = [];
-  const seen = /* @__PURE__ */ new Set();
-  const state2 = (label2) => {
-    labels.push(label2);
-    return labels.length - 1;
+// node_modules/@tilawa/core/dist/engine/passage-hold.js
+var ARM_WORDS = 8;
+var OPENING_WORDS = 3;
+var STEP_WORDS = 1;
+var AWAY_WORDS = 3;
+var LEAD_AYAHS2 = 2;
+var HEARD_MAX = 600;
+var TAIL = 60;
+var TAIL_WORDS = 16;
+var BETWEEN_COST = 0.75;
+var LEAD_SHARE = 0.4;
+var MIN_LEAD2 = 2;
+var MAX_LEAD = 5;
+var SAID_COST = 0.5;
+var SKIPPED_COST = 0.25;
+var TWIN_HEARD = 6;
+var TWIN_WORDS = 12;
+function createPassageHold(index, passage) {
+  const { words: words3 } = index;
+  const key = (w) => `${w.surah}:${w.ayah}:${w.word}`;
+  const at2 = new Map(words3.map((w, i) => [key(w), i]));
+  const indexOf = (w) => at2.get(key(w)) ?? -1;
+  const spokenBetween = (from, to2) => {
+    let n = 0;
+    for (let i = from; i < to2; i++)
+      if (words3[i].end > words3[i].start)
+        n++;
+    return n;
   };
-  const arc = (src, dst, cost = 0, insertion = false) => {
-    const key = `${src}:${dst}:${cost}:${insertion}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      arcs.push({ src, dst, cost, insertion });
-    }
-  };
-  const connect = (sources2, first, cost = 0, insertion = false, repeat = false) => {
-    for (const src of sources2)
-      for (const dst of first) {
-        if (src !== dst && (repeat || labels[src] === 0 || labels[src] !== labels[dst]))
-          arc(src, dst, cost, insertion);
+  const ref = (i) => ({ surah: words3[i].surah, ayah: words3[i].ayah, word: words3[i].word });
+  const last = indexOf(passage.to);
+  const opening = indexOf(passage.from);
+  let first = opening;
+  for (let ayahs = 0; first > 0; first--) {
+    const before = words3[first - 1];
+    if (before.surah !== words3[first].surah)
+      break;
+    if (before.ayah !== words3[first].ayah && ayahs++ === LEAD_AYAHS2)
+      break;
+  }
+  const openingWords = Math.min(OPENING_WORDS, spokenBetween(opening, last + 1));
+  let furthest = -1;
+  let sureFrom = -1;
+  let done = false;
+  let shown = null;
+  let run = -1;
+  let unread = [];
+  let away = null;
+  let strays = [];
+  const dropped = /* @__PURE__ */ new Set();
+  let heard = "";
+  let since = 0;
+  let lit = 0;
+  let times2 = [];
+  let now2 = 0;
+  let settled = null;
+  const said = (from, to2, landed) => {
+    const ref2 = index.phonemes.slice(words3[from].start, words3[to2].start);
+    const obs = heard.slice(since, Math.max(since, now2 - landed));
+    if (!ref2.length || obs.length < ref2.length * SAID_COST)
+      return false;
+    let skippedTo = to2;
+    for (const s of strays)
+      if (s.from > from && s.from < skippedTo && spokenBetween(s.from, s.to + 1) >= AWAY_WORDS)
+        skippedTo = s.from;
+    const unread2 = words3[skippedTo].start - words3[from].start;
+    let row = new Float64Array(obs.length + 1);
+    for (let i = 1; i <= ref2.length; i++) {
+      const next = new Float64Array(obs.length + 1);
+      next[0] = row[0] + deletionCost(ref2, i - 1);
+      for (let j = 1; j <= obs.length; j++) {
+        next[j] = Math.min(row[j - 1] + subCost(ref2[i - 1], obs[j - 1]), row[j] + deletionCost(ref2, i - 1), next[j - 1] + insertionCost(ref2, i, obs[j - 1]));
       }
+      row = next;
+      if (i === unread2 && skippedTo < to2 && Math.min(...row) / UNIT / i > SKIPPED_COST)
+        return false;
+    }
+    return row[obs.length] / UNIT / ref2.length < SAID_COST;
   };
-  const word = (forms, sources2, inserted = false) => {
-    const blank = state2(0), first = [], last = [];
-    const unique = new Map(forms.map((f) => [JSON.stringify(f), f]));
-    for (const form2 of unique.values()) {
-      let prev = -1;
-      for (let i = 0; i < form2.length; i++) {
-        const current = state2(form2[i]);
-        if (!i)
-          first.push(current);
-        else {
-          const between = state2(0);
-          arc(prev, between);
-          arc(between, current);
-          if (labels[prev] !== labels[current])
-            arc(prev, current);
-        }
-        prev = current;
+  const leftAt = (start, word) => {
+    const at3 = indexOf(shown.observed[0].word);
+    const opens = start > 0 && words3[start - 1].ayah === words3[start].ayah && words3[start - 1].surah === words3[start].surah ? start - 1 : start;
+    const landing = index.phonemes.slice(words3[opens].start, words3[word].end);
+    const obs = heard.slice(Math.max(0, lit - TAIL), now2);
+    const starts = new Set(words3.slice(opens, word + 1).map((w) => w.start - words3[opens].start));
+    const after = new Float64Array(obs.length + 1).fill(Infinity);
+    after[obs.length] = 0;
+    let next = new Float64Array(obs.length + 1);
+    for (let j = obs.length - 1; j >= 0; j--)
+      next[j] = next[j + 1] + UNIT;
+    for (let i = landing.length; i >= 0; i--) {
+      if (i < landing.length) {
+        const row2 = new Float64Array(obs.length + 1);
+        for (let j = obs.length - 1; j >= 0; j--)
+          row2[j] = Math.min(next[j + 1] + subCost(landing[i], obs[j]), next[j] + UNIT, row2[j + 1] + UNIT);
+        next = row2;
       }
-      last.push(prev);
-      arc(prev, blank);
+      if (starts.has(i))
+        for (let j = 0; j < obs.length; j++)
+          after[j] = Math.min(after[j], next[j]);
     }
-    connect(sources2, first, inserted ? insertionCost2 : 0, inserted);
-    if (repeats)
-      connect([...last, blank], first, 0, false, true);
-    return { first, last, blank };
-  };
-  const side = (forms, sources2) => {
-    let first = [], tail2;
-    for (const variants of forms) {
-      tail2 = word(variants, sources2);
-      if (!first.length)
-        first = tail2.first;
-      sources2 = [...tail2.last, tail2.blank];
+    for (let j = obs.length - 1; j >= 0; j--)
+      after[j] = Math.min(after[j], after[j + 1] + BETWEEN_COST * UNIT);
+    let from = Math.min(at3, furthest);
+    for (let n = 0; n < TAIL_WORDS && from > 0; from--)
+      if (words3[from].end > words3[from].start)
+        n++;
+    const lo2 = words3[from].start;
+    const to2 = Math.max(at3, furthest);
+    const text = index.phonemes.slice(lo2, words3[to2].end);
+    let row = new Float64Array(text.length + 1);
+    const cost = new Float64Array(text.length + 1).fill(Infinity);
+    for (let j = 0; ; j++) {
+      for (let i = 0; i <= text.length; i++)
+        cost[i] = Math.min(cost[i], row[i] + after[j]);
+      if (j === obs.length)
+        break;
+      const then = new Float64Array(text.length + 1);
+      then[0] = row[0] + UNIT;
+      for (let i = 1; i <= text.length; i++)
+        then[i] = Math.min(row[i - 1] + subCost(text[i - 1], obs[j]), row[i] + insertionCost(text, i, obs[j]), then[i - 1] + deletionCost(text, i - 1));
+      row = then;
     }
-    if (repeats)
-      connect(sources2, first, 0, false, true);
-    return tail2;
+    const upTo = (w) => {
+      const end = w < to2 ? words3[w + 1].end - 1 : words3[w].end;
+      let best2 = Infinity;
+      for (let i = words3[w].end; i <= end; i++)
+        best2 = Math.min(best2, cost[i - lo2]);
+      return best2;
+    };
+    let best = at3;
+    const shownCost = upTo(at3);
+    let least = Infinity;
+    for (let w = from; w <= to2; w++) {
+      if (w === at3 || words3[w].end === words3[w].start)
+        continue;
+      const c = upTo(w);
+      const lead = Math.min(MAX_LEAD, Math.max(MIN_LEAD2, LEAD_SHARE * (words3[at3].end - words3[w].end)));
+      if (c <= shownCost - lead * UNIT && c <= least)
+        [best, least] = [w, c];
+    }
+    return best;
   };
-  const left = side(before, [0]);
-  const boundary = [...left.last, left.blank];
-  const extra = word(candidate, boundary, true);
-  const right = side(after, [...boundary, ...extra.last, extra.blank]);
-  const finals = [...right.last, right.blank];
-  for (let s = 0; s < labels.length; s++)
-    arc(s, s);
-  const S4 = labels.length, T4 = to2 - from;
-  const alpha = [new Float64Array(S4).fill(-Infinity)];
-  alpha[0][0] = 0;
-  for (let t2 = 0; t2 < T4; t2++) {
-    const prev = alpha[t2], next = new Float64Array(S4).fill(-Infinity), row = frames.row(from + t2);
-    if (labels.some((p) => p >= row.length))
+  const follows = (start, word, left) => {
+    if (word < first)
+      return false;
+    if (word <= furthest)
+      return true;
+    if (spokenBetween(furthest + 1, start) <= STEP_WORDS)
+      return spokenBetween(left + 1, start) <= STEP_WORDS;
+    if (away && start === away.from)
+      return false;
+    return said(furthest + 1, start, words3[word].end - words3[start].start);
+  };
+  const twinOf = (start, word, left) => {
+    const same = (a, b) => index.phonemes.slice(words3[a].start, words3[a].end) === index.phonemes.slice(words3[b].start, words3[b].end);
+    const before = (i) => {
+      for (i--; i >= 0 && words3[i].end === words3[i].start; )
+        i--;
+      return i;
+    };
+    const after = (i) => {
+      for (i++; i < words3.length && words3[i].end === words3[i].start; )
+        i++;
+      return i;
+    };
+    for (let n = STEP_WORDS + 2 + spokenBetween(start, word), q = Math.max(first, before(left)); n >= 0 && q <= last; n--, q = after(q)) {
+      let wrong = 0;
+      let heardSame = 0;
+      let [a, b] = [q, word];
+      let from = q;
+      for (let k2 = 0; k2 < TWIN_WORDS && b >= start && a >= first && wrong <= STEP_WORDS; k2++, a = before(a), b = before(b)) {
+        from = a;
+        if (!same(a, b))
+          wrong++;
+        else if (a > left)
+          heardSame += words3[a].end - words3[a].start;
+      }
+      if (wrong <= STEP_WORDS && spokenBetween(left + 1, from) <= STEP_WORDS)
+        return { word: q, start: from, sure: same(q, word) && (start === run || heardSame >= TWIN_HEARD) };
+    }
+    return null;
+  };
+  const follow2 = (e, start, word) => {
+    if (word > furthest || settled && spokenBetween(settled.from, word + 1) >= ARM_WORDS)
+      settled = null;
+    else if (!settled && !away && word < indexOf(shown.observed[0].word))
+      settled = { shown, lit, from: word };
+    if (word > furthest) {
+      furthest = word;
+      since = now2;
+    }
+    strays = strays.filter((s) => word < s.from || word > s.to);
+    away = null;
+    run = start;
+    lit = now2;
+    return shown = e;
+  };
+  const leave = (left) => {
+    const observed = shown.observed[0];
+    const at3 = indexOf(observed.word);
+    unread = [];
+    if (left === at3)
+      return;
+    for (let i = left + 1; i <= at3; i++)
+      unread.push(ref(i));
+    if (at3 === furthest)
+      furthest = left;
+    const { support: _, ...held } = observed;
+    const word = ref(left);
+    const start = indexOf(observed.span.start) <= left ? observed.span.start : word;
+    shown = { ...shown, expected: word, observed: [{ ...held, word, span: { start, end: word } }] };
+  };
+  const strayed = (start, word) => {
+    if (away && start === away.from) {
+      away.to = Math.max(away.to, word);
+      return;
+    }
+    away = { from: start, to: word };
+    strays = strays.filter((s) => {
+      if (s.to < start || s.from > word)
+        return true;
+      away = { from: Math.min(s.from, away.from), to: Math.max(s.to, away.to) };
+      return false;
+    });
+    strays.push(away);
+  };
+  const position = (e) => {
+    const candidate = e.observed[0];
+    if (e.state !== "locked" || !candidate)
+      return away ? null : e;
+    while (now2 < times2.length && times2[now2] <= e.timeMs)
+      now2++;
+    const word = indexOf(candidate.word);
+    const start = indexOf(candidate.span.start);
+    const read = spokenBetween(start, word + 1);
+    if (furthest < 0) {
+      if (start >= first && word <= last && read >= (start <= opening ? openingWords : ARM_WORDS)) {
+        sureFrom = start;
+        return follow2(e, start, word);
+      }
+      shown = e;
+      return e;
+    }
+    if (done)
+      return e;
+    let left = furthest;
+    const jumped = !away && start !== run;
+    if (jumped) {
+      if (settled)
+        ({ shown, lit } = settled);
+      left = leftAt(start, word);
+      if ((start > furthest || start < first) && furthest >= last && spokenBetween(left + 1, last + 1) === 0) {
+        done = true;
+        return e;
+      }
+    }
+    if (follows(start, word, left))
+      return follow2(e, start, word);
+    const twin = twinOf(start, word, jumped ? left : indexOf(shown.observed[0].word));
+    if (twin?.sure) {
+      const at3 = ref(twin.word);
+      const { previousWordSupport: _2, ...rest } = e;
+      return follow2({ ...rest, expected: at3, observed: [{ ...candidate, word: at3, span: { start: ref(twin.start), end: at3 } }] }, start, twin.word);
+    }
+    if (jumped) {
+      if (spokenBetween(sureFrom, furthest + 1) < ARM_WORDS && spokenBetween(sureFrom, left + 1) < openingWords) {
+        furthest = -1;
+        shown = e;
+        return e;
+      }
+      leave(left);
+    }
+    strayed(start, word);
+    if (shown.away || twin || read < AWAY_WORDS)
       return null;
-    for (const a of arcs)
-      next[a.dst] = add(next[a.dst], prev[a.src] - a.cost + row[labels[a.dst]]);
-    alpha.push(next);
+    const { withdrawn: _, previousWordSupport: __2, hold: ___, relocated: ____, ...held } = shown;
+    return shown = { ...held, timeMs: e.timeMs, speechMs: e.speechMs, freeRun: true, away: candidate.word, ...unread.length && { withdrawn: unread } };
+  };
+  return {
+    hear({ phonemes, frameMs }) {
+      for (const ph of phonemes) {
+        heard += ph.p;
+        times2.push((ph.end + 1) * frameMs);
+      }
+      const over = heard.length - HEARD_MAX;
+      if (over <= 0)
+        return;
+      heard = heard.slice(over);
+      times2 = times2.slice(over);
+      since = Math.max(0, since - over);
+      lit = Math.max(0, lit - over);
+      now2 = Math.max(0, now2 - over);
+      if (settled)
+        settled.lit = Math.max(0, settled.lit - over);
+    },
+    show(events) {
+      const out = [];
+      for (const e of events) {
+        if (e.type === "position") {
+          const p = position(e);
+          if (p?.away && out.at(-1)?.type === "position" && out.at(-1).state === "lost")
+            out.pop();
+          if (p)
+            out.push(p);
+        } else if (e.type !== "checker" || !stray(e))
+          out.push(e);
+      }
+      return out;
+    },
+    home: () => away ? shown.observed[0].word : null
+  };
+  function stray(e) {
+    const word = indexOf(e.location);
+    if (strays.some((s) => word >= s.from && word <= s.to + ARM_WORDS))
+      dropped.add(e.id);
+    return dropped.has(e.id);
   }
-  let z2 = -Infinity;
-  for (const s of finals)
-    z2 = add(z2, alpha[T4][s]);
-  if (!Number.isFinite(z2))
-    return null;
-  let beta = new Float64Array(S4).fill(-Infinity), used = -Infinity;
-  for (const s of finals)
-    beta[s] = 0;
-  for (let t2 = T4 - 1; t2 >= 0; t2--) {
-    const prev = new Float64Array(S4).fill(-Infinity), row = frames.row(from + t2);
-    for (const a of arcs) {
-      const b = -a.cost + row[labels[a.dst]] + beta[a.dst];
-      prev[a.src] = add(prev[a.src], b);
-      if (a.insertion)
-        used = add(used, alpha[t2][a.src] + b);
-    }
-    beta = prev;
-  }
-  return Math.max(0, Math.min(1, Math.exp(used - z2)));
 }
 
-// node_modules/@tilawa/core/dist/runtime/word-verifier.js
-var MEL_BINS = 80;
-var VOCAB_SIZE = 38;
-var MIN_CROP_10MS = 16;
-var MAX_CROP_10MS = 380;
-var CROP_PAD_10MS = 6;
-var DEFAULT_SHIFT_10MS = 8;
-var GEM_SPAN_PAD_20MS = 4;
-var MAX_DROP_GAP_20MS = 20;
-var DROP_VOWEL_LOGP = -2.5;
-var MIN_LOCAL_DROP_LLR = 2;
-var SHORT_VOWELS2 = /* @__PURE__ */ new Set(["a", "i", "u"]);
-var ALL_VOWELS = /* @__PURE__ */ new Set(["a", "i", "u", "A", "I", "U"]);
-var NASALS = /* @__PURE__ */ new Set(["\u0646", "\u0645", "\u06BA"]);
-var QALQALAH_LETTERS = /* @__PURE__ */ new Set(["\u0642", "\u0637", "\u0628", "\u062C", "\u062F"]);
-var sigmoid = (x) => 1 / (1 + Math.exp(-x));
-function softmax3At(logits, frame) {
-  const o = frame * 3;
-  const a = logits[o], b = logits[o + 1], c = logits[o + 2];
-  const m = Math.max(a, b, c);
-  const ea2 = Math.exp(a - m), eb2 = Math.exp(b - m), ec2 = Math.exp(c - m);
-  const z2 = ea2 + eb2 + ec2;
-  return [ea2 / z2, eb2 / z2, ec2 / z2];
-}
-function normalizeCropFbank(raw, t10) {
-  const out = new Float32Array(t10 * MEL_BINS);
-  for (let m = 0; m < MEL_BINS; m++) {
-    let sum = 0;
-    for (let t2 = 0; t2 < t10; t2++)
-      sum += raw[t2 * MEL_BINS + m];
-    const mean = sum / t10;
-    let sq = 0;
-    for (let t2 = 0; t2 < t10; t2++) {
-      const d = raw[t2 * MEL_BINS + m] - mean;
-      sq += d * d;
+// node_modules/@tilawa/core/dist/engine/v6-gate.js
+var sigmoid = (x) => x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x));
+function defaultV6GateConfig() {
+  const memBase = {
+    bias: -4.2,
+    wVerifierLlr: 0.42,
+    wStreamLlr: 0.18,
+    wHoldDurationDeficit: 0,
+    wHoldAbsence: 0,
+    wVadRecitation: 0.35,
+    wVadNonSpeech: -2.2,
+    wSignalQuality: 1.4,
+    wVerifierEditRatio: 2,
+    wDeclaredBonus: 0.35,
+    confirmThreshold: 0.72,
+    uncertainThreshold: 0.35,
+    minSignalQuality: 0.25
+  };
+  const phoneBase = {
+    bias: -4.5,
+    wVerifierLlr: 0.55,
+    wStreamLlr: 0.08,
+    wHoldDurationDeficit: 0,
+    wHoldAbsence: 0,
+    wVadRecitation: 0.4,
+    wVadNonSpeech: -2.5,
+    wSignalQuality: 1.5,
+    wVerifierEditRatio: 1.2,
+    wDeclaredBonus: 0.25,
+    confirmThreshold: 0.78,
+    uncertainThreshold: 0.4,
+    minSignalQuality: 0.3
+  };
+  const holdBase = {
+    bias: -3.8,
+    wVerifierLlr: 0.15,
+    wStreamLlr: 0.05,
+    wHoldDurationDeficit: 2.6,
+    wHoldAbsence: 3.2,
+    wVadRecitation: 0.3,
+    wVadNonSpeech: -2.5,
+    wSignalQuality: 1.4,
+    wVerifierEditRatio: 0,
+    wDeclaredBonus: 0.2,
+    confirmThreshold: 0.8,
+    uncertainThreshold: 0.42,
+    minSignalQuality: 0.32
+  };
+  return {
+    schema: "tilawa.v6.gate/1",
+    classes: {
+      wrong_word: { ...memBase },
+      omitted_word: { ...memBase, wVadRecitation: -0.45, bias: -3.6 },
+      added_word: { ...memBase, wVadRecitation: 1.2, bias: -4.6 },
+      skipped_passage: { ...memBase, bias: -3.4 },
+      makharij: { ...phoneBase },
+      short_vowel: { ...phoneBase, bias: -4.3 },
+      long_vowel: { ...phoneBase, bias: -4.3 },
+      tafkheem: { ...phoneBase, bias: -4.1 },
+      qalqalah: { ...phoneBase, bias: -4.1 },
+      shadda: { ...holdBase },
+      ghunna: { ...holdBase },
+      madd_natural: { ...holdBase, wHoldDurationDeficit: 3.4, wHoldAbsence: 1.8 }
     }
-    const invStd = 1 / (Math.sqrt(sq / t10) + 1e-5);
-    for (let t2 = 0; t2 < t10; t2++) {
-      out[t2 * MEL_BINS + m] = (raw[t2 * MEL_BINS + m] - mean) * invStd;
+  };
+}
+function evaluateV6Gate(errorClass, f, cfg = defaultV6GateConfig()) {
+  const p = cfg.classes[errorClass];
+  const deficit = Math.max(0, 1 - f.holdDurationRatio);
+  const absence = Math.max(0, Math.min(1, 1 - f.holdPeakProb));
+  const llrCap = p.maxVerifierLlr ?? 30;
+  const llr = Math.max(-20, Math.min(llrCap, f.verifierLlr));
+  const er2 = Math.max(0, Math.min(2, f.verifierEditRatio));
+  const errFit = Math.max(0, Math.min(2, f.errorHypEditRatio ?? 0));
+  const flankFit = Math.max(0, Math.min(1, f.flankFitRatio ?? 1));
+  const llrPerPh = Math.max(-10, Math.min(15, f.llrPerPhoneme ?? 0));
+  const logit = p.bias + p.wVerifierLlr * llr + p.wStreamLlr * f.streamLlr + p.wHoldDurationDeficit * deficit + p.wHoldAbsence * absence + p.wVadRecitation * f.vadRecitationProb + p.wVadNonSpeech * f.vadNonSpeechProb + p.wSignalQuality * f.signalQuality + p.wVerifierEditRatio * er2 + (f.declaredMode ? p.wDeclaredBonus : 0) + (p.wErrorHypEditRatio ?? 0) * errFit + (p.wFlankFitRatio ?? 0) * flankFit + (p.wLlrPerPhoneme ?? 0) * llrPerPh;
+  const probability = sigmoid(logit);
+  if (probability >= p.confirmThreshold) {
+    if (f.signalQuality < p.minSignalQuality) {
+      return { state: "uncertain", probability, logit, reason: "low_signal_quality" };
+    }
+    return { state: "confirmed", probability, logit, reason: "confirmed" };
+  }
+  if (probability >= p.uncertainThreshold) {
+    return { state: "uncertain", probability, logit, reason: "below_confirm_threshold" };
+  }
+  return { state: "pass", probability, logit, reason: "pass" };
+}
+
+// node_modules/@tilawa/core/dist/engine/v6-word-align.js
+function alignWordsCtc40ms(pf2, index, wordIndices, frameFrom, frameTo, options) {
+  const f02 = Math.max(pf2.startFrame, frameFrom);
+  const f1 = Math.min(pf2.endFrame, frameTo);
+  const T4 = f1 - f02;
+  if (T4 <= 0 || wordIndices.length === 0)
+    return null;
+  const tokMap = options.tokenToId;
+  const labels = [];
+  const wordLabelRanges = [];
+  for (const wi2 of wordIndices) {
+    const w = index.words[wi2];
+    if (!w || w.end <= w.start)
+      continue;
+    const lo2 = labels.length;
+    for (let p = w.start; p < w.end; p++) {
+      const id = tokMap.get(index.phonemes[p]);
+      if (id !== void 0 && id > 0)
+        labels.push(id);
+    }
+    if (labels.length > lo2) {
+      wordLabelRanges.push({ wi: wi2, lo: lo2, hi: labels.length });
     }
   }
-  return out;
-}
-function ctcViterbiAlign20ms(logProbs, t20, targetIds, vocabSize = VOCAB_SIZE) {
-  const L = targetIds.length;
-  if (L === 0 || t20 < L)
+  const L = labels.length;
+  if (L === 0)
     return null;
-  const M = 2 * L + 1;
-  const S4 = new Int32Array(M);
+  const S4 = 2 * L + 1;
+  if (T4 < L)
+    return null;
+  const stateTok = new Int32Array(S4);
   for (let i = 0; i < L; i++)
-    S4[2 * i + 1] = targetIds[i];
+    stateTok[2 * i + 1] = labels[i];
   const NEG_INF = -1e30;
-  let prev = new Float64Array(M).fill(NEG_INF);
-  let curr = new Float64Array(M).fill(NEG_INF);
-  const back = new Int8Array(t20 * M);
-  prev[0] = logProbs[S4[0]];
-  if (M > 1)
-    prev[1] = logProbs[S4[1]];
-  for (let t2 = 1; t2 < t20; t2++) {
-    curr.fill(NEG_INF);
-    const rowOff = t2 * vocabSize;
-    const bpOff = t2 * M;
-    for (let s2 = 0; s2 < M; s2++) {
+  let prev = new Float64Array(S4).fill(NEG_INF);
+  let cur = new Float64Array(S4).fill(NEG_INF);
+  const bp = new Uint8Array(T4 * S4);
+  const row0 = pf2.row(f02);
+  prev[0] = row0[0];
+  prev[1] = row0[stateTok[1]];
+  for (let t2 = 1; t2 < T4; t2++) {
+    const row = pf2.row(f02 + t2);
+    const bpOff = t2 * S4;
+    cur.fill(NEG_INF);
+    for (let s2 = 0; s2 < S4; s2++) {
       let best = prev[s2];
-      let step = 0;
-      if (s2 > 0 && prev[s2 - 1] > best) {
+      let delta = 0;
+      if (s2 >= 1 && prev[s2 - 1] > best) {
         best = prev[s2 - 1];
-        step = 1;
+        delta = 1;
       }
-      if (s2 > 1 && S4[s2] !== 0 && S4[s2] !== S4[s2 - 2] && prev[s2 - 2] > best) {
+      if (s2 >= 2 && stateTok[s2] !== 0 && stateTok[s2] !== stateTok[s2 - 2] && prev[s2 - 2] > best) {
         best = prev[s2 - 2];
-        step = 2;
+        delta = 2;
       }
       if (best > NEG_INF * 0.5) {
-        curr[s2] = best + logProbs[rowOff + S4[s2]];
-        back[bpOff + s2] = step;
+        cur[s2] = best + row[stateTok[s2]];
+        bp[bpOff + s2] = delta;
       }
     }
     const tmp = prev;
-    prev = curr;
-    curr = tmp;
+    prev = cur;
+    cur = tmp;
   }
-  let s = M - 1;
-  if (M >= 2 && prev[M - 2] > prev[M - 1])
-    s = M - 2;
-  if (!(prev[s] > NEG_INF * 0.5))
+  let s = prev[S4 - 1] >= prev[S4 - 2] ? S4 - 1 : S4 - 2;
+  if (prev[s] <= NEG_INF * 0.5)
     return null;
-  const path = new Int32Array(t20);
-  path[t20 - 1] = s;
-  for (let t2 = t20 - 1; t2 > 0; t2--) {
-    s -= back[t2 * M + s];
-    path[t2 - 1] = s;
+  const path = new Int32Array(T4);
+  for (let t2 = T4 - 1; t2 >= 0; t2--) {
+    path[t2] = s;
+    s -= bp[t2 * S4 + s];
   }
-  const spans = Array.from({ length: L }, () => [-1, -1]);
-  for (let t2 = 0; t2 < t20; t2++) {
+  const lblFirst = new Int32Array(L).fill(-1);
+  const lblLast = new Int32Array(L).fill(-1);
+  const lblSumLp = new Float64Array(L);
+  const lblCnt = new Int32Array(L);
+  for (let t2 = 0; t2 < T4; t2++) {
     const st2 = path[t2];
     if ((st2 & 1) === 1) {
-      const k2 = st2 >> 1;
-      if (spans[k2][0] < 0)
-        spans[k2][0] = t2;
-      spans[k2][1] = t2 + 1;
+      const li = st2 >> 1;
+      const absF = f02 + t2;
+      if (lblFirst[li] === -1)
+        lblFirst[li] = absF;
+      lblLast[li] = absF;
+      lblSumLp[li] += pf2.row(absF)[stateTok[st2]];
+      lblCnt[li]++;
     }
   }
-  for (let k2 = 0; k2 < L; k2++) {
-    if (spans[k2][0] < 0)
-      return null;
+  const shift10 = options.shift10ms ?? 0;
+  const spans = [];
+  for (const r of wordLabelRanges) {
+    let wStart = -1;
+    let wEnd = -1;
+    let sumLp = 0;
+    let cnt = 0;
+    for (let li = r.lo; li < r.hi; li++) {
+      if (lblFirst[li] !== -1) {
+        if (wStart === -1 || lblFirst[li] < wStart)
+          wStart = lblFirst[li];
+        if (lblLast[li] + 1 > wEnd)
+          wEnd = lblLast[li] + 1;
+        sumLp += lblSumLp[li];
+        cnt += lblCnt[li];
+      }
+    }
+    if (wStart === -1 || wEnd <= wStart)
+      continue;
+    const s10 = Math.max(0, wStart * 4 + shift10 - 2);
+    const e10 = Math.max(s10 + 8, wEnd * 4 + shift10 + 2);
+    spans.push({
+      wi: r.wi,
+      start40: wStart,
+      end40: wEnd,
+      start10: s10,
+      end10: e10,
+      meanLogProb: cnt > 0 ? sumLp / cnt : -10
+    });
   }
   return spans;
 }
-function wordCtcPhoneLlr(logProbs, t20, a20, b20, expectedId, vocabSize = VOCAB_SIZE) {
-  const a = Math.max(0, Math.min(t20 - 1, a20));
-  const b = Math.max(a + 1, Math.min(t20, b20));
-  let expPeak = -1e30;
-  let bestId = -1;
-  let bestPeak = -1e30;
-  const maxValid = vocabSize - 2;
-  for (let j = 2; j <= maxValid; j++) {
-    let peak = -1e30;
-    for (let t2 = a; t2 < b; t2++) {
-      const v = logProbs[t2 * vocabSize + j];
-      if (v > peak)
-        peak = v;
+function backfillPrefixWordsCtc(pf2, index, lockedWordIndices, frameFrom, frameTo, options) {
+  if (lockedWordIndices.length === 0)
+    return [];
+  const firstWi = lockedWordIndices[0];
+  const firstW = index.words[firstWi];
+  if (!firstW)
+    return [...lockedWordIndices];
+  const maxK = options.maxBackfill ?? 3;
+  const minWi = options.minWi ?? 0;
+  const f02 = Math.max(pf2.startFrame, frameFrom);
+  const f1 = Math.min(pf2.endFrame, frameTo);
+  if (f1 <= f02)
+    return [...lockedWordIndices];
+  const encodeWord = (wi2) => {
+    const w = index.words[wi2];
+    if (!w || w.end <= w.start)
+      return [];
+    const ids = [];
+    for (let p = w.start; p < w.end; p++) {
+      const id = options.tokenToId.get(index.phonemes[p]);
+      if (id !== void 0 && id > 0)
+        ids.push(id);
     }
-    if (j === expectedId) {
-      expPeak = peak;
-    } else if (peak > bestPeak) {
-      bestPeak = peak;
-      bestId = j;
+    return ids;
+  };
+  const tailWis = lockedWordIndices.slice(0, Math.min(6, lockedWordIndices.length));
+  const tailIds = tailWis.flatMap(encodeWord);
+  if (!tailIds.length)
+    return [...lockedWordIndices];
+  const fullBaseAligned = alignWordsCtc40ms(pf2, index, lockedWordIndices, f02, f1, { tokenToId: options.tokenToId });
+  const tailEnd = fullBaseAligned && fullBaseAligned.length >= tailWis.length ? Math.min(f1, fullBaseAligned[tailWis.length - 1].end40 + 2) : f1;
+  const baseTailAligned = alignWordsCtc40ms(pf2, index, tailWis, f02, tailEnd, { tokenToId: options.tokenToId });
+  const baseFirstLp = baseTailAligned?.[0]?.meanLogProb ?? -10;
+  let bestK = 0;
+  let bestNll = pf2.nll(tailIds, f02, tailEnd);
+  const prefWis = [];
+  for (let k2 = 1; k2 <= maxK; k2++) {
+    const candWi = firstWi - k2;
+    if (candWi < minWi)
+      break;
+    const cw2 = index.words[candWi];
+    if (!cw2 || cw2.surah !== firstW.surah || cw2.ayah !== firstW.ayah)
+      break;
+    const candWordIds = encodeWord(candWi);
+    if (!candWordIds.length)
+      break;
+    prefWis.unshift(candWi);
+    const candWis = [...prefWis, ...tailWis];
+    const fullIds = [...prefWis.flatMap(encodeWord), ...tailIds];
+    if (tailEnd - f02 < fullIds.length)
+      break;
+    const nll = pf2.nll(fullIds, f02, tailEnd);
+    const minGain = Math.max(8, 2 * candWordIds.length);
+    if (nll >= bestNll - minGain)
+      break;
+    const candAligned = alignWordsCtc40ms(pf2, index, candWis, f02, tailEnd, { tokenToId: options.tokenToId });
+    if (!candAligned || candAligned.length !== candWis.length)
+      break;
+    let prefixValid = true;
+    for (let pi2 = 0; pi2 < k2; pi2++) {
+      const sp = candAligned[pi2];
+      if (sp.meanLogProb < -1.25 || sp.end40 - sp.start40 < 2) {
+        prefixValid = false;
+        break;
+      }
+    }
+    if (!prefixValid || candAligned[k2].meanLogProb < baseFirstLp - 0.35)
+      break;
+    bestNll = nll;
+    bestK = k2;
+  }
+  if (bestK === 0)
+    return [...lockedWordIndices];
+  const added = [];
+  for (let k2 = bestK; k2 >= 1; k2--)
+    added.push(firstWi - k2);
+  return [...added, ...lockedWordIndices];
+}
+function fillSpokenGapsCtc(pf2, index, wordIndices, frameFrom, frameTo, options) {
+  if (wordIndices.length < 2)
+    return [...wordIndices];
+  const f02 = Math.max(pf2.startFrame, frameFrom);
+  const f1 = Math.min(pf2.endFrame, frameTo);
+  if (f1 <= f02)
+    return [...wordIndices];
+  const minGain = options.minGainNats ?? 3;
+  const encodeWord = (wi2) => {
+    const w = index.words[wi2];
+    if (!w || w.end <= w.start)
+      return [];
+    const ids = [];
+    for (let p = w.start; p < w.end; p++) {
+      const id = options.tokenToId.get(index.phonemes[p]);
+      if (id !== void 0 && id > 0)
+        ids.push(id);
+    }
+    return ids;
+  };
+  let cur = [...wordIndices];
+  let curIds = cur.flatMap(encodeWord);
+  if (f1 - f02 < curIds.length)
+    return cur;
+  let curNll = pf2.nll(curIds, f02, f1);
+  for (let i = 0; i < cur.length - 1; i++) {
+    if (cur[i + 1] === cur[i] + 2) {
+      const midWi = cur[i] + 1;
+      const wA2 = index.words[cur[i]];
+      const wM = index.words[midWi];
+      const wB = index.words[cur[i + 1]];
+      if (!wA2 || !wM || !wB || wM.surah !== wA2.surah || wM.ayah !== wA2.ayah)
+        continue;
+      const cand = [...cur.slice(0, i + 1), midWi, ...cur.slice(i + 1)];
+      const candIds = cand.flatMap(encodeWord);
+      if (f1 - f02 < candIds.length)
+        continue;
+      const candNll = pf2.nll(candIds, f02, f1);
+      if (candNll < curNll - minGain) {
+        cur = cand;
+        curNll = candNll;
+        i++;
+      }
     }
   }
-  return { llr: bestPeak - expPeak, bestId };
+  return cur;
 }
-function createWordVerifier(spec, backend) {
+
+// node_modules/@tilawa/core/dist/engine/pronunciation.js
+var MAKHARIJ_TABLE = [
+  { sounds: "\u0642\u0643", errorClass: "consonant_qaf_kaf" },
+  { sounds: "\u0635\u0633", errorClass: "consonant_sad_sin" },
+  { sounds: "\u0636\u062F", errorClass: "consonant_dad_dal" },
+  { sounds: "\u0637\u062A", errorClass: "consonant_ta_ta" },
+  { sounds: "\u062D\u0647", errorClass: "consonant_h_ha" },
+  { sounds: "\u0639\u0621", errorClass: "consonant_ain_hamza" },
+  { sounds: "\u0630\u0632\u062F", errorClass: "consonant_dhal_zay" },
+  { sounds: "\u062B\u0633\u062A", errorClass: "consonant_tha_sin" },
+  { sounds: "\u0638\u0630\u0632\u0636", errorClass: "consonant_zha_dhal" },
+  { sounds: "\u062E\u062D\u063A", errorClass: "consonant_kha_ha" },
+  { sounds: "\u0634\u0633", errorClass: "consonant_shin_sin" },
+  { sounds: "aiu", errorClass: "short_vowel" },
+  { sounds: "\u0101\u012B\u016B", errorClass: "long_vowel" },
+  { sounds: "\u0101a", errorClass: "vowel_length" },
+  { sounds: "\u012Bi", errorClass: "vowel_length" },
+  { sounds: "\u016Bu", errorClass: "vowel_length" }
+];
+var CONFUSION = /* @__PURE__ */ new Map();
+for (const { sounds, errorClass } of MAKHARIJ_TABLE) {
+  for (const a of sounds) {
+    for (const b of sounds) {
+      if (a !== b && !CONFUSION.has(a + b))
+        CONFUSION.set(a + b, errorClass);
+    }
+  }
+}
+var PRON_ALLOPHONE_BASE = {
+  "\u026B": "\u0644",
+  "\u0280": "\u0631",
+  "\u014B": "\u0646",
+  "\u0271": "\u0645",
+  Q: "\u0642",
+  T: "\u0637",
+  B: "\u0628",
+  J: "\u062C",
+  D: "\u062F"
+};
+var confusionClass = (expected, heard) => {
+  const direct = CONFUSION.get(expected + heard);
+  if (direct)
+    return direct;
+  const eb2 = PRON_ALLOPHONE_BASE[expected] ?? expected;
+  const hb2 = PRON_ALLOPHONE_BASE[heard] ?? heard;
+  return eb2 === hb2 ? null : CONFUSION.get(eb2 + hb2) ?? null;
+};
+
+// node_modules/@tilawa/core/dist/runtime/v6-verifier.js
+var CROP_PAD_10MS = 12;
+var SHORT_VOWELS2 = /* @__PURE__ */ new Set(["a", "i", "u"]);
+var LONG_VOWELS = /* @__PURE__ */ new Set(["\u0101", "\u012B", "\u016B"]);
+var LONG_TO_SHORT = { "\u0101": "a", "\u012B": "i", "\u016B": "u" };
+var TAFKHEEM_PAIR = /* @__PURE__ */ new Set(["\u0644:\u026B", "\u026B:\u0644", "\u0631:\u0280", "\u0280:\u0631"]);
+var QALQALAH_PAIR = /* @__PURE__ */ new Set(["\u0642:Q", "Q:\u0642", "\u0637:T", "T:\u0637", "\u0628:B", "B:\u0628", "\u062C:J", "J:\u062C", "\u062F:D", "D:\u062F"]);
+var QALQALAH_CHARS = /* @__PURE__ */ new Set(["Q", "T", "B", "J", "D"]);
+var BA_RELEASE_LLR = 9;
+var WAW_FA_LLR = 5;
+var LEXICAL_ALLOPHONE_BASE = {
+  "\u026B": "\u0644",
+  "\u0280": "\u0631",
+  "\u014B": "\u0646",
+  "\u0271": "\u0645",
+  Q: "\u0642",
+  T: "\u0637",
+  B: "\u0628",
+  J: "\u062C",
+  D: "\u062F"
+};
+function lexicalWordKey(phonemes) {
+  let out = "";
+  for (let i = 0; i < phonemes.length; i++) {
+    const raw = phonemes[i];
+    if (raw === "\xA7")
+      continue;
+    const ch2 = LEXICAL_ALLOPHONE_BASE[raw] ?? raw;
+    if (LONG_VOWELS.has(ch2) && out.endsWith(ch2))
+      continue;
+    out += ch2;
+  }
+  if (out.length > 1 && SHORT_VOWELS2.has(out[out.length - 1])) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+var knownQuranWordsCache = /* @__PURE__ */ new WeakMap();
+function knownQuranLexicalKeys(index) {
+  let cached = knownQuranWordsCache.get(index);
+  if (cached)
+    return cached;
+  cached = /* @__PURE__ */ new Set();
+  const add = (raw) => {
+    if (!raw)
+      return;
+    const k2 = lexicalWordKey(raw);
+    if (k2.length >= 2)
+      cached.add(k2);
+  };
+  for (let wi2 = 0; wi2 < index.words.length; wi2++) {
+    const w = index.words[wi2];
+    add(index.phonemes.slice(w.start, w.end));
+    for (const f of index.wordForms?.[wi2] ?? [])
+      add(f);
+    for (const f of index.waqfForms?.[wi2] ?? [])
+      add(f);
+    add(index.waslForms?.[wi2]);
+    for (const f of index.isolatedWordForms?.[wi2] ?? [])
+      add(f);
+  }
+  knownQuranWordsCache.set(index, cached);
+  return cached;
+}
+function ownWordLexicalKeys(index, wi2) {
+  const out = /* @__PURE__ */ new Set();
+  const w = index.words[wi2];
+  const add = (raw) => {
+    if (!raw)
+      return;
+    const k2 = lexicalWordKey(raw);
+    if (k2)
+      out.add(k2);
+  };
+  add(index.phonemes.slice(w.start, w.end));
+  for (const f of index.wordForms?.[wi2] ?? [])
+    add(f);
+  for (const f of index.waqfForms?.[wi2] ?? [])
+    add(f);
+  add(index.waslForms?.[wi2]);
+  for (const f of index.isolatedWordForms?.[wi2] ?? [])
+    add(f);
+  return out;
+}
+function isAttestedLexicalWordSwap(index, wi2, pClass, expCh, obsCh, altWordStr) {
+  if (!expCh || !obsCh || !altWordStr)
+    return false;
+  const eligible = pClass === "long_vowel" && LONG_VOWELS.has(expCh) && LONG_VOWELS.has(obsCh) || pClass === "makharij" && confusionClass(expCh, obsCh) === null;
+  if (!eligible)
+    return false;
+  const altKey = lexicalWordKey(altWordStr);
+  if (altKey.length < 2)
+    return false;
+  if (ownWordLexicalKeys(index, wi2).has(altKey))
+    return false;
+  return knownQuranLexicalKeys(index).has(altKey);
+}
+function isWawFaSwap(index, wi2, expCh, obsCh, altWordStr) {
+  const pair = `${expCh}${obsCh}`;
+  return (pair === "\u0648\u0641" || pair === "\u0641\u0648") && index.phonemes[index.words[wi2].start] === expCh && altWordStr?.[0] === obsCh;
+}
+var MAX_VERIFIER_FRAMES_10MS = 600;
+var RELIABLE_SKIP_VERIFIER_FRAMES_10MS = 400;
+var RELIABLE_ADDED_VERIFIER_FRAMES_10MS = 450;
+function safeLlr(a, b) {
+  if (!Number.isFinite(a) && !Number.isFinite(b))
+    return 0;
+  if (!Number.isFinite(a))
+    return 60;
+  if (!Number.isFinite(b))
+    return -60;
+  return Math.max(-60, Math.min(60, a - b));
+}
+function dedupeIdSeqs(seqs, maxCount = 4) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const s of seqs) {
+    if (!s.length)
+      continue;
+    const k2 = s.join(",");
+    if (seen.has(k2))
+      continue;
+    seen.add(k2);
+    out.push(s);
+    if (out.length >= maxCount)
+      break;
+  }
+  return out;
+}
+function greedyDecode(logProbs, t20, V, ignoreId = -1) {
+  const out = [];
+  let prev = -1;
+  for (let t2 = 0; t2 < t20; t2++) {
+    const off = t2 * V;
+    let best = 0;
+    let bestV = logProbs[off];
+    for (let v = 1; v < V; v++) {
+      if (logProbs[off + v] > bestV) {
+        bestV = logProbs[off + v];
+        best = v;
+      }
+    }
+    if (best !== prev && best !== 0 && best !== ignoreId)
+      out.push(best);
+    prev = best;
+  }
+  return out;
+}
+function editDistanceIds(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let cur = new Array(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return prev[b.length];
+}
+function computeFlankFit(leftIds, rightIds, hyp) {
+  const denom = leftIds.length + rightIds.length;
+  if (denom === 0)
+    return 1;
+  const leftHyp = leftIds.length ? hyp.slice(0, Math.min(hyp.length, leftIds.length + 2)) : [];
+  const rightHyp = rightIds.length ? hyp.slice(Math.max(0, hyp.length - rightIds.length - 2)) : [];
+  const edL = leftIds.length ? editDistanceIds(leftIds, leftHyp) : 0;
+  const edR = rightIds.length ? editDistanceIds(rightIds, rightHyp) : 0;
+  return Math.max(0, Math.min(1, 1 - (edL + edR) / denom));
+}
+function editBacktrace(a, b) {
+  const n = a.length;
+  const m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i2 = 0; i2 <= n; i2++)
+    dp[i2][0] = i2;
+  for (let j2 = 0; j2 <= m; j2++)
+    dp[0][j2] = j2;
+  for (let i2 = 1; i2 <= n; i2++) {
+    for (let j2 = 1; j2 <= m; j2++) {
+      const sub = dp[i2 - 1][j2 - 1] + (a[i2 - 1] === b[j2 - 1] ? 0 : 1);
+      dp[i2][j2] = Math.min(sub, dp[i2 - 1][j2] + 1, dp[i2][j2 - 1] + 1);
+    }
+  }
+  const ops = [];
+  let i = n;
+  let j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) {
+      if (a[i - 1] !== b[j - 1]) {
+        ops.push({ op: "sub", expIdx: i - 1, expId: a[i - 1], hypId: b[j - 1] });
+      }
+      i--;
+      j--;
+    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+      ops.push({ op: "del", expIdx: i - 1, expId: a[i - 1], hypId: 0 });
+      i--;
+    } else {
+      ops.push({ op: "ins", expIdx: i, expId: 0, hypId: b[j - 1] });
+      j--;
+    }
+  }
+  return ops.reverse();
+}
+function classifyPhonemeEdit(expCh, hypCh) {
+  if (expCh && hypCh) {
+    const pair = `${expCh}:${hypCh}`;
+    if (TAFKHEEM_PAIR.has(pair))
+      return "tafkheem";
+    if (QALQALAH_PAIR.has(pair))
+      return "qalqalah";
+    if (LONG_VOWELS.has(expCh) || LONG_VOWELS.has(hypCh))
+      return "long_vowel";
+    if (SHORT_VOWELS2.has(expCh) && SHORT_VOWELS2.has(hypCh))
+      return "short_vowel";
+    return "makharij";
+  }
+  const ch2 = expCh || hypCh;
+  if (QALQALAH_CHARS.has(ch2))
+    return "qalqalah";
+  if (LONG_VOWELS.has(ch2))
+    return "long_vowel";
+  if (SHORT_VOWELS2.has(ch2))
+    return "short_vowel";
+  return "makharij";
+}
+function applySingleEdit(expIds, e) {
+  if (e.op === "sub") {
+    const alt = expIds.slice();
+    alt[e.expIdx] = e.hypId;
+    return alt;
+  }
+  if (e.op === "del") {
+    return [...expIds.slice(0, e.expIdx), ...expIds.slice(e.expIdx + 1)];
+  }
+  return [...expIds.slice(0, e.expIdx), e.hypId, ...expIds.slice(e.expIdx)];
+}
+function createV6Verifier(manifest, backend) {
   const charToId = /* @__PURE__ */ new Map();
   const idToChar = [""];
-  for (let i = 0; i < spec.tokens.length; i++) {
-    const ch2 = spec.tokens[i];
+  for (let i = 0; i < manifest.tokens.length; i++) {
+    const ch2 = manifest.tokens[i];
     charToId.set(ch2, i + 1);
     idToChar.push(ch2);
   }
-  const vowelIds = [...ALL_VOWELS].map((v) => charToId.get(v));
-  const shift10 = spec.streamShift10ms ?? DEFAULT_SHIFT_10MS;
-  const wordText = (index, wi2) => index.phonemes.slice(index.words[wi2].start, index.words[wi2].end);
-  const encodeWord = (text) => {
-    const ids = [];
-    for (const ch2 of text) {
+  const V = manifest.vocabSize;
+  const shift10 = manifest.streamShift10ms ?? 0;
+  const nsId = charToId.get("\xA7") ?? -1;
+  const encode = (s) => {
+    const out = [];
+    for (const ch2 of s) {
       const id = charToId.get(ch2);
-      if (id === void 0 || id <= 1)
-        return null;
-      ids.push(id);
+      if (id !== void 0 && id > 0 && id !== nsId)
+        out.push(id);
+    }
+    return out;
+  };
+  const isAyahEndWord = (index, wi2) => {
+    const w = index.words[wi2];
+    const next = index.words[wi2 + 1];
+    return !next || next.ayah !== w.ayah || next.surah !== w.surah;
+  };
+  const legalFormsOf = (index, wi2, isWaqf, isPhraseStart = false) => {
+    const w = index.words[wi2];
+    const base = index.phonemes.slice(w.start, w.end);
+    const ayahEnd = isAyahEndWord(index, wi2);
+    const out = [];
+    const add = (s) => {
+      if (s && !out.includes(s))
+        out.push(s);
+    };
+    const iso = index.isolatedWordForms?.[wi2];
+    const hamzaPrefix = isPhraseStart && iso && iso.length >= 2 && iso[0] === "\u0621" && SHORT_VOWELS2.has(iso[1]) && !base.startsWith("\u0621") ? iso.slice(0, 2) : "";
+    if (isWaqf === true) {
+      const wq = index.waqfForms?.[wi2];
+      if (wq && wq.length) {
+        for (const f of wq) {
+          add(f);
+          if (hamzaPrefix && !f.startsWith("\u0621"))
+            add(hamzaPrefix + f);
+        }
+      }
+      if (hamzaPrefix) {
+        add(iso);
+        add(hamzaPrefix + base);
+      }
+      add(base);
+      return out;
+    }
+    if (isWaqf === false) {
+      if (ayahEnd) {
+        const ws = index.waslForms?.[wi2];
+        add(ws);
+        if (hamzaPrefix && ws && !ws.startsWith("\u0621"))
+          add(hamzaPrefix + ws);
+      }
+      if (hamzaPrefix)
+        add(hamzaPrefix + base);
+      add(base);
+      return out;
+    }
+    add(base);
+    if (hamzaPrefix)
+      add(hamzaPrefix + base);
+    const forms = index.wordForms?.[wi2];
+    if (forms) {
+      for (const f of forms)
+        add(f);
+    }
+    return out;
+  };
+  const pushIfEmit = (findings, includePass, kind, wi2, errorClass, features2, gateCfg, observedTokens) => {
+    const gate = evaluateV6Gate(errorClass, features2, gateCfg);
+    if (includePass || gate.state !== "pass") {
+      findings.push({
+        kind,
+        wi: wi2,
+        errorClass,
+        gate,
+        features: features2,
+        verifierLlr: features2.verifierLlr,
+        verifierEditRatio: features2.verifierEditRatio,
+        holdPeakProb: features2.holdPeakProb,
+        holdDurationRatio: features2.holdDurationRatio,
+        signalQuality: features2.signalQuality,
+        observedTokens
+      });
+    }
+  };
+  const bInputs = backend.inputNames;
+  const useCtxMask = manifest.inDim === 83 || Boolean(bInputs?.includes("feats_83"));
+  const pad10 = useCtxMask ? 16 : CROP_PAD_10MS;
+  const encodeFlankCands = (index, wis, opts) => {
+    const valid = wis.filter((i) => i >= 0 && i < index.words.length && index.words[i].end > index.words[i].start);
+    if (!valid.length)
+      return [];
+    const maxCands = opts.maxCands ?? 4;
+    if (valid.length === 1) {
+      const wi2 = valid[0];
+      const forms = opts.allowEndWaqf ? legalFormsOf(index, wi2, void 0, Boolean(opts.allowStartHamza)) : legalFormsOf(index, wi2, false, Boolean(opts.allowStartHamza));
+      return dedupeIdSeqs(forms.map(encode), maxCands);
+    }
+    const firstForms = dedupeIdSeqs(legalFormsOf(index, valid[0], false, Boolean(opts.allowStartHamza)).map(encode), 2);
+    const midIds = [];
+    for (let k2 = 1; k2 < valid.length - 1; k2++) {
+      const w = index.words[valid[k2]];
+      midIds.push(...encode(index.phonemes.slice(w.start, w.end)));
+    }
+    const lastWi = valid[valid.length - 1];
+    const lastForms = dedupeIdSeqs((opts.allowEndWaqf ? legalFormsOf(index, lastWi, void 0, false) : legalFormsOf(index, lastWi, false, false)).map(encode), 2);
+    const out = [];
+    for (const f of firstForms) {
+      for (const l of lastForms) {
+        out.push([...f, ...midIds, ...l]);
+      }
+    }
+    return dedupeIdSeqs(out, maxCands);
+  };
+  const basmalahIdsOf = (index) => {
+    const ids = [];
+    for (let i = 0; i < Math.min(8, index.words.length); i++) {
+      const w = index.words[i];
+      if (w.surah !== 1 || w.ayah !== 1)
+        break;
+      ids.push(...encode(index.phonemes.slice(w.start, w.end)));
     }
     return ids;
   };
   return {
-    spec,
+    manifest,
     backend,
-    async verifyWord(site, fbankSlice, totalFrames10ms, index, cfg) {
-      const curText = wordText(index, site.wi);
-      if (!curText.length)
+    async verifyCandidate(span, cmvn, index, gateCfg = defaultV6GateConfig(), opts = {}) {
+      const includePass = Boolean(opts.includePass);
+      const tgtStart = Math.max(0, span.start10ms - shift10);
+      const tgtEnd = Math.max(tgtStart + 4, span.end10ms - shift10);
+      const resolvedLeftWis = span.leftWis && span.leftWis.length ? [...span.leftWis] : span.prevWi != null && span.prevWi >= 0 && span.prevWi < index.words.length ? [span.prevWi] : [];
+      const resolvedRightWis = span.rightWis && span.rightWis.length ? [...span.rightWis] : span.nextWi != null && span.nextWi >= 0 && span.nextWi < index.words.length ? [span.nextWi] : [];
+      const usePhraseCtx = (span.kind === "aligned_word" || span.kind === "word_gap" || span.kind === "skipped_span" || span.kind === "unassigned_speech") && span.phraseStart10ms != null && span.phraseEnd10ms != null && span.phraseEnd10ms > span.phraseStart10ms && (resolvedLeftWis.length > 0 || resolvedRightWis.length > 0);
+      const cropMaskStart = usePhraseCtx ? Math.max(0, span.phraseStart10ms - shift10) : tgtStart;
+      const cropMaskEnd = usePhraseCtx ? Math.max(cropMaskStart + 4, span.phraseEnd10ms - shift10) : tgtEnd;
+      const s10 = Math.max(0, cropMaskStart - pad10);
+      const e10 = Math.max(s10 + 16, cropMaskEnd + pad10);
+      const crop = cmvn.sliceWithSilenceTrim(s10, e10, cropMaskStart, cropMaskEnd, span.vad20, span.total20 ?? 0, 16, MAX_VERIFIER_FRAMES_10MS, 30, span.kind === "aligned_word" ? Infinity : 350);
+      if (!crop)
         return [];
-      const prevText = site.prevWi !== null ? wordText(index, site.prevWi) : "";
-      const nextText = site.nextWi !== null ? wordText(index, site.nextWi) : "";
-      const ids = encodeWord(prevText + curText + nextText);
-      if (!ids || !ids.length)
-        return [];
-      const s10 = Math.max(0, site.cropStartFrame40 * 4 - shift10 - CROP_PAD_10MS);
-      const e10 = Math.min(totalFrames10ms, site.cropEndFrame40 * 4 - shift10 + CROP_PAD_10MS);
-      const t10 = e10 - s10;
-      if (t10 < MIN_CROP_10MS || t10 > MAX_CROP_10MS)
-        return [];
-      const raw = fbankSlice(s10, e10);
-      if (!raw || raw.length !== t10 * MEL_BINS)
-        return [];
-      const norm5 = normalizeCropFbank(raw, t10);
-      const out = await backend.run({
-        fbank: { type: "float32", data: norm5, dims: [1, t10, MEL_BINS] },
-        lengths: { type: "int64", data: BigInt64Array.from([BigInt(t10)]), dims: [1] }
-      });
-      const logProbs = out.log_probs?.data;
-      const gemLogits = out.gem_logits?.data;
-      const tafLogits = out.tafkheem_logits?.data;
-      const ghLogits = out.ghunna_logits?.data;
-      const qalLogits = out.qalqalah_logits?.data;
-      const l20Arr = out.lengths_20ms?.data;
-      if (!logProbs)
-        return [];
-      const t20 = l20Arr ? Number(l20Arr[0]) : Math.floor(logProbs.length / VOCAB_SIZE);
-      const spans = ctcViterbiAlign20ms(logProbs, t20, ids, VOCAB_SIZE);
-      if (!spans)
-        return [];
-      const minConf = cfg.minConf ?? 0.75;
-      const judgeState = site.confidence >= minConf ? "confirmed" : "uncertain";
-      const curStart = prevText.length;
-      const wordInfo = index.words[site.wi];
-      const results = [];
-      let bestSlip = null;
-      for (let ci = 0; ci < curText.length; ci++) {
-        const ch2 = curText[ci];
-        const expId = ids[curStart + ci];
-        if (ci === curText.length - 1 && SHORT_VOWELS2.has(ch2) && site.boundary.pausedAfter)
-          continue;
-        const [a20, b20] = spans[curStart + ci];
-        const { llr, bestId } = wordCtcPhoneLlr(logProbs, t20, a20, b20, expId, VOCAB_SIZE);
-        if (bestId < 0)
-          continue;
-        const obsCh = idToChar[bestId];
-        if (!obsCh)
-          continue;
-        const errClass = confusionClass(ch2, obsCh);
-        if (!errClass)
-          continue;
-        const need = cfg.slipNeed ?? (errClass === "short_vowel" ? 6 : 6.8);
-        if (llr < need)
-          continue;
-        const candidateWord = curText.slice(0, ci) + obsCh + curText.slice(ci + 1);
-        if (site.isExactForm(candidateWord))
-          continue;
-        if (!bestSlip || llr > bestSlip.llr) {
-          bestSlip = { llr, errorClass: errClass, observed: candidateWord };
+      if (span.kind === "skipped_span" && crop.trimmedFrames > RELIABLE_SKIP_VERIFIER_FRAMES_10MS) {
+        if (!usePhraseCtx || !resolvedLeftWis.length || !resolvedRightWis.length)
+          return [];
+        const occ = span.occupancyRatio ?? 1;
+        const endWi = Math.max(span.wi, Math.min(index.words.length - 1, span.endWi ?? span.wi + 1));
+        const skipIds = [];
+        for (let k2 = span.wi; k2 <= endWi; k2++) {
+          const w = index.words[k2];
+          if (w && w.end > w.start)
+            skipIds.push(...encode(index.phonemes.slice(w.start, w.end)));
         }
-      }
-      if (!bestSlip && site.internalVowelDrops && (!cfg.classes || cfg.classes.includes("short_vowel"))) {
-        const row = (t2) => logProbs.subarray(t2 * VOCAB_SIZE, (t2 + 1) * VOCAB_SIZE);
-        const written = ctcNll(row, ids, 0, t20);
-        for (const { position, llr: early } of site.internalVowelDrops) {
-          if (position < 2 || position + 2 >= curText.length || !SHORT_VOWELS2.has(curText[position]))
-            continue;
-          const k2 = curStart + position;
-          if (spans[k2 + 1][0] - spans[k2 - 1][1] > MAX_DROP_GAP_20MS)
-            continue;
-          const from = spans[k2 - 1][0], to2 = spans[k2 + 1][1];
-          let peak = -Infinity;
-          for (let t2 = from; t2 < to2; t2++) {
-            for (const id of vowelIds)
-              peak = Math.max(peak, logProbs[t2 * VOCAB_SIZE + id]);
+        if (!skipIds.length)
+          return [];
+        let verifierLlr2 = occ >= 0.5 ? -20 : 0;
+        let editRatio2 = Math.max(0, Math.min(1, 1 - occ));
+        let obsStr = "";
+        if (span.streamSeqNll) {
+          const leftCands = encodeFlankCands(index, resolvedLeftWis, {
+            allowStartHamza: Boolean(span.prevPausedBefore ?? index.words[resolvedLeftWis[0]]?.word === 1),
+            allowEndWaqf: true,
+            maxCands: 4
+          });
+          const rightCands = encodeFlankCands(index, resolvedRightWis, {
+            allowStartHamza: true,
+            allowEndWaqf: true,
+            maxCands: 4
+          });
+          if (leftCands.length && rightCands.length) {
+            let bestWithoutNll = Infinity;
+            let bestWithoutIds = [...leftCands[0], ...rightCands[0]];
+            for (const pIds of leftCands) {
+              for (const nIds of rightCands) {
+                const cand = [...pIds, ...nIds];
+                const nll = span.streamSeqNll(cand);
+                if (nll < bestWithoutNll) {
+                  bestWithoutNll = nll;
+                  bestWithoutIds = cand;
+                }
+              }
+            }
+            let bestWithNll = Infinity;
+            let bestWithIds = [...leftCands[0], ...skipIds, ...rightCands[0]];
+            for (const pIds of leftCands) {
+              for (const nIds of rightCands) {
+                const cand = [...pIds, ...skipIds, ...nIds];
+                const nll = span.streamSeqNll(cand);
+                if (nll < bestWithNll) {
+                  bestWithNll = nll;
+                  bestWithIds = cand;
+                }
+              }
+            }
+            verifierLlr2 = safeLlr(bestWithNll, bestWithoutNll);
+            const sHyp = span.streamPhraseHyp ? [...span.streamPhraseHyp] : [];
+            obsStr = sHyp.map((id) => idToChar[id] ?? "").join("");
+            if (!Number.isFinite(bestWithNll) && Number.isFinite(bestWithoutNll)) {
+              editRatio2 = 1;
+            } else if (sHyp.length > 0) {
+              editRatio2 = Math.max(0, Math.min(1, (editDistanceIds(bestWithIds, sHyp) - editDistanceIds(bestWithoutIds, sHyp)) / Math.max(1, skipIds.length)));
+            }
           }
-          if (!Number.isFinite(peak) || peak >= DROP_VOWEL_LOGP)
-            continue;
-          const local = written - ctcNll(row, ids.filter((_, j) => j !== k2), 0, t20);
-          const llr = local + early;
-          if (local < MIN_LOCAL_DROP_LLR || !Number.isFinite(llr) || llr < (cfg.slipNeed ?? 5))
-            continue;
-          const observed = curText.slice(0, position) + curText.slice(position + 1);
-          if (site.isExactForm(observed))
-            continue;
-          if (!bestSlip || llr > bestSlip.llr)
-            bestSlip = { llr, errorClass: "short_vowel", observed };
         }
+        const features2 = {
+          verifierLlr: verifierLlr2,
+          streamLlr: span.streamLlr,
+          holdDurationRatio: Math.max(0, Math.min(1, occ)),
+          holdPeakProb: 1,
+          vadRecitationProb: span.vadRecitationProb,
+          vadNonSpeechProb: span.vadNonSpeechProb,
+          signalQuality: 1,
+          verifierEditRatio: editRatio2,
+          declaredMode: span.declaredMode
+        };
+        const findings2 = [];
+        pushIfEmit(findings2, includePass, span.kind, span.wi, "skipped_passage", features2, gateCfg, obsStr);
+        return findings2;
       }
-      if (bestSlip) {
-        results.push({
-          wi: site.wi,
-          occurrence: site.occurrence,
-          siteKey: `w${site.wi}`,
-          judgment: {
-            errorClass: bestSlip.errorClass,
-            state: judgeState,
-            confidence: site.confidence,
-            score: bestSlip.llr,
-            expected: curText,
-            observed: bestSlip.observed
-          }
+      if (span.kind === "unassigned_speech" && crop.trimmedFrames > RELIABLE_ADDED_VERIFIER_FRAMES_10MS) {
+        if (!usePhraseCtx || !resolvedLeftWis.length || !resolvedRightWis.length || !span.streamSeqNll)
+          return [];
+        const leftCands = encodeFlankCands(index, resolvedLeftWis, {
+          allowStartHamza: Boolean(span.prevPausedBefore ?? index.words[resolvedLeftWis[0]]?.word === 1),
+          allowEndWaqf: true,
+          maxCands: 4
         });
+        const rightCands = encodeFlankCands(index, resolvedRightWis, {
+          allowStartHamza: true,
+          allowEndWaqf: true,
+          maxCands: 4
+        });
+        if (!leftCands.length || !rightCands.length)
+          return [];
+        const targetW = index.words[span.wi];
+        const allowBasmalah = Boolean(targetW) && targetW.ayah === 1 && targetW.word === 1 && targetW.surah !== 1 && targetW.surah !== 9;
+        const basmalahIds = allowBasmalah ? basmalahIdsOf(index) : [];
+        const restartSeqs = [];
+        if (targetW) {
+          for (let back = 2; back <= 3; back++) {
+            const startW = span.wi - back;
+            if (startW >= 0 && index.words[startW]?.surah === targetW.surah && index.words[startW]?.ayah === targetW.ayah) {
+              const seq = [];
+              for (let k2 = startW; k2 < span.wi; k2++) {
+                const w = index.words[k2];
+                if (w && w.end > w.start)
+                  seq.push(...encode(index.phonemes.slice(w.start, w.end)));
+              }
+              if (seq.length >= 4)
+                restartSeqs.push(seq);
+            }
+          }
+        }
+        let bestENll = Infinity;
+        let bestL = leftCands[0];
+        let bestR = rightCands[0];
+        let bestEIds = [...bestL, ...bestR];
+        for (const lIds of leftCands) {
+          for (const rIds of rightCands) {
+            const lr2 = [...lIds, ...rIds];
+            const repeats = [];
+            if (lIds.length > 0)
+              repeats.push([0, lIds.length - 1]);
+            if (rIds.length > 0)
+              repeats.push([lIds.length, lr2.length - 1]);
+            const nll = span.streamSeqNll(lr2, repeats);
+            if (nll < bestENll) {
+              bestENll = nll;
+              bestL = lIds;
+              bestR = rIds;
+              bestEIds = lr2;
+            }
+            if (basmalahIds.length > 0) {
+              const withBasm = [...lIds, ...basmalahIds, ...rIds];
+              const bNll = span.streamSeqNll(withBasm);
+              if (bNll < bestENll) {
+                bestENll = bNll;
+                bestL = lIds;
+                bestR = rIds;
+                bestEIds = withBasm;
+              }
+            }
+            for (const rSeq of restartSeqs) {
+              const withRestart = [...lIds, ...rSeq, ...rIds];
+              const rNll = span.streamSeqNll(withRestart);
+              if (rNll < bestENll) {
+                bestENll = rNll;
+                bestL = lIds;
+                bestR = rIds;
+                bestEIds = withRestart;
+              }
+            }
+          }
+        }
+        const sHyp = span.streamPhraseHyp ? [...span.streamPhraseHyp] : [];
+        const xCands = [];
+        const hintIds = span.observedHint ? encode(span.observedHint) : [];
+        if (hintIds.length >= 2)
+          xCands.push(hintIds);
+        if (sHyp.length > 0) {
+          const baseLR = [...bestL, ...bestR];
+          const bPos = bestL.length;
+          const ops = editBacktrace(baseLR, sHyp);
+          const insAtBoundary = [];
+          for (const op of ops) {
+            if (op.op === "ins" && op.expIdx >= Math.max(0, bPos - 1) && op.expIdx <= Math.min(baseLR.length, bPos + 1)) {
+              insAtBoundary.push(op.hypId);
+            }
+          }
+          if (insAtBoundary.length && bestL.length && insAtBoundary[0] === bestL[bestL.length - 1])
+            insAtBoundary.shift();
+          if (insAtBoundary.length && bestR.length && insAtBoundary[insAtBoundary.length - 1] === bestR[0])
+            insAtBoundary.pop();
+          if (insAtBoundary.length >= 2)
+            xCands.push(insAtBoundary);
+        }
+        const uniqueX = dedupeIdSeqs(xCands, 3);
+        if (!uniqueX.length)
+          return [];
+        let bestANll = Infinity;
+        let bestAIds = [...bestL, ...uniqueX[0], ...bestR];
+        let bestXLen = uniqueX[0].length;
+        for (const xIds of uniqueX) {
+          for (const lIds of leftCands) {
+            for (const rIds of rightCands) {
+              const cand = [...lIds, ...xIds, ...rIds];
+              const nll = span.streamSeqNll(cand);
+              if (Number.isFinite(nll) && nll < bestANll) {
+                bestANll = nll;
+                bestAIds = cand;
+                bestXLen = xIds.length;
+              }
+            }
+          }
+        }
+        if (!Number.isFinite(bestANll))
+          return [];
+        const verifierLlr2 = safeLlr(bestENll, bestANll);
+        const editRatio2 = !Number.isFinite(bestENll) ? 1 : sHyp.length > 0 ? Math.max(0, Math.min(1, (editDistanceIds(bestEIds, sHyp) - editDistanceIds(bestAIds, sHyp)) / Math.max(1, bestXLen))) : 0.5;
+        const features2 = {
+          verifierLlr: verifierLlr2,
+          streamLlr: span.streamLlr,
+          holdDurationRatio: 1,
+          holdPeakProb: 1,
+          vadRecitationProb: span.vadRecitationProb,
+          vadNonSpeechProb: span.vadNonSpeechProb,
+          signalQuality: 1,
+          verifierEditRatio: editRatio2,
+          declaredMode: span.declaredMode
+        };
+        const findings2 = [];
+        pushIfEmit(findings2, includePass, span.kind, span.wi, "added_word", features2, gateCfg, sHyp.map((id) => idToChar[id] ?? "").join(""));
+        return findings2;
       }
-      const aux = index.aux;
-      if (!aux)
-        return results;
-      const artBelow = cfg.articulatoryBelow ?? 0.2;
-      for (let ci = 0; ci < curText.length; ci++) {
-        const ch2 = curText[ci];
-        const refPos = wordInfo.start + ci;
-        const [a20Raw, b20Raw] = spans[curStart + ci];
-        const a20 = Math.max(0, Math.min(t20 - 1, a20Raw));
-        const b20 = Math.max(a20 + 1, Math.min(t20, b20Raw));
-        const nF = b20 - a20;
-        if (gemLogits && !ALL_VOWELS.has(ch2) && aux.gem[refPos] === "1") {
-          const pausedIdgham = ci === 0 && site.boundary.pausedBefore && index.isolatedWordForms?.[site.wi]?.startsWith(ch2);
-          const k2 = curStart + ci;
-          const left = k2 > 0 ? Math.floor((a20 + spans[k2 - 1][1]) / 2) : 0;
-          const right = k2 + 1 < spans.length ? Math.ceil((b20 + spans[k2 + 1][0]) / 2) : t20;
-          const start = Math.max(left, a20 - GEM_SPAN_PAD_20MS);
-          const end = Math.min(right, b20 + GEM_SPAN_PAD_20MS);
-          let pGem = 0;
-          for (let t2 = start; t2 < end; t2++) {
-            pGem = Math.max(pGem, sigmoid(gemLogits[t2 * 2 + 1] - gemLogits[t2 * 2]));
-          }
-          const gemBelow = cfg.gemProbBelow ?? (ci > 0 && end - start <= 5 ? 0.12 : 5e-3);
-          if (!pausedIdgham && pGem < gemBelow) {
-            results.push({
-              wi: site.wi,
-              occurrence: site.occurrence,
-              siteKey: `gem${refPos}`,
-              judgment: {
-                errorClass: "missing_shadda",
-                state: judgeState,
-                confidence: site.confidence,
-                score: 1 - pGem
-              }
-            });
+      if (crop.exceededMaxFrames && span.kind === "word_gap") {
+        return [];
+      }
+      let feedKey = "feats_82";
+      let feedData = crop.data;
+      let feedDim = 82;
+      if (useCtxMask) {
+        feedKey = "feats_83";
+        feedDim = 83;
+        feedData = new Float32Array(crop.frames * 83);
+        const relLo = crop.relLo;
+        const relHi = crop.relHi;
+        for (let t2 = 0; t2 < crop.frames; t2++) {
+          feedData.set(crop.data.subarray(t2 * 82, (t2 + 1) * 82), t2 * 83);
+          feedData[t2 * 83 + 82] = t2 >= relLo && t2 < relHi ? 1 : 0;
+        }
+      }
+      const out = await backend.run({
+        [feedKey]: { type: "float32", data: feedData, dims: [1, crop.frames, feedDim] },
+        lengths_10ms: { type: "int64", data: BigInt64Array.from([BigInt(crop.frames)]), dims: [1] }
+      });
+      const logProbs = out.verifier_phonemes?.data;
+      const holds = out.verifier_holds?.data;
+      const quality = out.verifier_quality?.data;
+      const l20Arr = out.lengths_20ms?.data;
+      if (!logProbs || !holds || !quality)
+        return [];
+      const t20 = l20Arr ? Number(l20Arr[0]) : Math.floor((crop.frames + 1) / 2);
+      if (t20 <= 0)
+        return [];
+      let qSum = 0;
+      for (let t2 = 0; t2 < t20; t2++)
+        qSum += quality[t2];
+      const signalQuality = qSum / t20;
+      const rowAt = (f) => logProbs.subarray(f * V, (f + 1) * V);
+      const hyp = greedyDecode(logProbs, t20, V, nsId);
+      const observedTokens = hyp.map((id) => idToChar[id] ?? "").join("");
+      const findings = [];
+      if (span.kind === "word_gap") {
+        if (!usePhraseCtx || !resolvedLeftWis.length || !resolvedRightWis.length)
+          return [];
+        const endWi = Math.max(span.wi, Math.min(index.words.length - 1, span.endWi ?? span.wi));
+        const missingWis = [];
+        for (let k2 = span.wi; k2 <= endWi; k2++) {
+          if (index.words[k2] && index.words[k2].end > index.words[k2].start)
+            missingWis.push(k2);
+        }
+        if (!missingWis.length)
+          return [];
+        const leftCands = encodeFlankCands(index, resolvedLeftWis, {
+          allowStartHamza: Boolean(span.prevPausedBefore ?? index.words[resolvedLeftWis[0]]?.word === 1),
+          allowEndWaqf: true,
+          maxCands: 4
+        });
+        const rightCands = encodeFlankCands(index, resolvedRightWis, {
+          allowStartHamza: true,
+          allowEndWaqf: true,
+          maxCands: 4
+        });
+        const missingCands = encodeFlankCands(index, missingWis, {
+          allowStartHamza: true,
+          allowEndWaqf: true,
+          maxCands: 4
+        });
+        if (!leftCands.length || !rightCands.length || !missingCands.length)
+          return [];
+        let bestWithoutNll = Infinity;
+        let bestWithoutL = leftCands[0];
+        let bestWithoutR = rightCands[0];
+        let bestWithoutIds = [...leftCands[0], ...rightCands[0]];
+        for (const pIds of leftCands) {
+          for (const nIds of rightCands) {
+            const cand = [...pIds, ...nIds];
+            const nll = ctcNll(rowAt, cand, 0, t20);
+            if (nll < bestWithoutNll) {
+              bestWithoutNll = nll;
+              bestWithoutL = pIds;
+              bestWithoutR = nIds;
+              bestWithoutIds = cand;
+            }
           }
         }
-        if (tafLogits && (ch2 === "\u0631" || ch2 === "\u0644")) {
-          const expectedTaf = effectiveArticulatoryClass(index, "tafkheem", site.wi, refPos, site.boundary);
-          const rawTaf = Number(aux.tafkheem[refPos]);
-          let sumHeavy = 0;
-          for (let t2 = a20; t2 < b20; t2++)
-            sumHeavy += softmax3At(tafLogits, t2)[2];
-          const pHeavy = sumHeavy / nF;
-          if (expectedTaf === 2 && pHeavy < artBelow) {
-            results.push({
-              wi: site.wi,
-              occurrence: site.occurrence,
-              siteKey: `tafkheem${refPos}`,
-              judgment: {
-                errorClass: "tafkheem",
-                state: judgeState,
-                confidence: site.confidence,
-                score: 1 - pHeavy,
-                expected: ARTICULATORY_CLASSES.tafkheem[2],
-                observed: ARTICULATORY_CLASSES.tafkheem[0]
+        let bestWithNll = Infinity;
+        let bestWithIds = [...leftCands[0], ...missingCands[0], ...rightCands[0]];
+        let bestMissingLen = missingCands[0].length;
+        for (const pIds of leftCands) {
+          for (const mIds of missingCands) {
+            for (const nIds of rightCands) {
+              const cand = [...pIds, ...mIds, ...nIds];
+              const nll = ctcNll(rowAt, cand, 0, t20);
+              if (nll < bestWithNll) {
+                bestWithNll = nll;
+                bestWithIds = cand;
+                bestMissingLen = mIds.length;
               }
-            });
-          } else if (expectedTaf === null && rawTaf === 0 && pHeavy > 1 - Math.min(artBelow, 0.15)) {
-            results.push({
-              wi: site.wi,
-              occurrence: site.occurrence,
-              siteKey: `tafkheem${refPos}`,
-              judgment: {
-                errorClass: "tafkheem",
-                state: judgeState,
-                confidence: site.confidence,
-                score: pHeavy,
-                expected: ARTICULATORY_CLASSES.tafkheem[0],
-                observed: ARTICULATORY_CLASSES.tafkheem[2]
-              }
-            });
+            }
           }
         }
-        if (ghLogits && NASALS.has(ch2)) {
-          const expectedGh = effectiveArticulatoryClass(index, "ghunna", site.wi, refPos, site.boundary);
-          if (expectedGh === 2) {
-            let sumHeld = 0;
-            for (let t2 = a20; t2 < b20; t2++)
-              sumHeld += softmax3At(ghLogits, t2)[2];
-            const pHeld = sumHeld / nF;
-            if (pHeld < artBelow) {
-              results.push({
-                wi: site.wi,
-                occurrence: site.occurrence,
-                siteKey: `ghunna${refPos}`,
-                judgment: {
-                  errorClass: "ghunna",
-                  state: judgeState,
-                  confidence: site.confidence,
-                  score: 1 - pHeld,
-                  expected: ARTICULATORY_CLASSES.ghunna[2],
-                  observed: ARTICULATORY_CLASSES.ghunna[1]
+        const verifierLlr2 = safeLlr(bestWithNll, bestWithoutNll);
+        const editRatio2 = !Number.isFinite(bestWithNll) && Number.isFinite(bestWithoutNll) ? 1 : Math.max(0, Math.min(1, (editDistanceIds(bestWithIds, hyp) - editDistanceIds(bestWithoutIds, hyp)) / Math.max(1, bestMissingLen)));
+        const errorHypEditRatio = Math.min(2, editDistanceIds(bestWithoutIds, hyp) / Math.max(1, bestWithoutIds.length));
+        const flankFitRatio = computeFlankFit(bestWithoutL, bestWithoutR, hyp);
+        const llrPerPhoneme = Math.max(-10, Math.min(15, verifierLlr2 / Math.max(1, bestMissingLen)));
+        const features2 = {
+          verifierLlr: verifierLlr2,
+          streamLlr: span.streamLlr,
+          holdDurationRatio: 1,
+          holdPeakProb: 1,
+          vadRecitationProb: span.vadRecitationProb,
+          vadNonSpeechProb: span.vadNonSpeechProb,
+          signalQuality,
+          verifierEditRatio: editRatio2,
+          declaredMode: span.declaredMode,
+          errorHypEditRatio,
+          flankFitRatio,
+          llrPerPhoneme
+        };
+        pushIfEmit(findings, includePass, span.kind, span.wi, "omitted_word", features2, gateCfg, observedTokens);
+        return findings;
+      }
+      if (span.kind === "unassigned_speech") {
+        if (!usePhraseCtx || !resolvedLeftWis.length || !resolvedRightWis.length)
+          return [];
+        const leftCands = encodeFlankCands(index, resolvedLeftWis, {
+          allowStartHamza: Boolean(span.prevPausedBefore ?? index.words[resolvedLeftWis[0]]?.word === 1),
+          allowEndWaqf: true,
+          maxCands: 4
+        });
+        const rightCands = encodeFlankCands(index, resolvedRightWis, {
+          allowStartHamza: true,
+          allowEndWaqf: true,
+          maxCands: 4
+        });
+        if (!leftCands.length || !rightCands.length)
+          return [];
+        const targetW = index.words[span.wi];
+        const allowBasmalah = Boolean(targetW) && targetW.ayah === 1 && targetW.word === 1 && targetW.surah !== 1 && targetW.surah !== 9;
+        const basmalahIds = allowBasmalah ? basmalahIdsOf(index) : [];
+        const restartSeqs = [];
+        if (targetW) {
+          for (let back = 2; back <= 3; back++) {
+            const startW = span.wi - back;
+            if (startW >= 0 && index.words[startW]?.surah === targetW.surah && index.words[startW]?.ayah === targetW.ayah) {
+              const seq = [];
+              for (let k2 = startW; k2 < span.wi; k2++) {
+                const w = index.words[k2];
+                if (w && w.end > w.start)
+                  seq.push(...encode(index.phonemes.slice(w.start, w.end)));
+              }
+              if (seq.length >= 4)
+                restartSeqs.push(seq);
+            }
+          }
+          if (targetW.word === 1 && span.wi >= 1) {
+            const prevAyahEnd = index.words[span.wi - 1];
+            if (prevAyahEnd && prevAyahEnd.end > prevAyahEnd.start) {
+              const seq = encode(index.phonemes.slice(prevAyahEnd.start, prevAyahEnd.end));
+              if (seq.length >= 2)
+                restartSeqs.push(seq);
+            }
+          }
+        }
+        let bestENll = Infinity;
+        let bestL = leftCands[0];
+        let bestR = rightCands[0];
+        let bestEIds = [...bestL, ...bestR];
+        for (const lIds of leftCands) {
+          for (const rIds of rightCands) {
+            const lr2 = [...lIds, ...rIds];
+            const repeats = [];
+            if (lIds.length > 0)
+              repeats.push([0, lIds.length - 1]);
+            if (rIds.length > 0)
+              repeats.push([lIds.length, lr2.length - 1]);
+            const nll = ctcNll(rowAt, lr2, 0, t20, repeats);
+            if (nll < bestENll) {
+              bestENll = nll;
+              bestL = lIds;
+              bestR = rIds;
+              bestEIds = lr2;
+            }
+            if (rIds.length >= 4) {
+              const maxPref = Math.min(5, rIds.length - 1);
+              for (let k2 = 2; k2 <= maxPref; k2++) {
+                const withStumble = [...lIds, ...rIds.slice(0, k2), ...rIds];
+                const sNll = ctcNll(rowAt, withStumble, 0, t20);
+                if (sNll < bestENll) {
+                  bestENll = sNll;
+                  bestL = lIds;
+                  bestR = rIds;
+                  bestEIds = withStumble;
                 }
+              }
+            }
+            if (basmalahIds.length > 0) {
+              const withBasm = [...lIds, ...basmalahIds, ...rIds];
+              const bNll = ctcNll(rowAt, withBasm, 0, t20);
+              if (bNll < bestENll) {
+                bestENll = bNll;
+                bestL = lIds;
+                bestR = rIds;
+                bestEIds = withBasm;
+              }
+            }
+            for (const rSeq of restartSeqs) {
+              const withRestart = [...lIds, ...rSeq, ...rIds];
+              const rNll = ctcNll(rowAt, withRestart, 0, t20);
+              if (rNll < bestENll) {
+                bestENll = rNll;
+                bestL = lIds;
+                bestR = rIds;
+                bestEIds = withRestart;
+              }
+            }
+          }
+        }
+        const xCands = [];
+        const hintIds = span.observedHint ? encode(span.observedHint) : [];
+        if (hintIds.length >= 2)
+          xCands.push(hintIds);
+        const baseLR = [...bestL, ...bestR];
+        const bPos = bestL.length;
+        const ops = editBacktrace(baseLR, hyp);
+        const insAtBoundary = [];
+        for (const op of ops) {
+          if (op.op === "ins" && op.expIdx >= Math.max(0, bPos - 1) && op.expIdx <= Math.min(baseLR.length, bPos + 1)) {
+            insAtBoundary.push(op.hypId);
+          }
+        }
+        if (insAtBoundary.length && bestL.length && insAtBoundary[0] === bestL[bestL.length - 1]) {
+          insAtBoundary.shift();
+        }
+        if (insAtBoundary.length && bestR.length && insAtBoundary[insAtBoundary.length - 1] === bestR[0]) {
+          insAtBoundary.pop();
+        }
+        if (insAtBoundary.length >= 2)
+          xCands.push(insAtBoundary);
+        const uniqueX = dedupeIdSeqs(xCands, 3);
+        if (!uniqueX.length)
+          return [];
+        let bestANll = Infinity;
+        let bestAL = bestL;
+        let bestAR = bestR;
+        let bestAIds = [...bestL, ...uniqueX[0], ...bestR];
+        let bestXLen = uniqueX[0].length;
+        for (const xIds of uniqueX) {
+          for (const lIds of leftCands) {
+            for (const rIds of rightCands) {
+              const cand = [...lIds, ...xIds, ...rIds];
+              const nll = ctcNll(rowAt, cand, 0, t20);
+              if (Number.isFinite(nll) && nll < bestANll) {
+                bestANll = nll;
+                bestAL = lIds;
+                bestAR = rIds;
+                bestAIds = cand;
+                bestXLen = xIds.length;
+              }
+            }
+          }
+        }
+        if (!Number.isFinite(bestANll))
+          return [];
+        const verifierLlr2 = safeLlr(bestENll, bestANll);
+        const editRatio2 = !Number.isFinite(bestENll) && Number.isFinite(bestANll) ? 1 : Math.max(0, Math.min(1, (editDistanceIds(bestEIds, hyp) - editDistanceIds(bestAIds, hyp)) / Math.max(1, bestXLen)));
+        const errorHypEditRatio = Math.min(2, editDistanceIds(bestAIds, hyp) / Math.max(1, bestAIds.length));
+        const flankFitRatio = computeFlankFit(bestAL, bestAR, hyp);
+        const llrPerPhoneme = Math.max(-10, Math.min(15, verifierLlr2 / Math.max(1, bestXLen)));
+        const features2 = {
+          verifierLlr: verifierLlr2,
+          streamLlr: span.streamLlr,
+          holdDurationRatio: 1,
+          holdPeakProb: 1,
+          vadRecitationProb: span.vadRecitationProb,
+          vadNonSpeechProb: span.vadNonSpeechProb,
+          signalQuality,
+          verifierEditRatio: editRatio2,
+          declaredMode: span.declaredMode,
+          errorHypEditRatio,
+          flankFitRatio,
+          llrPerPhoneme
+        };
+        pushIfEmit(findings, includePass, span.kind, span.wi, "added_word", features2, gateCfg, observedTokens);
+        return findings;
+      }
+      if (span.kind === "skipped_span") {
+        if (!usePhraseCtx || !resolvedLeftWis.length || !resolvedRightWis.length)
+          return [];
+        const endWi = Math.max(span.wi, Math.min(index.words.length - 1, span.endWi ?? span.wi + 1));
+        const skipIds = [];
+        for (let k2 = span.wi; k2 <= endWi; k2++) {
+          const w = index.words[k2];
+          if (w && w.end > w.start)
+            skipIds.push(...encode(index.phonemes.slice(w.start, w.end)));
+        }
+        if (!skipIds.length)
+          return [];
+        const leftCands = encodeFlankCands(index, resolvedLeftWis, {
+          allowStartHamza: Boolean(span.prevPausedBefore ?? index.words[resolvedLeftWis[0]]?.word === 1),
+          allowEndWaqf: true,
+          maxCands: 4
+        });
+        const rightCands = encodeFlankCands(index, resolvedRightWis, {
+          allowStartHamza: true,
+          allowEndWaqf: true,
+          maxCands: 4
+        });
+        if (!leftCands.length || !rightCands.length)
+          return [];
+        let bestWithoutNll = Infinity;
+        let bestWithoutL = leftCands[0];
+        let bestWithoutR = rightCands[0];
+        let bestWithoutIds = [...leftCands[0], ...rightCands[0]];
+        for (const pIds of leftCands) {
+          for (const nIds of rightCands) {
+            const cand = [...pIds, ...nIds];
+            const nll = ctcNll(rowAt, cand, 0, t20);
+            if (nll < bestWithoutNll) {
+              bestWithoutNll = nll;
+              bestWithoutL = pIds;
+              bestWithoutR = nIds;
+              bestWithoutIds = cand;
+            }
+          }
+        }
+        let bestWithNll = Infinity;
+        let bestWithIds = [...leftCands[0], ...skipIds, ...rightCands[0]];
+        for (const pIds of leftCands) {
+          for (const nIds of rightCands) {
+            const cand = [...pIds, ...skipIds, ...nIds];
+            const nll = ctcNll(rowAt, cand, 0, t20);
+            if (nll < bestWithNll) {
+              bestWithNll = nll;
+              bestWithIds = cand;
+            }
+          }
+        }
+        const verifierLlr2 = safeLlr(bestWithNll, bestWithoutNll);
+        const editRatio2 = !Number.isFinite(bestWithNll) && Number.isFinite(bestWithoutNll) ? 1 : Math.max(0, Math.min(1, (editDistanceIds(bestWithIds, hyp) - editDistanceIds(bestWithoutIds, hyp)) / Math.max(1, skipIds.length)));
+        const occ = span.occupancyRatio ?? 1;
+        const errorHypEditRatio = Math.min(2, editDistanceIds(bestWithoutIds, hyp) / Math.max(1, bestWithoutIds.length));
+        const flankFitRatio = computeFlankFit(bestWithoutL, bestWithoutR, hyp);
+        const llrPerPhoneme = Math.max(-10, Math.min(15, verifierLlr2 / Math.max(1, skipIds.length)));
+        const features2 = {
+          verifierLlr: verifierLlr2,
+          streamLlr: span.streamLlr,
+          holdDurationRatio: Math.max(0, Math.min(1, occ)),
+          holdPeakProb: 1,
+          vadRecitationProb: span.vadRecitationProb,
+          vadNonSpeechProb: span.vadNonSpeechProb,
+          signalQuality,
+          verifierEditRatio: editRatio2,
+          declaredMode: span.declaredMode,
+          errorHypEditRatio,
+          flankFitRatio,
+          llrPerPhoneme
+        };
+        pushIfEmit(findings, includePass, span.kind, span.wi, "skipped_passage", features2, gateCfg, observedTokens);
+        return findings;
+      }
+      const ayahEnd = isAyahEndWord(index, span.wi);
+      const isWaqf = span.pausedAfter ?? ayahEnd;
+      const isPhraseStart = span.pausedBefore ?? (span.prevWi == null || index.words[span.wi].word === 1);
+      const legal = legalFormsOf(index, span.wi, isWaqf, isPhraseStart).map(encode).filter((ids) => ids.length > 0);
+      if (!legal.length)
+        return [];
+      const prevCands = usePhraseCtx && span.leftWis && span.leftWis.length ? encodeFlankCands(index, span.leftWis, {
+        allowStartHamza: Boolean(span.prevPausedBefore ?? index.words[span.leftWis[0]]?.word === 1),
+        allowEndWaqf: true,
+        maxCands: 4
+      }) : usePhraseCtx && span.prevWi != null && span.prevWi >= 0 && span.prevWi < index.words.length ? legalFormsOf(index, span.prevWi, false, Boolean(span.prevPausedBefore ?? index.words[span.prevWi].word === 1)).map(encode).filter((ids) => ids.length > 0) : [[]];
+      const nextCands = usePhraseCtx && span.rightWis && span.rightWis.length ? encodeFlankCands(index, span.rightWis, {
+        allowStartHamza: true,
+        allowEndWaqf: true,
+        maxCands: 4
+      }) : usePhraseCtx && span.nextWi != null && span.nextWi >= 0 && span.nextWi < index.words.length ? legalFormsOf(index, span.nextWi, span.nextPausedAfter ?? isAyahEndWord(index, span.nextWi), false).map(encode).filter((ids) => ids.length > 0) : [[]];
+      if (!prevCands.length)
+        prevCands.push([]);
+      if (!nextCands.length)
+        nextCands.push([]);
+      let prevIds = prevCands[0] ?? [];
+      let nextIds = nextCands[0] ?? [];
+      let bestExpIds = legal[0];
+      let bestPhraseIds = [...prevIds, ...legal[0], ...nextIds];
+      let bestExpNll = Infinity;
+      for (const pIds of prevCands) {
+        for (const ids of legal) {
+          for (const nIds of nextCands) {
+            const phr = pIds.length || nIds.length ? [...pIds, ...ids, ...nIds] : ids;
+            const nll = ctcNll(rowAt, phr, 0, t20);
+            if (nll < bestExpNll) {
+              bestExpNll = nll;
+              prevIds = pIds;
+              nextIds = nIds;
+              bestExpIds = ids;
+              bestPhraseIds = phr;
+            }
+          }
+        }
+      }
+      const midLo = prevIds.length;
+      const midHi = prevIds.length + bestExpIds.length;
+      let midOps = [];
+      let midHypIds = hyp;
+      if (prevIds.length || nextIds.length) {
+        const fullOps = editBacktrace(bestPhraseIds, hyp);
+        const byPos = /* @__PURE__ */ new Map();
+        for (const op of fullOps) {
+          const list = byPos.get(op.expIdx) ?? [];
+          list.push(op);
+          byPos.set(op.expIdx, list);
+        }
+        midHypIds = [];
+        for (let p = midLo; p < midHi; p++) {
+          const opsAt = byPos.get(p) ?? [];
+          for (const op of opsAt) {
+            if (op.op === "ins") {
+              if (p === midLo && prevIds.length && op.hypId === prevIds[prevIds.length - 1])
+                continue;
+              midHypIds.push(op.hypId);
+              midOps.push({ ...op, expIdx: p - midLo });
+            }
+          }
+          const subOrDel = opsAt.find((o) => o.op === "sub" || o.op === "del");
+          if (!subOrDel) {
+            midHypIds.push(bestPhraseIds[p]);
+          } else if (subOrDel.op === "sub") {
+            midHypIds.push(subOrDel.hypId);
+            midOps.push({ ...subOrDel, expIdx: p - midLo });
+          } else {
+            midOps.push({ ...subOrDel, expIdx: p - midLo });
+          }
+        }
+        for (const op of byPos.get(midHi) ?? []) {
+          if (op.op === "ins") {
+            if (nextIds.length && op.hypId === nextIds[0])
+              continue;
+            midHypIds.push(op.hypId);
+            midOps.push({ ...op, expIdx: bestExpIds.length });
+          }
+        }
+      } else {
+        midOps = editBacktrace(bestExpIds, hyp);
+        midHypIds = hyp;
+      }
+      const midObsTokens = midHypIds.map((id) => idToChar[id] ?? "").join("");
+      const hypPhrase = prevIds.length || nextIds.length ? [...prevIds, ...midHypIds, ...nextIds] : midHypIds;
+      const hypNll = ctcNll(rowAt, hypPhrase, 0, t20);
+      const verifierLlr = safeLlr(bestExpNll, hypNll);
+      const editDist = editDistanceIds(bestExpIds, midHypIds);
+      const editRatio = editDist / Math.max(1, bestExpIds.length);
+      const wwValid = editRatio <= 1.8;
+      if (includePass || wwValid && editRatio >= 0.35 && verifierLlr > 0) {
+        const effLlr = wwValid ? verifierLlr : 0;
+        const errorHypEditRatio = Math.min(2, editDistanceIds(hypPhrase, hyp) / Math.max(1, hypPhrase.length));
+        const flankFitRatio = computeFlankFit(prevIds, nextIds, hyp);
+        const llrPerPhoneme = Math.max(-10, Math.min(15, effLlr / Math.max(1, bestExpIds.length)));
+        const features2 = {
+          verifierLlr: effLlr,
+          streamLlr: wwValid ? span.streamLlr : 0,
+          holdDurationRatio: 1,
+          holdPeakProb: 1,
+          vadRecitationProb: span.vadRecitationProb,
+          vadNonSpeechProb: span.vadNonSpeechProb,
+          signalQuality,
+          verifierEditRatio: Math.min(editRatio, 2),
+          declaredMode: span.declaredMode,
+          errorHypEditRatio,
+          flankFitRatio,
+          llrPerPhoneme
+        };
+        pushIfEmit(findings, includePass, span.kind, span.wi, "wrong_word", features2, gateCfg, midObsTokens);
+      }
+      const wordHeard = editRatio <= 0.67;
+      if (wordHeard) {
+        const streamBestExpNll = span.streamSeqNll ? span.streamSeqNll(bestExpIds) : NaN;
+        const pairStreamLlrFor = (altIds) => {
+          if (span.streamSeqNll && Number.isFinite(streamBestExpNll)) {
+            const altNll = span.streamSeqNll(altIds);
+            if (Number.isFinite(altNll)) {
+              return Math.max(0, Math.min(30, streamBestExpNll - altNll));
+            }
+          }
+          return span.streamLlr;
+        };
+        const bestByClass = /* @__PURE__ */ new Map();
+        const recordBest = (pClass, siteLlr, pStreamLlr, expCh, hypCh, altWordIds) => {
+          const prev = bestByClass.get(pClass);
+          if (!prev || siteLlr + 0.25 * pStreamLlr > prev.siteLlr + 0.25 * prev.streamLlr) {
+            bestByClass.set(pClass, {
+              siteLlr,
+              streamLlr: pStreamLlr,
+              expCh,
+              hypCh,
+              altWordStr: altWordIds ? altWordIds.map((id) => idToChar[id] ?? "").join("") : void 0
+            });
+          }
+        };
+        if (editDist >= 1 && verifierLlr > 0) {
+          for (const op of midOps) {
+            const expCh = op.expId ? idToChar[op.expId] ?? "" : "";
+            const hypCh = op.hypId ? idToChar[op.hypId] ?? "" : "";
+            const pClass = classifyPhonemeEdit(expCh, hypCh);
+            const altWordIds = applySingleEdit(bestExpIds, op);
+            if (altWordIds.length === 0)
+              continue;
+            const altPhraseIds = prevIds.length || nextIds.length ? [...prevIds, ...altWordIds, ...nextIds] : altWordIds;
+            let siteLlr = bestExpNll - ctcNll(rowAt, altPhraseIds, 0, t20);
+            if (isWaqf && ayahEnd && op.expIdx >= bestExpIds.length - 1 && (pClass === "tafkheem" || pClass === "qalqalah")) {
+              siteLlr -= 2.5;
+            }
+            recordBest(pClass, siteLlr, pairStreamLlrFor(altWordIds), expCh || void 0, hypCh || void 0, altWordIds);
+          }
+        }
+        const svIds = ["a", "i", "u"].map((c) => charToId.get(c)).filter((id) => id !== void 0 && id > 0);
+        if (svIds.length === 3 && bestExpIds.length >= 2) {
+          for (let vi2 = 0; vi2 < bestExpIds.length; vi2++) {
+            const expId = bestExpIds[vi2];
+            if (!svIds.includes(expId))
+              continue;
+            const isFinalVowel = vi2 === bestExpIds.length - 1;
+            if (isWaqf && isFinalVowel)
+              continue;
+            for (const altId of svIds) {
+              if (altId === expId)
+                continue;
+              const altWordIds = bestExpIds.slice();
+              altWordIds[vi2] = altId;
+              const altPhraseIds = prevIds.length || nextIds.length ? [...prevIds, ...altWordIds, ...nextIds] : altWordIds;
+              const siteLlr = bestExpNll - ctcNll(rowAt, altPhraseIds, 0, t20);
+              const pStreamLlr = pairStreamLlrFor(altWordIds);
+              if (siteLlr > 0 || pStreamLlr >= 1.5 && siteLlr > -1.5 || includePass && pStreamLlr >= 0.5 && siteLlr > -2.5) {
+                recordBest("short_vowel", siteLlr, pStreamLlr, idToChar[expId], idToChar[altId], altWordIds);
+              }
+            }
+          }
+        }
+        const lvIds = ["\u0101", "\u012B", "\u016B"].map((c) => charToId.get(c)).filter((id) => id !== void 0 && id > 0);
+        if (lvIds.length === 3 && bestExpIds.length >= 2) {
+          for (let vi2 = 0; vi2 < bestExpIds.length; vi2++) {
+            const expId = bestExpIds[vi2];
+            if (!lvIds.includes(expId))
+              continue;
+            for (const altId of lvIds) {
+              if (altId === expId)
+                continue;
+              const altWordIds = bestExpIds.slice();
+              altWordIds[vi2] = altId;
+              const altPhraseIds = prevIds.length || nextIds.length ? [...prevIds, ...altWordIds, ...nextIds] : altWordIds;
+              const siteLlr = bestExpNll - ctcNll(rowAt, altPhraseIds, 0, t20);
+              const pStreamLlr = pairStreamLlrFor(altWordIds);
+              if (siteLlr > 0 || pStreamLlr >= 1.5 && siteLlr > -1.5) {
+                recordBest("long_vowel", siteLlr, pStreamLlr, idToChar[expId], idToChar[altId], altWordIds);
+              }
+            }
+          }
+        }
+        const lastPos = bestExpIds.length - 1;
+        const plainBa = charToId.get("\u0628");
+        if (ayahEnd && plainBa && lastPos > 0 && idToChar[bestExpIds[lastPos]] === "B") {
+          const altWordIds = [...bestExpIds.slice(0, lastPos), plainBa];
+          const altPhraseIds = prevIds.length || nextIds.length ? [...prevIds, ...altWordIds, ...nextIds] : altWordIds;
+          const siteLlr = bestExpNll - ctcNll(rowAt, altPhraseIds, 0, t20) + BA_RELEASE_LLR;
+          recordBest("qalqalah", siteLlr, pairStreamLlrFor(altWordIds), "B", "\u0628", altWordIds);
+        }
+        const classResults = [];
+        for (const [pClass, best] of bestByClass.entries()) {
+          if (!includePass && best.siteLlr <= 0 && best.streamLlr < 1.5)
+            continue;
+          const features2 = {
+            verifierLlr: best.siteLlr,
+            streamLlr: best.streamLlr,
+            holdDurationRatio: 1,
+            holdPeakProb: 1,
+            vadRecitationProb: span.vadRecitationProb,
+            vadNonSpeechProb: span.vadNonSpeechProb,
+            signalQuality,
+            verifierEditRatio: Math.max(editRatio, 1 / Math.max(1, bestExpIds.length)),
+            declaredMode: span.declaredMode
+          };
+          let gate = evaluateV6Gate(pClass, features2, gateCfg);
+          if (pClass === "makharij" && gate.state !== "confirmed" && signalQuality >= gateCfg.classes.makharij.minSignalQuality && best.siteLlr >= WAW_FA_LLR && isWawFaSwap(index, span.wi, best.expCh, best.hypCh, best.altWordStr)) {
+            gate = { state: "confirmed", probability: 1 / (1 + Math.exp(-best.siteLlr)), logit: best.siteLlr, reason: "confirmed" };
+          }
+          classResults.push({
+            pClass,
+            features: features2,
+            gate,
+            expectedToken: best.expCh,
+            observedToken: best.hypCh,
+            altWordStr: best.altWordStr
+          });
+        }
+        const lexicalPromotion = !includePass ? classResults.find((r) => r.gate.state === "confirmed" && isAttestedLexicalWordSwap(index, span.wi, r.pClass, r.expectedToken, r.observedToken, r.altWordStr)) : void 0;
+        if (lexicalPromotion) {
+          findings.push({
+            kind: span.kind,
+            wi: span.wi,
+            errorClass: "wrong_word",
+            gate: lexicalPromotion.gate,
+            features: lexicalPromotion.features,
+            verifierLlr: lexicalPromotion.features.verifierLlr,
+            verifierEditRatio: lexicalPromotion.features.verifierEditRatio,
+            holdPeakProb: lexicalPromotion.features.holdPeakProb,
+            holdDurationRatio: lexicalPromotion.features.holdDurationRatio,
+            signalQuality: lexicalPromotion.features.signalQuality,
+            observedTokens: lexicalPromotion.altWordStr || midObsTokens,
+            lexicalWordSwap: true,
+            ...lexicalPromotion.expectedToken ? { expectedToken: lexicalPromotion.expectedToken } : {},
+            ...lexicalPromotion.observedToken ? { observedToken: lexicalPromotion.observedToken } : {}
+          });
+        } else {
+          const hasConfirmedPhonemic = classResults.some((r) => r.gate.state === "confirmed" && (r.pClass === "short_vowel" || r.pClass === "long_vowel" || r.pClass === "makharij"));
+          for (const r of classResults) {
+            if (hasConfirmedPhonemic && r.pClass === "tafkheem" && !includePass)
+              continue;
+            if (includePass || r.gate.state !== "pass") {
+              findings.push({
+                kind: span.kind,
+                wi: span.wi,
+                errorClass: r.pClass,
+                gate: r.gate,
+                features: r.features,
+                verifierLlr: r.features.verifierLlr,
+                verifierEditRatio: r.features.verifierEditRatio,
+                holdPeakProb: r.features.holdPeakProb,
+                holdDurationRatio: r.features.holdDurationRatio,
+                signalQuality: r.features.signalQuality,
+                observedTokens: r.altWordStr || midObsTokens,
+                ...r.expectedToken ? { expectedToken: r.expectedToken } : {},
+                ...r.observedToken ? { observedToken: r.observedToken } : {}
               });
             }
           }
         }
-        if (qalLogits && QALQALAH_LETTERS.has(ch2)) {
-          const expectedQal = effectiveArticulatoryClass(index, "qalqalah", site.wi, refPos, site.boundary);
-          if (expectedQal === 1 || expectedQal === 2) {
-            let sumPresent = 0;
-            for (let t2 = a20; t2 < b20; t2++)
-              sumPresent += 1 - softmax3At(qalLogits, t2)[0];
-            const pQal = sumPresent / nF;
-            if (pQal < Math.min(artBelow, 0.18)) {
-              results.push({
-                wi: site.wi,
-                occurrence: site.occurrence,
-                siteKey: `qalqalah${refPos}`,
-                judgment: {
-                  errorClass: "qalqalah",
-                  state: judgeState,
-                  confidence: site.confidence,
-                  score: 1 - pQal,
-                  expected: ARTICULATORY_CLASSES.qalqalah[expectedQal],
-                  observed: ARTICULATORY_CLASSES.qalqalah[0]
-                }
-              });
-            }
+      }
+      if (index.holds && wordHeard) {
+        const w = index.words[span.wi];
+        const gemSlice = index.holds.gem.slice(w.start, w.end);
+        const nasalSlice = index.holds.nasal.slice(w.start, w.end);
+        const maddSlice = index.holds.madd.slice(w.start, w.end);
+        const from = isPhraseStart && index.isolatedWordForms?.[span.wi]?.[0] === index.phonemes[w.start] ? 1 : 0;
+        const gemInterior = gemSlice.slice(from, isWaqf ? Math.max(0, gemSlice.length - 1) : void 0);
+        const nasalEffective = nasalSlice.slice(from, isWaqf ? Math.max(0, nasalSlice.length - 1) : void 0);
+        const hasGem = gemInterior.includes("1");
+        const hasNasal = nasalEffective.includes("1");
+        let maxMaddClass = 0;
+        for (let k2 = 0; k2 < maddSlice.length; k2++) {
+          const d = maddSlice.charCodeAt(k2) - 48;
+          if (d > maxMaddClass && d <= 5)
+            maxMaddClass = d;
+        }
+        const holdLo20 = usePhraseCtx ? Math.max(0, Math.floor((tgtStart - s10) / 2) - 2) : 0;
+        const holdHi20 = usePhraseCtx ? Math.min(t20, Math.ceil((tgtEnd - s10) / 2) + 2) : t20;
+        let peakGem = 0, sumGem = 0;
+        let peakNasal = 0, sumNasal = 0;
+        let peakMadd = 0, sumMadd = 0;
+        for (let t2 = holdLo20; t2 < holdHi20; t2++) {
+          const g = holds[t2 * 3 + 0];
+          const n = holds[t2 * 3 + 1];
+          const m = holds[t2 * 3 + 2];
+          if (g > peakGem)
+            peakGem = g;
+          if (n > peakNasal)
+            peakNasal = n;
+          if (m > peakMadd)
+            peakMadd = m;
+          sumGem += g;
+          sumNasal += n;
+          sumMadd += m;
+        }
+        if (hasGem) {
+          const holdDurationRatio = Math.min(2, sumGem / 7);
+          const features2 = {
+            verifierLlr: 0,
+            streamLlr: 0,
+            holdDurationRatio,
+            holdPeakProb: peakGem,
+            vadRecitationProb: span.vadRecitationProb,
+            vadNonSpeechProb: span.vadNonSpeechProb,
+            signalQuality,
+            verifierEditRatio: editRatio,
+            declaredMode: span.declaredMode
+          };
+          pushIfEmit(findings, includePass, span.kind, span.wi, "shadda", features2, gateCfg, midObsTokens);
+        }
+        if (hasNasal) {
+          const holdDurationRatio = Math.min(2, sumNasal / 10);
+          const features2 = {
+            verifierLlr: 0,
+            streamLlr: 0,
+            holdDurationRatio,
+            holdPeakProb: peakNasal,
+            vadRecitationProb: span.vadRecitationProb,
+            vadNonSpeechProb: span.vadNonSpeechProb,
+            signalQuality,
+            verifierEditRatio: editRatio,
+            declaredMode: span.declaredMode
+          };
+          pushIfEmit(findings, includePass, span.kind, span.wi, "ghunna", features2, gateCfg, midObsTokens);
+        }
+        if (maxMaddClass > 0) {
+          const minFrames = maxMaddClass === 4 ? 24 : maxMaddClass === 3 ? 18 : 10;
+          const holdDurationRatio = Math.min(2, sumMadd / minFrames);
+          let maddLlr = 0;
+          for (let pos = 0; pos < bestExpIds.length; pos++) {
+            const ch2 = idToChar[bestExpIds[pos]] ?? "";
+            const shortCh = LONG_TO_SHORT[ch2];
+            if (!shortCh)
+              continue;
+            const shortId = charToId.get(shortCh);
+            if (!shortId)
+              continue;
+            const shortAlt = bestExpIds.slice();
+            shortAlt[pos] = shortId;
+            const shortPhrase = prevIds.length || nextIds.length ? [...prevIds, ...shortAlt, ...nextIds] : shortAlt;
+            const llr = bestExpNll - ctcNll(rowAt, shortPhrase, 0, t20);
+            if (llr > maddLlr)
+              maddLlr = llr;
           }
+          const features2 = {
+            verifierLlr: maddLlr,
+            streamLlr: span.streamLlr,
+            holdDurationRatio,
+            holdPeakProb: peakMadd,
+            vadRecitationProb: span.vadRecitationProb,
+            vadNonSpeechProb: span.vadNonSpeechProb,
+            signalQuality,
+            verifierEditRatio: editRatio,
+            declaredMode: span.declaredMode
+          };
+          pushIfEmit(findings, includePass, span.kind, span.wi, "madd_natural", features2, gateCfg, midObsTokens);
         }
       }
-      return results;
+      return findings;
     },
     release: () => backend.release()
-  };
-}
-
-// node_modules/@tilawa/core/dist/runtime/audio.js
-var _Resampler = class _Resampler {
-  constructor(from, to2) {
-    __publicField(this, "from");
-    __publicField(this, "to");
-    __publicField(this, "ratio");
-    __publicField(this, "cutoff");
-    __publicField(this, "history", new Float32Array(0));
-    /** Input position of the next output sample, relative to `history[0]`. */
-    __publicField(this, "pos", 0);
-    this.from = from;
-    this.to = to2;
-    this.ratio = from / to2;
-    this.cutoff = Math.min(1, to2 / from) * 0.95;
-  }
-  push(input) {
-    if (this.from === this.to)
-      return input;
-    const buf = new Float32Array(this.history.length + input.length);
-    buf.set(this.history);
-    buf.set(input, this.history.length);
-    const taps = Math.ceil(_Resampler.TAPS / this.cutoff);
-    const out = [];
-    for (; this.pos + taps < buf.length; this.pos += this.ratio) {
-      const c = Math.floor(this.pos);
-      let s = 0;
-      let norm5 = 0;
-      for (let k2 = c - taps + 1; k2 <= c + taps; k2++) {
-        const x = (k2 - this.pos) * this.cutoff;
-        const w = 0.5 + 0.5 * Math.cos(Math.PI * (k2 - this.pos) / (taps + 1));
-        const h4 = (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)) * w;
-        norm5 += h4;
-        if (k2 >= 0)
-          s += buf[k2] * h4;
-      }
-      out.push(s / norm5);
-    }
-    const keep = Math.max(0, Math.floor(this.pos) - taps);
-    this.history = buf.slice(keep);
-    this.pos -= keep;
-    return Float32Array.from(out);
-  }
-  /** The samples still held back for the filter's right side. */
-  flush() {
-    const taps = Math.ceil(_Resampler.TAPS / this.cutoff);
-    return this.from === this.to ? new Float32Array(0) : this.push(new Float32Array(taps + 1));
-  }
-};
-__publicField(_Resampler, "TAPS", 16);
-var Resampler = _Resampler;
-var _Vad = class _Vad {
-  constructor(options = {}) {
-    __publicField(this, "floorDb", -60);
-    __publicField(this, "speaking", false);
-    __publicField(this, "silentMs", 0);
-    __publicField(this, "pre", []);
-    __publicField(this, "rest", new Float32Array(0));
-    __publicField(this, "margin");
-    __publicField(this, "hang");
-    __publicField(this, "preRoll");
-    this.margin = options.marginDb ?? 12;
-    this.hang = options.hangMs ?? 4e3;
-    this.preRoll = options.preRollMs ?? 300;
-  }
-  get active() {
-    return this.speaking;
-  }
-  /** Returns the audio to pass on: speech plus pre-roll and hangover, in order. */
-  push(samples) {
-    const buf = new Float32Array(this.rest.length + samples.length);
-    buf.set(this.rest);
-    buf.set(samples, this.rest.length);
-    const out = [];
-    let off = 0;
-    for (; off + _Vad.FRAME <= buf.length; off += _Vad.FRAME) {
-      const f = buf.subarray(off, off + _Vad.FRAME);
-      let e = 0;
-      for (let i = 0; i < f.length; i++)
-        e += f[i] * f[i];
-      const db2 = 10 * Math.log10(e / f.length + 1e-12);
-      const loud = db2 > this.floorDb + this.margin;
-      if (!loud)
-        this.floorDb += (db2 - this.floorDb) * (db2 < this.floorDb ? 0.2 : 0.01);
-      if (loud) {
-        if (!this.speaking)
-          out.push(...this.pre);
-        this.pre = [];
-        this.speaking = true;
-        this.silentMs = 0;
-      } else if (this.speaking) {
-        this.silentMs += 20;
-        if (this.silentMs > this.hang)
-          this.speaking = false;
-      }
-      if (this.speaking)
-        out.push(f.slice());
-      else {
-        this.pre.push(f.slice());
-        if (this.pre.length * 20 > this.preRoll)
-          this.pre.shift();
-      }
-    }
-    this.rest = buf.slice(off);
-    const n = out.reduce((a, b) => a + b.length, 0);
-    const res = new Float32Array(n);
-    let o = 0;
-    for (const f of out) {
-      res.set(f, o);
-      o += f.length;
-    }
-    return res;
-  }
-};
-__publicField(_Vad, "FRAME", 320);
-var Vad = _Vad;
-
-// node_modules/@tilawa/core/dist/runtime/models-v1.json
-var models_v1_default = {
-  schema: 1,
-  tiers: [
-    {
-      tier: "lite",
-      id: "spliced-clean-lite",
-      version: "1-int8",
-      base: "models/spliced-clean-lite/1-int8/",
-      bytes: 24650054,
-      sha256: "4974de78d3c35d2542e7a24d99b747e1160d6e31e366fb68492b74a789890f1b",
-      supported: [
-        "wrong_word",
-        "omitted_word",
-        "added_word",
-        "skipped_passage"
-      ],
-      manifest: {
-        schema: 1,
-        id: "spliced-clean-lite",
-        format: "onnx-int8",
-        arch: "zipformer2-streaming-ctc",
-        inventory: "muaalem-v3_2-phonemes",
-        tokens: "\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u0627\u06E6\u06E5\u064E\u064F\u0650\u06EA\u0640\u0672\u0687\u06BA\u06FE\u06DC\u0619",
-        blank: 0,
-        sampleRate: 16e3,
-        frameMs: 40,
-        fbank: {
-          mels: 80,
-          frameShiftMs: 10,
-          frameLengthMs: 25,
-          highFreq: -400,
-          snipEdges: true,
-          padValue: -23.0259
-        },
-        window: 45,
-        shift: 32,
-        chunk: 16,
-        leftContext: 128,
-        states: [
-          {
-            name: "cached_key_0",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_0",
-            shape: [
-              1,
-              1,
-              128,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_0",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_0",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_1",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_1",
-            shape: [
-              1,
-              1,
-              128,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_1",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_1",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_2",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_2",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_2",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_2",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_3",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_3",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_3",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_3",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_4",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_4",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_4",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_4",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_4",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_4",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_5",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_5",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_5",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_5",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_5",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_5",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_6",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_6",
-            shape: [
-              1,
-              1,
-              16,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_6",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_6",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_6",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_6",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_7",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_7",
-            shape: [
-              1,
-              1,
-              16,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_7",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_7",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_7",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_7",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_8",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_8",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_8",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_8",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_8",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_8",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_9",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_9",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_9",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_9",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_9",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_9",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_10",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_10",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_10",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_10",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_10",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_10",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_11",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_11",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_11",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_11",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_11",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_11",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "embed_states",
-            shape: [
-              1,
-              128,
-              3,
-              19
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "processed_lens",
-            shape: [
-              1
-            ],
-            dtype: "int64"
-          }
-        ],
-        file: "model.onnx",
-        bytes: 24650054,
-        sha256: "4974de78d3c35d2542e7a24d99b747e1160d6e31e366fb68492b74a789890f1b",
-        trainStep: 30287,
-        supported: [
-          "wrong_word",
-          "omitted_word",
-          "added_word",
-          "skipped_passage"
-        ],
-        quantizedFrom: "3af366b9ae5c2587293748b2a09ea664c531206112829bfcd88ca84edcb544ab"
-      },
-      note: "spliced-clean-lite, dynamic int8 MatMul; gold PER 5.74%"
-    },
-    {
-      tier: "full",
-      id: "spliced-clean",
-      version: "1-int8",
-      base: "models/spliced-clean/1-int8/",
-      bytes: 67759744,
-      sha256: "714e98addee73b1b8781ad7d99b6d3c745acd9116638baf4e12891f53a15af1b",
-      supported: [
-        "wrong_word",
-        "omitted_word",
-        "added_word",
-        "skipped_passage"
-      ],
-      manifest: {
-        schema: 1,
-        id: "spliced-clean",
-        format: "onnx-int8",
-        arch: "zipformer2-streaming-ctc",
-        inventory: "muaalem-v3_2-phonemes",
-        tokens: "\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u0627\u06E6\u06E5\u064E\u064F\u0650\u06EA\u0640\u0672\u0687\u06BA\u06FE\u06DC\u0619",
-        blank: 0,
-        sampleRate: 16e3,
-        frameMs: 40,
-        fbank: {
-          mels: 80,
-          frameShiftMs: 10,
-          frameLengthMs: 25,
-          highFreq: -400,
-          snipEdges: true,
-          padValue: -23.0259
-        },
-        window: 45,
-        shift: 32,
-        chunk: 16,
-        leftContext: 128,
-        states: [
-          {
-            name: "cached_key_0",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_0",
-            shape: [
-              1,
-              1,
-              128,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_0",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_0",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_1",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_1",
-            shape: [
-              1,
-              1,
-              128,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_1",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_1",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_2",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_2",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_2",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_2",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_3",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_3",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_3",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_3",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_4",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_4",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_4",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_4",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_4",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_4",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_5",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_5",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_5",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_5",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_5",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_5",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_6",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_6",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_6",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_6",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_6",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_6",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_7",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_7",
-            shape: [
-              1,
-              1,
-              16,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_7",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_7",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_7",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_7",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_8",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_8",
-            shape: [
-              1,
-              1,
-              16,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_8",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_8",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_8",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_8",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_9",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_9",
-            shape: [
-              1,
-              1,
-              16,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_9",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_9",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_9",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_9",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_10",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_10",
-            shape: [
-              1,
-              1,
-              16,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_10",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_10",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_10",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_10",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_11",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_11",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_11",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_11",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_11",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_11",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_12",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_12",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_12",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_12",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_12",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_12",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_13",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_13",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_13",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_13",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_13",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_13",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_14",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_14",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_14",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_14",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_14",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_14",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_15",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_15",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_15",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_15",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_15",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_15",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "embed_states",
-            shape: [
-              1,
-              128,
-              3,
-              19
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "processed_lens",
-            shape: [
-              1
-            ],
-            dtype: "int64"
-          }
-        ],
-        file: "model.onnx",
-        bytes: 67759744,
-        sha256: "714e98addee73b1b8781ad7d99b6d3c745acd9116638baf4e12891f53a15af1b",
-        trainStep: 30287,
-        supported: [
-          "wrong_word",
-          "omitted_word",
-          "added_word",
-          "skipped_passage"
-        ],
-        quantizedFrom: "a8552d517fa1393b91c9fe00145fafe0c80166e2aa408aeda08b2685930c71a8"
-      },
-      note: "Ticket 10: spliced-clean, dynamic int8 (MatMul weights), 67.8 MB. Gold PER 4.82% vs 4.80% fp32 ONNX."
-    }
-  ]
-};
-
-// node_modules/@tilawa/core/dist/runtime/registry.js
-var MODEL_REGISTRY = { ...models_v1_default, auxiliary: [{
-  id: "muaalem-v3_2-insertion",
-  purpose: "seam-insertion",
-  precision: "float32",
-  inventory: "muaalem-v3_2-phonemes",
-  file: "teacher.onnx",
-  bytes: 11342825,
-  sha256: "5ee50c2b14d7e8e4808ee4adc33e6114f73481b607291136992a5d45444a1e18",
-  externalData: [{
-    file: "teacher.onnx.data",
-    bytes: 2422885632,
-    sha256: "d3f24efba836219f0c556ad25e3a1046f9caf36b2ed639cd283f795c78da58b4"
-  }]
-}] };
-function withBase(r, base) {
-  const root = base.endsWith("/") ? base : `${base}/`;
-  const resolve = (u) => /^[a-z]+:/.test(u) ? u : root + u;
-  return {
-    ...r,
-    tiers: r.tiers.map((t2) => ({ ...t2, base: resolve(t2.base) })),
-    ...r.verifier ? { verifier: { ...r.verifier, base: resolve(r.verifier.base) } } : {}
   };
 }
 
@@ -36495,6 +35338,8 @@ var MEMORIZATION_CLASSES = ["wrong_word", "omitted_word", "added_word", "skipped
 var ALL_CLASSES = [
   ...MEMORIZATION_CLASSES,
   "short_vowel",
+  "long_vowel",
+  "vowel_length",
   "consonant_h_ha",
   "consonant_ain_hamza",
   "consonant_sad_sin",
@@ -36503,8 +35348,15 @@ var ALL_CLASSES = [
   "consonant_qaf_kaf",
   "consonant_dhal_zay",
   "consonant_tha_sin",
+  "consonant_zha_dhal",
+  "consonant_kha_ha",
+  "consonant_shin_sin",
+  "consonant_other",
   "missing_shadda",
-  "madd_natural"
+  "madd_natural",
+  "tafkheem",
+  "ghunna",
+  "qalqalah"
 ];
 function capabilities(supported) {
   const s = new Set(supported);
@@ -36540,80 +35392,74 @@ var makeMelBank = (highFrequency) => {
   });
 };
 var melBank = makeMelBank(SAMPLE_RATE / 2 - 400);
-var cos = Float64Array.from({ length: NFFT / 2 }, (_, k2) => Math.cos(-2 * Math.PI * k2 / NFFT));
-var sin = Float64Array.from({ length: NFFT / 2 }, (_, k2) => Math.sin(-2 * Math.PI * k2 / NFFT));
-var reversed = Uint16Array.from({ length: NFFT }, (_, i) => {
+var HALF = NFFT / 2;
+var cos = Float64Array.from({ length: NFFT }, (_, k2) => Math.cos(2 * Math.PI * k2 / NFFT));
+var sin = Float64Array.from({ length: NFFT }, (_, k2) => Math.sin(2 * Math.PI * k2 / NFFT));
+var reversed = Uint8Array.from({ length: HALF }, (_, i) => {
   let r = 0;
-  for (let b = 1, x = i; b < NFFT; b <<= 1, x >>= 1)
-    r = r << 1 | x & 1;
+  for (let q = 1, x = i; q < HALF; q <<= 2, x >>= 2)
+    r = r << 2 | x & 3;
   return r;
 });
-function fft(re2, im) {
-  for (let i = 0; i < NFFT; i++) {
-    const j = reversed[i];
-    if (i < j) {
-      const r = re2[i];
-      re2[i] = re2[j];
-      re2[j] = r;
-    }
+function powerSpectrum(x, re2, im, power) {
+  for (let a = 0; a < HALF; a += 4) {
+    const p = reversed[a] * 2;
+    const ar4 = x[p], ai = x[p + 1];
+    const br2 = x[p + 128], bi2 = x[p + 129];
+    const cr2 = x[p + 256], ci = x[p + 257];
+    const dr = x[p + 384], di = x[p + 385];
+    const sr2 = ar4 + cr2, si = ai + ci, tr = ar4 - cr2, ti = ai - ci;
+    const ur2 = br2 + dr, ui = bi2 + di, vr2 = br2 - dr, vi2 = bi2 - di;
+    re2[a] = sr2 + ur2;
+    im[a] = si + ui;
+    re2[a + 1] = tr + vi2;
+    im[a + 1] = ti - vr2;
+    re2[a + 2] = sr2 - ur2;
+    im[a + 2] = si - ui;
+    re2[a + 3] = tr - vi2;
+    im[a + 3] = ti + vr2;
   }
-  for (let a = 0; a < NFFT; a += 2) {
-    const xr = re2[a + 1];
-    re2[a + 1] = re2[a] - xr;
-    re2[a] += xr;
-  }
-  {
-    const wr2 = cos[NFFT / 4];
-    const wi2 = sin[NFFT / 4];
-    for (let a = 0; a < NFFT; a += 4) {
-      const b = a + 2;
-      const xr = re2[b];
-      re2[b] = re2[a] - xr;
-      re2[a] += xr;
-      const c = a + 1, e = a + 3;
-      const yr2 = re2[e] * wr2;
-      const yi2 = re2[e] * wi2;
-      re2[e] = re2[c] - yr2;
-      im[e] = -yi2;
-      re2[c] += yr2;
-      im[c] = yi2;
-    }
-  }
-  for (let len = 8; len < NFFT; len <<= 1) {
-    const half2 = len >> 1;
-    const stride = NFFT / len;
-    for (let a = 0; a < NFFT; a += len) {
-      const b = a + half2;
-      const xr = re2[b];
-      const xi2 = im[b];
-      re2[b] = re2[a] - xr;
-      im[b] = im[a] - xi2;
-      re2[a] += xr;
-      im[a] += xi2;
-    }
-    for (let k2 = 1; k2 < half2; k2++) {
-      const wr2 = cos[k2 * stride];
-      const wi2 = sin[k2 * stride];
-      for (let a = k2; a < NFFT; a += len) {
-        const b = a + half2;
-        const xr = re2[b] * wr2 - im[b] * wi2;
-        const xi2 = re2[b] * wi2 + im[b] * wr2;
-        re2[b] = re2[a] - xr;
-        im[b] = im[a] - xi2;
-        re2[a] += xr;
-        im[a] += xi2;
+  for (let q = 4; q < HALF; q <<= 2) {
+    const stride = NFFT / (4 * q);
+    for (let k2 = 0; k2 < q; k2++) {
+      const c1 = cos[k2 * stride], s1 = sin[k2 * stride];
+      const c2 = cos[2 * k2 * stride], s2 = sin[2 * k2 * stride];
+      const c32 = cos[3 * k2 * stride], s32 = sin[3 * k2 * stride];
+      for (let a = k2; a < HALF; a += 4 * q) {
+        const b = a + q, c = b + q, d = c + q;
+        let r = re2[b], i = im[b];
+        const br2 = r * c1 + i * s1, bi2 = i * c1 - r * s1;
+        r = re2[c];
+        i = im[c];
+        const cr2 = r * c2 + i * s2, ci = i * c2 - r * s2;
+        r = re2[d];
+        i = im[d];
+        const dr = r * c32 + i * s32, di = i * c32 - r * s32;
+        r = re2[a];
+        i = im[a];
+        const sr2 = r + cr2, si = i + ci, tr = r - cr2, ti = i - ci;
+        const ur2 = br2 + dr, ui = bi2 + di, vr2 = br2 - dr, vi2 = bi2 - di;
+        re2[a] = sr2 + ur2;
+        im[a] = si + ui;
+        re2[b] = tr + vi2;
+        im[b] = ti - vr2;
+        re2[c] = sr2 - ur2;
+        im[c] = si - ui;
+        re2[d] = tr - vi2;
+        im[d] = ti + vr2;
       }
     }
   }
-  const half = NFFT >> 1;
-  re2[0] += re2[half];
-  im[0] += im[half];
-  for (let a = 1; a < half; a++) {
-    const b = a + half;
-    const wr2 = cos[a];
-    const wi2 = sin[a];
-    re2[a] += re2[b] * wr2 - im[b] * wi2;
-    im[a] += re2[b] * wi2 + im[b] * wr2;
+  power[0] = (re2[0] + im[0]) ** 2;
+  for (let k2 = 1, j = HALF - 1; k2 <= j; k2++, j--) {
+    const ar4 = re2[k2], ai = im[k2], br2 = re2[j], bi2 = im[j];
+    const er2 = (ar4 + br2) / 2, ei = (ai - bi2) / 2;
+    const or = (ai + bi2) / 2, oi = (br2 - ar4) / 2;
+    const c = cos[k2], s = sin[k2];
+    const tr = or * c + oi * s, ti = oi * c - or * s;
+    const pr2 = er2 + tr, pi2 = ei + ti, mr2 = er2 - tr, mi2 = ei - ti;
+    power[k2] = pr2 * pr2 + pi2 * pi2;
+    power[j] = mr2 * mr2 + mi2 * mi2;
   }
 }
 var Fbank = class {
@@ -36622,8 +35468,11 @@ var Fbank = class {
     /** The bank's weights end to end, and each filter's first and last-plus-one bin: one array read a weight. */
     __publicField(this, "flat");
     __publicField(this, "pending", new Float32Array(0));
-    __publicField(this, "re", new Float64Array(NFFT));
-    __publicField(this, "im", new Float64Array(NFFT));
+    /** The FFT's input. Samples WIN to NFFT - 1 are always zero. */
+    __publicField(this, "x", new Float64Array(NFFT));
+    __publicField(this, "re", new Float64Array(HALF));
+    __publicField(this, "im", new Float64Array(HALF));
+    __publicField(this, "power", new Float64Array(HALF));
     this.bank = options.highFrequency === void 0 ? melBank : makeMelBank(options.highFrequency);
     const starts = Int32Array.from(this.bank, (b) => b.start);
     const ends = Int32Array.from(this.bank, (b) => b.start + b.weights.length);
@@ -36644,25 +35493,24 @@ var Fbank = class {
     const out = [];
     let off = 0;
     for (; off + WIN <= buf.length; off += HOP) {
-      re2.fill(0, WIN);
-      im.fill(0);
+      const { x, power } = this;
       let mean = 0;
       for (let i = 0; i < WIN; i++)
         mean += buf[off + i];
       mean /= WIN;
       let prev = buf[off] - mean;
       for (let i = 0; i < WIN; i++) {
-        const x = buf[off + i] - mean;
-        re2[i] = (x - 0.97 * prev) * povey[i];
-        prev = x;
+        const s = buf[off + i] - mean;
+        x[i] = (s - 0.97 * prev) * povey[i];
+        prev = s;
       }
-      fft(re2, im);
+      powerSpectrum(x, re2, im, power);
       const frame = new Float32Array(MELS);
       const { starts, ends, weights } = this.flat;
       for (let m = 0, w = 0; m < MELS; m++) {
         let e = 0;
         for (let k2 = starts[m], end = ends[m]; k2 < end; k2++, w++)
-          e += weights[w] * (re2[k2] * re2[k2] + im[k2] * im[k2]);
+          e += weights[w] * power[k2];
         frame[m] = Math.log(Math.max(e, EPS));
       }
       out.push(frame);
@@ -36672,804 +35520,1990 @@ var Fbank = class {
   }
 };
 
-// node_modules/@tilawa/core/dist/runtime/snr.js
-var DB = 10 / Math.LN10;
-var SnrEstimator = class {
-  constructor(riseDb = 0.02, maxDb = 60) {
-    __publicField(this, "riseDb");
-    __publicField(this, "maxDb");
-    __publicField(this, "floor", Infinity);
-    this.riseDb = riseDb;
-    this.maxDb = maxDb;
+// node_modules/@tilawa/core/dist/runtime/v6-cmvn.js
+var MEL_BINS = 80;
+var VERIFIER_FEAT_DIM = 82;
+var RUNNING_CMVN_WINDOW_FRAMES = 1e3;
+var CMVN_PRIOR_WEIGHT = 50;
+var CMVN_VAR_FLOOR = 0.01;
+var GLOBAL_PRIOR_MEAN = -8;
+var GLOBAL_PRIOR_VAR = 16;
+var RunningCmvnBuffer = class {
+  constructor(options = {}) {
+    __publicField(this, "maxFrames");
+    __publicField(this, "windowFrames");
+    __publicField(this, "raw");
+    __publicField(this, "speech");
+    __publicField(this, "sumX", new Float64Array(MEL_BINS));
+    __publicField(this, "sumX2", new Float64Array(MEL_BINS));
+    __publicField(this, "speechCount", 0);
+    __publicField(this, "totalFrames", 0);
+    // Store pre-computed normalized 82-dim frames in a ring/growable buffer for O(1) crop slicing!
+    __publicField(this, "norm82");
+    __publicField(this, "capacity");
+    __publicField(this, "prevLogE", 0);
+    this.windowFrames = options.windowFrames ?? RUNNING_CMVN_WINDOW_FRAMES;
+    this.maxFrames = this.windowFrames;
+    this.raw = new Float32Array(this.maxFrames * MEL_BINS);
+    this.speech = new Uint8Array(this.maxFrames);
+    this.capacity = options.initialCapacity ?? 4096;
+    this.norm82 = new Float32Array(this.capacity * VERIFIER_FEAT_DIM);
   }
-  /** One fbank frame (natural-log mel energies); returns its SNR in dB. */
-  push(logMel) {
-    let m = -Infinity;
-    for (let i = 0; i < logMel.length; i++)
-      m = Math.max(m, logMel[i]);
-    let s = 0;
-    for (let i = 0; i < logMel.length; i++)
-      s += Math.exp(logMel[i] - m);
-    const db2 = DB * (m + Math.log(s / logMel.length));
-    this.floor = Math.min(db2, this.floor + this.riseDb);
-    return Math.min(this.maxDb, Math.max(0, db2 - this.floor));
+  get length() {
+    return this.totalFrames;
+  }
+  ensureCapacity(needed) {
+    if (needed <= this.capacity)
+      return;
+    let next = this.capacity;
+    while (next < needed)
+      next *= 2;
+    const grown = new Float32Array(next * VERIFIER_FEAT_DIM);
+    grown.set(this.norm82.subarray(0, this.totalFrames * VERIFIER_FEAT_DIM));
+    this.norm82 = grown;
+    this.capacity = next;
+  }
+  /**
+   * Push one or more 10 ms 80-dim fbank frames (`fbank.length === nFrames * 80`)
+   * with optional per-frame speech mask (`isSpeech[t] === 1` updates running CMVN).
+   */
+  push(fbank80, isSpeech) {
+    const nFrames = Math.floor(fbank80.length / MEL_BINS);
+    if (nFrames <= 0)
+      return;
+    this.ensureCapacity(this.totalFrames + nFrames);
+    const priorX = CMVN_PRIOR_WEIGHT * GLOBAL_PRIOR_MEAN;
+    const priorX2 = CMVN_PRIOR_WEIGHT * (GLOBAL_PRIOR_VAR + GLOBAL_PRIOR_MEAN * GLOBAL_PRIOR_MEAN);
+    for (let t2 = 0; t2 < nFrames; t2++) {
+      const srcOff = t2 * MEL_BINS;
+      const slot = this.totalFrames % this.maxFrames;
+      if (this.totalFrames >= this.maxFrames && this.speech[slot] === 1) {
+        const oldOff = slot * MEL_BINS;
+        for (let m = 0; m < MEL_BINS; m++) {
+          const v = this.raw[oldOff + m];
+          this.sumX[m] -= v;
+          this.sumX2[m] -= v * v;
+        }
+        this.speechCount--;
+      }
+      let eSum = 0;
+      for (let m = 0; m < MEL_BINS; m++)
+        eSum += fbank80[srcOff + m];
+      const frameMean = eSum / MEL_BINS;
+      const spFlag = isSpeech !== void 0 ? isSpeech[t2] ? 1 : 0 : frameMean >= -13.5 ? 1 : 0;
+      const dstRawOff = slot * MEL_BINS;
+      for (let m = 0; m < MEL_BINS; m++) {
+        const v = fbank80[srcOff + m];
+        this.raw[dstRawOff + m] = v;
+        if (spFlag === 1) {
+          this.sumX[m] += v;
+          this.sumX2[m] += v * v;
+        }
+      }
+      this.speech[slot] = spFlag;
+      if (spFlag === 1)
+        this.speechCount++;
+      const totN = this.speechCount + CMVN_PRIOR_WEIGHT;
+      const outOff = this.totalFrames * VERIFIER_FEAT_DIM;
+      for (let m = 0; m < MEL_BINS; m++) {
+        const mean = (this.sumX[m] + priorX) / totN;
+        const ex2 = (this.sumX2[m] + priorX2) / totN;
+        const variance = Math.max(CMVN_VAR_FLOOR, ex2 - mean * mean);
+        this.norm82[outOff + m] = (fbank80[srcOff + m] - mean) / Math.sqrt(variance);
+      }
+      const logE = (frameMean - GLOBAL_PRIOR_MEAN) * 0.25;
+      const deltaE = this.totalFrames > 0 ? logE - this.prevLogE : 0;
+      this.prevLogE = logE;
+      this.norm82[outOff + 80] = logE;
+      this.norm82[outOff + 81] = deltaE;
+      this.totalFrames++;
+    }
+  }
+  /** Slice a pre-normalized `[start10, end10)` crop with padding if shorter than `minFrames`. */
+  slice(start10, end10, minFrames = 16, maxFrames = 420) {
+    if (this.totalFrames === 0)
+      return null;
+    const s = Math.max(0, Math.min(start10, this.totalFrames - 1));
+    let e = Math.max(s + 1, Math.min(end10, this.totalFrames));
+    if (e - s > maxFrames)
+      e = s + maxFrames;
+    const rawFrames = e - s;
+    const outFrames = Math.max(minFrames, rawFrames);
+    const out = new Float32Array(outFrames * VERIFIER_FEAT_DIM);
+    out.set(this.norm82.subarray(s * VERIFIER_FEAT_DIM, e * VERIFIER_FEAT_DIM));
+    return { data: out, frames: outFrames };
+  }
+  /**
+   * Slice `[start10, end10)` capped at `maxFrames` (default 600 = 6.0 s).
+   * Whenever the raw span exceeds `trimAboveFrames` (default 350 = 3.5 s) and 20 ms VAD is supplied,
+   * compresses contiguous non-speech runs (`vadRec < 0.30`) longer than `maxSilenceRun10`
+   * (default 30 = 300 ms) down to `maxSilenceRun10`, keeping cross-ayah pauses inside the verifier's
+   * reliable training horizon without truncating flanking speech.
+   */
+  sliceWithSilenceTrim(start10, end10, maskStart10, maskEnd10, vad20, total20 = 0, minFrames = 16, maxFrames = 600, maxSilenceRun10 = 30, trimAboveFrames = 350) {
+    if (this.totalFrames === 0)
+      return null;
+    const s = Math.max(0, Math.min(start10, this.totalFrames - 1));
+    const e = Math.max(s + 1, Math.min(end10, this.totalFrames));
+    const rawFrames = e - s;
+    if (rawFrames <= trimAboveFrames || !vad20 || total20 <= 0) {
+      const exceededMaxFrames2 = rawFrames > maxFrames;
+      const effEnd = exceededMaxFrames2 ? s + maxFrames : e;
+      const keepFrames = effEnd - s;
+      const outFrames2 = Math.max(minFrames, keepFrames);
+      const out2 = new Float32Array(outFrames2 * VERIFIER_FEAT_DIM);
+      out2.set(this.norm82.subarray(s * VERIFIER_FEAT_DIM, effEnd * VERIFIER_FEAT_DIM));
+      const relLo2 = Math.max(0, Math.min(outFrames2, maskStart10 - s));
+      const relHi2 = Math.max(relLo2, Math.min(outFrames2, maskEnd10 - s));
+      return { data: out2, frames: outFrames2, rawFrames, trimmedFrames: rawFrames, relLo: relLo2, relHi: relHi2, exceededMaxFrames: exceededMaxFrames2 };
+    }
+    const kept = [];
+    let silenceRun = 0;
+    let relLo = -1;
+    let relHi = 0;
+    for (let t2 = s; t2 < e; t2++) {
+      const f20 = Math.min(total20 - 1, Math.max(0, Math.floor(t2 / 2)));
+      const isSpeech = vad20[f20 * 3 + 1] >= 0.3;
+      if (isSpeech) {
+        silenceRun = 0;
+      } else {
+        silenceRun++;
+        if (silenceRun > maxSilenceRun10)
+          continue;
+      }
+      const outIdx = kept.length;
+      if (relLo < 0 && t2 >= maskStart10)
+        relLo = outIdx;
+      if (t2 < maskEnd10)
+        relHi = outIdx + 1;
+      kept.push(t2);
+    }
+    const trimmedFrames = kept.length;
+    const exceededMaxFrames = trimmedFrames > maxFrames;
+    const keepCount = exceededMaxFrames ? maxFrames : trimmedFrames;
+    const outFrames = Math.max(minFrames, keepCount);
+    const out = new Float32Array(outFrames * VERIFIER_FEAT_DIM);
+    for (let i = 0; i < keepCount; i++) {
+      const srcOff = kept[i] * VERIFIER_FEAT_DIM;
+      out.set(this.norm82.subarray(srcOff, srcOff + VERIFIER_FEAT_DIM), i * VERIFIER_FEAT_DIM);
+    }
+    const finalLo = relLo < 0 ? 0 : Math.min(outFrames, relLo);
+    const finalHi = Math.max(finalLo, Math.min(outFrames, relHi));
+    return { data: out, frames: outFrames, rawFrames, trimmedFrames, relLo: finalLo, relHi: finalHi, exceededMaxFrames };
   }
 };
 
-// node_modules/@tilawa/core/dist/runtime/listener.js
-var V2_HEADS = ["inter1_log_probs", "timing_log_probs", "gem", "boundary", "conf", "speech_state", "tafkheem", "ghunna", "qalqalah"];
-var isMultiHead = (outputs) => V2_HEADS.some((h4) => h4 in outputs);
-var sigmoid2 = (x) => 1 / (1 + Math.exp(-x));
-var round4 = (x) => Math.round(x * 1e4) / 1e4;
-function createListener(model2, options = {}) {
-  const m = model2.manifest;
-  const k2 = options.topK ?? 5;
-  const fbank = new Fbank();
-  const vocab = m.tokens.length + 1;
+// node_modules/@tilawa/core/dist/runtime/v6-listener.js
+function makeZeroTensor(shape, dtype) {
+  const n = shape.reduce((a, b) => a * b, 1);
+  if (dtype === "int64")
+    return { type: "int64", data: new BigInt64Array(n), dims: shape };
+  return { type: "float32", data: new Float32Array(n), dims: shape };
+}
+function createV6StreamListener(manifest, backend, options = {}) {
+  const topK = options.topK ?? 5;
+  const resetOnPauseMs = options.resetOnPauseMs ?? 0;
+  const pauseFrames40 = resetOnPauseMs > 0 ? Math.max(4, Math.round(resetOnPauseMs / 40)) : 0;
+  const blankFallbackFrames40 = resetOnPauseMs > 0 ? Math.max(16, pauseFrames40 + 6) : 0;
+  const V = manifest.vocabSize;
+  const win10 = manifest.inputWindow10ms;
+  const stride10 = manifest.stride10ms;
+  const chunk20 = manifest.chunkFrames20ms;
+  const chunk40 = chunk20 >> 1;
+  const idToChar = [""];
+  let nsId = -1;
+  for (let i = 0; i < manifest.tokens.length; i++) {
+    const ch2 = manifest.tokens[i];
+    idToChar.push(ch2);
+    if (ch2 === "\xA7")
+      nsId = i + 1;
+  }
+  let fbank = new Fbank();
   let resampler = null;
-  let states = Object.fromEntries(m.states.map((s) => {
-    const n = s.shape.reduce((a, b) => a * b, 1);
-    return [s.name, { type: s.dtype, data: s.dtype === "int64" ? new BigInt64Array(n) : new Float32Array(n), dims: s.shape }];
-  }));
-  let feats = [];
-  let consumed = 0;
-  let fbankFrames = 0;
-  const keepFbank = !!options.keepFbank;
-  const maxHistory = options.fbankHistoryFrames ?? 2e3;
-  let fbankRing = [];
-  let fbankRingStart = 0;
-  const pushFbankHistory = (frames) => {
-    if (!keepFbank || !frames.length)
-      return;
-    for (const f of frames)
-      fbankRing.push(f);
-    const excess = fbankRing.length - maxHistory;
-    if (excess > 256) {
-      fbankRing = fbankRing.slice(excess);
-      fbankRingStart += excess;
-    }
+  let cmvn = new RunningCmvnBuffer();
+  let states = [];
+  let pending10 = [];
+  let pendingCount = 0;
+  let frame40 = 0;
+  let frame20 = 0;
+  let prevTok = 0;
+  let prevStart = 0;
+  let prevPeak = 0;
+  let consecPause40 = 0;
+  let consecBlank40 = 0;
+  let speechSinceReset = false;
+  const initStates = () => {
+    states = manifest.stateShapes.map((sh, i) => makeZeroTensor(sh, manifest.stateDtypes[i] ?? "float32"));
   };
-  let outFrames = 0;
-  let emitted = 0;
-  let prev = 0;
-  let open = null;
-  let carried = false;
-  let done = [];
-  let ids = [];
-  let probs = [];
-  const wantHeads = options.heads ?? !!options.posteriors;
-  let multi = false;
-  const heads = new HeadsBuffer();
-  const snr = new SnrEstimator();
-  let snrFrames = [];
-  let snrFrom = 0;
-  function collectHeads(out, n, at2) {
-    const h4 = { startFrame: at2, nFrames: n, vocab };
-    const rows = (name2, w, frames, map) => {
-      const t2 = out[name2];
-      if (!t2)
-        return void 0;
-      const d = t2.data.subarray(0, frames * w);
-      return map ? map(d) : Array.from(d);
+  initStates();
+  const reset = () => {
+    fbank = new Fbank();
+    resampler = null;
+    cmvn = new RunningCmvnBuffer();
+    pending10 = [];
+    pendingCount = 0;
+    frame40 = 0;
+    frame20 = 0;
+    prevTok = 0;
+    prevStart = 0;
+    prevPeak = 0;
+    consecPause40 = 0;
+    consecBlank40 = 0;
+    speechSinceReset = false;
+    initStates();
+  };
+  async function runOneChunk(window80, emit40 = chunk40) {
+    const emit20 = emit40 * 2;
+    const emit10 = Math.min(stride10, emit40 * 4);
+    const feeds = {
+      fbank: { type: "float32", data: window80, dims: [1, win10, 80] }
     };
-    h4.inter1 = rows("inter1_log_probs", vocab, n);
-    h4.snr = Array.from({ length: n }, (_, t2) => {
-      const a = 4 * (at2 + t2) - snrFrom;
-      const xs = snrFrames.slice(Math.max(0, a), Math.max(0, a + 4));
-      return xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : 0;
-    });
-    const drop = 4 * (at2 + n) - snrFrom;
-    if (drop > 0)
-      snrFrames = snrFrames.slice(drop), snrFrom += drop;
-    const nAux = 2 * n;
-    const softmax3 = (d) => {
-      const o = [];
-      for (let i = 0; i + 3 <= d.length; i += 3) {
-        const m2 = Math.max(d[i], d[i + 1], d[i + 2]);
-        const e = [Math.exp(d[i] - m2), Math.exp(d[i + 1] - m2), Math.exp(d[i + 2] - m2)];
-        const z2 = e[0] + e[1] + e[2];
-        o.push(e[0] / z2, e[1] / z2, e[2] / z2);
+    for (let i = 0; i < states.length; i++) {
+      feeds[manifest.inputNames[i + 1]] = states[i];
+    }
+    const out = await backend.run(feeds);
+    const streamLp = out.stream_phonemes.data;
+    const vadLp = out.vad_probs.data;
+    const holds = out.prosody_holds.data;
+    const sigQ = out.signal_quality.data;
+    for (let i = 0; i < states.length; i++) {
+      states[i] = out[manifest.outputNames[i + 4]];
+    }
+    const vadProbs = new Float32Array(emit20 * 3);
+    const speechMask10 = new Uint8Array(emit10);
+    for (let t2 = 0; t2 < emit20; t2++) {
+      const p02 = Math.exp(vadLp[t2 * 3 + 0]);
+      const p1 = Math.exp(vadLp[t2 * 3 + 1]);
+      const p2 = Math.exp(vadLp[t2 * 3 + 2]);
+      vadProbs[t2 * 3 + 0] = p02;
+      vadProbs[t2 * 3 + 1] = p1;
+      vadProbs[t2 * 3 + 2] = p2;
+      const isRec = p1 >= 0.5 ? 1 : 0;
+      if (t2 * 2 < emit10)
+        speechMask10[t2 * 2] = isRec;
+      if (t2 * 2 + 1 < emit10)
+        speechMask10[t2 * 2 + 1] = isRec;
+    }
+    cmvn.push(window80.subarray(0, emit10 * 80), speechMask10);
+    const phonemes = [];
+    const ids = new Uint16Array(emit40 * topK);
+    const probs = new Float32Array(emit40 * topK);
+    for (let t2 = 0; t2 < emit40; t2++) {
+      const off = t2 * V;
+      let bestId = 0;
+      let bestLp = streamLp[off];
+      const topIds = new Int32Array(topK).fill(0);
+      const topLps = new Float32Array(topK).fill(-Infinity);
+      for (let v = 0; v < V; v++) {
+        const lp = streamLp[off + v];
+        if (lp > bestLp) {
+          bestLp = lp;
+          bestId = v;
+        }
+        if (lp > topLps[topK - 1]) {
+          let pos = topK - 1;
+          while (pos > 0 && lp > topLps[pos - 1]) {
+            topLps[pos] = topLps[pos - 1];
+            topIds[pos] = topIds[pos - 1];
+            pos--;
+          }
+          topLps[pos] = lp;
+          topIds[pos] = v;
+        }
       }
-      return o;
+      for (let k2 = 0; k2 < topK; k2++) {
+        ids[t2 * topK + k2] = topIds[k2];
+        probs[t2 * topK + k2] = Math.exp(topLps[k2]);
+      }
+      const absF = frame40 + t2;
+      const prob = Math.exp(bestLp);
+      const effId = bestId === nsId ? 0 : bestId;
+      const vadRec = 0.5 * (vadProbs[t2 * 6 + 1] + vadProbs[t2 * 6 + 4]);
+      if (effId === 0) {
+        consecBlank40++;
+        if (vadRec < 0.35)
+          consecPause40++;
+        else
+          consecPause40 = 0;
+      } else {
+        consecBlank40 = 0;
+        consecPause40 = 0;
+        speechSinceReset = true;
+      }
+      if (effId !== prevTok) {
+        if (prevTok !== 0) {
+          phonemes.push({ p: idToChar[prevTok], start: prevStart, end: absF - 1, conf: prevPeak });
+        }
+        prevTok = effId;
+        prevStart = absF;
+        prevPeak = prob;
+      } else if (effId !== 0 && prob > prevPeak) {
+        prevPeak = prob;
+      }
+    }
+    if (pauseFrames40 > 0 && speechSinceReset && (consecPause40 >= pauseFrames40 || consecBlank40 >= blankFallbackFrames40)) {
+      initStates();
+      consecPause40 = 0;
+      consecBlank40 = 0;
+      speechSinceReset = false;
+    }
+    const evidence = {
+      inventory: manifest.inventory,
+      frameMs: 40,
+      phonemes,
+      posteriors: { k: topK, startFrame: frame40, nFrames: emit40, ids: Array.from(ids), probs: Array.from(probs) }
     };
-    const aux = { startFrame: 2 * at2, nFrames: nAux };
-    aux.timing = rows("timing_log_probs", vocab, nAux);
-    aux.gem = rows("gem", 2, nAux, (d) => {
-      const o = [];
-      for (let i = 0; i + 2 <= d.length; i += 2)
-        o.push(sigmoid2(d[i + 1] - d[i]));
-      return o;
-    });
-    aux.boundary = rows("boundary", 1, nAux, (d) => Array.from(d, sigmoid2));
-    aux.conf = rows("conf", 1, nAux, (d) => Array.from(d, sigmoid2));
-    aux.speechState = rows("speech_state", 3, nAux, softmax3);
-    aux.tafkheem = rows("tafkheem", 3, nAux, softmax3);
-    aux.ghunna = rows("ghunna", 3, nAux, softmax3);
-    aux.qalqalah = rows("qalqalah", 3, nAux, softmax3);
-    for (const k4 of Object.keys(aux))
-      if (aux[k4] === void 0)
-        delete aux[k4];
-    if (Object.keys(aux).length > 2)
-      h4.aux = aux;
-    if (!h4.inter1)
-      delete h4.inter1;
-    heads.add(h4);
+    const chunk = {
+      evidence,
+      vadProbs20ms: vadProbs,
+      prosodyHolds20ms: Float32Array.from(holds.subarray(0, emit20 * 3)),
+      signalQuality40ms: Float32Array.from(sigQ.subarray(0, emit40 * 2)),
+      startFrame20ms: frame20,
+      nFrames20ms: emit20
+    };
+    frame40 += emit40;
+    frame20 += emit20;
+    return chunk;
   }
-  async function step(window2, keep) {
-    const x = new Float32Array(m.window * m.fbank.mels);
-    window2.forEach((f, i) => x.set(f, i * m.fbank.mels));
-    const out = await model2.backend.run({ x: { type: "float32", data: x, dims: [1, m.window, m.fbank.mels] }, ...states });
-    states = Object.fromEntries(m.states.map((s) => [s.name, out[`new_${s.name}`]]));
-    const lp = out.log_probs.data;
-    const n = Math.min(keep, lp.length / vocab);
-    multi || (multi = isMultiHead(out));
-    if (multi && wantHeads)
-      collectHeads(out, n, outFrames);
-    else
-      snrFrames = [];
-    for (let t2 = 0; t2 < n; t2++) {
-      const row = lp.subarray(t2 * vocab, (t2 + 1) * vocab);
-      const top = topK(row, k2);
-      if (options.posteriors)
-        for (const [id2, p2] of top)
-          ids.push(id2), probs.push(round4(p2));
-      const [id, p] = top[0];
-      const frame = outFrames + t2;
-      if (id !== 0 && id === prev && open) {
-        open.end = frame;
-        open.conf = Math.max(open.conf, round4(p));
-      } else if (!(id !== 0 && id === prev && carried)) {
-        if (open)
-          done.push(open);
-        open = id !== 0 ? { p: m.tokens[id - 1], start: frame, end: frame, conf: round4(p) } : null;
-        carried = false;
+  async function drainAvailable(flushAll) {
+    const out = [];
+    while (pendingCount >= win10) {
+      const win = Float32Array.from(pending10.slice(0, win10 * 80));
+      pending10 = pending10.slice(stride10 * 80);
+      pendingCount -= stride10;
+      out.push(await runOneChunk(win, chunk40));
+    }
+    if (flushAll) {
+      while (pendingCount > 0) {
+        const padded = new Float32Array(win10 * 80).fill(-15);
+        const take = Math.min(pendingCount, win10);
+        padded.set(pending10.slice(0, take * 80));
+        const emit40 = pendingCount >= stride10 ? chunk40 : Math.max(1, Math.round(pendingCount / 4));
+        if (pendingCount > stride10) {
+          pending10 = pending10.slice(stride10 * 80);
+          pendingCount -= stride10;
+        } else {
+          pending10 = [];
+          pendingCount = 0;
+        }
+        out.push(await runOneChunk(padded, emit40));
       }
-      if (id !== prev)
-        carried = false;
-      prev = id;
+      if (prevTok !== 0) {
+        const last = out.at(-1);
+        if (last) {
+          last.evidence.phonemes.push({ p: idToChar[prevTok], start: prevStart, end: Math.max(prevStart, frame40 - 1), conf: prevPeak });
+        } else {
+          out.push({
+            evidence: {
+              inventory: manifest.inventory,
+              frameMs: 40,
+              phonemes: [{ p: idToChar[prevTok], start: prevStart, end: Math.max(prevStart, frame40 - 1), conf: prevPeak }]
+            },
+            vadProbs20ms: new Float32Array(0),
+            prosodyHolds20ms: new Float32Array(0),
+            signalQuality40ms: new Float32Array(0),
+            startFrame20ms: frame20,
+            nFrames20ms: 0
+          });
+        }
+        prevTok = 0;
+      }
     }
-    outFrames += n;
-    if (open) {
-      done.push(open);
-      open = null;
-      carried = true;
-    }
-  }
-  function flush(final) {
-    if (final && open) {
-      done.push(open);
-      open = null;
-    }
-    const until = open ? open.start : outFrames;
-    if (until <= emitted && !done.length)
-      return null;
-    const e = { inventory: m.inventory, frameMs: m.frameMs, phonemes: done };
-    if (options.posteriors) {
-      const n = until - emitted;
-      e.posteriors = { k: k2, startFrame: emitted, nFrames: n, ids: ids.slice(0, n * k2), probs: probs.slice(0, n * k2) };
-      ids = ids.slice(n * k2);
-      probs = probs.slice(n * k2);
-    }
-    if (multi && wantHeads) {
-      const h4 = heads.take(until - emitted);
-      if (h4)
-        e.heads = h4;
-    }
-    done = [];
-    emitted = until;
-    return e;
-  }
-  const outputsFor = (frames) => Math.floor((Math.floor((frames - 7) / 2) + 1) / 2);
-  async function drain() {
-    while (feats.length - consumed >= m.window) {
-      await step(feats.slice(consumed, consumed + m.window), Infinity);
-      consumed += m.shift;
-    }
-    if (consumed > 4 * m.window) {
-      feats = feats.slice(consumed);
-      consumed = 0;
-    }
+    return out;
   }
   return {
-    get frames() {
-      return fbankFrames;
+    manifest,
+    get cmvn() {
+      return cmvn;
     },
-    get decoded() {
-      return emitted;
-    },
-    fbankSlice(startFrame10ms, endFrame10ms) {
-      if (!keepFbank)
-        return null;
-      const a = Math.floor(startFrame10ms);
-      const b = Math.floor(endFrame10ms);
-      if (b <= a || a < fbankRingStart || b > fbankRingStart + fbankRing.length)
-        return null;
-      const mels = m.fbank.mels;
-      const out = new Float32Array((b - a) * mels);
-      const base = a - fbankRingStart;
-      for (let i = 0; i < b - a; i++)
-        out.set(fbankRing[base + i], i * mels);
-      return out;
-    },
-    async push(samples, sampleRate) {
-      if (sampleRate !== m.sampleRate) {
+    async pushAudio(samples, sampleRate) {
+      let pcm = samples;
+      if (sampleRate !== SAMPLE_RATE) {
         if (!resampler || resampler.from !== sampleRate)
-          resampler = new Resampler(sampleRate, m.sampleRate);
-        samples = resampler.push(samples);
+          resampler = new Resampler(sampleRate, SAMPLE_RATE);
+        pcm = resampler.push(samples);
       }
-      const f = fbank.push(samples);
-      fbankFrames += f.length;
-      feats.push(...f);
-      pushFbankHistory(f);
-      if (wantHeads && (multi || outFrames === 0))
-        for (const x of f)
-          snrFrames.push(snr.push(x));
-      await drain();
-      return flush(false);
+      const frames = fbank.push(pcm);
+      for (const f of frames) {
+        for (let m = 0; m < 80; m++)
+          pending10.push(f[m]);
+        pendingCount++;
+      }
+      return drainAvailable(false);
     },
     async end() {
       if (resampler) {
-        const f = fbank.push(resampler.flush());
-        fbankFrames += f.length;
-        feats.push(...f);
-        pushFbankHistory(f);
-        if (wantHeads && (multi || outFrames === 0))
-          for (const x of f)
-            snrFrames.push(snr.push(x));
+        const tail2 = resampler.flush();
+        if (tail2.length) {
+          const frames = fbank.push(tail2);
+          for (const f of frames) {
+            for (let m = 0; m < 80; m++)
+              pending10.push(f[m]);
+            pendingCount++;
+          }
+        }
       }
-      const total = outputsFor(fbankFrames);
-      const pad5 = new Float32Array(m.fbank.mels).fill(m.fbank.padValue);
-      while (outFrames < total) {
-        while (feats.length - consumed < m.window)
-          feats.push(pad5);
-        await step(feats.slice(consumed, consumed + m.window), total - outFrames);
-        consumed += m.shift;
+      if (pendingCount > 0 || frame40 > 0) {
+        for (let t2 = 0; t2 < 12; t2++) {
+          for (let m = 0; m < 80; m++)
+            pending10.push(-15);
+          pendingCount++;
+        }
       }
-      return flush(true);
-    }
+      return drainAvailable(true);
+    },
+    reset
   };
 }
-function topK(row, k2) {
-  const best = [];
-  for (let i = 0; i < row.length; i++) {
-    const v = row[i];
-    if (best.length < k2 || v > best[best.length - 1][1]) {
-      let j = best.length < k2 ? best.length : k2 - 1;
-      if (best.length < k2)
-        best.push([i, v]);
-      while (j > 0 && best[j - 1][1] < v) {
-        best[j] = best[j - 1];
-        j--;
-      }
-      best[j] = [i, v];
-    }
-  }
-  return best.map(([i, v]) => [i, Math.exp(v)]);
-}
 
-// node_modules/@tilawa/core/dist/runtime/seam-insertion.js
-function insertionCells(chunks) {
-  if (!chunks.length || chunks.some((c) => !c.posteriors))
-    return [];
-  const phones = chunks.flatMap((c) => c.phonemes), k2 = chunks[0].posteriors.k;
-  const ids = chunks.flatMap((c) => Array.from(c.posteriors.ids)), probs = chunks.flatMap((c) => Array.from(c.posteriors.probs));
-  const first = chunks[0].posteriors.startFrame, end = first + ids.length / k2;
-  const out = [];
-  let p = 0;
-  for (let a = first; a < end; ) {
-    let b = a + 1;
-    const phonemes = [];
-    while (p < phones.length && phones[p].start < b) {
-      phonemes.push(phones[p]);
-      b = Math.max(b, phones[p++].end + 1);
-    }
-    b = Math.min(b, end);
-    out.push({
-      inventory: chunks[0].inventory,
-      frameMs: chunks[0].frameMs,
-      phonemes,
-      decodedTo: b,
-      posteriors: { startFrame: a, nFrames: b - a, k: k2, ids: ids.slice((a - first) * k2, (b - first) * k2), probs: probs.slice((a - first) * k2, (b - first) * k2) }
-    });
-    a = b;
+// node_modules/@tilawa/core/dist/runtime/v6-session.js
+var v6WordKey = (w) => `${w.surah}:${w.ayah}:${w.word}`;
+function v6StreamConfToLlr(conf) {
+  const p = Math.max(0.05, Math.min(0.995, Number.isFinite(conf) ? conf : 0.75));
+  return 2 + Math.log(p / (1 - p));
+}
+function v6VadStats(vad20, total20, s10, e10) {
+  if (total20 <= 0)
+    return { rec: 0.9, nonSpeech: 0.05 };
+  const s20 = Math.max(0, Math.min(total20 - 1, Math.floor(s10 / 2)));
+  const e20 = Math.max(s20 + 1, Math.min(total20, Math.ceil(e10 / 2)));
+  let rec = 0;
+  let ns2 = 0;
+  let n = 0;
+  for (let t2 = s20; t2 < e20; t2++) {
+    rec += vad20[t2 * 3 + 1];
+    ns2 += vad20[t2 * 3 + 2];
+    n++;
   }
-  return out;
+  return { rec: n ? rec / n : 0.9, nonSpeech: n ? ns2 / n : 0.05 };
 }
-function carryInsertionEvidence(chunks, metadata) {
-  if (!metadata.length)
-    return chunks;
-  const at2 = chunks.findIndex((c) => c.phonemes.length);
-  return chunks.map((c, i) => i !== at2 ? c : { ...c, phonemes: c.phonemes.map((p, j) => j ? p : { ...p, seamInsertions: metadata }) });
-}
-async function addInsertionEvidence(model2, audio2, chunks, index, phrases) {
-  if (!model2.insertionTeacher || !audio2.length)
-    return chunks;
-  if (model2.manifest.sampleRate !== 16e3)
-    throw new Error("Insertion teacher requires 16 kHz audio");
-  const cells = insertionCells(chunks);
-  if (!cells.length)
-    return chunks;
-  const candidates = [];
-  const seen = /* @__PURE__ */ new Set();
-  const tracker = createTracker(index, { mode: "free", phrases });
-  const checker = createChecker(index, { phrases, seamInsertion(c) {
-    const key = JSON.stringify(c);
-    if (!seen.has(key)) {
-      seen.add(key);
-      candidates.push(c);
-    }
+function v6PauseProbAfter(vad20, total20, end10, nextStart10 = null) {
+  if (nextStart10 !== null) {
+    const gap10 = nextStart10 - end10;
+    if (gap10 >= 30)
+      return true;
+    if (gap10 < 18)
+      return false;
+    if (total20 <= 0)
+      return false;
+    const s202 = Math.max(0, Math.min(total20 - 1, Math.floor(end10 / 2)));
+    const e202 = Math.max(s202 + 1, Math.min(total20, Math.ceil(nextStart10 / 2)));
+    let pause2 = 0;
+    for (let t2 = s202; t2 < e202; t2++)
+      pause2 += vad20[t2 * 3 + 0];
+    return pause2 / (e202 - s202) >= 0.7;
+  }
+  if (total20 <= 0)
     return true;
-  } });
-  for (const e of cells)
-    checker.push(e, tracker.push(trackerInput(e)));
-  checker.end(tracker.end());
-  const lex = lexicalWords(index);
-  const frameMs = cells[0].frameMs, ids = new Map([...index.tokens].map((p, i) => [p, i + 1]));
-  const forms = (wi2) => [...new Set([
-    index.phonemes.slice(index.words[wi2].start, index.words[wi2].end),
-    index.isolatedWordForms?.[wi2] ?? ""
-  ].filter(Boolean).map(collapse))];
-  const cache7 = /* @__PURE__ */ new Map();
-  const metadata = [];
-  for (const c of candidates) {
-    const prev = previousWord(index, c.word), prev2 = previousWord(index, prev), next = followingWord(index, c.word);
-    if (prev < 0 || next >= index.words.length)
-      continue;
-    const before = prev2 >= 0 && index.words[prev2].ayah === index.words[prev].ayah && index.words[prev2].surah === index.words[prev].surah ? [prev2, prev] : [prev];
-    if (before.length === 2 && c.prefixFrame === void 0)
-      continue;
-    const from = c.prefixFrame ?? c.seamFromFrame;
-    const start = Math.max(0, from - Math.round(4e3 / frameMs));
-    const end = c.seamToFrame + Math.round(300 / frameMs), key = `${start}:${end}`;
-    let crop = cache7.get(key);
-    if (!crop) {
-      const offset = Math.round(start * frameMs * 16), limit = Math.min(audio2.length, Math.round(end * frameMs * 16));
-      if (limit <= offset)
-        continue;
-      const e = await model2.insertionTeacher.decode(audio2.subarray(offset, limit), index.tokens.size + 1);
-      if (e.inventory !== index.inventoryId || e.frameMs !== frameMs || !e.posteriors)
-        throw new Error("Insertion teacher clock or inventory differs from primary evidence");
-      const frames = new PosteriorFrames(index.tokens.size);
-      frames.append({ ...e.posteriors, startFrame: e.posteriors.startFrame + start });
-      crop = { frames, shift: start };
-      cache7.set(key, crop);
+  const s20 = Math.max(0, Math.min(total20 - 1, Math.floor(end10 / 2)));
+  const e20 = Math.min(total20, s20 + 16);
+  if (e20 <= s20)
+    return true;
+  let pause = 0;
+  for (let t2 = s20; t2 < e20; t2++)
+    pause += vad20[t2 * 3 + 0];
+  return pause / (e20 - s20) >= 0.65;
+}
+function v6PhraseWindowFor(timeline, idx) {
+  const cur = timeline[idx];
+  const prev = idx > 0 ? timeline[idx - 1] : null;
+  const next = idx + 1 < timeline.length ? timeline[idx + 1] : null;
+  const usePrev = Boolean(prev && prev.wi === cur.wi - 1 && cur.start10 - prev.end10 <= 25 && cur.end10 - prev.start10 <= 380);
+  const useNext = Boolean(next && next.wi === cur.wi + 1 && next.start10 - cur.end10 <= 25 && next.end10 - cur.start10 <= 380);
+  const pStart = usePrev ? prev.start10 : cur.start10;
+  const pEnd = useNext ? next.end10 : cur.end10;
+  if (pEnd - pStart > 400) {
+    if (usePrev && cur.end10 - prev.start10 <= 400) {
+      return { prevWi: prev.wi, nextWi: null, phraseStart10ms: prev.start10, phraseEnd10ms: cur.end10 };
     }
-    const map = (ws) => ws.map((w) => forms(w).map((f) => [...f].map((p) => ids.get(p))));
-    const spelling = lex.surplusWord(c.word, c.said);
-    if (!spelling)
-      continue;
-    const candidateForms = /* @__PURE__ */ new Set([spelling]);
-    const norm5 = (s) => collapseHeld([...s].filter((p) => !"\u0687\u06DC\u0619".includes(p))).join("");
-    for (const list of index.wordForms ?? [])
-      for (const f of list)
-        if (norm5(f) === spelling)
-          candidateForms.add(collapse(f));
-    const candidate = [...candidateForms].map((f) => [...f].map((p) => ids.get(p)));
-    const marginal = seamInsertionMarginal(crop.frames, map(before), candidate, map([c.word, next]), from, Math.min(end, crop.frames.endFrame), PHRASE_SWITCH);
-    if (marginal !== null)
-      metadata.push({
-        word: { surah: index.words[c.word].surah, ayah: index.words[c.word].ayah, word: index.words[c.word].word },
-        observed: c.said,
-        fromFrame: c.fromFrame,
-        toFrame: c.toFrame,
-        marginal
-      });
-  }
-  return carryInsertionEvidence(chunks, metadata);
-}
-function collapse(s) {
-  return collapseHeld([...s]).join("");
-}
-function previousWord(index, at2) {
-  do {
-    at2--;
-  } while (at2 >= 0 && index.words[at2].end === index.words[at2].start);
-  return at2;
-}
-function followingWord(index, at2) {
-  do {
-    at2++;
-  } while (at2 < index.words.length && index.words[at2].end === index.words[at2].start);
-  return at2;
-}
-
-// node_modules/@tilawa/core/dist/runtime/gap-decode.js
-function flatten(chunks) {
-  if (!chunks.length || chunks.some((c) => !c.posteriors))
-    return null;
-  const frameMs = chunks[0].frameMs;
-  const k2 = chunks[0].posteriors.k;
-  if (chunks.some((c) => c.frameMs !== frameMs || c.posteriors.k !== k2))
-    return null;
-  const phonemes = chunks.flatMap((c) => c.phonemes);
-  const ids = [];
-  const probs = [];
-  let nFrames = 0;
-  for (const c of chunks) {
-    const p = c.posteriors;
-    const rows = Math.min(p.nFrames, Math.floor(p.ids.length / k2));
-    for (let i = 0; i < rows * k2; i++) {
-      ids.push(Number(p.ids[i]));
-      probs.push(Number(p.probs[i]));
+    if (useNext && next.end10 - cur.start10 <= 400) {
+      return { prevWi: null, nextWi: next.wi, phraseStart10ms: cur.start10, phraseEnd10ms: next.end10 };
     }
-    nFrames += rows;
+    return { prevWi: null, nextWi: null };
   }
-  return { inventory: chunks[0].inventory, frameMs, phonemes, k: k2, ids, probs, nFrames };
-}
-async function decodeIsolated(model2, samples, sampleRate, k2) {
-  const listener = createListener(model2, { posteriors: true, topK: k2 });
-  const out = [];
-  const step = Math.max(1, Math.round(sampleRate * 0.02));
-  for (let i = 0; i < samples.length; i += step) {
-    const e = await listener.push(samples.subarray(i, Math.min(samples.length, i + step)), sampleRate);
-    if (e)
-      out.push(e);
-  }
-  const tail2 = await listener.end();
-  if (tail2)
-    out.push(tail2);
-  const posts = out.flatMap((c) => c.posteriors ? [c.posteriors] : []);
   return {
-    phonemes: out.flatMap((c) => c.phonemes),
-    k: posts[0]?.k ?? k2,
-    ids: posts.flatMap((p) => Array.from(p.ids)),
-    probs: posts.flatMap((p) => Array.from(p.probs))
+    prevWi: usePrev ? prev.wi : null,
+    nextWi: useNext ? next.wi : null,
+    phraseStart10ms: usePrev || useNext ? pStart : void 0,
+    phraseEnd10ms: usePrev || useNext ? pEnd : void 0
   };
 }
-function gapsFor(index, locks, obs, frameMs) {
-  const runs = [];
+var DEFAULT_V6_SHIFT_10MS = -8;
+var SEAM_WORDS = 2;
+var SEAM_OVERLAP_10MS = 8;
+function refineV6TimelineFromPosteriorFrames(pf2, rawTimeline, index, tokenToId, opts = {}) {
+  if (!rawTimeline.length || !pf2 || pf2.endFrame <= pf2.startFrame)
+    return [...rawTimeline];
+  const minWi = opts.minWi ?? 0;
+  const maxWi = opts.maxWi ?? Infinity;
+  const fillGaps = Boolean(opts.fillGaps);
+  const shift10ms = opts.shift10ms ?? DEFAULT_V6_SHIFT_10MS;
+  const chunks = [];
   let cur = [];
-  for (const lock of locks) {
-    if (cur.length && lock.wi <= cur.at(-1).wi) {
-      runs.push(cur);
-      cur = [];
+  for (const node of rawTimeline) {
+    const prev = cur.at(-1);
+    if (prev && (node.wi < prev.wi || node.wi - prev.wi > 4 || cur.length >= 25)) {
+      chunks.push(cur);
+      cur = [node];
+    } else {
+      cur.push(node);
     }
-    cur.push(lock);
   }
   if (cur.length)
-    runs.push(cur);
-  const minFrames = minGapFrames(frameMs);
-  const seen = /* @__PURE__ */ new Set();
-  const gaps = [];
-  const wordText = (wi2) => {
-    const w = index.words[wi2];
-    return w ? index.phonemes.slice(w.start, w.end) : "";
+    chunks.push(cur);
+  const parts = [];
+  const toNode = (a) => {
+    const w = index.words[a.wi];
+    return { wi: a.wi, t10: a.end10, start10: a.start10, end10: a.end10, ref: { surah: w.surah, ayah: w.ayah, word: w.word }, aligned: true };
   };
-  for (const run of runs) {
-    for (let i = 0; i < run.length; i += 39) {
-      const window2 = run.slice(i, i + 40);
-      if (window2.length < 2)
-        continue;
-      const first = index.words[window2[0].wi];
-      const last = index.words[window2.at(-1).wi];
-      if (!first || !last || last.end <= first.start)
-        continue;
-      const t02 = window2[0].timeMs - 3e3;
-      const t1 = window2.at(-1).timeMs + 1e3;
-      const slice = obs.filter((p) => p.end * frameMs >= t02 && p.start * frameMs <= t1);
-      for (const gap of interWordGaps({
-        phonemes: index.phonemes,
-        from: first.start,
-        to: last.end,
-        wordAt: (offset) => index.wordAt(offset),
-        wordText,
-        obs: slice,
-        minFrames
-      })) {
-        const key = `${gap.fromFrame}:${gap.toFrame}`;
-        if (seen.has(key))
-          continue;
-        seen.add(key);
-        gaps.push(gap);
-      }
+  for (let ci = 0; ci < chunks.length; ci++) {
+    const ch2 = chunks[ci];
+    const prevChunk = ci > 0 ? chunks[ci - 1] : null;
+    const nextChunk = ci + 1 < chunks.length ? chunks[ci + 1] : null;
+    const fStart = prevChunk ? Math.max(pf2.startFrame, Math.floor((prevChunk.at(-1).t10 - 10) / 4)) : Math.max(pf2.startFrame, Math.floor((ch2[0].t10 - 400) / 4));
+    const fEnd = nextChunk ? Math.min(pf2.endFrame, Math.ceil((nextChunk[0].t10 + 40) / 4)) : pf2.endFrame;
+    let chWis = ci === 0 ? backfillPrefixWordsCtc(pf2, index, ch2.map((x) => x.wi), fStart, fEnd, { maxBackfill: 5, minWi, tokenToId }) : ch2.map((x) => x.wi);
+    if (fillGaps) {
+      chWis = fillSpokenGapsCtc(pf2, index, chWis, fStart, fEnd, { tokenToId });
     }
+    const aligned = alignWordsCtc40ms(pf2, index, chWis, fStart, fEnd, { shift10ms, tokenToId });
+    const whole = aligned !== null && aligned.length === chWis.length;
+    parts.push({ nodes: whole ? aligned.map(toNode) : ch2.map((node) => ({ ...node, aligned: false })), fStart, fEnd });
   }
-  return gaps;
+  const nllOf = (wis, f02, f1) => pf2.nll(wis.flatMap((wi2) => [...index.phonemes.slice(index.words[wi2].start, index.words[wi2].end)].map((p) => tokenToId.get(p) ?? 0)).filter((id) => id > 0), f02, f1);
+  for (let ci = 1; ci < parts.length; ci++) {
+    const before = parts[ci - 1], after = parts[ci];
+    const last = before.nodes.at(-1), first = after.nodes[0];
+    if (!last?.aligned || !first?.aligned || first.start10 >= last.end10 - SEAM_OVERLAP_10MS)
+      continue;
+    const left = before.nodes.slice(-SEAM_WORDS), right = after.nodes.slice(0, SEAM_WORDS);
+    const outer = before.nodes.at(-SEAM_WORDS - 1), next = after.nodes[SEAM_WORDS];
+    const f02 = outer ? Math.floor((outer.end10 - shift10ms) / 4) : before.fStart;
+    const f1 = next ? Math.ceil((next.start10 - shift10ms) / 4) : after.fEnd;
+    const said = left.map((n) => n.wi), then = right.map((n) => n.wi);
+    if (last.wi !== first.wi - 1 && nllOf([...said.slice(0, -1), ...then], f02, f1) < nllOf([...said, ...then], f02, f1))
+      said.pop();
+    const joint = alignWordsCtc40ms(pf2, index, [...said, ...then], f02, f1, { shift10ms, tokenToId });
+    if (!joint || joint.length !== said.length + then.length)
+      continue;
+    before.nodes.splice(-left.length, left.length, ...joint.slice(0, said.length).map(toNode));
+    after.nodes.splice(0, right.length, ...joint.slice(said.length).map(toNode));
+  }
+  const refined = parts.flatMap((p) => p.nodes).filter((n) => n.wi >= minWi && n.wi <= maxWi);
+  return refined;
 }
-async function spliceContextFreeGaps(model2, audio2, sampleRate, chunks, locks, index) {
-  const flat = flatten(chunks);
-  if (!flat || !locks.length || !audio2.length)
-    return chunks;
-  const gaps = gapsFor(index, locks, flat.phonemes, flat.frameMs);
-  if (!gaps.length)
-    return chunks;
-  const frameS = flat.frameMs / 1e3;
-  let phonemes = flat.phonemes;
-  const ids = flat.ids.slice();
-  const probs = flat.probs.slice();
-  let changed = false;
-  for (const gap of gaps) {
-    const t02 = Math.max(0, gap.fromFrame * frameS - GAP_PAD_S);
-    const t1 = Math.min(audio2.length / sampleRate, gap.toFrame * frameS + GAP_PAD_S);
-    const i02 = Math.floor(t02 * sampleRate);
-    const i1 = Math.min(audio2.length, Math.ceil(t1 * sampleRate));
-    if (t1 - t02 > 8)
-      continue;
-    if (i1 - i02 < sampleRate * 0.2)
-      continue;
-    const crop = await decodeIsolated(model2, audio2.subarray(i02, i1), sampleRate, flat.k);
-    if (crop.k !== flat.k)
-      continue;
-    const shift = Math.round(t02 / frameS);
-    const shifted = crop.phonemes.map((p) => ({ ...p, start: p.start + shift, end: p.end + shift }));
-    const kept = recoverGapPhonemes(shifted, gap.fromFrame, gap.toFrame, gap.left, gap.right);
-    if (!gapCarriesAddition(kept))
-      continue;
-    phonemes = placeGap(phonemes, gap, kept);
-    for (let f = gap.fromFrame; f < gap.toFrame && f < flat.nFrames; f++) {
-      const src = f - shift;
-      if (src < 0 || (src + 1) * crop.k > crop.ids.length)
+function buildV6WordSpanIndex(timeline) {
+  const byWi = /* @__PURE__ */ new Map();
+  for (let i = 0; i < timeline.length; i++) {
+    const wi2 = timeline[i].wi;
+    const list = byWi.get(wi2);
+    if (list)
+      list.push({ node: timeline[i], idx: i });
+    else
+      byWi.set(wi2, [{ node: timeline[i], idx: i }]);
+  }
+  return byWi;
+}
+function nearestWordSpan(wordSpanByWi, wi2, t10, maxDelta10 = Infinity) {
+  const list = wordSpanByWi.get(wi2);
+  if (!list || !list.length)
+    return void 0;
+  let best;
+  let bestDist = Infinity;
+  for (const entry of list) {
+    const mid = 0.5 * (entry.node.start10 + entry.node.end10);
+    const d = Math.abs(mid - t10);
+    if (d <= maxDelta10 && d < bestDist) {
+      bestDist = d;
+      best = entry;
+    }
+  }
+  return best;
+}
+function resolveExactEndWi(index, wi2, expected) {
+  let last = wi2;
+  if (expected && expected.length > 0 && wi2 >= 0 && wi2 < index.words.length) {
+    const endP = index.words[wi2].start + expected.length;
+    while (last + 1 < index.words.length && index.words[last].end < endP)
+      last++;
+  }
+  return last;
+}
+function wordPhonemeCount(index, wi2) {
+  const w = index.words[wi2];
+  return w && w.end > w.start ? w.end - w.start : 0;
+}
+function totalPhonemesInRange(index, wis) {
+  let n = 0;
+  for (const wi2 of wis)
+    n += wordPhonemeCount(index, wi2);
+  return n;
+}
+function v6SpeechFrames10ms(vad20, total20, from10, to10) {
+  const f02 = Math.max(0, Math.floor(from10 / 2));
+  const f1 = Math.min(total20, Math.ceil(to10 / 2));
+  let speech20 = 0;
+  for (let f = f02; f < f1; f++) {
+    if (vad20[f * 3 + 1] >= 0.35)
+      speech20++;
+  }
+  return speech20 * 2;
+}
+function localFramesPerPhoneme(timeline, index, nearIdx) {
+  const lo2 = Math.max(0, nearIdx - 12);
+  const hi2 = Math.min(timeline.length, nearIdx + 12);
+  const rates = [];
+  for (let i = lo2; i < hi2; i++) {
+    const n = timeline[i];
+    const ph = wordPhonemeCount(index, n.wi);
+    const dur = n.end10 - n.start10;
+    if (ph >= 3 && dur > 0)
+      rates.push(dur / ph);
+  }
+  if (rates.length < 3)
+    return 8;
+  rates.sort((a, b) => a - b);
+  const med = rates[Math.floor(rates.length / 2)];
+  return Math.max(4, Math.min(18, med));
+}
+function findTwoSidedAnchors(timeline, index, first, last, t10, pf2, tokenToId, shift10ms = DEFAULT_V6_SHIFT_10MS, maxRadius = 4, minWi = 0, maxWi = Infinity) {
+  const leftLo = Math.max(minWi, first - maxRadius);
+  const leftHi = first - 1;
+  const rightLo = last + 1;
+  const rightHi = Math.min(index.words.length - 1, maxWi, last + maxRadius);
+  if (leftHi < minWi || rightLo > Math.min(index.words.length - 1, maxWi))
+    return null;
+  const buildRange = (lo2, hi2) => {
+    const out = [];
+    for (let k2 = lo2; k2 <= hi2; k2++) {
+      if (wordPhonemeCount(index, k2) > 0)
+        out.push(k2);
+    }
+    return out;
+  };
+  const encodeWis = (wis) => {
+    if (!tokenToId)
+      return [];
+    const ids = [];
+    for (const wIdx of wis) {
+      const w = index.words[wIdx];
+      if (!w || w.end <= w.start)
         continue;
-      for (let c = 0; c < flat.k; c++) {
-        ids[f * flat.k + c] = crop.ids[src * crop.k + c];
-        probs[f * flat.k + c] = crop.probs[src * crop.k + c];
+      for (let p = w.start; p < w.end; p++) {
+        const id = tokenToId.get(index.phonemes[p]);
+        if (id !== void 0 && id > 0)
+          ids.push(id);
       }
     }
-    changed = true;
+    return ids;
+  };
+  const leftCands = [];
+  const rightCands = [];
+  for (let i = 0; i < timeline.length; i++) {
+    const n = timeline[i];
+    if (n.wi >= leftLo && n.wi <= leftHi && n.start10 <= t10 + 200) {
+      leftCands.push({ node: n, idx: i });
+    }
+    if (n.wi >= rightLo && n.wi <= rightHi) {
+      rightCands.push({ node: n, idx: i });
+    }
   }
-  if (!changed)
-    return chunks;
-  return [{
-    inventory: flat.inventory,
-    frameMs: flat.frameMs,
-    phonemes,
-    posteriors: { k: flat.k, startFrame: 0, nFrames: flat.nFrames, ids, probs }
-  }];
+  let bestL = null;
+  let bestR = null;
+  let bestScore = Infinity;
+  for (const l of leftCands) {
+    for (const r of rightCands) {
+      if (r.idx <= l.idx)
+        continue;
+      if (r.node.end10 < l.node.start10)
+        continue;
+      if (r.node.start10 - l.node.end10 > 2500)
+        continue;
+      const wordGap = leftHi - l.node.wi + (r.node.wi - rightLo);
+      const mid10 = 0.5 * (l.node.end10 + r.node.start10);
+      const timeDist = Math.abs(mid10 - t10);
+      const score = wordGap * 400 + timeDist;
+      if (score < bestScore) {
+        bestScore = score;
+        bestL = l;
+        bestR = r;
+      }
+    }
+  }
+  if ((!bestL || !bestR) && rightCands.length > 0 && pf2 && tokenToId) {
+    let pickR = rightCands[0];
+    let pickRScore = Infinity;
+    for (const r of rightCands) {
+      const s = (r.node.wi - rightLo) * 400 + Math.abs(r.node.start10 - t10);
+      if (s < pickRScore) {
+        pickRScore = s;
+        pickR = r;
+      }
+    }
+    const innerR = pickR;
+    let rEntry2 = innerR;
+    let rightWis2 = buildRange(rightLo, rEntry2.node.wi);
+    if (totalPhonemesInRange(index, rightWis2) < 4 && rEntry2.node.wi + 1 < index.words.length && rEntry2.idx + 1 < timeline.length) {
+      const next = timeline[rEntry2.idx + 1];
+      if (next.wi === rEntry2.node.wi + 1 && next.start10 - rEntry2.node.end10 <= 250) {
+        rEntry2 = { node: next, idx: rEntry2.idx + 1 };
+        rightWis2 = buildRange(rightLo, rEntry2.node.wi);
+      }
+    }
+    const rightIds = encodeWis(rightWis2);
+    const refSurah = index.words[first]?.surah;
+    const prevNode = innerR.idx > 0 ? timeline[innerR.idx - 1] : null;
+    const lower10 = prevNode ? Math.max(0, prevNode.end10 - 16) : 0;
+    const searchStart10 = Math.max(lower10, innerR.node.start10 - 600);
+    const f02 = Math.max(pf2.startFrame, Math.floor((searchStart10 - shift10ms) / 4));
+    const f1 = Math.min(pf2.endFrame, Math.ceil((rEntry2.node.end10 + 20 - shift10ms) / 4));
+    if (rightIds.length > 0 && f1 > f02 + 4 && rEntry2.node.end10 - searchStart10 <= 1500) {
+      const nllRight = pf2.nll(rightIds, f02, f1);
+      const baseRightAligned = alignWordsCtc40ms(pf2, index, rightWis2, f02, f1, { tokenToId, shift10ms });
+      const baseRightLp = baseRightAligned?.[0]?.meanLogProb ?? -10;
+      let effLeftHi = leftHi;
+      while (effLeftHi >= leftLo && wordPhonemeCount(index, effLeftHi) === 0)
+        effLeftHi--;
+      const candLeftLists = [];
+      if (effLeftHi >= leftLo && index.words[effLeftHi]?.surah === refSurah) {
+        if (wordPhonemeCount(index, effLeftHi) < 4 && effLeftHi - 1 >= leftLo && index.words[effLeftHi - 1]?.surah === refSurah) {
+          const two = buildRange(effLeftHi - 1, effLeftHi);
+          if (two.length >= 2)
+            candLeftLists.push(two);
+        }
+        candLeftLists.push([effLeftHi]);
+      }
+      for (const leftWis2 of candLeftLists) {
+        const leftIds = encodeWis(leftWis2);
+        if (!leftIds.length || f1 - f02 < leftIds.length + rightIds.length)
+          continue;
+        const nllBoth = pf2.nll([...leftIds, ...rightIds], f02, f1);
+        const minGain = Math.max(8, 2 * leftIds.length);
+        if (!(nllBoth < nllRight - minGain))
+          continue;
+        const flankWis = [...leftWis2, ...rightWis2];
+        const aligned = alignWordsCtc40ms(pf2, index, flankWis, f02, f1, { tokenToId, shift10ms });
+        if (!aligned || aligned.length !== flankWis.length)
+          continue;
+        let leftOk = true;
+        for (let pi2 = 0; pi2 < leftWis2.length; pi2++) {
+          if (aligned[pi2].meanLogProb < -1.25 || aligned[pi2].end40 - aligned[pi2].start40 < 2) {
+            leftOk = false;
+            break;
+          }
+        }
+        if (!leftOk)
+          continue;
+        const aLeftFirst = aligned[0];
+        const aLeftLast = aligned[leftWis2.length - 1];
+        const aRightFirst = aligned[leftWis2.length];
+        const aRightLast = aligned[aligned.length - 1];
+        if (aRightFirst.meanLogProb < baseRightLp - 0.5)
+          continue;
+        if (aLeftLast.end10 > aRightFirst.start10 + 16)
+          continue;
+        if (aRightFirst.start10 - aLeftLast.end10 > 350)
+          continue;
+        const phraseStart102 = aLeftFirst.start10;
+        const phraseEnd102 = Math.min(rEntry2.node.end10 + 20, Math.max(innerR.node.start10, aRightLast.end10));
+        if (phraseEnd102 <= phraseStart102)
+          continue;
+        const gapStart102 = Math.max(phraseStart102, aLeftLast.end10);
+        const gapEnd102 = Math.max(gapStart102 + 4, Math.min(phraseEnd102, aRightFirst.start10));
+        const lw2 = index.words[leftWis2[0]];
+        const leftNode = {
+          wi: leftWis2[0],
+          t10: aLeftLast.end10,
+          start10: aLeftFirst.start10,
+          end10: aLeftLast.end10,
+          ref: { surah: lw2.surah, ayah: lw2.ayah, word: lw2.word },
+          aligned: true
+        };
+        return {
+          leftNode,
+          leftIdx: prevNode ? innerR.idx : 0,
+          rightNode: rEntry2.node,
+          rightIdx: rEntry2.idx,
+          leftWis: leftWis2,
+          rightWis: rightWis2,
+          phraseStart10: phraseStart102,
+          phraseEnd10: phraseEnd102,
+          gapStart10: gapStart102,
+          gapEnd10: gapEnd102
+        };
+      }
+    }
+  }
+  if ((!bestL || !bestR) && leftCands.length > 0 && pf2 && tokenToId) {
+    let pickL = leftCands[0];
+    let pickLScore = Infinity;
+    for (const l of leftCands) {
+      const s = (leftHi - l.node.wi) * 400 + Math.abs(l.node.end10 - t10);
+      if (s < pickLScore) {
+        pickLScore = s;
+        pickL = l;
+      }
+    }
+    const innerL = pickL;
+    let lEntry2 = innerL;
+    let leftWis2 = buildRange(lEntry2.node.wi, leftHi);
+    if (totalPhonemesInRange(index, leftWis2) < 4 && lEntry2.node.wi > 0 && lEntry2.idx > 0) {
+      const prev = timeline[lEntry2.idx - 1];
+      if (prev.wi === lEntry2.node.wi - 1 && lEntry2.node.start10 - prev.end10 <= 250) {
+        lEntry2 = { node: prev, idx: lEntry2.idx - 1 };
+        leftWis2 = buildRange(lEntry2.node.wi, leftHi);
+      }
+    }
+    const leftIds = encodeWis(leftWis2);
+    const refSurah = index.words[last]?.surah ?? index.words[first]?.surah;
+    const nextNode = innerL.idx + 1 < timeline.length ? timeline[innerL.idx + 1] : null;
+    const upper10 = nextNode ? nextNode.start10 + 16 : innerL.node.end10 + 600;
+    const searchEnd10 = Math.min(upper10, innerL.node.end10 + 600);
+    const f02 = Math.max(pf2.startFrame, Math.floor((lEntry2.node.start10 - 20 - shift10ms) / 4));
+    const f1 = Math.min(pf2.endFrame, Math.ceil((searchEnd10 - shift10ms) / 4));
+    if (leftIds.length > 0 && f1 > f02 + 4 && searchEnd10 - lEntry2.node.start10 <= 1500) {
+      const nllLeft = pf2.nll(leftIds, f02, f1);
+      const baseLeftAligned = alignWordsCtc40ms(pf2, index, leftWis2, f02, f1, { tokenToId, shift10ms });
+      const baseLeftLp = baseLeftAligned?.[leftWis2.length - 1]?.meanLogProb ?? -10;
+      let effRightLo = rightLo;
+      while (effRightLo <= rightHi && wordPhonemeCount(index, effRightLo) === 0)
+        effRightLo++;
+      const candRightLists = [];
+      if (effRightLo <= rightHi && index.words[effRightLo]?.surah === refSurah) {
+        if (wordPhonemeCount(index, effRightLo) < 4 && effRightLo + 1 <= rightHi && index.words[effRightLo + 1]?.surah === refSurah) {
+          const two = buildRange(effRightLo, effRightLo + 1);
+          if (two.length >= 2)
+            candRightLists.push(two);
+        }
+        candRightLists.push([effRightLo]);
+      }
+      for (const rightWis2 of candRightLists) {
+        const rightIds = encodeWis(rightWis2);
+        if (!rightIds.length || f1 - f02 < leftIds.length + rightIds.length)
+          continue;
+        const nllBoth = pf2.nll([...leftIds, ...rightIds], f02, f1);
+        const minGain = Math.max(8, 2 * rightIds.length);
+        if (!(nllBoth < nllLeft - minGain))
+          continue;
+        const flankWis = [...leftWis2, ...rightWis2];
+        const aligned = alignWordsCtc40ms(pf2, index, flankWis, f02, f1, { tokenToId, shift10ms });
+        if (!aligned || aligned.length !== flankWis.length)
+          continue;
+        let rightOk = true;
+        for (let pi2 = leftWis2.length; pi2 < flankWis.length; pi2++) {
+          if (aligned[pi2].meanLogProb < -1.25 || aligned[pi2].end40 - aligned[pi2].start40 < 2) {
+            rightOk = false;
+            break;
+          }
+        }
+        if (!rightOk)
+          continue;
+        const aLeftFirst = aligned[0];
+        const aLeftLast = aligned[leftWis2.length - 1];
+        const aRightFirst = aligned[leftWis2.length];
+        const aRightLast = aligned[aligned.length - 1];
+        if (aLeftLast.meanLogProb < baseLeftLp - 0.5)
+          continue;
+        if (aLeftLast.end10 > aRightFirst.start10 + 16)
+          continue;
+        if (aRightFirst.start10 - aLeftLast.end10 > 350)
+          continue;
+        const phraseStart102 = Math.max(lEntry2.node.start10 - 20, Math.min(innerL.node.end10, aLeftFirst.start10));
+        const phraseEnd102 = aRightLast.end10;
+        if (phraseEnd102 <= phraseStart102)
+          continue;
+        const gapStart102 = Math.max(phraseStart102, aLeftLast.end10);
+        const gapEnd102 = Math.max(gapStart102 + 4, Math.min(phraseEnd102, aRightFirst.start10));
+        const rw2 = index.words[rightWis2[0]];
+        const rightNode = {
+          wi: rightWis2[0],
+          t10: aRightLast.end10,
+          start10: aRightFirst.start10,
+          end10: aRightLast.end10,
+          ref: { surah: rw2.surah, ayah: rw2.ayah, word: rw2.word },
+          aligned: true
+        };
+        return {
+          leftNode: lEntry2.node,
+          leftIdx: lEntry2.idx,
+          rightNode,
+          rightIdx: nextNode ? innerL.idx : timeline.length,
+          leftWis: leftWis2,
+          rightWis: rightWis2,
+          phraseStart10: phraseStart102,
+          phraseEnd10: phraseEnd102,
+          gapStart10: gapStart102,
+          gapEnd10: gapEnd102
+        };
+      }
+    }
+  }
+  if (!bestL || !bestR)
+    return null;
+  let lEntry = bestL;
+  let rEntry = bestR;
+  let leftWis = buildRange(lEntry.node.wi, leftHi);
+  let rightWis = buildRange(rightLo, rEntry.node.wi);
+  if (totalPhonemesInRange(index, leftWis) < 4 && lEntry.node.wi > 0 && lEntry.idx > 0) {
+    const prev = timeline[lEntry.idx - 1];
+    if (prev.wi === lEntry.node.wi - 1 && lEntry.node.start10 - prev.end10 <= 250) {
+      lEntry = { node: prev, idx: lEntry.idx - 1 };
+      leftWis = buildRange(lEntry.node.wi, leftHi);
+    }
+  }
+  if (totalPhonemesInRange(index, rightWis) < 4 && rEntry.node.wi + 1 < index.words.length && rEntry.idx + 1 < timeline.length) {
+    const next = timeline[rEntry.idx + 1];
+    if (next.wi === rEntry.node.wi + 1 && next.start10 - rEntry.node.end10 <= 250) {
+      rEntry = { node: next, idx: rEntry.idx + 1 };
+      rightWis = buildRange(rightLo, rEntry.node.wi);
+    }
+  }
+  if (!leftWis.length || !rightWis.length)
+    return null;
+  let phraseStart10 = lEntry.node.start10;
+  let phraseEnd10 = rEntry.node.end10;
+  let gapStart10 = Math.max(0, lEntry.node.end10);
+  let gapEnd10 = Math.max(gapStart10 + 4, rEntry.node.start10);
+  if (pf2 && tokenToId && phraseEnd10 - phraseStart10 <= 1500) {
+    const flankWis = [...leftWis, ...rightWis];
+    const f02 = Math.max(pf2.startFrame, Math.floor((phraseStart10 - 20 - shift10ms) / 4));
+    const f1 = Math.min(pf2.endFrame, Math.ceil((phraseEnd10 + 20 - shift10ms) / 4));
+    const aligned = alignWordsCtc40ms(pf2, index, flankWis, f02, f1, { tokenToId, shift10ms });
+    if (aligned && aligned.length === flankWis.length) {
+      const aLeftFirst = aligned[0];
+      const aLeftLast = aligned[leftWis.length - 1];
+      const aRightFirst = aligned[leftWis.length];
+      const aRightLast = aligned[aligned.length - 1];
+      phraseStart10 = Math.max(lEntry.node.start10 - 20, Math.min(lEntry.node.end10, aLeftFirst.start10));
+      phraseEnd10 = Math.min(rEntry.node.end10 + 20, Math.max(rEntry.node.start10, aRightLast.end10));
+      if (phraseEnd10 <= phraseStart10) {
+        phraseStart10 = lEntry.node.start10;
+        phraseEnd10 = rEntry.node.end10;
+      } else {
+        gapStart10 = Math.max(phraseStart10, aLeftLast.end10);
+        gapEnd10 = Math.max(gapStart10 + 4, Math.min(phraseEnd10, aRightFirst.start10));
+      }
+    }
+  }
+  return {
+    leftNode: lEntry.node,
+    leftIdx: lEntry.idx,
+    rightNode: rEntry.node,
+    rightIdx: rEntry.idx,
+    leftWis,
+    rightWis,
+    phraseStart10,
+    phraseEnd10,
+    gapStart10,
+    gapEnd10
+  };
+}
+function makeStreamPhraseScorer(pf2, start10, end10, tokenToId, shift10ms = DEFAULT_V6_SHIFT_10MS) {
+  if (!pf2 || pf2.endFrame <= pf2.startFrame)
+    return {};
+  const f02 = Math.max(pf2.startFrame, Math.floor((start10 - shift10ms) / 4));
+  const f1 = Math.min(pf2.endFrame, Math.ceil((end10 - shift10ms) / 4));
+  if (f1 <= f02)
+    return {};
+  const nsId = tokenToId?.get("\xA7") ?? -1;
+  const hyp = [];
+  let prev = 0;
+  for (let f = f02; f < f1; f++) {
+    const row = pf2.row(f);
+    let bestId = 0;
+    let bestLp = row[0];
+    for (let v = 1; v < row.length; v++) {
+      if (row[v] > bestLp) {
+        bestLp = row[v];
+        bestId = v;
+      }
+    }
+    const eff = bestId === nsId ? 0 : bestId;
+    if (eff !== prev) {
+      if (eff > 0)
+        hyp.push(eff);
+      prev = eff;
+    }
+  }
+  return {
+    seqNll: (ids, repeats) => pf2.nll(ids, f02, f1, repeats),
+    hyp
+  };
+}
+async function vetSingleV6MemorizationEvent(opts) {
+  const { ev: ev2, timeline, wordSpanByWi, vad20, total20, cmvn, verifier, index, wordMap, gateCfg, declaredMode, pf: pf2, tokenToId, shift10ms = DEFAULT_V6_SHIFT_10MS, minWi = 0, maxWi = Infinity, onCandidate } = opts;
+  const wi2 = ev2.location ? wordMap.get(v6WordKey(ev2.location)) : void 0;
+  const t10 = Math.round((ev2.timeMs ?? 0) / 10);
+  if (wi2 !== void 0 && ev2.errorClass === "wrong_word") {
+    const hit = nearestWordSpan(wordSpanByWi, wi2, t10);
+    let s10;
+    let e10;
+    let pw2 = { prevWi: null, nextWi: null };
+    let leftWis;
+    let rightWis;
+    let pausedBefore;
+    let pausedAfter;
+    let prevPausedBefore;
+    let nextPausedAfter;
+    if (hit) {
+      s10 = hit.node.start10;
+      e10 = hit.node.end10;
+      pw2 = v6PhraseWindowFor(timeline, hit.idx);
+      const prevNode = hit.idx > 0 ? timeline[hit.idx - 1] : null;
+      const nextNode = hit.idx + 1 < timeline.length ? timeline[hit.idx + 1] : null;
+      const nextNextNode = hit.idx + 2 < timeline.length ? timeline[hit.idx + 2] : null;
+      pausedBefore = !prevNode || v6PauseProbAfter(vad20, total20, prevNode.end10, hit.node.start10);
+      pausedAfter = v6PauseProbAfter(vad20, total20, hit.node.end10, nextNode?.start10 ?? null);
+      if (pw2.prevWi != null && hit.idx > 0) {
+        const prevPrev = hit.idx > 1 ? timeline[hit.idx - 2] : null;
+        prevPausedBefore = !prevPrev || v6PauseProbAfter(vad20, total20, prevPrev.end10, prevNode.start10);
+      }
+      if (pw2.nextWi != null && nextNode) {
+        nextPausedAfter = v6PauseProbAfter(vad20, total20, nextNode.end10, nextNextNode?.start10 ?? null);
+      }
+    } else {
+      const anchor = findTwoSidedAnchors(timeline, index, wi2, wi2, t10, pf2, tokenToId, shift10ms, 4, minWi, maxWi);
+      if (!anchor) {
+        if (onCandidate) {
+          onCandidate("wrong_word", ev2.location, ev2.timeMs ?? 0, {
+            verifierLlr: -60,
+            streamLlr: v6StreamConfToLlr(ev2.confidence),
+            holdDurationRatio: 1,
+            holdPeakProb: 1,
+            vadRecitationProb: 0,
+            vadNonSpeechProb: 0,
+            signalQuality: 0,
+            verifierEditRatio: 0,
+            declaredMode
+          }, { unanchored: true, reason: "wrong_word_no_anchor" });
+        }
+        return { keep: false, vetted: true };
+      }
+      s10 = anchor.gapStart10;
+      e10 = anchor.gapEnd10;
+      leftWis = anchor.leftWis;
+      rightWis = anchor.rightWis;
+      pw2 = {
+        prevWi: anchor.leftWis[anchor.leftWis.length - 1],
+        nextWi: anchor.rightWis[0],
+        phraseStart10ms: anchor.phraseStart10,
+        phraseEnd10ms: anchor.phraseEnd10
+      };
+      const prevPrev = anchor.leftIdx > 0 ? timeline[anchor.leftIdx - 1] : null;
+      const nextNext = anchor.rightIdx + 1 < timeline.length ? timeline[anchor.rightIdx + 1] : null;
+      prevPausedBefore = !prevPrev || v6PauseProbAfter(vad20, total20, prevPrev.end10, anchor.leftNode.start10);
+      nextPausedAfter = v6PauseProbAfter(vad20, total20, anchor.rightNode.end10, nextNext?.start10 ?? null);
+    }
+    const vs = v6VadStats(vad20, total20, s10, e10);
+    const findings = await verifier.verifyCandidate({
+      kind: "aligned_word",
+      wi: wi2,
+      prevWi: pw2.prevWi,
+      nextWi: pw2.nextWi,
+      leftWis,
+      rightWis,
+      start10ms: s10,
+      end10ms: e10,
+      phraseStart10ms: pw2.phraseStart10ms,
+      phraseEnd10ms: pw2.phraseEnd10ms,
+      vad20,
+      total20,
+      streamLlr: v6StreamConfToLlr(ev2.confidence),
+      vadRecitationProb: vs.rec,
+      vadNonSpeechProb: vs.nonSpeech,
+      declaredMode,
+      pausedBefore,
+      pausedAfter,
+      prevPausedBefore,
+      nextPausedAfter
+    }, cmvn, index, gateCfg, { includePass: true });
+    const match = findings.find((f) => f.errorClass === "wrong_word");
+    if (match && onCandidate) {
+      onCandidate("wrong_word", ev2.location, ev2.timeMs ?? 0, match.features, {
+        anchorLeftWis: leftWis,
+        anchorRightWis: rightWis,
+        cropFrames: Math.max(0, (pw2.phraseEnd10ms ?? e10) - (pw2.phraseStart10ms ?? s10)),
+        observed: match.observedTokens
+      });
+    }
+    if (match) {
+      return { keep: match.gate.state === "confirmed" && match.features.verifierLlr > 0, vetted: true };
+    }
+    return { keep: false, vetted: true };
+  }
+  if (wi2 !== void 0 && (ev2.errorClass === "omitted_word" || ev2.errorClass === "skipped_passage" || ev2.errorClass === "added_word")) {
+    const isAdded = ev2.errorClass === "added_word";
+    const isSkip = ev2.errorClass === "skipped_passage";
+    const endWi = isAdded ? wi2 - 1 : resolveExactEndWi(index, wi2, ev2.expected);
+    const spanCount = isAdded ? 0 : endWi - wi2 + 1;
+    const anchor = findTwoSidedAnchors(timeline, index, wi2, endWi, t10, pf2, tokenToId, shift10ms, isSkip ? 6 : 4, minWi, maxWi);
+    if (!anchor) {
+      if (onCandidate) {
+        onCandidate(ev2.errorClass, ev2.location, ev2.timeMs ?? 0, {
+          verifierLlr: -60,
+          streamLlr: v6StreamConfToLlr(ev2.confidence),
+          holdDurationRatio: 1,
+          holdPeakProb: 1,
+          vadRecitationProb: 0,
+          vadNonSpeechProb: 0,
+          signalQuality: 0,
+          verifierEditRatio: 0,
+          declaredMode
+        }, { spanCount, unanchored: true, reason: "no_two_sided_anchor" });
+      }
+      return { keep: false, vetted: true };
+    }
+    const prevPrev = anchor.leftIdx > 0 ? timeline[anchor.leftIdx - 1] : null;
+    const nextNext = anchor.rightIdx + 1 < timeline.length ? timeline[anchor.rightIdx + 1] : null;
+    const prevPausedBefore = !prevPrev || v6PauseProbAfter(vad20, total20, prevPrev.end10, anchor.leftNode.start10);
+    const nextPausedAfter = v6PauseProbAfter(vad20, total20, anchor.rightNode.end10, nextNext?.start10 ?? null);
+    const vs = v6VadStats(vad20, total20, anchor.gapStart10, anchor.gapEnd10);
+    let occ;
+    if (isSkip) {
+      const fpp = localFramesPerPhoneme(timeline, index, anchor.leftIdx);
+      const leftPh = totalPhonemesInRange(index, anchor.leftWis);
+      const rightPh = totalPhonemesInRange(index, anchor.rightWis);
+      const skipWis = [];
+      for (let k2 = wi2; k2 <= endWi; k2++)
+        skipWis.push(k2);
+      const skipPh = totalPhonemesInRange(index, skipWis);
+      const denom = Math.max(8, skipPh * fpp);
+      const outerSpeech10 = v6SpeechFrames10ms(vad20, total20, anchor.phraseStart10, anchor.phraseEnd10);
+      const innerSpeech10 = v6SpeechFrames10ms(vad20, total20, anchor.gapStart10, anchor.gapEnd10);
+      const occOuter = Math.max(0, Math.min(2, (outerSpeech10 - (leftPh + rightPh) * fpp) / denom));
+      const occInner = Math.max(0, Math.min(2, innerSpeech10 / denom));
+      occ = Math.min(occOuter, occInner);
+    }
+    const kind = ev2.errorClass === "omitted_word" ? "word_gap" : ev2.errorClass === "skipped_passage" ? "skipped_span" : "unassigned_speech";
+    const streamPhrase = makeStreamPhraseScorer(pf2, anchor.phraseStart10, anchor.phraseEnd10, tokenToId, shift10ms);
+    const findings = await verifier.verifyCandidate({
+      kind,
+      wi: wi2,
+      endWi: isAdded ? void 0 : endWi,
+      prevWi: anchor.leftWis[anchor.leftWis.length - 1],
+      nextWi: anchor.rightWis[0],
+      leftWis: anchor.leftWis,
+      rightWis: anchor.rightWis,
+      observedHint: isAdded ? ev2.observed : void 0,
+      occupancyRatio: occ,
+      vad20,
+      total20,
+      start10ms: anchor.gapStart10,
+      end10ms: anchor.gapEnd10,
+      phraseStart10ms: anchor.phraseStart10,
+      phraseEnd10ms: anchor.phraseEnd10,
+      streamLlr: v6StreamConfToLlr(ev2.confidence),
+      streamSeqNll: streamPhrase.seqNll,
+      streamPhraseHyp: streamPhrase.hyp,
+      vadRecitationProb: vs.rec,
+      vadNonSpeechProb: vs.nonSpeech,
+      declaredMode,
+      prevPausedBefore,
+      nextPausedAfter
+    }, cmvn, index, gateCfg, { includePass: true });
+    const targetCls = ev2.errorClass;
+    const match = findings.find((f) => f.errorClass === targetCls);
+    if (match && onCandidate) {
+      onCandidate(targetCls, ev2.location, ev2.timeMs ?? 0, match.features, {
+        anchorLeftWis: anchor.leftWis,
+        anchorRightWis: anchor.rightWis,
+        spanCount,
+        cropFrames: Math.max(0, anchor.phraseEnd10 - anchor.phraseStart10),
+        occ,
+        observed: match.observedTokens
+      });
+    }
+    if (match) {
+      const verifierAgrees = !isAdded || match.features.verifierLlr > 0;
+      return { keep: match.gate.state === "confirmed" && verifierAgrees, vetted: true };
+    }
+    if (onCandidate) {
+      onCandidate(targetCls, ev2.location, ev2.timeMs ?? 0, {
+        verifierLlr: -60,
+        streamLlr: v6StreamConfToLlr(ev2.confidence),
+        holdDurationRatio: occ !== void 0 ? Math.max(0, Math.min(1, occ)) : 1,
+        holdPeakProb: 1,
+        vadRecitationProb: vs.rec,
+        vadNonSpeechProb: vs.nonSpeech,
+        signalQuality: 0,
+        verifierEditRatio: 0,
+        declaredMode
+      }, {
+        anchorLeftWis: anchor.leftWis,
+        anchorRightWis: anchor.rightWis,
+        spanCount,
+        cropFrames: Math.max(0, anchor.phraseEnd10 - anchor.phraseStart10),
+        occ,
+        unanchored: true,
+        reason: "verifier_no_finding"
+      });
+    }
+    return { keep: false, vetted: true };
+  }
+  return { keep: true, vetted: false };
+}
+function computeStreamWordLlr(pf2, index, wi2, start10, end10, tokenToId, shift10ms = DEFAULT_V6_SHIFT_10MS) {
+  if (!pf2 || pf2.endFrame <= pf2.startFrame)
+    return 0;
+  const w = index.words[wi2];
+  if (!w || w.end <= w.start)
+    return 0;
+  const f02 = Math.max(pf2.startFrame, Math.floor((start10 - shift10ms) / 4));
+  const f1 = Math.min(pf2.endFrame, Math.ceil((end10 - shift10ms) / 4));
+  if (f1 <= f02)
+    return 0;
+  const nsId = tokenToId.get("\xA7") ?? -1;
+  const heardIds = [];
+  let prev = 0;
+  for (let f = f02; f < f1; f++) {
+    const row = pf2.row(f);
+    let bestId = 0;
+    let bestLp = row[0];
+    for (let v = 1; v < row.length; v++) {
+      if (row[v] > bestLp) {
+        bestLp = row[v];
+        bestId = v;
+      }
+    }
+    const eff = bestId === nsId ? 0 : bestId;
+    if (eff !== prev) {
+      if (eff > 0)
+        heardIds.push(eff);
+      prev = eff;
+    }
+  }
+  if (heardIds.length === 0)
+    return 0;
+  const heardNll = pf2.nll(heardIds, f02, f1);
+  if (!Number.isFinite(heardNll))
+    return 0;
+  const formSet = /* @__PURE__ */ new Set();
+  const base = index.phonemes.slice(w.start, w.end);
+  if (base)
+    formSet.add(base);
+  for (const s of index.waqfForms?.[wi2] ?? [])
+    if (s)
+      formSet.add(s);
+  for (const s of index.waslForms?.[wi2] ?? [])
+    if (s)
+      formSet.add(s);
+  const iso = index.isolatedWordForms?.[wi2];
+  if (iso)
+    formSet.add(iso);
+  let bestExpNll = Infinity;
+  for (const form2 of formSet) {
+    const ids = [];
+    for (const ch2 of form2) {
+      const id = tokenToId.get(ch2);
+      if (id !== void 0 && id > 0 && id !== nsId)
+        ids.push(id);
+    }
+    if (ids.length === 0)
+      continue;
+    const nll = pf2.nll(ids, f02, f1);
+    if (Number.isFinite(nll) && nll < bestExpNll)
+      bestExpNll = nll;
+  }
+  if (!Number.isFinite(bestExpNll))
+    return 0;
+  return Math.max(0, Math.min(30, bestExpNll - heardNll));
+}
+function makeStreamWordSeqNll(pf2, start10, end10, shift10ms = DEFAULT_V6_SHIFT_10MS) {
+  if (!pf2 || pf2.endFrame <= pf2.startFrame)
+    return void 0;
+  const f02 = Math.max(pf2.startFrame, Math.floor((start10 - shift10ms) / 4) - 1);
+  const f1 = Math.min(pf2.endFrame, Math.ceil((end10 - shift10ms) / 4) + 1);
+  if (f1 <= f02)
+    return void 0;
+  return (ids) => pf2.nll(ids, f02, f1);
+}
+async function verifyV6PronunciationNode(opts) {
+  const { timeline, idx, vad20, total20, cmvn, verifier, index, gateCfg, declaredMode, confirmedMemWords, includePass, pf: pf2, tokenToId, shift10ms, nextSeq, allowedClasses } = opts;
+  const sp = timeline[idx];
+  const w = index.words[sp.wi];
+  const wk = v6WordKey(w);
+  if (confirmedMemWords?.has(wk))
+    return { findings: [], events: [] };
+  const prevSp = idx > 0 ? timeline[idx - 1] : null;
+  const nextSp = idx + 1 < timeline.length ? timeline[idx + 1] : null;
+  const nextNextSp = idx + 2 < timeline.length ? timeline[idx + 2] : null;
+  const pw2 = v6PhraseWindowFor(timeline, idx);
+  const vs = v6VadStats(vad20, total20, sp.start10, sp.end10);
+  const pausedBefore = !prevSp || v6PauseProbAfter(vad20, total20, prevSp.end10, sp.start10);
+  const pausedAfter = v6PauseProbAfter(vad20, total20, sp.end10, nextSp?.start10 ?? null);
+  let prevPausedBefore;
+  if (pw2.prevWi != null && prevSp) {
+    const prevPrev = idx > 1 ? timeline[idx - 2] : null;
+    prevPausedBefore = !prevPrev || v6PauseProbAfter(vad20, total20, prevPrev.end10, prevSp.start10);
+  }
+  let nextPausedAfter;
+  if (pw2.nextWi != null && nextSp) {
+    nextPausedAfter = v6PauseProbAfter(vad20, total20, nextSp.end10, nextNextSp?.start10 ?? null);
+  }
+  const streamLlr = pf2 && tokenToId ? computeStreamWordLlr(pf2, index, sp.wi, sp.start10, sp.end10, tokenToId, shift10ms) : 0;
+  const streamSeqNll = makeStreamWordSeqNll(pf2, sp.start10, sp.end10, shift10ms);
+  const findings = await verifier.verifyCandidate({
+    kind: "aligned_word",
+    wi: sp.wi,
+    prevWi: pw2.prevWi,
+    nextWi: pw2.nextWi,
+    start10ms: sp.start10,
+    end10ms: sp.end10,
+    phraseStart10ms: pw2.phraseStart10ms,
+    phraseEnd10ms: pw2.phraseEnd10ms,
+    streamLlr,
+    streamSeqNll,
+    vadRecitationProb: vs.rec,
+    vadNonSpeechProb: vs.nonSpeech,
+    declaredMode,
+    pausedBefore,
+    pausedAfter,
+    prevPausedBefore,
+    nextPausedAfter
+  }, cmvn, index, gateCfg, { includePass: Boolean(includePass) });
+  const outFindings = [];
+  const outEvents = [];
+  const lexicalSwap = findings.find((f) => f.errorClass === "wrong_word" && f.lexicalWordSwap && f.gate.state === "confirmed");
+  if (lexicalSwap) {
+    outFindings.push(lexicalSwap);
+    outEvents.push({
+      type: "checker",
+      v: EVENT_SCHEMA_VERSION,
+      id: `v6-lex-${nextSeq()}`,
+      state: "confirmed",
+      errorClass: "wrong_word",
+      location: { surah: w.surah, ayah: w.ayah, word: w.word },
+      timeMs: sp.end10 * 10,
+      confidence: lexicalSwap.gate.probability,
+      expected: index.phonemes.slice(w.start, w.end),
+      observed: lexicalSwap.observedTokens
+    });
+    return { findings: outFindings, events: outEvents };
+  }
+  for (const f of findings) {
+    if (f.errorClass === "wrong_word")
+      continue;
+    outFindings.push(f);
+    if (f.gate.state === "confirmed" || f.gate.state === "uncertain") {
+      const errorClass = mapV6FindingToErrorClass(f);
+      if (allowedClasses && !allowedClasses.has(errorClass))
+        continue;
+      outEvents.push({
+        type: "checker",
+        v: EVENT_SCHEMA_VERSION,
+        id: `v6-pron-${nextSeq()}`,
+        state: f.gate.state,
+        errorClass,
+        location: { surah: w.surah, ayah: w.ayah, word: w.word },
+        timeMs: sp.end10 * 10,
+        confidence: f.gate.probability,
+        expected: index.phonemes.slice(w.start, w.end),
+        observed: f.observedTokens
+      });
+    }
+  }
+  return { findings: outFindings, events: outEvents };
+}
+function mapV6FindingToErrorClass(f) {
+  const cls = f.errorClass;
+  if (cls === "shadda")
+    return "missing_shadda";
+  if (cls === "madd_natural")
+    return "madd_natural";
+  if (cls === "makharij") {
+    const mapped = f.expectedToken && f.observedToken ? confusionClass(f.expectedToken, f.observedToken) : null;
+    return mapped && mapped.startsWith("consonant_") ? mapped : "consonant_other";
+  }
+  if (cls === "long_vowel") {
+    const mapped = f.expectedToken && f.observedToken ? confusionClass(f.expectedToken, f.observedToken) : null;
+    return mapped === "vowel_length" ? "vowel_length" : "long_vowel";
+  }
+  return cls;
+}
+function createV6Session(opts) {
+  const { index, phrases, model: model2, streamManifest, verifier, mode, passage, policy, capabilities: capabilities2 } = opts;
+  const gateCfg = opts.gate ?? defaultV6GateConfig();
+  const pronAllowedClasses = policy.pronunciation && typeof policy.pronunciation === "object" && Array.isArray(policy.pronunciation.classes) ? new Set(policy.pronunciation.classes) : null;
+  const pronEnabled = Boolean(policy.pronunciation) && (pronAllowedClasses === null || pronAllowedClasses.size > 0);
+  const shift10ms = opts.shift10ms ?? streamManifest.shift10ms ?? DEFAULT_V6_SHIFT_10MS;
+  const listener = createV6StreamListener(streamManifest, model2.backend, { topK: 5 });
+  const wordMap = /* @__PURE__ */ new Map();
+  for (let i = 0; i < index.words.length; i++) {
+    wordMap.set(v6WordKey(index.words[i]), i);
+  }
+  const tokenToId = /* @__PURE__ */ new Map();
+  for (let i = 0; i < streamManifest.tokens.length; i++) {
+    tokenToId.set(streamManifest.tokens[i], i + 1);
+  }
+  const pMinWi = passage ? wordMap.get(v6WordKey(passage.from)) ?? 0 : 0;
+  const pMaxWi = passage ? wordMap.get(v6WordKey(passage.to)) ?? Infinity : Infinity;
+  const tracker = createTracker(index, {
+    mode,
+    phrases,
+    acquireMs: TRACKER_ACQUIRE_MS,
+    refinements: policy.refinements,
+    ...passage && { passage }
+  });
+  const checker = createChecker(index, {
+    phrases,
+    policy: {
+      countResolved: policy.countSelfCorrections ?? false,
+      confirm: policy.confirm,
+      confirmOmission: policy.confirmOmission,
+      minConfidence: policy.minConfidence,
+      refinements: policy.refinements
+    },
+    ...passage && { passage }
+  });
+  const hold = passage && policy.refinements?.passageHold !== false ? createPassageHold(index, passage) : null;
+  const shownMistakes = () => hold ? hold.show(checker.mistakes()) : checker.mistakes();
+  const subscribers = /* @__PURE__ */ new Set();
+  const pf2 = new PosteriorFrames(streamManifest.vocabSize);
+  let vad20Buf = new Float32Array(3e3);
+  let total20 = 0;
+  const rawTimeline = [];
+  const recorded = [];
+  const pendingVet = [];
+  const latestChecker = /* @__PURE__ */ new Map();
+  const confirmedMemWords = /* @__PURE__ */ new Set();
+  const verifiedPronStartsByWi = /* @__PURE__ */ new Map();
+  const wasPronVerified = (wi2, start10) => {
+    const prev = verifiedPronStartsByWi.get(wi2);
+    return prev !== void 0 && prev.some((t2) => Math.abs(t2 - start10) <= 80);
+  };
+  const markPronVerified = (wi2, start10) => {
+    let prev = verifiedPronStartsByWi.get(wi2);
+    if (!prev) {
+      prev = [];
+      verifiedPronStartsByWi.set(wi2, prev);
+    }
+    prev.push(start10);
+  };
+  let pronSeq = 0;
+  const nextPronSeq = () => ++pronSeq;
+  let lastPronRawLen = 0;
+  let alignedPrefixFrozen = [];
+  let frozenRawStart = 0;
+  let usedAudio = false;
+  let finalMistakes = [];
+  let queue = Promise.resolve();
+  const openingChunks = [];
+  let openingReplayed = mode !== "free";
+  let openingReplaySeq = 0;
+  const OPENING_BUFFER_MAX_MS = 5e3;
+  const LIVE_VET_LOOKAHEAD_10MS = 50;
+  const LIVE_PRON_PAD_10MS = 30;
+  const appendChunkBuffers = (ch2) => {
+    if (ch2.evidence.posteriors)
+      pf2.append(ch2.evidence.posteriors);
+    if (ch2.nFrames20ms > 0) {
+      const need = (total20 + ch2.nFrames20ms) * 3;
+      if (need > vad20Buf.length) {
+        let cap = vad20Buf.length;
+        while (cap < need)
+          cap *= 2;
+        const next = new Float32Array(cap);
+        next.set(vad20Buf.subarray(0, total20 * 3));
+        vad20Buf = next;
+      }
+      vad20Buf.set(ch2.vadProbs20ms, total20 * 3);
+      total20 += ch2.nFrames20ms;
+    }
+  };
+  const emit = (events) => {
+    if (hold) {
+      events = hold.show(events);
+      tracker.awaitReturn(hold.home());
+    }
+    const audioMs = pf2.endFrame * streamManifest.frameMs;
+    if (usedAudio && audioMs > 0) {
+      events = events.map((e) => e.type === "position" ? { ...e, audioMs } : e);
+    }
+    for (const e of events) {
+      if (e.type === "checker")
+        latestChecker.set(e.id, e);
+      for (const s of subscribers)
+        s(e);
+    }
+    if (events.some((e) => e.type === "checker")) {
+      finalMistakes = [...latestChecker.values()].filter((e) => e.state === "confirmed" || policy.countSelfCorrections && e.state === "resolved");
+    }
+    return events;
+  };
+  const stepEvidence = (ev2) => {
+    if (opts.recordEvidence)
+      recorded.push(ev2);
+    if (!openingReplayed) {
+      const endMs = (ev2.posteriors ? ev2.posteriors.startFrame + ev2.posteriors.nFrames : ev2.phonemes.at(-1)?.end ?? 0) * ev2.frameMs;
+      if (endMs <= OPENING_BUFFER_MAX_MS) {
+        openingChunks.push(ev2);
+      } else {
+        openingReplayed = true;
+        openingChunks.length = 0;
+      }
+    }
+    const te = tracker.push(trackerInput(ev2));
+    const ce2 = checker.push(ev2, te);
+    hold?.hear(ev2);
+    const out = [...te, ...ce2];
+    const wasEmpty = rawTimeline.length === 0;
+    for (const e of te) {
+      if (e.type === "position" && e.state === "locked" && e.expected) {
+        const wi2 = wordMap.get(v6WordKey(e.expected));
+        if (wi2 !== void 0) {
+          const t10 = Math.round((e.timeMs ?? 0) / 10);
+          const prev = rawTimeline.at(-1);
+          if (!prev || prev.wi !== wi2) {
+            rawTimeline.push({ wi: wi2, t10, start10: Math.max(0, t10 - 60), end10: t10 + 10, ref: e.expected, aligned: false });
+          } else {
+            prev.t10 = Math.max(prev.t10, t10);
+            prev.end10 = Math.max(prev.end10, t10 + 10);
+          }
+        }
+      }
+    }
+    if (!openingReplayed && wasEmpty && rawTimeline.length > 0 && verifier && usedAudio) {
+      openingReplayed = true;
+      const firstNode = rawTimeline[0];
+      const replayBuf = openingChunks.splice(0);
+      if (firstNode.ref.word >= 2 && firstNode.ref.word <= 6 && replayBuf.length >= 2) {
+        const startWi = firstNode.wi - (firstNode.ref.word - 1);
+        const startWord = index.words[startWi];
+        if (startWord && startWord.surah === firstNode.ref.surah && startWord.ayah === firstNode.ref.ayah && startWord.word === 1) {
+          const endWi = Math.min(index.words.length - 1, firstNode.wi + 2);
+          const openingPassage = { from: startWord, to: index.words[endWi] };
+          const rTracker = createTracker(index, {
+            mode: "memorization",
+            phrases,
+            acquireMs: TRACKER_ACQUIRE_MS,
+            refinements: policy.refinements,
+            passage: openingPassage
+          });
+          const rChecker = createChecker(index, {
+            phrases,
+            policy: {
+              countResolved: policy.countSelfCorrections ?? false,
+              confirm: policy.confirm,
+              confirmOmission: policy.confirmOmission,
+              minConfidence: policy.minConfidence,
+              refinements: policy.refinements
+            },
+            passage: openingPassage
+          });
+          const prefixNodes = [];
+          const replayChecks = [];
+          for (const chunk of replayBuf) {
+            const rte = rTracker.push(trackerInput(chunk));
+            const rce = rChecker.push(chunk, rte);
+            for (const re2 of rte) {
+              if (re2.type === "position" && re2.state === "locked" && re2.expected) {
+                const rwi = wordMap.get(v6WordKey(re2.expected));
+                if (rwi !== void 0 && rwi >= startWi && rwi < firstNode.wi) {
+                  const rt10 = Math.round((re2.timeMs ?? 0) / 10);
+                  const rprev = prefixNodes.at(-1);
+                  if (!rprev || rprev.wi !== rwi) {
+                    prefixNodes.push({ wi: rwi, t10: rt10, start10: Math.max(0, rt10 - 60), end10: rt10 + 10, ref: re2.expected, aligned: false });
+                  } else {
+                    rprev.t10 = Math.max(rprev.t10, rt10);
+                    rprev.end10 = Math.max(rprev.end10, rt10 + 10);
+                  }
+                }
+              }
+            }
+            replayChecks.push(...rce);
+          }
+          const rteEnd = rTracker.end();
+          replayChecks.push(...rChecker.end(rteEnd));
+          const heardWord1 = prefixNodes.some((n) => n.wi === startWi);
+          if (heardWord1) {
+            rawTimeline.unshift(...prefixNodes);
+            const seenLoc = /* @__PURE__ */ new Set();
+            for (const rce of replayChecks) {
+              if (rce.state === "confirmed" && (rce.errorClass === "wrong_word" || rce.errorClass === "omitted_word" || rce.errorClass === "added_word") && rce.location.surah === firstNode.ref.surah && rce.location.ayah === firstNode.ref.ayah && rce.location.word >= 2 && rce.location.word < firstNode.ref.word) {
+                const lk = `${rce.errorClass}@${v6WordKey(rce.location)}`;
+                if (seenLoc.has(lk))
+                  continue;
+                seenLoc.add(lk);
+                pendingVet.push({ ...rce, id: `v6-open-${++openingReplaySeq}` });
+              }
+            }
+          }
+        }
+      }
+    }
+    if (verifier && usedAudio) {
+      const live2 = [];
+      for (const e of out) {
+        if (e.type === "checker" && e.state === "confirmed") {
+          pendingVet.push(e);
+        } else {
+          if (e.type === "checker" && e.state === "resolved" && pendingVet.length) {
+            for (let i = pendingVet.length - 1; i >= 0; i--) {
+              if (pendingVet[i].id === e.id)
+                pendingVet.splice(i, 1);
+            }
+          }
+          live2.push(e);
+        }
+      }
+      return emit(live2);
+    }
+    return emit(out);
+  };
+  const effectiveMaxWi = () => {
+    if (!Number.isFinite(pMaxWi))
+      return pMaxWi;
+    let hi2 = pMaxWi;
+    for (let i = rawTimeline.length - 1; i >= 0 && i >= rawTimeline.length - 12; i--) {
+      if (rawTimeline[i].wi > hi2)
+        hi2 = rawTimeline[i].wi;
+    }
+    return hi2;
+  };
+  const getAlignedTimeline = (fillGaps) => {
+    if (!rawTimeline.length)
+      return [];
+    const curMaxWi = effectiveMaxWi();
+    if (fillGaps) {
+      const tailRaw = rawTimeline.slice(frozenRawStart);
+      const tailAligned = refineV6TimelineFromPosteriorFrames(pf2, tailRaw, index, tokenToId, {
+        minWi: pMinWi,
+        maxWi: curMaxWi,
+        fillGaps: true,
+        shift10ms
+      });
+      return alignedPrefixFrozen.length ? [...alignedPrefixFrozen, ...tailAligned] : tailAligned;
+    }
+    const tailStart = Math.max(0, rawTimeline.length - 80);
+    return refineV6TimelineFromPosteriorFrames(pf2, rawTimeline.slice(tailStart), index, tokenToId, {
+      minWi: pMinWi,
+      maxWi: curMaxWi,
+      fillGaps: false,
+      shift10ms
+    });
+  };
+  const flushPendingVet = async (forceAll) => {
+    if (!verifier || !pendingVet.length)
+      return [];
+    const audioEnd10 = total20 * 2;
+    const ready = [];
+    const keepPending = [];
+    for (const ev2 of pendingVet) {
+      const t10 = Math.round((ev2.timeMs ?? 0) / 10);
+      if (forceAll || audioEnd10 >= t10 + LIVE_VET_LOOKAHEAD_10MS) {
+        ready.push(ev2);
+      } else {
+        keepPending.push(ev2);
+      }
+    }
+    if (!ready.length)
+      return [];
+    pendingVet.length = 0;
+    pendingVet.push(...keepPending);
+    const alignedTimeline = getAlignedTimeline(false);
+    const wordSpanByWi = buildV6WordSpanIndex(alignedTimeline);
+    const vettedOut = [];
+    for (const ev2 of ready) {
+      const res = await vetSingleV6MemorizationEvent({
+        ev: ev2,
+        timeline: alignedTimeline,
+        wordSpanByWi,
+        vad20: vad20Buf,
+        total20,
+        cmvn: listener.cmvn,
+        verifier,
+        index,
+        wordMap,
+        gateCfg,
+        declaredMode: mode === "memorization",
+        pf: pf2,
+        tokenToId,
+        shift10ms,
+        minWi: pMinWi,
+        maxWi: effectiveMaxWi(),
+        onCandidate: opts.onCandidate
+      });
+      if (res.keep) {
+        vettedOut.push(ev2);
+        if (ev2.location)
+          confirmedMemWords.add(v6WordKey(ev2.location));
+      } else {
+        vettedOut.push({ ...ev2, state: "uncertain" });
+      }
+    }
+    return emit(vettedOut);
+  };
+  const flushIncrementalPronunciation = async (forceAll) => {
+    if (!verifier || !pronEnabled || !rawTimeline.length)
+      return [];
+    if (!forceAll && rawTimeline.length === lastPronRawLen) {
+      return [];
+    }
+    lastPronRawLen = rawTimeline.length;
+    const audioEnd10 = total20 * 2;
+    if (!forceAll && rawTimeline.length - frozenRawStart >= 30) {
+      const cutRawIdx = frozenRawStart + 25;
+      const cutNode = rawTimeline[cutRawIdx - 1];
+      const tailRaw = rawTimeline.slice(frozenRawStart);
+      const tailAligned = refineV6TimelineFromPosteriorFrames(pf2, tailRaw, index, tokenToId, {
+        minWi: pMinWi,
+        maxWi: effectiveMaxWi(),
+        fillGaps: true,
+        shift10ms
+      });
+      let splitIdx = -1;
+      for (let i = tailAligned.length - 1; i >= 0; i--) {
+        if (tailAligned[i].wi === cutNode.wi && tailAligned[i].start10 <= cutNode.end10 + 40) {
+          splitIdx = i;
+          break;
+        }
+      }
+      if (splitIdx >= 0) {
+        alignedPrefixFrozen = [...alignedPrefixFrozen, ...tailAligned.slice(0, splitIdx + 1)];
+        frozenRawStart = cutRawIdx;
+      }
+    }
+    const aligned = getAlignedTimeline(true);
+    const pendingMemWis = /* @__PURE__ */ new Set();
+    for (const ev2 of pendingVet) {
+      if (ev2.location) {
+        const w = wordMap.get(v6WordKey(ev2.location));
+        if (w !== void 0)
+          pendingMemWis.add(w);
+      }
+    }
+    const maxIdx = forceAll ? aligned.length : Math.max(0, aligned.length - 2);
+    const pronEvents = [];
+    for (let idx = 0; idx < maxIdx; idx++) {
+      const sp = aligned[idx];
+      if (wasPronVerified(sp.wi, sp.start10))
+        continue;
+      if (!forceAll) {
+        const nextSp = aligned[idx + 1];
+        if (!nextSp || audioEnd10 < nextSp.end10 + LIVE_PRON_PAD_10MS)
+          break;
+        if (pendingMemWis.has(sp.wi))
+          continue;
+      }
+      markPronVerified(sp.wi, sp.start10);
+      const res = await verifyV6PronunciationNode({
+        timeline: aligned,
+        idx,
+        vad20: vad20Buf,
+        total20,
+        cmvn: listener.cmvn,
+        verifier,
+        index,
+        gateCfg,
+        declaredMode: mode === "memorization",
+        confirmedMemWords,
+        pf: pf2,
+        tokenToId,
+        shift10ms,
+        nextSeq: nextPronSeq,
+        allowedClasses: pronAllowedClasses
+      });
+      if (res.events.length) {
+        for (const ev2 of res.events) {
+          if (ev2.errorClass === "wrong_word" && ev2.location)
+            confirmedMemWords.add(v6WordKey(ev2.location));
+        }
+        pronEvents.push(...res.events);
+      }
+    }
+    return pronEvents.length ? emit(pronEvents) : [];
+  };
+  const serial = (f) => {
+    const run = queue.then(f);
+    queue = run.then(() => void 0, () => void 0);
+    return run;
+  };
+  return {
+    mode,
+    passage,
+    capabilities: capabilities2,
+    subscribe(fn) {
+      subscribers.add(fn);
+      fn(capabilities2);
+      return () => subscribers.delete(fn);
+    },
+    pushAudio: (samples, sampleRate) => serial(async () => {
+      usedAudio = true;
+      const outChunks = await listener.pushAudio(samples, sampleRate);
+      const emitted = [];
+      for (const ch2 of outChunks) {
+        appendChunkBuffers(ch2);
+        emitted.push(...stepEvidence(ch2.evidence));
+      }
+      if (verifier && pendingVet.length) {
+        emitted.push(...await flushPendingVet(false));
+      }
+      if (verifier && pronEnabled) {
+        emitted.push(...await flushIncrementalPronunciation(false));
+      }
+      return emitted;
+    }),
+    end: () => serial(async () => {
+      const tailChunks = await listener.end();
+      const emitted = [];
+      for (const ch2 of tailChunks) {
+        appendChunkBuffers(ch2);
+        emitted.push(...stepEvidence(ch2.evidence));
+      }
+      const teEnd = tracker.end();
+      const ceEnd = checker.end(teEnd);
+      for (const e of teEnd) {
+        if (e.type === "position" && e.state === "locked" && e.expected) {
+          const wi2 = wordMap.get(v6WordKey(e.expected));
+          if (wi2 !== void 0) {
+            const t10 = Math.round((e.timeMs ?? 0) / 10);
+            const prev = rawTimeline.at(-1);
+            if (!prev || prev.wi !== wi2) {
+              rawTimeline.push({ wi: wi2, t10, start10: Math.max(0, t10 - 60), end10: t10 + 10, ref: e.expected, aligned: false });
+            } else {
+              prev.t10 = Math.max(prev.t10, t10);
+              prev.end10 = Math.max(prev.end10, t10 + 10);
+            }
+          }
+        }
+      }
+      emitted.push(...emit(teEnd));
+      if (!verifier) {
+        emitted.push(...emit(ceEnd));
+        finalMistakes = shownMistakes();
+        return emitted;
+      }
+      const nonConfirmedEnd = [];
+      for (const e of ceEnd) {
+        if (e.state === "confirmed")
+          pendingVet.push(e);
+        else
+          nonConfirmedEnd.push(e);
+      }
+      if (nonConfirmedEnd.length)
+        emitted.push(...emit(nonConfirmedEnd));
+      emitted.push(...await flushPendingVet(true));
+      if (pronEnabled) {
+        emitted.push(...await flushIncrementalPronunciation(true));
+      }
+      return emitted;
+    }),
+    pushEvidence: (e) => {
+      if (usedAudio)
+        throw new Error("Cannot mix pushEvidence() with pushAudio() in the same session");
+      return stepEvidence(e);
+    },
+    endEvidence: () => {
+      if (usedAudio)
+        throw new Error("Cannot call endEvidence() after pushAudio(); use await session.end() for acoustic verification");
+      const te = tracker.end();
+      const ce2 = checker.end(te);
+      finalMistakes = shownMistakes();
+      return emit([...te, ...ce2]);
+    },
+    mistakes: () => finalMistakes,
+    evidence: () => opts.recordEvidence ? recorded : []
+  };
 }
 
 // node_modules/@tilawa/core/dist/runtime/session.js
 function createEngine(options) {
   const { reference: index, phrases, model: model2 } = options;
-  if (model2.manifest.inventory !== index.inventoryId)
-    throw new Error(`Model inventory ${model2.manifest.inventory} does not match reference ${index.inventoryId}`);
+  const streamManifest = model2.v6Stream?.manifest ?? model2.manifest;
+  const verifier = model2.verifier ?? model2.v6Stream?.verifier;
+  const gate = model2.gate ?? model2.v6Stream?.gate;
+  const shift10ms = model2.shift10ms ?? model2.v6Stream?.shift10ms;
+  if (streamManifest.schema !== 3) {
+    throw new Error(`Unsupported model manifest schema ${String(streamManifest.schema)}: Tilawa v6 requires schema 3`);
+  }
+  if (streamManifest.inventory !== index.inventoryId) {
+    throw new Error(`Model inventory ${streamManifest.inventory} does not match reference ${index.inventoryId}`);
+  }
+  if (streamManifest.tokens.length !== streamManifest.vocabSize - 1) {
+    throw new Error(`Model token length ${streamManifest.tokens.length} does not match vocabSize - 1 (${streamManifest.vocabSize - 1})`);
+  }
+  const expectedTokens = [...index.tokens].join("");
+  if (streamManifest.tokens !== expectedTokens) {
+    throw new Error(`Model token ordering does not match reference ${index.inventoryId}`);
+  }
+  if (verifier) {
+    if (verifier.manifest.inventory !== index.inventoryId || verifier.manifest.vocabSize !== streamManifest.vocabSize) {
+      throw new Error(`Verifier inventory ${verifier.manifest.inventory}/${verifier.manifest.vocabSize} does not match stream ${streamManifest.inventory}/${streamManifest.vocabSize}`);
+    }
+    if (verifier.manifest.tokens !== expectedTokens) {
+      throw new Error(`Verifier token ordering does not match reference ${index.inventoryId}`);
+    }
+  }
+  if (options.requireVerifier) {
+    if (!verifier)
+      throw new Error("Tilawa v6 requires a loaded acoustic verifier");
+    if (!gate)
+      throw new Error("Tilawa v6 requires a calibrated confirmation gate");
+  }
   const caps = {
     type: "capabilities",
     v: EVENT_SCHEMA_VERSION,
-    modelVersion: model2.manifest.id,
+    modelVersion: streamManifest.id,
     referenceVersion: index.version,
     ...capabilities(model2.supported)
   };
   function declare(p) {
-    const words3 = (ayah) => index.words.filter((w) => w.surah === p.surah && w.ayah === ayah && w.end > w.start);
-    const first = words3(p.fromAyah)[0];
-    const last = words3(p.toAyah).at(-1);
-    if (!first || !last || p.toAyah < p.fromAyah)
-      throw new RangeError(`No passage ${p.surah}:${p.fromAyah}-${p.toAyah}`);
+    const legacy = "surah" in p;
+    const { from, to: to2 } = legacy ? {
+      from: { surah: p.surah, ayah: p.fromAyah },
+      to: { surah: p.surah, ayah: p.toAyah }
+    } : p;
+    if (!from || !to2)
+      throw new RangeError("A memorization range needs both ayah endpoints");
+    const words3 = (ayah) => index.words.filter((w) => w.surah === ayah.surah && w.ayah === ayah.ayah && w.end > w.start);
+    const first = words3(from)[0];
+    const last = words3(to2).at(-1);
+    if (!first || !last || to2.surah < from.surah || to2.surah === from.surah && to2.ayah < from.ayah) {
+      const label2 = legacy ? `${p.surah}:${p.fromAyah}-${p.toAyah}` : `${from.surah}:${from.ayah}-${to2.surah}:${to2.ayah}`;
+      throw new RangeError(`No passage ${label2}`);
+    }
     const ref = (w) => ({ surah: w.surah, ayah: w.ayah, word: w.word });
     return { from: ref(first), to: ref(last) };
   }
   function start(mode, passage, policy = {}) {
-    const trackerOptions = { mode, phrases, acquireMs: TRACKER_ACQUIRE_MS, refinements: policy.refinements, ...passage && { passage } };
-    const tracker = createTracker(index, trackerOptions);
-    const recordLegacyGaps = options.recordEvidence && !index.boundary;
-    const useWordVerifier = !!(policy.pronunciation && model2.wordVerifier && model2.wordVerifier.spec.inventory === index.inventoryId);
-    const pronCfg = typeof policy.pronunciation === "object" ? policy.pronunciation : {};
-    const checkerOptions = {
+    return createV6Session({
+      index,
       phrases,
-      policy: {
-        countResolved: policy.countSelfCorrections ?? false,
-        confirm: policy.confirm,
-        minConfidence: policy.minConfidence,
-        refinements: policy.refinements
-      },
-      ...passage && { passage },
-      ...policy.pronunciation ? {
-        mode: "pronunciation",
-        ...typeof policy.pronunciation === "object" && { pronunciation: policy.pronunciation },
-        ...useWordVerifier && { externalPronunciationVerifier: true }
-      } : {}
-    };
-    const checker = createChecker(index, checkerOptions);
-    const listener = createListener(model2, { posteriors: true, ...useWordVerifier && { keepFbank: true }, ...options.listener });
-    const wordIndex = recordLegacyGaps ? new Map(index.words.map((w, i) => [`${w.surah}:${w.ayah}:${w.word}`, i])) : null;
-    const locks = [];
-    const noteLocks = (events) => {
-      if (!wordIndex)
-        return;
-      for (const ev2 of events) {
-        if (ev2.type !== "position" || ev2.state !== "locked" || !ev2.expected)
-          continue;
-        const wi2 = wordIndex.get(`${ev2.expected.surah}:${ev2.expected.ayah}:${ev2.expected.word}`);
-        if (wi2 !== void 0 && locks.at(-1)?.wi !== wi2)
-          locks.push({ wi: wi2, timeMs: ev2.timeMs });
-      }
-    };
-    const rate = model2.manifest.sampleRate;
-    const pcmParts = [];
-    let pcmResampler = null;
-    const keepAudio = (samples, sampleRate) => {
-      if (!recordLegacyGaps && !model2.insertionTeacher)
-        return;
-      let pcm = samples;
-      if (sampleRate !== rate) {
-        if (!pcmResampler || pcmResampler.from !== sampleRate)
-          pcmResampler = new Resampler(sampleRate, rate);
-        pcm = pcmResampler.push(samples);
-      }
-      if (pcm.length)
-        pcmParts.push(Float32Array.from(pcm));
-    };
-    const subscribers = /* @__PURE__ */ new Set();
-    let queue = Promise.resolve();
-    const emit = (events) => {
-      for (const e of events)
-        for (const s of subscribers)
-          s(e);
-      return events;
-    };
-    const recorded = [];
-    const auxiliaryMistakes = [];
-    const cells = evidenceGrid(policy.evidenceMs ?? model2.manifest.frameMs);
-    const feed = (ready) => ready.flatMap(step);
-    const step = (e) => {
-      if (options.recordEvidence || model2.insertionTeacher)
-        recorded.push(e);
-      const out = tracker.push(trackerInput(e));
-      if (recordLegacyGaps)
-        noteLocks(out);
-      return emit([...out, ...checker.push(e, out)]);
-    };
-    const finish3 = () => {
-      const out = tracker.end();
-      if (recordLegacyGaps)
-        noteLocks(out);
-      return emit([...out, ...checker.end(out)]);
-    };
-    const verifyQueuedWords = async () => {
-      if (!useWordVerifier || !model2.wordVerifier)
-        return [];
-      const words3 = checker.drainPronunciationWords();
-      if (!words3.length)
-        return [];
-      const emittedVerified = [];
-      for (const site of words3) {
-        const judgments = await model2.wordVerifier.verifyWord(site, listener.fbankSlice, listener.frames, index, pronCfg);
-        if (judgments.length) {
-          emittedVerified.push(...emit(checker.applyPronunciationJudgments(judgments)));
-        }
-      }
-      return emittedVerified;
-    };
-    const serial = (f) => {
-      const run = queue.then(f);
-      queue = run.then(() => void 0, () => void 0);
-      return run;
-    };
-    return {
+      model: model2,
+      streamManifest,
+      verifier,
+      gate,
+      shift10ms,
       mode,
       passage,
+      policy,
       capabilities: caps,
-      subscribe(fn) {
-        subscribers.add(fn);
-        fn(caps);
-        return () => subscribers.delete(fn);
-      },
-      pushAudio: (samples, sampleRate) => serial(async () => {
-        keepAudio(samples, sampleRate);
-        const e = await listener.push(samples, sampleRate);
-        if (e)
-          cells.add(e);
-        const out = feed(cells.ready(listener.decoded));
-        const verified = await verifyQueuedWords();
-        return verified.length ? [...out, ...verified] : out;
-      }),
-      end: () => serial(async () => {
-        if (pcmResampler) {
-          const tail2 = pcmResampler.flush();
-          if (tail2.length)
-            pcmParts.push(Float32Array.from(tail2));
-        }
-        const e = await listener.end();
-        if (e)
-          cells.add(e);
-        const events = [...feed(cells.rest()), ...finish3()];
-        const verified = await verifyQueuedWords();
-        if (verified.length)
-          events.push(...verified);
-        if (pcmParts.length) {
-          const n = pcmParts.reduce((s, p) => s + p.length, 0);
-          const audio2 = new Float32Array(n);
-          let o = 0;
-          for (const part of pcmParts) {
-            audio2.set(part, o);
-            o += part.length;
-          }
-          const spliced = recordLegacyGaps && locks.length > 1 ? await spliceContextFreeGaps(model2, audio2, rate, recorded, locks, index) : recorded;
-          const enriched = await addInsertionEvidence(model2, audio2, spliced, index, phrases);
-          recorded.splice(0, recorded.length, ...enriched);
-          if (model2.insertionTeacher) {
-            const reviewTracker = createTracker(index, trackerOptions);
-            const review = createChecker(index, checkerOptions);
-            for (const e2 of insertionCells(enriched))
-              review.push(e2, reviewTracker.push(trackerInput(e2)));
-            review.end(reviewTracker.end());
-            const known = new Set(checker.mistakes().filter((e2) => e2.errorClass === "added_word").map((e2) => JSON.stringify(e2.location)));
-            const certificates = enriched.flatMap((e2) => e2.phonemes.flatMap((p) => p.seamInsertions ?? []));
-            for (const e2 of review.mistakes()) {
-              if (e2.errorClass !== "added_word" || known.has(JSON.stringify(e2.location)) || !certificates.some((c) => c.marginal > 0.5 && c.observed === e2.observed && c.word.surah === e2.location.surah && c.word.ayah === e2.location.ayah && c.word.word === e2.location.word))
-                continue;
-              auxiliaryMistakes.push(e2);
-              known.add(JSON.stringify(e2.location));
-            }
-            events.push(...emit(auxiliaryMistakes));
-          }
-        }
-        return events;
-      }),
-      pushEvidence: (e) => {
-        cells.add(e);
-        const decoded = e.posteriors && e.posteriors.startFrame + e.posteriors.nFrames;
-        return feed(cells.ready(decoded));
-      },
-      endEvidence: () => [...feed(cells.rest()), ...finish3()],
-      mistakes: () => [...checker.mistakes(), ...auxiliaryMistakes],
-      evidence: () => options.recordEvidence ? recorded : []
-    };
+      recordEvidence: options.recordEvidence
+    });
   }
   return {
-    startMemorization: (p, policy) => start("memorization", declare(p), policy),
-    startFreeRecitation: (policy) => start("free", null, policy)
-  };
-}
-function evidenceGrid(ms) {
-  let held = [];
-  let frameMs = 0;
-  let inventory = "";
-  let post = null;
-  const heads = new HeadsBuffer();
-  const cellOf = (frame) => Math.floor(frame * frameMs / ms);
-  const cut = (n, until, decodedTo) => {
-    const e = { inventory, frameMs, phonemes: held.slice(0, n), ...decodedTo !== void 0 && { decodedTo } };
-    held = held.slice(n);
-    if (post) {
-      const take = Math.max(0, Math.min(until, post.startFrame + post.ids.length / post.k) - post.startFrame);
-      e.posteriors = { k: post.k, startFrame: post.startFrame, nFrames: take, ids: post.ids.splice(0, take * post.k), probs: post.probs.splice(0, take * post.k) };
-      post.startFrame += take;
-      if (heads.length) {
-        const h4 = heads.take(take);
-        if (h4)
-          e.heads = h4;
-      }
-    }
-    return e;
-  };
-  return {
-    add(e) {
-      frameMs = e.frameMs;
-      inventory = e.inventory;
-      held.push(...e.phonemes);
-      if (e.posteriors) {
-        post ?? (post = { k: e.posteriors.k, startFrame: e.posteriors.startFrame, ids: [], probs: [] });
-        post.ids.push(...Array.from(e.posteriors.ids));
-        post.probs.push(...Array.from(e.posteriors.probs));
-      }
-      if (e.heads)
-        heads.add(e.heads);
+    startMemorization(passage, policy) {
+      return start("memorization", declare(passage), policy);
     },
-    /** Complete cells; `decoded`: the first frame whose phonemes may still be coming, when the source knows it. */
-    ready(decoded) {
-      const out = [];
-      while (held.length) {
-        const c = cellOf(held[0].start);
-        const n = held.findIndex((p) => cellOf(p.start) > c);
-        if (n < 0 && !(decoded !== void 0 && cellOf(decoded) > c))
-          break;
-        const end = Math.ceil((c + 1) * ms / frameMs);
-        out.push(cut(n < 0 ? held.length : n, n < 0 ? end : held[n].start, end));
-      }
-      return out;
-    },
-    rest() {
-      const out = this.ready();
-      if (held.length || post?.ids.length)
-        out.push(cut(held.length, Infinity));
-      return out;
+    startFreeRecitation(policy) {
+      return start("free", null, policy);
     }
   };
 }
 
+// node_modules/@tilawa/core/dist/runtime/registry.js
+function withBase(r, base) {
+  const root = base.endsWith("/") ? base : `${base}/`;
+  const resolve = (u) => /^[a-z]+:/.test(u) ? u : root + u;
+  return {
+    ...r,
+    tiers: r.tiers.map((t2) => ({ ...t2, base: resolve(t2.base) })),
+    verifier: { ...r.verifier, base: resolve(r.verifier.base) }
+  };
+}
+
 // node_modules/@tilawa/core/dist/runtime/web.js
-function cacheStorage(name2 = "tilawa-models") {
+function cacheStorage(name2 = "tilawa-models-v6") {
   const url = (k2) => `https://tilawa.models/${k2}`;
   return {
     async get(k2) {
@@ -37487,18 +37521,23 @@ function cacheStorage(name2 = "tilawa-models") {
     }
   };
 }
-async function loadWebModel(o = {}) {
+async function loadWebModel(o) {
+  const storage = o.storage ?? cacheStorage();
   const { tier, bytes, fromCache } = await fetchModel({
-    tier: o.tier ?? "full",
-    registry: o.registry ?? MODEL_REGISTRY,
-    storage: o.storage ?? cacheStorage(),
+    tier: o.tier ?? "lite",
+    registry: o.registry,
+    storage,
     allowOverBudget: o.allowOverBudget,
     onProgress: o.onProgress
+  });
+  const { verifier: vSpec, bytes: vBytes } = await fetchV6Verifier({
+    verifier: o.registry.verifier,
+    storage
   });
   if (o.wasmPaths)
     he.wasm.wasmPaths = o.wasmPaths;
   he.wasm.numThreads = globalThis.crossOriginIsolated ? o.threads ?? 1 : 1;
-  const providers = o.providers ?? ["webgpu", "wasm"];
+  const providers = o.providers ?? ["wasm"];
   const errors = [];
   for (const p of providers) {
     if (p === "webgpu" && !("gpu" in navigator)) {
@@ -37507,4206 +37546,1059 @@ async function loadWebModel(o = {}) {
     }
     try {
       const backend = await ortBackend(ort_all_bundle_min_exports, bytes, `onnxruntime-web/${p}`, { executionProviders: [p] });
-      await warmup(backend, tier.manifest);
-      return { manifest: tier.manifest, backend, supported: tier.supported, fromCache, fallbacks: errors };
+      await warmupV6Stream(backend, tier.manifest);
+      const vBackend = await ortBackend(ort_all_bundle_min_exports, vBytes, `onnxruntime-web/${p}`, { executionProviders: [p] });
+      const releaseStream = backend.release.bind(backend);
+      backend.release = async () => {
+        await vBackend.release();
+        await releaseStream();
+      };
+      return {
+        manifest: tier.manifest,
+        backend,
+        supported: tier.supported,
+        verifier: createV6Verifier(vSpec.manifest, vBackend),
+        gate: o.registry.gate,
+        shift10ms: tier.manifest.shift10ms,
+        fromCache,
+        fallbacks: errors
+      };
     } catch (e) {
       errors.push(`${p}: ${e.message}`);
     }
   }
   throw new Error(`No onnxruntime-web provider could run the model (${errors.join("; ")})`);
 }
-async function warmup(backend, m) {
+async function warmupV6Stream(backend, m) {
   const feeds = {
-    x: { type: "float32", data: new Float32Array(m.window * m.fbank.mels).fill(m.fbank.padValue), dims: [1, m.window, m.fbank.mels] }
+    [m.inputNames[0]]: { type: "float32", data: new Float32Array(m.inputWindow10ms * 80), dims: [1, m.inputWindow10ms, 80] }
   };
-  for (const s of m.states) {
-    const n = s.shape.reduce((a, b) => a * b, 1);
-    feeds[s.name] = { type: s.dtype, data: s.dtype === "int64" ? new BigInt64Array(n) : new Float32Array(n), dims: s.shape };
+  for (let i = 0; i < m.stateShapes.length; i++) {
+    const shape = m.stateShapes[i];
+    const dtype = m.stateDtypes[i];
+    const n = shape.reduce((a, b) => a * b, 1);
+    feeds[m.inputNames[i + 1]] = dtype === "int64" ? { type: "int64", data: new BigInt64Array(n), dims: shape } : { type: "float32", data: new Float32Array(n), dims: shape };
   }
   await backend.run(feeds);
 }
 
-// node_modules/@tilawa/core/dist/models-v2.json
-var models_v2_default = {
-  schema: 1,
+// node_modules/@tilawa/core/dist/models-v6.json
+var models_v6_default = {
+  schema: 2,
   tiers: [
     {
       tier: "lite",
-      id: "tilawa-v2-lite-c16-l128-int8",
-      version: "1",
-      base: "models/tilawa-v2-lite-c16-l128-int8/1/",
-      bytes: 24684101,
-      sha256: "46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af",
+      id: "tilawa-v6-lite-int8",
+      version: "2",
+      base: "models/tilawa-v6-lite-int8/2/",
+      bytes: 25730001,
+      sha256: "fa3afec750979740f4477cee9837f9fbe07290eea239e11743baddb06f19d8a0",
       supported: [
         "wrong_word",
         "omitted_word",
         "added_word",
-        "skipped_passage"
+        "skipped_passage",
+        "short_vowel",
+        "long_vowel",
+        "vowel_length",
+        "consonant_h_ha",
+        "consonant_ain_hamza",
+        "consonant_sad_sin",
+        "consonant_dad_dal",
+        "consonant_ta_ta",
+        "consonant_qaf_kaf",
+        "consonant_dhal_zay",
+        "consonant_tha_sin",
+        "consonant_zha_dhal",
+        "consonant_kha_ha",
+        "consonant_shin_sin",
+        "consonant_other",
+        "missing_shadda",
+        "madd_natural",
+        "tafkheem",
+        "ghunna",
+        "qalqalah"
       ],
       manifest: {
-        schema: 2,
-        id: "tilawa-v2-lite-c16-l128-int8",
-        profile: "lite",
-        format: "onnx-int8-full",
-        arch: "zipformer2-streaming-v2-multihead",
-        vocab: "tilawa-atomic-v3",
-        inventory: "tilawa-atomic-v3",
-        vocabSize: 38,
-        tokens: "|\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u06BAaiuAIU~",
-        symbols: [
-          "blank",
-          "|",
-          "\u0621",
-          "\u0628",
-          "\u062A",
-          "\u062B",
-          "\u062C",
-          "\u062D",
-          "\u062E",
-          "\u062F",
-          "\u0630",
-          "\u0631",
-          "\u0632",
-          "\u0633",
-          "\u0634",
-          "\u0635",
-          "\u0636",
-          "\u0637",
-          "\u0638",
-          "\u0639",
-          "\u063A",
-          "\u0641",
-          "\u0642",
-          "\u0643",
-          "\u0644",
-          "\u0645",
-          "\u0646",
-          "\u0647",
-          "\u0648",
-          "\u064A",
-          "\u06BA",
-          "a",
-          "i",
-          "u",
-          "aa",
-          "ii",
-          "uu",
-          "foreign"
-        ],
-        blank: 0,
-        wordBoundary: 1,
+        schema: 3,
+        id: "tilawa-v6-lite-int8",
+        file: "model.onnx",
+        sha256: "fa3afec750979740f4477cee9837f9fbe07290eea239e11743baddb06f19d8a0",
+        bytes: 25730001,
+        checkpointFile: "latest.pt",
+        checkpointSha256: "54e0ebf87fda55a7ffc25f100046706beebf7aae1ef9b214e5a5ec1be1280edc",
+        inventory: "tilawa-hafs-v6-45",
+        vocabSize: 45,
+        tokens: "\u0621\u0647\u0639\u062D\u063A\u062E\u0642\u0643\u062C\u0634\u064A\u0636\u0644\u026B\u0631\u0280\u0646\u0645\u062A\u062F\u0637\u0633\u0632\u0635\u062B\u0630\u0638\u0641\u0628\u0648\u014B\u0271aiu\u0101\u012B\u016B\xA7QTBJD",
         sampleRate: 16e3,
         frameMs: 40,
         auxFrameMs: 20,
-        fbank: {
-          mels: 80,
-          frameShiftMs: 10,
-          frameLengthMs: 25,
-          highFreq: -400,
-          snipEdges: true,
-          padValue: -23.0259
-        },
-        window: 45,
-        shift: 32,
-        chunkSize: 16,
-        chunk: 16,
-        leftContext: 128,
+        chunkFrames20ms: 16,
+        leftContextFrames20ms: 128,
+        rightContextFrames20ms: 0,
+        inputWindow10ms: 45,
+        stride10ms: 32,
+        shift10ms: -8,
+        inputNames: [
+          "fbank",
+          "state_in_0",
+          "state_in_1",
+          "state_in_2",
+          "state_in_3",
+          "state_in_4",
+          "state_in_5",
+          "state_in_6",
+          "state_in_7",
+          "state_in_8",
+          "state_in_9",
+          "state_in_10",
+          "state_in_11",
+          "state_in_12",
+          "state_in_13",
+          "state_in_14",
+          "state_in_15",
+          "state_in_16",
+          "state_in_17",
+          "state_in_18",
+          "state_in_19",
+          "state_in_20",
+          "state_in_21",
+          "state_in_22",
+          "state_in_23",
+          "state_in_24",
+          "state_in_25",
+          "state_in_26",
+          "state_in_27",
+          "state_in_28",
+          "state_in_29",
+          "state_in_30",
+          "state_in_31",
+          "state_in_32",
+          "state_in_33",
+          "state_in_34",
+          "state_in_35",
+          "state_in_36",
+          "state_in_37",
+          "state_in_38",
+          "state_in_39",
+          "state_in_40",
+          "state_in_41",
+          "state_in_42",
+          "state_in_43",
+          "state_in_44",
+          "state_in_45",
+          "state_in_46",
+          "state_in_47",
+          "state_in_48",
+          "state_in_49",
+          "state_in_50",
+          "state_in_51",
+          "state_in_52",
+          "state_in_53",
+          "state_in_54",
+          "state_in_55",
+          "state_in_56",
+          "state_in_57",
+          "state_in_58",
+          "state_in_59",
+          "state_in_60",
+          "state_in_61",
+          "state_in_62",
+          "state_in_63",
+          "state_in_64",
+          "state_in_65",
+          "state_in_66",
+          "state_in_67",
+          "state_in_68",
+          "state_in_69",
+          "state_in_70",
+          "state_in_71",
+          "state_in_72",
+          "state_in_73",
+          "state_in_74",
+          "state_in_75",
+          "state_in_76",
+          "state_in_77",
+          "state_in_78",
+          "state_in_79"
+        ],
+        outputNames: [
+          "stream_phonemes",
+          "vad_probs",
+          "prosody_holds",
+          "signal_quality",
+          "state_out_0",
+          "state_out_1",
+          "state_out_2",
+          "state_out_3",
+          "state_out_4",
+          "state_out_5",
+          "state_out_6",
+          "state_out_7",
+          "state_out_8",
+          "state_out_9",
+          "state_out_10",
+          "state_out_11",
+          "state_out_12",
+          "state_out_13",
+          "state_out_14",
+          "state_out_15",
+          "state_out_16",
+          "state_out_17",
+          "state_out_18",
+          "state_out_19",
+          "state_out_20",
+          "state_out_21",
+          "state_out_22",
+          "state_out_23",
+          "state_out_24",
+          "state_out_25",
+          "state_out_26",
+          "state_out_27",
+          "state_out_28",
+          "state_out_29",
+          "state_out_30",
+          "state_out_31",
+          "state_out_32",
+          "state_out_33",
+          "state_out_34",
+          "state_out_35",
+          "state_out_36",
+          "state_out_37",
+          "state_out_38",
+          "state_out_39",
+          "state_out_40",
+          "state_out_41",
+          "state_out_42",
+          "state_out_43",
+          "state_out_44",
+          "state_out_45",
+          "state_out_46",
+          "state_out_47",
+          "state_out_48",
+          "state_out_49",
+          "state_out_50",
+          "state_out_51",
+          "state_out_52",
+          "state_out_53",
+          "state_out_54",
+          "state_out_55",
+          "state_out_56",
+          "state_out_57",
+          "state_out_58",
+          "state_out_59",
+          "state_out_60",
+          "state_out_61",
+          "state_out_62",
+          "state_out_63",
+          "state_out_64",
+          "state_out_65",
+          "state_out_66",
+          "state_out_67",
+          "state_out_68",
+          "state_out_69",
+          "state_out_70",
+          "state_out_71",
+          "state_out_72",
+          "state_out_73",
+          "state_out_74",
+          "state_out_75",
+          "state_out_76",
+          "state_out_77",
+          "state_out_78",
+          "state_out_79"
+        ],
+        stateShapes: [
+          [
+            128,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            128,
+            120
+          ],
+          [
+            128,
+            1,
+            48
+          ],
+          [
+            128,
+            1,
+            48
+          ],
+          [
+            1,
+            160,
+            15
+          ],
+          [
+            1,
+            160,
+            15
+          ],
+          [
+            128,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            128,
+            120
+          ],
+          [
+            128,
+            1,
+            48
+          ],
+          [
+            128,
+            1,
+            48
+          ],
+          [
+            1,
+            160,
+            15
+          ],
+          [
+            1,
+            160,
+            15
+          ],
+          [
+            64,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            64,
+            144
+          ],
+          [
+            64,
+            1,
+            48
+          ],
+          [
+            64,
+            1,
+            48
+          ],
+          [
+            1,
+            192,
+            15
+          ],
+          [
+            1,
+            192,
+            15
+          ],
+          [
+            64,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            64,
+            144
+          ],
+          [
+            64,
+            1,
+            48
+          ],
+          [
+            64,
+            1,
+            48
+          ],
+          [
+            1,
+            192,
+            15
+          ],
+          [
+            1,
+            192,
+            15
+          ],
+          [
+            32,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            32,
+            192
+          ],
+          [
+            32,
+            1,
+            48
+          ],
+          [
+            32,
+            1,
+            48
+          ],
+          [
+            1,
+            256,
+            7
+          ],
+          [
+            1,
+            256,
+            7
+          ],
+          [
+            32,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            32,
+            192
+          ],
+          [
+            32,
+            1,
+            48
+          ],
+          [
+            32,
+            1,
+            48
+          ],
+          [
+            1,
+            256,
+            7
+          ],
+          [
+            1,
+            256,
+            7
+          ],
+          [
+            16,
+            1,
+            192
+          ],
+          [
+            1,
+            1,
+            16,
+            240
+          ],
+          [
+            16,
+            1,
+            96
+          ],
+          [
+            16,
+            1,
+            96
+          ],
+          [
+            1,
+            320,
+            7
+          ],
+          [
+            1,
+            320,
+            7
+          ],
+          [
+            16,
+            1,
+            192
+          ],
+          [
+            1,
+            1,
+            16,
+            240
+          ],
+          [
+            16,
+            1,
+            96
+          ],
+          [
+            16,
+            1,
+            96
+          ],
+          [
+            1,
+            320,
+            7
+          ],
+          [
+            1,
+            320,
+            7
+          ],
+          [
+            16,
+            1,
+            192
+          ],
+          [
+            1,
+            1,
+            16,
+            240
+          ],
+          [
+            16,
+            1,
+            96
+          ],
+          [
+            16,
+            1,
+            96
+          ],
+          [
+            1,
+            320,
+            7
+          ],
+          [
+            1,
+            320,
+            7
+          ],
+          [
+            32,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            32,
+            192
+          ],
+          [
+            32,
+            1,
+            48
+          ],
+          [
+            32,
+            1,
+            48
+          ],
+          [
+            1,
+            256,
+            7
+          ],
+          [
+            1,
+            256,
+            7
+          ],
+          [
+            32,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            32,
+            192
+          ],
+          [
+            32,
+            1,
+            48
+          ],
+          [
+            32,
+            1,
+            48
+          ],
+          [
+            1,
+            256,
+            7
+          ],
+          [
+            1,
+            256,
+            7
+          ],
+          [
+            64,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            64,
+            144
+          ],
+          [
+            64,
+            1,
+            48
+          ],
+          [
+            64,
+            1,
+            48
+          ],
+          [
+            1,
+            192,
+            15
+          ],
+          [
+            1,
+            192,
+            15
+          ],
+          [
+            64,
+            1,
+            96
+          ],
+          [
+            1,
+            1,
+            64,
+            144
+          ],
+          [
+            64,
+            1,
+            48
+          ],
+          [
+            64,
+            1,
+            48
+          ],
+          [
+            1,
+            192,
+            15
+          ],
+          [
+            1,
+            192,
+            15
+          ],
+          [
+            1,
+            128,
+            3,
+            19
+          ],
+          [
+            1
+          ]
+        ],
+        stateDtypes: [
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "float32",
+          "int64"
+        ],
         heads: {
-          log_probs: {
-            name: "log_probs",
-            shape: [
-              1,
-              8,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 40,
-            kind: "log_probs"
-          },
-          inter1_log_probs: {
-            name: "inter1_log_probs",
-            shape: [
-              1,
-              8,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 40,
-            kind: "log_probs"
-          },
-          timing_log_probs: {
-            name: "timing_log_probs",
-            shape: [
-              1,
-              16,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "log_probs"
-          },
-          gem: {
-            name: "gem",
-            shape: [
-              1,
-              16,
-              2
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          },
-          boundary: {
-            name: "boundary",
-            shape: [
-              1,
-              16
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logit"
-          },
-          conf: {
-            name: "conf",
-            shape: [
-              1,
-              16
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logit"
-          }
+          stream_phonemes: [
+            "B",
+            8,
+            45
+          ],
+          vad_probs: [
+            "B",
+            16,
+            3
+          ],
+          prosody_holds: [
+            "B",
+            16,
+            3
+          ],
+          signal_quality: [
+            "B",
+            8,
+            2
+          ]
         },
-        states: [
-          {
-            name: "cached_key_0",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_0",
-            shape: [
-              1,
-              1,
-              128,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_0",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_0",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_1",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_1",
-            shape: [
-              1,
-              1,
-              128,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_1",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_1",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_2",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_2",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_2",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_2",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_3",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_3",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_3",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_3",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_4",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_4",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_4",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_4",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_4",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_4",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_5",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_5",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_5",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_5",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_5",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_5",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_6",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_6",
-            shape: [
-              1,
-              1,
-              16,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_6",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_6",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_6",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_6",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_7",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_7",
-            shape: [
-              1,
-              1,
-              16,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_7",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_7",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_7",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_7",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_8",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_8",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_8",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_8",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_8",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_8",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_9",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_9",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_9",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_9",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_9",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_9",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_10",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_10",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_10",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_10",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_10",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_10",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_11",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_11",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_11",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_11",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_11",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_11",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "embed_states",
-            shape: [
-              1,
-              128,
-              3,
-              19
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "processed_lens",
-            shape: [
-              1
-            ],
-            dtype: "int64"
-          }
-        ],
-        file: "model.onnx",
-        bytes: 24684101,
-        sha256: "46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af",
-        trainStep: 4080,
-        supported: [
-          "wrong_word",
-          "omitted_word",
-          "added_word",
-          "skipped_passage"
-        ],
+        trainingManifestSha256: "a592cf0af403ca8d4e6fe3ba2c8a30cc9fe1e69cedd63e931f7850f5a039bb01",
+        augNoiseSha256: "edf6f6f1e9a81df08d854f3a41dbfb38885ccc7ed868eb3dc5acc8534fcb02f9",
+        augRirSha256: "5d935410f0bfe95ff782ebbf6ed2e506b35a0cd8450b22bb166098610344a2b7",
         trainingSources: [
           {
-            id: "Salama1429/tarteel-ai-everyayah-Quran",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            id: "MBZUAI/ArVoice",
+            license: "cc-by-4.0",
+            manifestSha256: "98ade23b24851329f0a528dac4edc0f453f71121"
           },
           {
-            id: "azizbekphd/ikhlas_recitations",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            id: "Salama1429/tarteel-ai-everyayah-Quran",
+            license: "cc-by-4.0",
+            manifestSha256: "f52cc1f0daadb3b69ac1aea519717f4a449b13cd"
           },
           {
             id: "fawazahmed0/quran-audio",
             license: "cc0-1.0",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "field-dev-v2",
-            license: "consented",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "help/v1",
-            license: "consented",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            manifestSha256: "9d5921942a8358b46ebfe7a32f95522fa96b50c1"
           },
           {
             id: "obadx/muaalem-annotated-v3",
             license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "obadx/qdat",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            manifestSha256: "8e3fe50ec5efcc4beab054acdbd0178bc690c246"
           },
           {
             id: "rabah2026/Quran-Ayah-Corpus",
             license: "apache-2.0",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "sobolev210/quran-recitation-errors",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            manifestSha256: "80cad1ab411c2e54ba3411553c8bb7fab5f47042"
           },
           {
             id: "tarteel-ai/tlog",
             license: "cc-by-4.0",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            manifestSha256: "9fe4f7e6d1b372c2c11157d6d2f0f91ca344eb51"
           },
           {
             id: "zaibihassan/Quranic-Recitation-Data",
             license: "apache-2.0",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          }
-        ],
-        quantizedFrom: "f9157f92866206d1117cf5bb19af3316411c7b7839545efd07a4cb8c1cfa356e",
-        excludedNodes: []
-      },
-      note: "Tilawa v2 lite, 16-frame chunks, dynamic int8. Phase 5 holdout (p5-tilawa-v2-final)."
-    },
-    {
-      tier: "full",
-      id: "tilawa-v2-full-c16-l128-int8",
-      version: "1",
-      base: "models/tilawa-v2-full-c16-l128-int8/1/",
-      bytes: 67805289,
-      sha256: "755f72bd74d7a1867823ad1a5849c04439454a0fbf571713a49168a01c157f8a",
-      supported: [
-        "wrong_word",
-        "omitted_word",
-        "added_word",
-        "skipped_passage"
-      ],
-      manifest: {
-        schema: 2,
-        id: "tilawa-v2-full-c16-l128-int8",
-        profile: "full",
-        format: "onnx-int8-full",
-        arch: "zipformer2-streaming-v2-multihead",
-        vocab: "tilawa-atomic-v3",
-        inventory: "tilawa-atomic-v3",
-        vocabSize: 38,
-        tokens: "|\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u06BAaiuAIU~",
-        symbols: [
-          "blank",
-          "|",
-          "\u0621",
-          "\u0628",
-          "\u062A",
-          "\u062B",
-          "\u062C",
-          "\u062D",
-          "\u062E",
-          "\u062F",
-          "\u0630",
-          "\u0631",
-          "\u0632",
-          "\u0633",
-          "\u0634",
-          "\u0635",
-          "\u0636",
-          "\u0637",
-          "\u0638",
-          "\u0639",
-          "\u063A",
-          "\u0641",
-          "\u0642",
-          "\u0643",
-          "\u0644",
-          "\u0645",
-          "\u0646",
-          "\u0647",
-          "\u0648",
-          "\u064A",
-          "\u06BA",
-          "a",
-          "i",
-          "u",
-          "aa",
-          "ii",
-          "uu",
-          "foreign"
-        ],
-        blank: 0,
-        wordBoundary: 1,
-        sampleRate: 16e3,
-        frameMs: 40,
-        auxFrameMs: 20,
-        fbank: {
-          mels: 80,
-          frameShiftMs: 10,
-          frameLengthMs: 25,
-          highFreq: -400,
-          snipEdges: true,
-          padValue: -23.0259
-        },
-        window: 45,
-        shift: 32,
-        chunkSize: 16,
-        chunk: 16,
-        leftContext: 128,
-        heads: {
-          log_probs: {
-            name: "log_probs",
-            shape: [
-              1,
-              8,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 40,
-            kind: "log_probs"
-          },
-          inter1_log_probs: {
-            name: "inter1_log_probs",
-            shape: [
-              1,
-              8,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 40,
-            kind: "log_probs"
-          },
-          timing_log_probs: {
-            name: "timing_log_probs",
-            shape: [
-              1,
-              16,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "log_probs"
-          },
-          gem: {
-            name: "gem",
-            shape: [
-              1,
-              16,
-              2
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          },
-          boundary: {
-            name: "boundary",
-            shape: [
-              1,
-              16
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logit"
-          },
-          conf: {
-            name: "conf",
-            shape: [
-              1,
-              16
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logit"
-          }
-        },
-        states: [
-          {
-            name: "cached_key_0",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_0",
-            shape: [
-              1,
-              1,
-              128,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_0",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_0",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_1",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_1",
-            shape: [
-              1,
-              1,
-              128,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_1",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_1",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_2",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_2",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_2",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_2",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_3",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_3",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_3",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_3",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_4",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_4",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_4",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_4",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_4",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_4",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_5",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_5",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_5",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_5",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_5",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_5",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_6",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_6",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_6",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_6",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_6",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_6",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_7",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_7",
-            shape: [
-              1,
-              1,
-              16,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_7",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_7",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_7",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_7",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_8",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_8",
-            shape: [
-              1,
-              1,
-              16,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_8",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_8",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_8",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_8",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_9",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_9",
-            shape: [
-              1,
-              1,
-              16,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_9",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_9",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_9",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_9",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_10",
-            shape: [
-              16,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_10",
-            shape: [
-              1,
-              1,
-              16,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_10",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_10",
-            shape: [
-              16,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_10",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_10",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_11",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_11",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_11",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_11",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_11",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_11",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_12",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_12",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_12",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_12",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_12",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_12",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_13",
-            shape: [
-              32,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_13",
-            shape: [
-              1,
-              1,
-              32,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_13",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_13",
-            shape: [
-              32,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_13",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_13",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_14",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_14",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_14",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_14",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_14",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_14",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_15",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_15",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_15",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_15",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_15",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_15",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "embed_states",
-            shape: [
-              1,
-              128,
-              3,
-              19
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "processed_lens",
-            shape: [
-              1
-            ],
-            dtype: "int64"
-          }
-        ],
-        file: "model.onnx",
-        bytes: 67805289,
-        sha256: "755f72bd74d7a1867823ad1a5849c04439454a0fbf571713a49168a01c157f8a",
-        trainStep: 4080,
-        supported: [
-          "wrong_word",
-          "omitted_word",
-          "added_word",
-          "skipped_passage"
-        ],
-        trainingSources: [
-          {
-            id: "Salama1429/tarteel-ai-everyayah-Quran",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "azizbekphd/ikhlas_recitations",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "fawazahmed0/quran-audio",
-            license: "cc0-1.0",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            manifestSha256: "38cd909ac076"
           },
           {
             id: "field-dev-v2",
             license: "consented",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            manifestSha256: "field-dev-v2-2026-11-24"
           },
           {
             id: "help/v1",
             license: "consented",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "obadx/muaalem-annotated-v3",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "obadx/qdat",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "rabah2026/Quran-Ayah-Corpus",
-            license: "apache-2.0",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "sobolev210/quran-recitation-errors",
-            license: "mit",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "tarteel-ai/tlog",
-            license: "cc-by-4.0",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
-          },
-          {
-            id: "zaibihassan/Quranic-Recitation-Data",
-            license: "apache-2.0",
-            manifestSha256: "e9b535995dc1807e18edd5a6dbb372e566ef4c704265faf29aa5cbe228150110"
+            manifestSha256: "help-v1-2026-09-30"
           }
-        ],
-        quantizedFrom: "f004240242a8fa24d901ce61b11d2b5ee9f1eba82a6fc2a43256c92e0f7e3be1",
-        excludedNodes: []
-      },
-      note: "Tilawa v2 full, 16-frame chunks, dynamic int8. Phase 5 holdout (p5-tilawa-v2-final)."
-    }
-  ]
-};
-
-// node_modules/@tilawa/core/dist/models-v3.json
-var models_v3_default = {
-  schema: 1,
-  tiers: [
-    {
-      tier: "lite",
-      id: "tilawa-v3-lite-c16-l256-int8",
-      version: "1",
-      base: "models/tilawa-v3-lite-c16-l256-int8/1/",
-      bytes: 24869045,
-      sha256: "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a",
-      supported: [
-        "wrong_word",
-        "omitted_word",
-        "added_word",
-        "skipped_passage"
-      ],
-      manifest: {
-        schema: 2,
-        id: "tilawa-v3-lite-c16-l256-int8",
-        profile: "lite",
-        format: "onnx-int8-full",
-        arch: "zipformer2-streaming-v2-multihead",
-        vocab: "tilawa-atomic-v3",
-        inventory: "tilawa-atomic-v3",
-        vocabSize: 38,
-        tokens: "|\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u06BAaiuAIU~",
-        symbols: [
-          "blank",
-          "|",
-          "\u0621",
-          "\u0628",
-          "\u062A",
-          "\u062B",
-          "\u062C",
-          "\u062D",
-          "\u062E",
-          "\u062F",
-          "\u0630",
-          "\u0631",
-          "\u0632",
-          "\u0633",
-          "\u0634",
-          "\u0635",
-          "\u0636",
-          "\u0637",
-          "\u0638",
-          "\u0639",
-          "\u063A",
-          "\u0641",
-          "\u0642",
-          "\u0643",
-          "\u0644",
-          "\u0645",
-          "\u0646",
-          "\u0647",
-          "\u0648",
-          "\u064A",
-          "\u06BA",
-          "a",
-          "i",
-          "u",
-          "aa",
-          "ii",
-          "uu",
-          "foreign"
-        ],
-        blank: 0,
-        wordBoundary: 1,
-        sampleRate: 16e3,
-        frameMs: 40,
-        auxFrameMs: 20,
-        fbank: {
-          mels: 80,
-          frameShiftMs: 10,
-          frameLengthMs: 25,
-          highFreq: -400,
-          snipEdges: true,
-          padValue: -23.0259
-        },
-        window: 45,
-        shift: 32,
-        chunkSize: 16,
-        chunk: 16,
-        leftContext: 256,
-        heads: {
-          log_probs: {
-            name: "log_probs",
-            shape: [
-              1,
-              8,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 40,
-            kind: "log_probs"
-          },
-          inter1_log_probs: {
-            name: "inter1_log_probs",
-            shape: [
-              1,
-              8,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 40,
-            kind: "log_probs"
-          },
-          timing_log_probs: {
-            name: "timing_log_probs",
-            shape: [
-              1,
-              16,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "log_probs"
-          },
-          gem: {
-            name: "gem",
-            shape: [
-              1,
-              16,
-              2
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          },
-          boundary: {
-            name: "boundary",
-            shape: [
-              1,
-              16
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logit"
-          },
-          conf: {
-            name: "conf",
-            shape: [
-              1,
-              16
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logit"
-          },
-          speech_state: {
-            name: "speech_state",
-            shape: [
-              1,
-              16,
-              3
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits",
-            labels: [
-              "silence",
-              "speech",
-              "non_speech"
-            ]
-          },
-          tafkheem: {
-            name: "tafkheem",
-            shape: [
-              1,
-              16,
-              3
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          },
-          ghunna: {
-            name: "ghunna",
-            shape: [
-              1,
-              16,
-              3
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          },
-          qalqalah: {
-            name: "qalqalah",
-            shape: [
-              1,
-              16,
-              3
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          }
-        },
-        states: [
-          {
-            name: "cached_key_0",
-            shape: [
-              256,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_0",
-            shape: [
-              1,
-              1,
-              256,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_0",
-            shape: [
-              256,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_0",
-            shape: [
-              256,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_1",
-            shape: [
-              256,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_1",
-            shape: [
-              1,
-              1,
-              256,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_1",
-            shape: [
-              256,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_1",
-            shape: [
-              256,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_2",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_2",
-            shape: [
-              1,
-              1,
-              128,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_2",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_2",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_3",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_3",
-            shape: [
-              1,
-              1,
-              128,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_3",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_3",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_4",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_4",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_4",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_4",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_4",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_4",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_5",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_5",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_5",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_5",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_5",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_5",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_6",
-            shape: [
-              32,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_6",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_6",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_6",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_6",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_6",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_7",
-            shape: [
-              32,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_7",
-            shape: [
-              1,
-              1,
-              32,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_7",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_7",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_7",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_7",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_8",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_8",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_8",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_8",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_8",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_8",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_9",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_9",
-            shape: [
-              1,
-              1,
-              64,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_9",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_9",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_9",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_9",
-            shape: [
-              1,
-              256,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_10",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_10",
-            shape: [
-              1,
-              1,
-              128,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_10",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_10",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_10",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_10",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_11",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_11",
-            shape: [
-              1,
-              1,
-              128,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_11",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_11",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_11",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_11",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "embed_states",
-            shape: [
-              1,
-              128,
-              3,
-              19
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "processed_lens",
-            shape: [
-              1
-            ],
-            dtype: "int64"
-          }
-        ],
-        file: "model.onnx",
-        bytes: 24869045,
-        sha256: "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a",
-        trainStep: 4303,
-        supported: [
-          "wrong_word",
-          "omitted_word",
-          "added_word",
-          "skipped_passage"
-        ],
-        trainingSources: [
-          {
-            id: "Salama1429/tarteel-ai-everyayah-Quran",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "azizbekphd/ikhlas_recitations",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "fawazahmed0/quran-audio",
-            license: "cc0-1.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "field-dev-v2",
-            license: "consented",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "help/v1",
-            license: "consented",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "obadx/muaalem-annotated-v3",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "obadx/qdat",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "rabah2026/Quran-Ayah-Corpus",
-            license: "apache-2.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "sobolev210/quran-recitation-errors",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "tarteel-ai/tlog",
-            license: "cc-by-4.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "tarteel-ai/tlog:reclaimed-v3",
-            license: "cc-by-4.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "zaibihassan/Quranic-Recitation-Data",
-            license: "apache-2.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          }
-        ],
-        quantizedFrom: "89766f821f2e43e410e5edf9b8513fb5075783d04aa1c04ed6504a40a48911cd",
-        excludedNodes: []
-      },
-      note: "Tilawa v3 lite, 16-frame chunks, left context 256, 10 heads, dynamic int8. Phase 5 holdout (p5-tilawa-v3-final)."
-    },
-    {
-      tier: "full",
-      id: "tilawa-v3-full-c16-l256-int8",
-      version: "1",
-      base: "models/tilawa-v3-full-c16-l256-int8/1/",
-      bytes: 68114094,
-      sha256: "411d8e8b2767953c456bb0fe1daa937b7de8631f8e88e8fbed647c3b09c4f6b0",
-      supported: [
-        "wrong_word",
-        "omitted_word",
-        "added_word",
-        "skipped_passage"
-      ],
-      manifest: {
-        schema: 2,
-        id: "tilawa-v3-full-c16-l256-int8",
-        profile: "full",
-        format: "onnx-int8-full",
-        arch: "zipformer2-streaming-v2-multihead",
-        vocab: "tilawa-atomic-v3",
-        inventory: "tilawa-atomic-v3",
-        vocabSize: 38,
-        tokens: "|\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u06BAaiuAIU~",
-        symbols: [
-          "blank",
-          "|",
-          "\u0621",
-          "\u0628",
-          "\u062A",
-          "\u062B",
-          "\u062C",
-          "\u062D",
-          "\u062E",
-          "\u062F",
-          "\u0630",
-          "\u0631",
-          "\u0632",
-          "\u0633",
-          "\u0634",
-          "\u0635",
-          "\u0636",
-          "\u0637",
-          "\u0638",
-          "\u0639",
-          "\u063A",
-          "\u0641",
-          "\u0642",
-          "\u0643",
-          "\u0644",
-          "\u0645",
-          "\u0646",
-          "\u0647",
-          "\u0648",
-          "\u064A",
-          "\u06BA",
-          "a",
-          "i",
-          "u",
-          "aa",
-          "ii",
-          "uu",
-          "foreign"
-        ],
-        blank: 0,
-        wordBoundary: 1,
-        sampleRate: 16e3,
-        frameMs: 40,
-        auxFrameMs: 20,
-        fbank: {
-          mels: 80,
-          frameShiftMs: 10,
-          frameLengthMs: 25,
-          highFreq: -400,
-          snipEdges: true,
-          padValue: -23.0259
-        },
-        window: 45,
-        shift: 32,
-        chunkSize: 16,
-        chunk: 16,
-        leftContext: 256,
-        heads: {
-          log_probs: {
-            name: "log_probs",
-            shape: [
-              1,
-              8,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 40,
-            kind: "log_probs"
-          },
-          inter1_log_probs: {
-            name: "inter1_log_probs",
-            shape: [
-              1,
-              8,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 40,
-            kind: "log_probs"
-          },
-          timing_log_probs: {
-            name: "timing_log_probs",
-            shape: [
-              1,
-              16,
-              38
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "log_probs"
-          },
-          gem: {
-            name: "gem",
-            shape: [
-              1,
-              16,
-              2
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          },
-          boundary: {
-            name: "boundary",
-            shape: [
-              1,
-              16
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logit"
-          },
-          conf: {
-            name: "conf",
-            shape: [
-              1,
-              16
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logit"
-          },
-          speech_state: {
-            name: "speech_state",
-            shape: [
-              1,
-              16,
-              3
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits",
-            labels: [
-              "silence",
-              "speech",
-              "non_speech"
-            ]
-          },
-          tafkheem: {
-            name: "tafkheem",
-            shape: [
-              1,
-              16,
-              3
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          },
-          ghunna: {
-            name: "ghunna",
-            shape: [
-              1,
-              16,
-              3
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          },
-          qalqalah: {
-            name: "qalqalah",
-            shape: [
-              1,
-              16,
-              3
-            ],
-            dtype: "float32",
-            frameMs: 20,
-            kind: "logits"
-          }
-        },
-        states: [
-          {
-            name: "cached_key_0",
-            shape: [
-              256,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_0",
-            shape: [
-              1,
-              1,
-              256,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_0",
-            shape: [
-              256,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_0",
-            shape: [
-              256,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_0",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_1",
-            shape: [
-              256,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_1",
-            shape: [
-              1,
-              1,
-              256,
-              144
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_1",
-            shape: [
-              256,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_1",
-            shape: [
-              256,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_1",
-            shape: [
-              1,
-              192,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_2",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_2",
-            shape: [
-              1,
-              1,
-              128,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_2",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_2",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_2",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_3",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_3",
-            shape: [
-              1,
-              1,
-              128,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_3",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_3",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_3",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_4",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_4",
-            shape: [
-              1,
-              1,
-              64,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_4",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_4",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_4",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_4",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_5",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_5",
-            shape: [
-              1,
-              1,
-              64,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_5",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_5",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_5",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_5",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_6",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_6",
-            shape: [
-              1,
-              1,
-              64,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_6",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_6",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_6",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_6",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_7",
-            shape: [
-              32,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_7",
-            shape: [
-              1,
-              1,
-              32,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_7",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_7",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_7",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_7",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_8",
-            shape: [
-              32,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_8",
-            shape: [
-              1,
-              1,
-              32,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_8",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_8",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_8",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_8",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_9",
-            shape: [
-              32,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_9",
-            shape: [
-              1,
-              1,
-              32,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_9",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_9",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_9",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_9",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_10",
-            shape: [
-              32,
-              1,
-              256
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_10",
-            shape: [
-              1,
-              1,
-              32,
-              384
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_10",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_10",
-            shape: [
-              32,
-              1,
-              96
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_10",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_10",
-            shape: [
-              1,
-              512,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_11",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_11",
-            shape: [
-              1,
-              1,
-              64,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_11",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_11",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_11",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_11",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_12",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_12",
-            shape: [
-              1,
-              1,
-              64,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_12",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_12",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_12",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_12",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_13",
-            shape: [
-              64,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_13",
-            shape: [
-              1,
-              1,
-              64,
-              288
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_13",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_13",
-            shape: [
-              64,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_13",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_13",
-            shape: [
-              1,
-              384,
-              7
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_14",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_14",
-            shape: [
-              1,
-              1,
-              128,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_14",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_14",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_14",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_14",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_key_15",
-            shape: [
-              128,
-              1,
-              128
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_nonlin_attn_15",
-            shape: [
-              1,
-              1,
-              128,
-              192
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val1_15",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_val2_15",
-            shape: [
-              128,
-              1,
-              48
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv1_15",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "cached_conv2_15",
-            shape: [
-              1,
-              256,
-              15
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "embed_states",
-            shape: [
-              1,
-              128,
-              3,
-              19
-            ],
-            dtype: "float32"
-          },
-          {
-            name: "processed_lens",
-            shape: [
-              1
-            ],
-            dtype: "int64"
-          }
-        ],
-        file: "model.onnx",
-        bytes: 68114094,
-        sha256: "411d8e8b2767953c456bb0fe1daa937b7de8631f8e88e8fbed647c3b09c4f6b0",
-        trainStep: 4303,
-        supported: [
-          "wrong_word",
-          "omitted_word",
-          "added_word",
-          "skipped_passage"
-        ],
-        trainingSources: [
-          {
-            id: "Salama1429/tarteel-ai-everyayah-Quran",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "azizbekphd/ikhlas_recitations",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "fawazahmed0/quran-audio",
-            license: "cc0-1.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "field-dev-v2",
-            license: "consented",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "help/v1",
-            license: "consented",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "obadx/muaalem-annotated-v3",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "obadx/qdat",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "rabah2026/Quran-Ayah-Corpus",
-            license: "apache-2.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "sobolev210/quran-recitation-errors",
-            license: "mit",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "tarteel-ai/tlog",
-            license: "cc-by-4.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "tarteel-ai/tlog:reclaimed-v3",
-            license: "cc-by-4.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          },
-          {
-            id: "zaibihassan/Quranic-Recitation-Data",
-            license: "apache-2.0",
-            manifestSha256: "ac11af68c10428cf377991e43eeaca8c348fbb343f072e151fced267f5d72ab9"
-          }
-        ],
-        quantizedFrom: "d8bd1bc46a0372ae32bbf92a030a0e391c676582088673deecebaf6107ec903c",
-        excludedNodes: []
-      },
-      note: "Tilawa v3 full, 16-frame chunks, left context 256, 10 heads, dynamic int8. Phase 5 holdout (p5-tilawa-v3-final)."
+        ]
+      }
     }
   ],
   verifier: {
-    id: "tilawa-v5-word-microscope-int8",
-    version: "1",
-    base: "models/tilawa-v5-word-microscope-int8/1/",
-    file: "model.onnx",
-    bytes: 2293351,
-    sha256: "419d9d508b8898e015043e64611961d63cbcee956f963f965b62f63827058013",
-    inventory: "tilawa-atomic-v3",
-    tokens: "|\u0621\u0628\u062A\u062B\u062C\u062D\u062E\u062F\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063A\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u0648\u064A\u06BAaiuAIU~",
-    streamShift10ms: 8
+    id: "tilawa-v6-verifier-int8",
+    version: "2",
+    base: "models/tilawa-v6-verifier-int8/2/",
+    file: "verifier.onnx",
+    bytes: 13692713,
+    sha256: "292b3eb01361e3d6c43b4ab07f68770026708e74abd0f9b0a91fc95057299a2a",
+    manifest: {
+      schema: "tilawa.v6.verifier/1",
+      id: "tilawa-v6-verifier-int8",
+      inventory: "tilawa-hafs-v6-45",
+      vocabSize: 45,
+      tokens: "\u0621\u0647\u0639\u062D\u063A\u062E\u0642\u0643\u062C\u0634\u064A\u0636\u0644\u026B\u0631\u0280\u0646\u0645\u062A\u062F\u0637\u0633\u0632\u0635\u062B\u0630\u0638\u0641\u0628\u0648\u014B\u0271aiu\u0101\u012B\u016B\xA7QTBJD",
+      frameMs: 20,
+      inDim: 83,
+      streamShift10ms: 0
+    }
+  },
+  gate: {
+    schema: "tilawa.v6.gate/1",
+    calibrationSplit: "practice_dual_domain_channel_invariant_5fold_cv_1703.5min",
+    classes: {
+      skipped_passage: {
+        bias: -9.92574,
+        wVerifierLlr: 0.04371,
+        wStreamLlr: 0.6,
+        wHoldDurationDeficit: 2.57153,
+        wHoldAbsence: 0,
+        wVadRecitation: 0,
+        wVadNonSpeech: 0,
+        wSignalQuality: 0,
+        wVerifierEditRatio: 3.19684,
+        wDeclaredBonus: 0,
+        wErrorHypEditRatio: 0,
+        wFlankFitRatio: 0,
+        wLlrPerPhoneme: 0.50217,
+        confirmThreshold: 0.2324,
+        uncertainThreshold: 0.12782,
+        minSignalQuality: 0.25,
+        maxVerifierLlr: 60
+      },
+      wrong_word: {
+        bias: -6.49171,
+        wVerifierLlr: 0.03404,
+        wStreamLlr: 0.77275,
+        wHoldDurationDeficit: 0,
+        wHoldAbsence: 0,
+        wVadRecitation: 0,
+        wVadNonSpeech: 0,
+        wSignalQuality: 0,
+        wVerifierEditRatio: 0,
+        wDeclaredBonus: 0,
+        wErrorHypEditRatio: -0.86905,
+        wFlankFitRatio: 0.55161,
+        wLlrPerPhoneme: 0.16317,
+        confirmThreshold: 0.51833,
+        uncertainThreshold: 0.28508,
+        minSignalQuality: 0.25,
+        maxVerifierLlr: 60
+      },
+      omitted_word: {
+        bias: -7.04964,
+        wVerifierLlr: 0.01143,
+        wStreamLlr: 0.67683,
+        wHoldDurationDeficit: 0,
+        wHoldAbsence: 0,
+        wVadRecitation: 0,
+        wVadNonSpeech: 0,
+        wSignalQuality: 0,
+        wVerifierEditRatio: 3.58618,
+        wDeclaredBonus: 0,
+        wErrorHypEditRatio: -3.40884,
+        wFlankFitRatio: 3e-5,
+        wLlrPerPhoneme: 0.39032,
+        confirmThreshold: 0.2112,
+        uncertainThreshold: 0.11616,
+        minSignalQuality: 0.25,
+        maxVerifierLlr: 60
+      },
+      added_word: {
+        bias: -2.96169,
+        wVerifierLlr: 0.08632,
+        wStreamLlr: 0.30602,
+        wHoldDurationDeficit: 0,
+        wHoldAbsence: 0,
+        wVadRecitation: 0,
+        wVadNonSpeech: 0,
+        wSignalQuality: 0,
+        wVerifierEditRatio: 23e-5,
+        wDeclaredBonus: 0,
+        confirmThreshold: 0.39412,
+        uncertainThreshold: 0.25,
+        minSignalQuality: 0.25
+      },
+      short_vowel: {
+        bias: -1.64498,
+        wVerifierLlr: 0.02384,
+        wStreamLlr: 0.13311,
+        wHoldDurationDeficit: 0,
+        wHoldAbsence: 0,
+        wVadRecitation: 0.05865,
+        wVadNonSpeech: -44e-5,
+        wSignalQuality: 0,
+        wVerifierEditRatio: 0,
+        wDeclaredBonus: 5e-5,
+        confirmThreshold: 0.32835,
+        uncertainThreshold: 0.25,
+        minSignalQuality: 0.3
+      },
+      makharij: {
+        bias: -4.5,
+        wVerifierLlr: 0.55,
+        wStreamLlr: 0.08,
+        wHoldDurationDeficit: 0,
+        wHoldAbsence: 0,
+        wVadRecitation: 0.4,
+        wVadNonSpeech: -2.5,
+        wSignalQuality: 1.5,
+        wVerifierEditRatio: 1.2,
+        wDeclaredBonus: 0.25,
+        confirmThreshold: 0.98411,
+        uncertainThreshold: 0.54126,
+        minSignalQuality: 0.3
+      },
+      madd_natural: {
+        bias: -2.50182,
+        wVerifierLlr: 0.42891,
+        wStreamLlr: 0.04468,
+        wHoldDurationDeficit: 1.31879,
+        wHoldAbsence: 1.66513,
+        wVadRecitation: 0.16895,
+        wVadNonSpeech: -64e-5,
+        wSignalQuality: 572e-5,
+        wVerifierEditRatio: 1.25663,
+        wDeclaredBonus: 0.10148,
+        confirmThreshold: 0.76733,
+        uncertainThreshold: 0.42203,
+        minSignalQuality: 0.3
+      },
+      long_vowel: {
+        bias: -0.90227,
+        wVerifierLlr: 0.05765,
+        wStreamLlr: 0.26213,
+        wHoldDurationDeficit: 0,
+        wHoldAbsence: 0,
+        wVadRecitation: 0,
+        wVadNonSpeech: -3e-5,
+        wSignalQuality: 0.13764,
+        wVerifierEditRatio: -0.1436,
+        wDeclaredBonus: 0,
+        confirmThreshold: 0.84604,
+        uncertainThreshold: 0.46532,
+        minSignalQuality: 0.3
+      },
+      shadda: {
+        bias: -3.8,
+        wVerifierLlr: 0.15,
+        wStreamLlr: 0.05,
+        wHoldDurationDeficit: 2.6,
+        wHoldAbsence: 3.2,
+        wVadRecitation: 0.3,
+        wVadNonSpeech: -2.5,
+        wSignalQuality: 1.4,
+        wVerifierEditRatio: 0,
+        wDeclaredBonus: 0.2,
+        confirmThreshold: 0.86606,
+        uncertainThreshold: 0.47633,
+        minSignalQuality: 0.32
+      },
+      ghunna: {
+        bias: -3.8,
+        wVerifierLlr: 0.15,
+        wStreamLlr: 0.05,
+        wHoldDurationDeficit: 2.6,
+        wHoldAbsence: 3.2,
+        wVadRecitation: 0.3,
+        wVadNonSpeech: -2.5,
+        wSignalQuality: 1.4,
+        wVerifierEditRatio: 0,
+        wDeclaredBonus: 0.2,
+        confirmThreshold: 0.95753,
+        uncertainThreshold: 0.52664,
+        minSignalQuality: 0.32
+      },
+      tafkheem: {
+        bias: -4.1,
+        wVerifierLlr: 0.55,
+        wStreamLlr: 0.08,
+        wHoldDurationDeficit: 0,
+        wHoldAbsence: 0,
+        wVadRecitation: 0.4,
+        wVadNonSpeech: -2.5,
+        wSignalQuality: 1.5,
+        wVerifierEditRatio: 1.2,
+        wDeclaredBonus: 0.25,
+        confirmThreshold: 0.78,
+        uncertainThreshold: 0.429,
+        minSignalQuality: 0.3
+      },
+      qalqalah: {
+        bias: -4.1,
+        wVerifierLlr: 0.55,
+        wStreamLlr: 0.08,
+        wHoldDurationDeficit: 0,
+        wHoldAbsence: 0,
+        wVadRecitation: 0.4,
+        wVadNonSpeech: -2.5,
+        wSignalQuality: 1.5,
+        wVerifierEditRatio: 1.2,
+        wDeclaredBonus: 0.25,
+        confirmThreshold: 0.78,
+        uncertainThreshold: 0.429,
+        minSignalQuality: 0.3
+      }
+    }
   }
 };
 
 // node_modules/@tilawa/core/dist/registry.js
-var MODEL_REGISTRY2 = models_v3_default;
-var MODEL_REGISTRY_V2 = models_v2_default;
-var V2_REFERENCES = Object.freeze({
-  "tilawa-atomic-v3": Object.freeze({
-    version: "ref-v3",
-    path: "reference/ref-v3.json",
-    bytes: 8517218,
-    sha256: "e99a307aec4fd5d5d5bf8f3ad0d9dcb7f6f92c92f3e98c56a0ece874482d1c37"
-  })
-});
-var MODEL_SETS = Object.freeze({
-  v3: { registry: MODEL_REGISTRY2, assetBase: "https://tilawa.dev/v3/" },
-  v2: { registry: MODEL_REGISTRY_V2, assetBase: "https://tilawa.dev/v2/", references: V2_REFERENCES },
-  v1: { registry: MODEL_REGISTRY, assetBase: "https://tilawa.dev/v1/" }
-});
+var MODEL_REGISTRY = models_v6_default;
 
 // node_modules/@tilawa/core/dist/errors.js
 var SessionEndedError = class extends Error {
@@ -41798,28 +38690,20 @@ var phrases_v1_default = {
 
 // node_modules/@tilawa/core/dist/defaults.js
 var REFERENCES = Object.freeze({
-  "tilawa-atomic-v3": Object.freeze({
-    version: "ref-v3",
-    path: "reference/ref-v3.json",
-    bytes: 8517268,
-    sha256: "9e9cdfa8e6cf394306b0980d9a0db33040aa187fbb1ad2c797271eaf555ed077"
-  }),
-  "muaalem-v3_2-phonemes": Object.freeze({
-    version: "ref-v2",
-    path: "reference/ref-v2.json",
-    bytes: 4749281,
-    sha256: "f236384ea91e81ad554ba2777bc4073c3ff41e34120343a8a474571c577b7727"
+  "tilawa-hafs-v6-45": Object.freeze({
+    version: "ref-v6-45",
+    path: "reference/ref-v6-45.json",
+    bytes: 2274422,
+    sha256: "09d628ac59dde4dd5f2c6cb159a3019f1ac95761c012d2eea347991aadc8ee08"
   })
 });
-var REFERENCE = REFERENCES["tilawa-atomic-v3"];
+var REFERENCE = REFERENCES["tilawa-hafs-v6-45"];
 var DEFAULTS = Object.freeze({
-  /** Models at `models/<id>/<version>/model.onnx`, the reference at `reference/ref-v3.json`, ORT wasm at `runtime/ort/<ortVersion>/`. */
-  assetBase: "https://tilawa.dev/v3/",
-  /** `"v2"` loads the 2.0 models from `https://tilawa.dev/v2/`; `"v1"` loads the 1.0 models from `https://tilawa.dev/v1/`. */
-  models: "v3",
-  tier: "auto",
-  /** Cache API cache (web) holding model and reference bytes. */
-  cacheName: "tilawa-models",
+  /** Models at `models/<id>/<version>/...`, reference at `reference/ref-v6-45.json`, ORT wasm at `runtime/ort/<ortVersion>/`. */
+  assetBase: "https://tilawa.dev/v6/",
+  tier: "lite",
+  /** Cache API cache (web) holding model, verifier and reference bytes. */
+  cacheName: "tilawa-models-v6",
   /** `listen()` gates audio with the VAD only when asked. */
   vad: false,
   policy: Object.freeze({
@@ -41858,7 +38742,7 @@ async function sha256Hex(bytes) {
 }
 
 // node_modules/@tilawa/core/dist/version.js
-var SDK_VERSION = "2.5.1";
+var SDK_VERSION = "3.2.0";
 
 // node_modules/@tilawa/core/dist/session.js
 var internals = /* @__PURE__ */ new WeakMap();
@@ -41870,7 +38754,28 @@ function resolvePolicy(p = {}, frameMs) {
     evidenceMs: p.evidenceMs ?? frameMs
   };
 }
-function createEngine2(options) {
+function createAudioQueue() {
+  const audioJobs = [];
+  let drainingAudio = false;
+  return (work) => new Promise((resolve, reject) => {
+    audioJobs.push(async () => {
+      try {
+        resolve(await work());
+      } catch (e) {
+        reject(e);
+      }
+    });
+    if (drainingAudio)
+      return;
+    drainingAudio = true;
+    void (async () => {
+      while (audioJobs.length)
+        await audioJobs.shift()();
+      drainingAudio = false;
+    })();
+  });
+}
+function createQueuedEngine(options, runAudio2) {
   const inner = createEngine(options);
   const { model: model2 } = options;
   const info = options.info ?? {};
@@ -41893,12 +38798,20 @@ function createEngine2(options) {
     },
     startMemorization(passage, policy) {
       const s = inner.startMemorization(passage, policy);
-      const declared = { surah: passage.surah, fromAyah: passage.fromAyah, toAyah: passage.toAyah, ...s.passage };
-      return wrap(s, declared, resolvePolicy(policy, frameMs), capsOf(s), rate);
+      const p = s.passage;
+      const declared = {
+        surah: p.from.surah,
+        fromAyah: p.from.ayah,
+        ...p.to.surah !== p.from.surah ? { toSurah: p.to.surah } : {},
+        toAyah: p.to.ayah,
+        from: p.from,
+        to: p.to
+      };
+      return wrap(s, declared, resolvePolicy(policy, frameMs), capsOf(s), rate, runAudio2);
     },
     startFreeRecitation(policy) {
       const s = inner.startFreeRecitation(policy);
-      return wrap(s, null, resolvePolicy(policy, frameMs), capsOf(s), rate);
+      return wrap(s, null, resolvePolicy(policy, frameMs), capsOf(s), rate, runAudio2);
     }
   };
   return engine;
@@ -41906,9 +38819,9 @@ function createEngine2(options) {
 var raise = (e) => queueMicrotask(() => {
   throw e;
 });
-function wrap(research, passage, policy, capabilities2, rate) {
+function wrap(research, passage, policy, capabilities2, rate, runAudio2) {
   let inner = research;
-  let state2 = "active";
+  let state = "active";
   let failed = false;
   let vad = false;
   let startedAt = null;
@@ -41918,6 +38831,7 @@ function wrap(research, passage, policy, capabilities2, rate) {
   const closers = [];
   const jobs = [];
   let running = false;
+  let scheduled = false;
   const idlers = [];
   let ending = null;
   let onFail = () => {
@@ -41963,25 +38877,32 @@ function wrap(research, passage, policy, capabilities2, rate) {
     for (const f of closers.splice(0))
       f();
   };
-  const pump = async () => {
-    if (running)
+  const pump = () => {
+    if (running || scheduled || !jobs.length)
       return;
-    running = true;
-    while (jobs.length) {
+    scheduled = true;
+    void runAudio2(async () => {
+      scheduled = false;
       const job = jobs.shift();
+      if (!job)
+        return;
+      running = true;
       try {
         job.resolve(await job.run());
       } catch (e) {
         job.reject(e);
       }
-    }
-    running = false;
-    for (const f of idlers.splice(0))
-      f();
+      running = false;
+      if (jobs.length)
+        pump();
+      else
+        for (const f of idlers.splice(0))
+          f();
+    });
   };
   const enqueue = (run) => new Promise((resolve, reject) => {
     jobs.push({ run, resolve, reject });
-    void pump();
+    pump();
   });
   const ended = (why) => new SessionEndedError(why);
   const session = {
@@ -41991,7 +38912,7 @@ function wrap(research, passage, policy, capabilities2, rate) {
     policy: Object.freeze(policy),
     capabilities: capabilities2,
     get state() {
-      return state2;
+      return state;
     },
     get startedAt() {
       return startedAt;
@@ -42001,7 +38922,7 @@ function wrap(research, passage, policy, capabilities2, rate) {
     },
     now: () => delivered * 1e3 / rate,
     subscribe(fn) {
-      if (state2 === "disposed")
+      if (state === "disposed")
         return () => {
         };
       subscribers.add(fn);
@@ -42009,27 +38930,31 @@ function wrap(research, passage, policy, capabilities2, rate) {
       return () => void subscribers.delete(fn);
     },
     onAudio(fn) {
-      if (state2 === "disposed")
+      if (state === "disposed")
         return () => {
         };
       taps.add(fn);
       return () => void taps.delete(fn);
     },
     pushAudio(samples, sampleRate) {
-      if (state2 !== "active")
-        return Promise.reject(ended(`pushAudio after the session ${state2 === "disposed" ? "was disposed" : "ended"}`));
+      if (state !== "active")
+        return Promise.reject(ended(`pushAudio after the session ${state === "disposed" ? "was disposed" : "ended"}`));
+      if (!Number.isFinite(sampleRate) || sampleRate <= 0) {
+        return Promise.reject(new RangeError(`sampleRate must be a finite number above 0, got ${sampleRate}`));
+      }
       if (startedAt === null && samples.length)
         startedAt = (/* @__PURE__ */ new Date()).toISOString();
       return enqueue(async () => {
-        if (failed || !inner)
+        const active = inner;
+        if (failed || !active)
           throw ended("The session ended after an earlier inference failure");
         tapIn(samples, sampleRate);
         try {
-          return await inner.pushAudio(samples, sampleRate);
+          return await active.pushAudio(samples, sampleRate);
         } catch (e) {
           failed = true;
-          if (state2 !== "disposed")
-            state2 = "ended";
+          if (state !== "disposed")
+            state = "ended";
           onFail(e);
           close();
           throw e;
@@ -42039,38 +38964,39 @@ function wrap(research, passage, policy, capabilities2, rate) {
     end() {
       if (ending)
         return ending;
-      if (state2 === "disposed")
+      if (state === "disposed")
         return Promise.reject(ended("end() after the session was disposed"));
-      if (state2 === "ended")
+      if (state === "ended")
         return ending = Promise.resolve([]);
-      state2 = "ending";
+      state = "ending";
       ending = enqueue(async () => {
-        if (failed || !inner)
+        const active = inner;
+        if (failed || !active)
           return [];
         if (resampler)
           deliver(resampler.flush());
         try {
-          return await inner.end();
+          return await active.end();
         } catch (e) {
           onFail(e);
           throw e;
         }
       });
       ending.then(() => {
-        if (state2 !== "disposed")
-          state2 = "ended";
+        if (state !== "disposed")
+          state = "ended";
         close();
       }, () => {
-        if (state2 !== "disposed")
-          state2 = "ended";
+        if (state !== "disposed")
+          state = "ended";
         close();
       });
       return ending;
     },
     dispose() {
-      if (state2 === "disposed")
+      if (state === "disposed")
         return;
-      state2 = "disposed";
+      state = "disposed";
       subscribers.clear();
       taps.clear();
       for (const job of jobs.splice(0))
@@ -42082,22 +39008,22 @@ function wrap(research, passage, policy, capabilities2, rate) {
       close();
     },
     pushEvidence(e) {
-      if (state2 !== "active" || !inner)
+      if (state !== "active" || !inner)
         throw ended("pushEvidence after the session ended");
       return inner.pushEvidence(e);
     },
     endEvidence() {
-      if (state2 !== "active" || !inner)
+      if (state !== "active" || !inner)
         throw ended("endEvidence after the session ended");
       const events = inner.endEvidence();
-      state2 = "ended";
+      state = "ended";
       ending = Promise.resolve(events);
       close();
       return events;
     },
     idle: () => running || jobs.length ? new Promise((r) => void idlers.push(r)) : Promise.resolve(),
     onEnded(fn) {
-      if (state2 === "ended" || state2 === "disposed") {
+      if (state === "ended" || state === "disposed") {
         fn();
         return () => {
         };
@@ -42111,7 +39037,7 @@ function wrap(research, passage, policy, capabilities2, rate) {
   };
   internals.set(session, {
     setVad: (on) => void (vad = on),
-    onClose: (fn) => state2 === "ended" || state2 === "disposed" ? fn() : void closers.push(fn),
+    onClose: (fn) => state === "ended" || state === "disposed" ? fn() : void closers.push(fn),
     onFail: (fn) => void (onFail = fn)
   });
   return session;
@@ -42257,7 +39183,8 @@ var BUNDLED_PHRASES = phrases_v1_default;
 var passThrough = (e) => isAbortError(e) || e instanceof ModelIntegrityError || e instanceof ModelBudgetError || e instanceof TilawaLoadError;
 var asLoadError = (stage, e) => passThrough(e) ? e : new TilawaLoadError(stage, e);
 function infoFor(model2, registry, fallbacks = []) {
-  const t2 = [registry, ...Object.values(MODEL_SETS).map((s) => s.registry)].flatMap((r) => r.tiers).find((x) => x.id === model2.manifest.id && x.sha256 === model2.manifest.sha256);
+  const t2 = [registry, MODEL_REGISTRY].flatMap((r) => r.tiers).find((x) => x.id === model2.manifest.id && x.sha256 === model2.manifest.sha256);
+  const vSpec = [registry.verifier, MODEL_REGISTRY.verifier].find((x) => model2.verifier && x.id === model2.verifier.manifest.id);
   return {
     id: model2.manifest.id,
     version: t2?.version ?? null,
@@ -42265,13 +39192,13 @@ function infoFor(model2, registry, fallbacks = []) {
     tier: t2?.tier ?? null,
     backend: model2.backend.name,
     fallbacks,
-    ...model2.wordVerifier ? {
-      wordVerifier: {
-        id: model2.wordVerifier.spec.id,
-        version: model2.wordVerifier.spec.version,
-        sha256: model2.wordVerifier.spec.sha256
+    ...model2.verifier ? {
+      verifier: {
+        id: model2.verifier.manifest.id,
+        version: vSpec?.version ?? null,
+        sha256: vSpec?.sha256 ?? null
       }
-    } : {}
+    } : { verifier: null }
   };
 }
 async function createTilawaWith(platform, o) {
@@ -42289,15 +39216,12 @@ async function load(platform, o, telemetry) {
   const signal = o.signal;
   if (signal?.aborted)
     throw abortError(signal);
-  const set = MODEL_SETS[o.models ?? DEFAULTS.models];
-  if (!set)
-    throw new TypeError(`Unknown models "${o.models}": use "v3", "v2" or "v1"`);
-  const assetBase = (o.assetBase ?? set.assetBase).replace(/\/?$/, "/");
-  const requested = o.tier ?? DEFAULTS.tier;
+  const assetBase = (o.assetBase ?? DEFAULTS.assetBase).replace(/\/?$/, "/");
+  const tier = o.tier ?? platform.autoTier();
   const ctx = {
     assetBase,
-    registry: withBase(set.registry, assetBase),
-    tier: requested === "auto" ? platform.autoTier() : requested,
+    registry: withBase(MODEL_REGISTRY, assetBase),
+    tier,
     signal,
     fetch: (url) => fetch(url, signal ? { signal } : void 0),
     progress: (stage2, loaded, total, fromCache) => o.onProgress?.({ stage: stage2, loaded, total, fraction: total > 0 ? Math.min(1, loaded / total) : 1, fromCache })
@@ -42310,65 +39234,65 @@ async function load(platform, o, telemetry) {
     }
   };
   const loadReference = (inventory) => o.reference ? Promise.resolve(o.reference) : stage("reference", async () => {
-    const ref = inventory === void 0 ? void 0 : set.references?.[inventory] ?? REFERENCES[inventory];
+    const ref = inventory === void 0 ? void 0 : REFERENCES[inventory];
     if (!ref)
       throw new Error(`No reference for model inventory ${inventory}`);
     return platform.loadReference(o, ctx, ref);
   });
   const expected = o.model?.manifest.inventory ?? ctx.registry.tiers.find((t2) => t2.tier === ctx.tier)?.manifest.inventory;
   if (o.reference && expected && o.reference.inventory.id !== expected)
-    throw new TilawaLoadError("reference", new Error(`The reference is for ${o.reference.inventory.id}, the model for ${expected}: pass the matching reference, or models: "v1" for ref-v2`));
+    throw new TilawaLoadError("reference", new Error(`The reference is for ${o.reference.inventory.id}, the model for ${expected}`));
   const [m, first] = await Promise.allSettled([
     o.model ? Promise.resolve({ model: o.model, info: infoFor(o.model, ctx.registry) }) : stage("model", () => platform.loadModel(o, ctx)),
     loadReference(expected)
   ]);
   const owned = !o.model && m.status === "fulfilled" ? m.value.model : null;
-  const ownsVerifier = Boolean(owned && owned.wordVerifier && owned.wordVerifier !== o.wordVerifier);
+  const runAudio2 = platform.runAudio ?? createAudioQueue();
+  const release = async () => {
+    await owned?.backend.release();
+  };
   const fail = async (e) => {
-    if (ownsVerifier)
-      await owned?.wordVerifier?.release().catch(() => {
+    if (owned)
+      await runAudio2(release).catch(() => {
       });
-    await owned?.backend.release().catch(() => {
-    });
     throw e;
   };
   if (m.status === "rejected")
     return fail(m.reason);
   const { model: loadedModel, info: rawInfo } = m.value;
-  const model2 = o.wordVerifier && typeof o.wordVerifier === "object" ? { ...loadedModel, wordVerifier: o.wordVerifier } : loadedModel;
-  const info = model2.wordVerifier && !rawInfo.wordVerifier ? {
-    ...rawInfo,
-    wordVerifier: {
-      id: model2.wordVerifier.spec.id,
-      version: model2.wordVerifier.spec.version,
-      sha256: model2.wordVerifier.spec.sha256
-    }
-  } : rawInfo;
+  const model2 = {
+    ...loadedModel,
+    ...o.verifier && { verifier: o.verifier },
+    ...o.gate && { gate: o.gate }
+  };
+  const info = o.verifier ? infoFor(model2, ctx.registry, rawInfo.fallbacks) : rawInfo;
   const r = model2.manifest.inventory === expected ? first : (await Promise.allSettled([loadReference(model2.manifest.inventory)]))[0];
   if (r.status === "rejected")
     return fail(r.reason);
   if (signal?.aborted)
     return fail(abortError(signal));
+  const requireVerifier = !o.model;
   let engine;
   try {
-    engine = createEngine2({
+    engine = createQueuedEngine({
       reference: loadReferenceIndex(r.value),
       phrases: o.phrases ?? BUNDLED_PHRASES,
       model: model2,
       recordEvidence: o.recordEvidence,
+      requireVerifier,
       info: {
         backend: info.backend,
         ...info.tier && { tier: info.tier },
         ...info.version && { modelRelease: info.version },
         ...info.sha256 && { modelSha256: info.sha256 }
       }
-    });
+    }, runAudio2);
   } catch (e) {
     return fail(new TilawaLoadError("reference", e));
   }
   telemetry.model = { id: info.id, version: info.version };
   const sessions = /* @__PURE__ */ new Set();
-  let disposed = false;
+  let disposal;
   const track = (s) => {
     sessions.add(s);
     telemetry.send({ type: "session_start", mode: s.mode });
@@ -42381,7 +39305,7 @@ async function load(platform, o, telemetry) {
     return s;
   };
   const live2 = () => {
-    if (disposed)
+    if (disposal)
       throw new Error("This Tilawa instance was disposed");
   };
   return {
@@ -42397,28 +39321,28 @@ async function load(platform, o, telemetry) {
     },
     model: info,
     async dispose() {
-      if (disposed)
-        return;
-      disposed = true;
+      if (disposal)
+        return disposal;
+      disposal = Promise.resolve().then(() => runAudio2(release));
       for (const s of [...sessions])
         s.dispose();
       telemetry.close();
-      if (ownsVerifier)
-        await owned?.wordVerifier?.release().catch(() => {
-        });
-      if (owned)
-        await owned.backend.release();
+      return disposal;
     }
   };
 }
 async function fetchReference(ctx, storage, ref) {
   const key = ref.path;
   let bytes = await storage.get(key);
-  let fromCache = true;
-  if (!bytes || bytes.length !== ref.bytes) {
+  let fromCache = false;
+  if (bytes && bytes.length === ref.bytes) {
+    const cachedDigest = await sha256Hex(bytes);
+    if (cachedDigest === null || cachedDigest === ref.sha256)
+      fromCache = true;
+  }
+  if (!fromCache) {
     if (bytes)
       await storage.delete(key);
-    fromCache = false;
     const url = ctx.assetBase + ref.path;
     const res = await ctx.fetch(url);
     if (!res.ok)
@@ -42456,76 +39380,74 @@ async function readBody(res, total, onProgress) {
     out.set(p, o), o += p.length;
   return out;
 }
-function holding(key, bytes) {
+function holding(entries) {
   return {
-    get: async (k2) => k2 === key ? bytes : null,
+    get: async (k2) => entries[k2] ?? null,
     put: async () => {
     },
     delete: async () => {
     },
-    keys: async () => [key]
+    keys: async () => Object.keys(entries)
   };
 }
-var tierKey = (t2) => `${t2.id}@${t2.version}/${t2.manifest.file}`;
-
-// node_modules/@tilawa/core/dist/web-device.js
-function isAppleMobile(nav) {
-  const ua2 = nav.userAgent ?? "";
-  return /iPhone|iPad|iPod/.test(ua2) || /Macintosh/.test(ua2) && (nav.maxTouchPoints ?? 0) > 1;
-}
-function autoWebTier(nav) {
-  if (typeof nav.deviceMemory === "number" && nav.deviceMemory < 4)
-    return "lite";
-  if (isAppleMobile(nav))
-    return "lite";
-  const mobile = nav.userAgentData?.mobile ?? /Android|Mobile/i.test(nav.userAgent ?? "");
-  return mobile ? "lite" : "full";
-}
+var tierKey = modelKey;
 
 // node_modules/@tilawa/core/dist/web.js
-var loadWebModel2 = (o = {}) => loadWebModel({ ...o, registry: o.registry ?? MODEL_REGISTRY2 });
+var loadWebModel2 = (o = {}) => runAudio(() => loadWebModel({ ...o, registry: o.registry ?? MODEL_REGISTRY }));
 function createTilawa(options = {}) {
   return createTilawaWith(web, options);
 }
 var defaultStorage = () => typeof caches !== "undefined" ? cacheStorage(DEFAULTS.cacheName) : memoryStorage();
+var runAudio = createAudioQueue();
 var web = {
-  autoTier: () => autoWebTier(globalThis.navigator ?? {}),
+  runAudio,
+  autoTier: () => "lite",
   async loadModel(o, ctx) {
     const storage = o.storage ?? defaultStorage();
+    const tierSpec = ctx.registry.tiers.find((t4) => t4.tier === ctx.tier);
+    const vSpec = ctx.registry.verifier;
+    const totalBytes = (tierSpec?.bytes ?? 0) + vSpec.bytes;
+    let streamLoaded = 0;
+    let verifierLoaded = 0;
+    const emitProgress = (fromCache) => ctx.progress("model", streamLoaded + verifierLoaded, totalBytes, fromCache);
     const fetched = await fetchModel({
       tier: ctx.tier,
       registry: ctx.registry,
       storage,
       fetch: ctx.fetch,
-      onProgress: (n, total) => ctx.progress("model", n, total, false)
+      onProgress: (n) => {
+        streamLoaded = n;
+        emitProgress(false);
+      }
     });
-    ctx.progress("model", fetched.bytes.length, fetched.bytes.length, fetched.fromCache);
-    ctx.progress("warmup", 0, 1, fetched.fromCache);
+    streamLoaded = fetched.bytes.length;
+    const vf2 = await fetchV6Verifier({
+      verifier: vSpec,
+      storage,
+      fetch: ctx.fetch,
+      onProgress: (n) => {
+        verifierLoaded = n;
+        emitProgress(false);
+      }
+    });
+    verifierLoaded = vf2.bytes.length;
+    const allCached = fetched.fromCache && vf2.fromCache;
+    emitProgress(allCached);
+    ctx.progress("warmup", 0, 1, allCached);
     const version = he.versions?.web;
     const model2 = await loadWebModel2({
       tier: ctx.tier,
       registry: ctx.registry,
-      storage: holding(tierKey(fetched.tier), fetched.bytes),
-      // WASM only by default: onnxruntime-web's WebGPU (JSEP) Slice kernel mishandles the models' reversed-mask Slice,
-      // so the warm-up always failed there and fell back to WASM anyway (#39).
+      storage: holding({
+        [tierKey(fetched.tier)]: fetched.bytes,
+        [verifierKey(vSpec)]: vf2.bytes
+      }),
       providers: o.providers ?? ["wasm"],
       threads: o.threads,
       wasmPaths: o.wasmPaths ?? (version ? `${ctx.assetBase}runtime/ort/${version}/` : void 0)
     });
-    ctx.progress("warmup", 1, 1, fetched.fromCache);
+    ctx.progress("warmup", 1, 1, allCached);
     const t2 = fetched.tier;
-    const vSpec = o.wordVerifier === void 0 ? ctx.registry.verifier : void 0;
-    if (vSpec && vSpec.inventory === model2.manifest.inventory) {
-      try {
-        const vf2 = await fetchWordVerifier({ verifier: vSpec, storage, fetch: ctx.fetch });
-        const vBackend = await ortBackend(ort_all_bundle_min_exports, vf2.bytes, "onnxruntime-web", {
-          executionProviders: ["wasm"],
-          intraOpNumThreads: o.threads ?? 1
-        });
-        model2.wordVerifier = createWordVerifier(vSpec, vBackend);
-      } catch {
-      }
-    }
     return {
       model: model2,
       info: {
@@ -42535,7 +39457,7 @@ var web = {
         tier: t2.tier,
         backend: model2.backend.name,
         fallbacks: model2.fallbacks,
-        ...model2.wordVerifier ? { wordVerifier: { id: model2.wordVerifier.spec.id, version: model2.wordVerifier.spec.version, sha256: model2.wordVerifier.spec.sha256 } } : {}
+        verifier: { id: vSpec.id, version: vSpec.version, sha256: vSpec.sha256 }
       }
     };
   },
@@ -42601,11 +39523,6 @@ async function startMicrophone(session, o = {}) {
     o.prepared?.release();
     throw new SessionEndedError("listen() on a session that has ended");
   }
-  const vadOptions = o.vad === true ? {} : o.vad ?? DEFAULTS.vad;
-  const onError = o.onError ?? ((e) => {
-    if (!(e instanceof SessionEndedError))
-      console.error("@tilawa/core: audio push failed", e);
-  });
   let stream;
   let ctx;
   try {
@@ -42621,21 +39538,65 @@ async function startMicrophone(session, o = {}) {
       await ctx.resume().catch(() => {
       });
     const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
-    await ctx.audioWorklet.addModule(url);
-    URL.revokeObjectURL(url);
+    try {
+      await ctx.audioWorklet.addModule(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    if (session.state !== "active")
+      throw new SessionEndedError("The session ended during microphone startup");
+    if (stream.getTracks().some((t2) => t2.readyState === "ended"))
+      throw microphoneLost();
+    return attachMicrophone(ctx, stream, session, o);
   } catch (e) {
-    o.prepared?.release();
-    if (e instanceof MicrophoneError)
+    if (o.prepared)
+      o.prepared.release();
+    else
+      releaseCapture(ctx, stream);
+    if (e instanceof SessionEndedError)
       throw e;
     throw microphoneError(e);
   }
+}
+function releaseCapture(ctx, stream) {
+  stream?.getTracks().forEach((t2) => t2.stop());
+  void ctx?.close().catch(() => {
+  });
+}
+function attachMicrophone(ctx, stream, session, o) {
+  const vadOptions = o.vad === true ? {} : o.vad ?? DEFAULTS.vad;
+  const onError = o.onError ?? ((e) => {
+    if (!(e instanceof SessionEndedError))
+      console.error("@tilawa/core: listening failed", e);
+  });
   const source = ctx.createMediaStreamSource(stream);
   const tap = new AudioWorkletNode(ctx, "tilawa-tap");
   const resampler = new Resampler(ctx.sampleRate, 16e3);
   const vad = vadOptions === false ? null : new Vad(vadOptions);
+  const mute = ctx.createGain();
+  mute.gain.value = 0;
+  source.connect(tap);
+  tap.connect(mute).connect(ctx.destination);
   let pending = Promise.resolve();
   let levelAcc = 0, levelN = 0;
+  let stopped = false;
+  const stopTracks = () => {
+    if (stopped)
+      return;
+    stopped = true;
+    tap.port.onmessage = null;
+    releaseCapture(ctx, stream);
+  };
+  const onLost = () => {
+    if (stopped)
+      return;
+    stopTracks();
+    onError(microphoneLost());
+  };
+  stream.getTracks().forEach((t2) => t2.addEventListener("ended", onLost));
   tap.port.onmessage = (ev2) => {
+    if (stopped || session.state !== "active")
+      return;
     const raw = ev2.data;
     for (let i = 0; i < raw.length; i++)
       levelAcc += raw[i] * raw[i];
@@ -42650,41 +39611,34 @@ async function startMicrophone(session, o = {}) {
       return;
     pending = session.pushAudio(gated, 16e3).then((events) => events.length && o.onEvents?.(events), onError);
   };
-  source.connect(tap);
-  const mute = ctx.createGain();
-  mute.gain.value = 0;
-  tap.connect(mute).connect(ctx.destination);
-  internals.get(session)?.setVad(vad !== null);
-  let stopping = null;
+  const hooks = internals.get(session);
+  hooks?.setVad(!!vad);
+  hooks?.onClose(stopTracks);
   return {
     sampleRate: ctx.sampleRate,
     get speaking() {
       return vad?.active ?? true;
     },
-    stop() {
-      stopping ?? (stopping = (async () => {
-        tap.port.onmessage = null;
-        stream.getTracks().forEach((t2) => t2.stop());
-        await ctx.close().catch(() => {
-        });
-        await pending;
-        const events = session.state === "disposed" ? [] : await session.end();
-        if (events.length)
-          o.onEvents?.(events);
-        return events;
-      })());
-      return stopping;
+    async stop() {
+      stopTracks();
+      await pending;
+      if (session.state === "disposed")
+        return [];
+      const events = await session.end();
+      if (events.length)
+        o.onEvents?.(events);
+      return events;
     }
   };
 }
+var microphoneLost = () => new MicrophoneError("unavailable", "The microphone stopped: it was unplugged, or its permission was withdrawn");
 function microphoneError(e) {
-  const name2 = e instanceof Error ? e.name : "";
-  const message = e instanceof Error ? e.message : String(e);
-  if (name2 === "NotAllowedError" || name2 === "PermissionDeniedError")
-    return new MicrophoneError("denied", message, { cause: e });
-  if (name2 === "SecurityError")
-    return new MicrophoneError(globalThis.isSecureContext === false ? "insecure-context" : "denied", message, { cause: e });
-  return new MicrophoneError("unavailable", message, { cause: e });
+  if (e instanceof MicrophoneError)
+    return e;
+  const name2 = e?.name;
+  if (name2 === "NotAllowedError" || name2 === "PermissionDeniedError" || name2 === "SecurityError")
+    return new MicrophoneError("denied", "Microphone permission denied", { cause: e });
+  return new MicrophoneError("unavailable", e?.message || "No microphone found", { cause: e });
 }
 
 // src/i18n.js
@@ -43190,7 +40144,7 @@ var T = {
     tfKey: "TajweedFormer key",
     tfOn: "Use TajweedFormer too",
     start: "Start practice",
-    firstTime: "The first time, the app downloads its listening files (about 60 MB). After that it opens straight away.",
+    firstTime: "The first time, the app downloads its listening files (about 45 MB). After that it opens straight away.",
     resume: (name2, a) => `Last time you reached ${name2} ayah ${a}. It's set to carry on from there.`,
     textFail: "The Quran text couldn't load. Check your internet and reopen the app.",
     gettingReady: "Getting ready",
@@ -43282,6 +40236,7 @@ var T = {
       long_vowel: ["Long vowel", "Check the long vowel on this word."],
       vowel_length: ["Vowel length", "A vowel was held too long or too short."],
       consonant: ["Letter", "Check the letter's sound:"],
+      consonant_other: ["Letter", "A letter sounded like a different letter. Check how each letter of this word is said."],
       missing_shadda: ["Shadda", "Hold the doubled letter (shadda) a little longer."],
       madd_natural: ["Madd", "Check how long the madd is held."],
       madd_count: ["Madd", "The madd was held for about"],
@@ -43792,7 +40747,7 @@ var T = {
     tfKey: "Furaha TajweedFormer",
     tfOn: "Sidoo kale isticmaal TajweedFormer",
     start: "Bilow tababarka",
-    firstTime: "Markii ugu horreysay, barnaamijku wuxuu soo dejiyaa faylasha dhageysiga (ilaa 60 MB). Intaas kadib si degdeg ah ayuu u furmaa.",
+    firstTime: "Markii ugu horreysay, barnaamijku wuxuu soo dejiyaa faylasha dhageysiga (ilaa 45 MB). Intaas kadib si degdeg ah ayuu u furmaa.",
     resume: (name2, a) => `Markii u dambeysay waxaad gaartay ${name2} aayadda ${a}. Halkaas ayaa laga sii wadayaa.`,
     textFail: "Qoraalka Quraanka lama soo dejin karin. Hubi internetkaaga oo dib u fur barnaamijka.",
     gettingReady: "Diyaarin",
@@ -43884,6 +40839,7 @@ var T = {
       long_vowel: ["Shaqal dheer", "Hubi shaqalka dheer ee eraygan."],
       vowel_length: ["Dhererka shaqalka", "Shaqal ayaa loo dheereeyay ama loo gaabiyay si khaldan."],
       consonant: ["Xaraf", "Hubi codka xarafka:"],
+      consonant_other: ["Xaraf", "Xaraf ayaa u dhawaaqay sida xaraf kale. Hubi sida xaraf walba oo eraygan loo dhawaaqo."],
       missing_shadda: ["Shadda", "Xarafka shaddaysan wax yar u sii hay."],
       madd_natural: ["Madd", "Hubi inta maddka la dheereeyo."],
       madd_count: ["Madd", "Maddka waxaa loo dheereeyay ku dhowaad"],
@@ -44394,7 +41350,7 @@ var T = {
     tfKey: "\u0645\u0641\u062A\u0627\u062D TajweedFormer",
     tfOn: "\u0627\u0633\u062A\u062E\u062F\u0645 TajweedFormer \u0623\u064A\u0636\u064B\u0627",
     start: "\u0627\u0628\u062F\u0623 \u0627\u0644\u062A\u062F\u0631\u064A\u0628",
-    firstTime: "\u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u064A\u0646\u0632\u0651\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 (\u0646\u062D\u0648 60 \u0645\u064A\u063A\u0627\u0628\u0627\u064A\u062A)\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u064A\u0641\u062A\u062D \u0645\u0628\u0627\u0634\u0631\u0629.",
+    firstTime: "\u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u064A\u0646\u0632\u0651\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 (\u0646\u062D\u0648 45 \u0645\u064A\u063A\u0627\u0628\u0627\u064A\u062A)\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u064A\u0641\u062A\u062D \u0645\u0628\u0627\u0634\u0631\u0629.",
     resume: (name2, a) => `\u0648\u0635\u0644\u062A \u0622\u062E\u0631 \u0645\u0631\u0629 \u0625\u0644\u0649 ${name2} \u0627\u0644\u0622\u064A\u0629 ${a}\u060C \u0648\u0633\u0646\u0643\u0645\u0644 \u0645\u0646 \u0647\u0646\u0627\u0643.`,
     textFail: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0646\u0635 \u0627\u0644\u0642\u0631\u0622\u0646. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u0623\u0639\u062F \u0641\u062A\u062D \u0627\u0644\u062A\u0637\u0628\u064A\u0642.",
     gettingReady: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062C\u0647\u064A\u0632",
@@ -44486,6 +41442,7 @@ var T = {
       long_vowel: ["\u062D\u0631\u0641 \u0627\u0644\u0645\u062F", "\u0631\u0627\u062C\u0639 \u062D\u0631\u0641 \u0627\u0644\u0645\u062F \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629."],
       vowel_length: ["\u0637\u0648\u0644 \u0627\u0644\u062D\u0631\u0643\u0629", "\u0623\u064F\u0637\u064A\u0644\u062A \u062D\u0631\u0643\u0629 \u0623\u0648 \u0642\u064F\u0635\u0651\u0631\u062A \u0623\u0643\u062B\u0631 \u0645\u0646 \u0627\u0644\u0644\u0627\u0632\u0645."],
       consonant: ["\u0645\u062E\u0631\u062C \u0627\u0644\u062D\u0631\u0641", "\u0631\u0627\u062C\u0639 \u0646\u0637\u0642 \u0627\u0644\u062D\u0631\u0641:"],
+      consonant_other: ["\u0645\u062E\u0631\u062C \u0627\u0644\u062D\u0631\u0641", "\u0646\u064F\u0637\u0642 \u062D\u0631\u0641 \u0643\u0623\u0646\u0647 \u062D\u0631\u0641 \u0622\u062E\u0631. \u0631\u0627\u062C\u0639 \u0646\u0637\u0642 \u0643\u0644 \u062D\u0631\u0641 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0643\u0644\u0645\u0629."],
       missing_shadda: ["\u0627\u0644\u0634\u062F\u0629", "\u0623\u0645\u0633\u0643 \u0627\u0644\u062D\u0631\u0641 \u0627\u0644\u0645\u0634\u062F\u0651\u062F \u0642\u0644\u064A\u0644\u064B\u0627 \u0623\u0637\u0648\u0644."],
       madd_natural: ["\u0627\u0644\u0645\u062F", "\u0631\u0627\u062C\u0639 \u0645\u0642\u062F\u0627\u0631 \u0627\u0644\u0645\u062F."],
       madd_count: ["\u0627\u0644\u0645\u062F", "\u0645\u064F\u062F\u0651 \u0628\u0646\u062D\u0648"],
@@ -45951,7 +42908,7 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
   let audio2 = null, rec = null;
   const words3 = (s, a) => getQuran()[s - 1][a - 1].split(" ");
   const ref = (s, a) => `${surahName2(s)} ${a}`;
-  const keyOf2 = (g) => G[g][0].join(":");
+  const keyOf = (g) => G[g][0].join(":");
   const stats = () => store2.get("simStats", {});
   const juzOf = (s, a) => {
     let j = 1;
@@ -45964,10 +42921,10 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
   const scope = () => store2.get("simScope", "all");
   const inScope = (g, sc2) => sc2 === "all" || G[g].some(([s, a]) => sc2[0] === "j" ? juzOf(s, a) === +sc2.slice(1) : s === +sc2.slice(1));
   const known = (g) => {
-    const x = stats()[keyOf2(g)];
+    const x = stats()[keyOf(g)];
     return !!x && x.r >= 2 && x.last === 1;
   };
-  const missed = (g) => stats()[keyOf2(g)]?.last === 0;
+  const missed = (g) => stats()[keyOf(g)]?.last === 0;
   async function load2() {
     if (G) return;
     const d = await fetch("similar.json").then((r) => {
@@ -45980,19 +42937,19 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
   function fillScope() {
     const sel = $4("simScope"), cur = scope();
     sel.replaceChildren();
-    const add2 = (parent, v, text) => {
+    const add = (parent, v, text) => {
       const o = document.createElement("option");
       o.value = v;
       o.textContent = text;
       parent.append(o);
     };
-    add2(sel, "all", t2("simAll"));
+    add(sel, "all", t2("simAll"));
     const gj = document.createElement("optgroup");
     gj.label = t2("simJuzs");
-    for (let j = 1; j <= 30; j++) add2(gj, "j" + j, t2("simJuz", j));
+    for (let j = 1; j <= 30; j++) add(gj, "j" + j, t2("simJuz", j));
     const gs = document.createElement("optgroup");
     gs.label = t2("simSurahs");
-    getSurahs().forEach((_, i) => add2(gs, "s" + (i + 1), `${i + 1}. ${surahName2(i + 1)}`));
+    getSurahs().forEach((_, i) => add(gs, "s" + (i + 1), `${i + 1}. ${surahName2(i + 1)}`));
     sel.append(gj, gs);
     sel.value = cur;
     refreshPicker();
@@ -46185,7 +43142,7 @@ function initSimilar({ $: $4, t: t2, store: store2, show: show2, getQuran, getSu
     window.scrollTo(0, 0);
   }
   function record(g, ok) {
-    const all = stats(), k2 = keyOf2(g), x = all[k2] || { r: 0, w: 0 };
+    const all = stats(), k2 = keyOf(g), x = all[k2] || { r: 0, w: 0 };
     if (ok) x.r++;
     else x.w++;
     x.last = ok ? 1 : 0;
@@ -47876,12 +44833,12 @@ function initGames({ $: $4, t: t2, store: store2, show: show2, getQuran, getSura
     const sel = $4("gmScope");
     const cur = cfg().scope;
     sel.replaceChildren();
-    const add2 = (p, v, text) => p.append(h("option", { value: v, text }));
-    add2(sel, "all", t2("simAll"));
+    const add = (p, v, text) => p.append(h("option", { value: v, text }));
+    add(sel, "all", t2("simAll"));
     const gj = h("optgroup", { label: t2("simJuzs") });
-    for (let j = 1; j <= 30; j++) add2(gj, "j" + j, t2("simJuz", j));
+    for (let j = 1; j <= 30; j++) add(gj, "j" + j, t2("simJuz", j));
     const gs = h("optgroup", { label: t2("simSurahs") });
-    getSurahs().forEach((_, i) => add2(gs, "s" + (i + 1), `${i + 1}. ${surahName2(i + 1)}`));
+    getSurahs().forEach((_, i) => add(gs, "s" + (i + 1), `${i + 1}. ${surahName2(i + 1)}`));
     sel.append(gj, gs);
     sel.value = cur;
     refreshPicker();
@@ -48164,8 +45121,8 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
   const fresh = (p) => Date.now() - (p.at || 0) < STALE;
   const inRoom = () => peers.filter(fresh);
   const forced = () => !!room?.muted?.[me2.uid];
-  const state2 = () => ({ joined, muted, hand, forced: forced(), room, peers: inRoom(), conns: [...conns].map(([uid2, x]) => ({ uid: uid2, state: x.pc.connectionState || "new" })) });
-  const emit = () => onChange(state2());
+  const state = () => ({ joined, muted, hand, forced: forced(), room, peers: inRoom(), conns: [...conns].map(([uid2, x]) => ({ uid: uid2, state: x.pc.connectionState || "new" })) });
+  const emit = () => onChange(state());
   unsubs.push(api.watchVoice(hid, (r) => {
     room = r;
     if (joined && (!r || !r.open)) leave();
@@ -48395,7 +45352,7 @@ function createVoice({ api, hid, me: me2, RTC = globalThis.RTCPeerConnection, ge
     unsubs.length = 0;
   }
   return { join, leave, setMuted, raiseHand, openRoom, closeRoom, muteUser, muteAll, removeUser, destroy, get state() {
-    return state2();
+    return state();
   }, _conns: conns };
 }
 
@@ -48418,7 +45375,7 @@ var CHEERS = ["cheer1", "cheer2", "cheer3", "cheer4"];
 function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSurahs, surahName: surahName2, practice, refreshPicker = () => {
 }, attachPicker = () => {
 }, hifzStats = () => ({}), loadBackend }) {
-  let api = null, user = null, profile = null, state2 = "idle";
+  let api = null, user = null, profile = null, state = "idle";
   let room = null;
   let live2 = null;
   let liveTimer = null;
@@ -48469,13 +45426,13 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
     }
   }
   async function connect() {
-    if (api || state2 === "loading") return;
-    state2 = "loading";
+    if (api || state === "loading") return;
+    state = "loading";
     renderGroups();
     try {
       const res = await loadBackend();
       if (!res) {
-        state2 = "nosetup";
+        state = "nosetup";
         return renderGroups();
       }
       api = res;
@@ -48483,7 +45440,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         user = u;
         if (!u) {
           profile = null;
-          state2 = "out";
+          state = "out";
           return renderGroups();
         }
         profile = await api.getProfile().catch(() => null);
@@ -48495,13 +45452,13 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
             });
           }
         }
-        state2 = profile?.name ? "in" : "out";
+        state = profile?.name ? "in" : "out";
         renderGroups();
-        if (state2 === "in") syncStats();
+        if (state === "in") syncStats();
       });
     } catch (e) {
       console.warn(e);
-      state2 = "error";
+      state = "error";
       renderGroups();
     }
   }
@@ -48514,23 +45471,23 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
   async function renderGroups() {
     const box = $4("hqGroups");
     box.replaceChildren();
-    if (state2 === "loading" || state2 === "idle") {
+    if (state === "loading" || state === "idle") {
       box.append(h("p", { class: "hint", text: t2("hqLoading") }));
       return;
     }
-    if (state2 === "nosetup") {
+    if (state === "nosetup") {
       box.append(h("div", { class: "hqEmpty" }, h("span", { class: "hqEmptyIc ic ic-cloud" }), h("b", { text: t2("hqNoSetup") }), h("p", { class: "hint small", text: t2("hqNoSetupD") })));
       return;
     }
-    if (state2 === "error") {
+    if (state === "error") {
       box.append(h("p", { class: "hint", text: t2("hqError") }), h("button", { class: "link", text: t2("tryAgain"), onclick: () => {
         api = null;
-        state2 = "idle";
+        state = "idle";
         connect();
       } }));
       return;
     }
-    if (state2 === "out") return renderSignIn(box);
+    if (state === "out") return renderSignIn(box);
     const pr2 = h(
       "div",
       { class: "hqMe" },
@@ -48611,7 +45568,7 @@ function initHalaqa({ $: $4, t: t2, store: store2, show: show2, getQuran, getSur
         const st2 = myStats();
         for (const id of store2.get("hqMine", [])) await api.updateMe(id, { name: n, avatar: av2, stats: st2 }).catch(() => {
         });
-        state2 = "in";
+        state = "in";
         renderGroups();
       } catch (e) {
         console.warn(e);
@@ -49995,63 +46952,63 @@ var nextHasShadda = (next) => !!next && new RegExp(`^\u0671?.[${F}${K2}${D}]?${S
 function rulesInText(ws, k2, prevWord = "") {
   const w = ws[k2 - 1] || "", next = ws[k2] || "", last = k2 === ws.length;
   const out = [];
-  const add2 = (id, kind = "rule", note) => {
+  const add = (id, kind = "rule", note) => {
     if (!out.some((x) => x.id === id && x.note === note)) out.push({ id, kind, note });
   };
   const nunLike = endsNun(w) || endsTanween(w);
-  if (new RegExp(`\u0646${SK}[${HALQ}]`).test(w) || nunLike && !last && nextStarts(next, HALQ)) add2("izhar");
-  if (/ن\u06e2/.test(w) || /[\u064b\u064c\u064d]\u06e2/.test(w)) add2("iqlab");
-  if (new RegExp(`\u0646[${IKH}]`).test(w) || nunLike && !last && nextStarts(next, IKH)) add2("ikhfa");
-  if (nunLike && !last && nextStarts(next, "\u064A\u0646\u0645\u0648") && nextHasShadda(next)) add2("idgham_g");
-  if (nunLike && !last && nextStarts(next, "\u0644\u0631") && nextHasShadda(next)) add2("idgham");
-  if (endsMim(w) && !last && nextStarts(next, "\u0628")) add2("ikhfa_shafawi");
-  if (endsMim(w) && !last && nextStarts(next, "\u0645") && nextHasShadda(next)) add2("idgham_shafawi");
-  if (new RegExp(`\u0645${SK}[^\u0645\u0628\\s]`).test(w) || new RegExp(`\u0645${SK}$`).test(w) && !last && !nextStarts(next, "\u0645\u0628")) add2("izhar_shafawi");
-  if (new RegExp(`[\u0646\u0645]${SH}`).test(w)) add2("ghunnah");
-  if (new RegExp(`[${QALQ}]${SK}`).test(w)) add2("qalqalah");
-  if (last && QALQ.includes(tail(w).letter)) add2("qalqalah_kubra");
+  if (new RegExp(`\u0646${SK}[${HALQ}]`).test(w) || nunLike && !last && nextStarts(next, HALQ)) add("izhar");
+  if (/ن\u06e2/.test(w) || /[\u064b\u064c\u064d]\u06e2/.test(w)) add("iqlab");
+  if (new RegExp(`\u0646[${IKH}]`).test(w) || nunLike && !last && nextStarts(next, IKH)) add("ikhfa");
+  if (nunLike && !last && nextStarts(next, "\u064A\u0646\u0645\u0648") && nextHasShadda(next)) add("idgham_g");
+  if (nunLike && !last && nextStarts(next, "\u0644\u0631") && nextHasShadda(next)) add("idgham");
+  if (endsMim(w) && !last && nextStarts(next, "\u0628")) add("ikhfa_shafawi");
+  if (endsMim(w) && !last && nextStarts(next, "\u0645") && nextHasShadda(next)) add("idgham_shafawi");
+  if (new RegExp(`\u0645${SK}[^\u0645\u0628\\s]`).test(w) || new RegExp(`\u0645${SK}$`).test(w) && !last && !nextStarts(next, "\u0645\u0628")) add("izhar_shafawi");
+  if (new RegExp(`[\u0646\u0645]${SH}`).test(w)) add("ghunnah");
+  if (new RegExp(`[${QALQ}]${SK}`).test(w)) add("qalqalah");
+  if (last && QALQ.includes(tail(w).letter)) add("qalqalah_kubra");
   const muttasil = new RegExp(`[\u0627\u0648\u064A\u0649]${MADDA}[\u0621\u0623\u0625\u0626\u0624]`).test(w);
   const lazim = new RegExp(`${MADDA}[^\\s\u064E\u064F\u0650]${SH}|${MADDA}[^\\s]${SK}`).test(w) || /[\u0621-\u064a]\u064e?\u0627\u0653\u0644\u0651/.test(w);
   const munfasil = !last && new RegExp(`[\u0627\u0648\u064A\u0649]${MADDA}$`).test(w.replace(/[\u06d6-\u06ed]+$/, "")) && nextStarts(next, "\u0621\u0623\u0625");
-  if (muttasil) add2("madd_muttasil");
-  if (munfasil) add2("madd_munfasil");
-  if (lazim) add2("madd_lazim");
+  if (muttasil) add("madd_muttasil");
+  if (munfasil) add("madd_munfasil");
+  if (lazim) add("madd_lazim");
   const t2 = tail(w);
-  if (last && /[اويى\u0670]/.test(t2.before.slice(-2))) add2("madd_arid");
-  if (!muttasil && !lazim && !munfasil && !(last && out.some((x) => x.id === "madd_arid")) && new RegExp(`${F}[\u0627\u0649]|${D}\u0648(?![${F}${K2}${D}${SK}${SH}])|${K2}\u064A(?![${F}${K2}${D}${SK}${SH}])|\u0670|\u06E5|\u06E6`).test(w)) add2("madd_tabii");
-  if ([...w].some((c) => HEAVY.includes(c))) add2("tafkheem");
+  if (last && /[اويى\u0670]/.test(t2.before.slice(-2))) add("madd_arid");
+  if (!muttasil && !lazim && !munfasil && !(last && out.some((x) => x.id === "madd_arid")) && new RegExp(`${F}[\u0627\u0649]|${D}\u0648(?![${F}${K2}${D}${SK}${SH}])|${K2}\u064A(?![${F}${K2}${D}${SK}${SH}])|\u0670|\u06E5|\u06E6`).test(w)) add("madd_tabii");
+  if ([...w].some((c) => HEAVY.includes(c))) add("tafkheem");
   const ra2 = w.match(new RegExp(`\u0631${SH}?([${F}${K2}${D}])`));
-  if (ra2) add2("ra", "rule", ra2[1] === K2 ? "light" : "heavy");
+  if (ra2) add("ra", "rule", ra2[1] === K2 ? "light" : "heavy");
   if (/لل\u0651?\u064e?\u0670?ه/.test(w)) {
     let note;
     if (/\u0650\u0671?لل/.test(w)) note = "light";
     else if (/^[وف]?\u064e?\u0671لل/.test(w)) note = /[\u0650\u064d]$/.test((prevWord || "").replace(/[\u06d6-\u06ed\u0652]+$/, "")) && w.startsWith("\u0671") ? "light" : "heavy";
     else note = "heavy";
-    add2("allah", "rule", note);
+    add("allah", "rule", note);
   }
-  if (new RegExp(`[^\u0646\u0645\\s]${SH}`).test(w)) add2("shadda", "haraka");
+  if (new RegExp(`[^\u0646\u0645\\s]${SH}`).test(w)) add("shadda", "haraka");
   return out;
 }
 function rulesFromReference(rw2, { last = false } = {}) {
   if (!rw2) return [];
   const out = [];
-  const add2 = (id, kind = "rule", note) => {
+  const add = (id, kind = "rule", note) => {
     if (!out.some((x) => x.id === id && x.note === note)) out.push({ id, kind, note });
   };
   for (const f of rw2.flags || []) {
-    if (f.ghunna === 2) add2("ghunnah");
-    else if (f.ghunna === 3) add2("ikhfa");
-    else if (f.ghunna === 4) add2("idgham_g");
-    if (f.qalqalah === 1) add2("qalqalah");
-    else if (f.qalqalah === 2) add2("qalqalah_kubra");
-    if (f.tafkheem === 1 || f.tafkheem === 2) add2("tafkheem");
+    if (f.ghunna === 2) add("ghunnah");
+    else if (f.ghunna === 3) add("ikhfa");
+    else if (f.ghunna === 4) add("idgham_g");
+    if (f.qalqalah === 1) add("qalqalah");
+    else if (f.qalqalah === 2) add("qalqalah_kubra");
+    if (f.tafkheem === 1 || f.tafkheem === 2) add("tafkheem");
   }
   for (const m of rw2.madd || []) {
     const counts = (m.allowed || []).join("/");
-    if (m.maddClass === "fixed2") add2("madd_tabii", "rule", counts || "2");
-    else if (m.maddClass === "muttasil") add2("madd_muttasil", "rule", counts);
-    else if (m.maddClass === "lazim") add2("madd_lazim", "rule", counts);
-    else if (m.maddClass === "free") add2(last ? "madd_arid" : "madd_munfasil", "rule", counts);
+    if (m.maddClass === "fixed2") add("madd_tabii", "rule", counts || "2");
+    else if (m.maddClass === "muttasil") add("madd_muttasil", "rule", counts);
+    else if (m.maddClass === "lazim") add("madd_lazim", "rule", counts);
+    else if (m.maddClass === "free") add(last ? "madd_arid" : "madd_munfasil", "rule", counts);
   }
   return out;
 }
@@ -50873,7 +47830,7 @@ function resample(x, from, to2 = RATE) {
   }
   return out;
 }
-function fft2(re2, im) {
+function fft(re2, im) {
   const n = re2.length;
   for (let i = 1, j = 0; i < n; i++) {
     let bit2 = n >> 1;
@@ -50935,7 +47892,7 @@ function features(x) {
       im[i] = 0;
     }
     db2[f] = 10 * Math.log10(e / WIN2 + 1e-10);
-    fft2(re2, im);
+    fft(re2, im);
     for (let m = 0; m < NMEL; m++) {
       let s = 0;
       const w = MEL[m];
@@ -50956,8 +47913,8 @@ function features(x) {
       if (clarity > 0.8 && hz > 65 && hz < 650) pitch[f] = 12 * Math.log2(hz / 440);
     }
   }
-  const top = Math.max(...db2, -100), floor = pct([...db2], 0.1), gate2 = Math.max(top - 35, floor + 6);
-  for (let f = 0; f < n; f++) if (db2[f] < gate2) pitch[f] = NaN;
+  const top = Math.max(...db2, -100), floor = pct([...db2], 0.1), gate = Math.max(top - 35, floor + 6);
+  for (let f = 0; f < n; f++) if (db2[f] < gate) pitch[f] = NaN;
   cleanPitch(pitch);
   const mean = new Float32Array(NCEP);
   let cnt = 0;
@@ -51117,24 +48074,24 @@ function compare(FR, segs, FL, { nWords, madd = {} } = {}) {
   const rTot = words3.reduce((a, w) => a + w.r.dur, 0), lTot = words3.reduce((a, w) => a + w.l.dur, 0);
   const tempo = lTot / rTot;
   const notes = [];
-  const add2 = (w, kind, amount, group = "style") => notes.push({ k: w.k, k2: w.k2, kind, amount: Math.round(amount * 10) / 10, group, sure: Math.abs(amount) > 0 && w.l.voiced >= 8 && w.r.voiced >= 8 });
+  const add = (w, kind, amount, group = "style") => notes.push({ k: w.k, k2: w.k2, kind, amount: Math.round(amount * 10) / 10, group, sure: Math.abs(amount) > 0 && w.l.voiced >= 8 && w.r.voiced >= 8 });
   for (const w of words3) {
     const ratio = w.l.dur / w.r.dur / tempo;
     let maddCls = null;
     for (let q = w.k; q < w.k2; q++) if (madd[q + 1] && madd[q + 1] !== "N") maddCls = madd[q + 1];
     if (w.r.dur >= 240 && ratio < 0.62) {
-      if (maddCls) add2(w, "madd", ratio, "tajweed");
-      else add2(w, "longer", ratio);
-    } else if (w.r.dur >= 240 && ratio > 1.7) add2(w, "shorter", ratio);
+      if (maddCls) add(w, "madd", ratio, "tajweed");
+      else add(w, "longer", ratio);
+    } else if (w.r.dur >= 240 && ratio > 1.7) add(w, "shorter", ratio);
     if (w.l.voiced >= 5 && w.r.voiced >= 5) {
       const d = w.l.rel - w.r.rel;
-      if (d < -2.5) add2(w, "higher", d);
-      else if (d > 2.5) add2(w, "lower", d);
-      if (w.l.sd > Math.max(2.5, (w.r.sd || 0) + 1.8)) add2(w, "steadier", w.l.sd);
+      if (d < -2.5) add(w, "higher", d);
+      else if (d > 2.5) add(w, "lower", d);
+      if (w.l.sd > Math.max(2.5, (w.r.sd || 0) + 1.8)) add(w, "steadier", w.l.sd);
     }
   }
   const lastW = words3[words3.length - 1];
-  if (lastW && lastW.r.last < -1 && lastW.l.last > 0.5) add2(lastW, "fall", lastW.l.last - lastW.r.last);
+  if (lastW && lastW.r.last < -1 && lastW.l.last > 0.5) add(lastW, "fall", lastW.l.last - lastW.r.last);
   for (const n of notes) {
     const w = words3.find((x) => x.k === n.k);
     if (!w || w.l.voiced < 8 || w.r.voiced < 8) n.sure = false;
@@ -52223,7 +49180,7 @@ async function listen(tr) {
   if (S.mode === "strict") {
     policy.minConfidence = 0.45;
     policy.countSelfCorrections = true;
-    policy.pronunciation = { minConf: 0.6, slipNeed: 3.5 };
+    policy.pronunciation = true;
   }
   tr.session = tilawa.startMemorization({ surah: S.surah, fromAyah: tr.a, toAyah: tr.a }, policy);
   tr.session.subscribe((e) => onEvent(tr, e));

@@ -308,7 +308,7 @@ async function listen(tr) {
     // Stricter than Tilawa's defaults: weaker evidence is enough to flag a mistake, and self-corrections count.
     policy.minConfidence = 0.45;
     policy.countSelfCorrections = true;
-    policy.pronunciation = { minConf: 0.6, slipNeed: 3.5 };
+    policy.pronunciation = true;
   }
   tr.session = tilawa.startMemorization({ surah: S.surah, fromAyah: tr.a, toAyah: tr.a }, policy);
   tr.session.subscribe((e) => onEvent(tr, e));
