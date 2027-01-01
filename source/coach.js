@@ -300,7 +300,7 @@ export function initCoach({ $, getLang, getQuran, getSurahs, surahName, show, re
     const l = L();
     const say = (m) => (!m ? l.mqShort : m.level === "low" ? l.mqOr(mqName(m.name), mqName(m.second)) : mqName(m.name));
     const lines = [h("p", {}, l.mqR(say(mq.r)), " ", mq.me ? l.mqMe(say(mq.me)) : "")];
-    if (mq.r && mq.me && mq.r.name === mq.me.name) lines.push(h("p", {}, l.mqSame));
+    if (mq.r && mq.me && mq.r.name === mq.me.name && mq.r.level !== "low" && mq.me.level !== "low") lines.push(h("p", {}, l.mqSame));
     const keys = [...new Set([mq.r?.name, mq.me?.name].filter(Boolean))];
     const tonicMe = mq.me ? 440 * 2 ** (mq.me.tonic / 12) : null, tonicR = mq.r ? 440 * 2 ** (mq.r.tonic / 12) : null;
     const about = h("details", { class: "coAbout" }, h("summary", {}, l.mqAbout),
